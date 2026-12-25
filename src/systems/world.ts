@@ -55,6 +55,33 @@ const WOUND_RESULT_TH: Record<WoundOutcome['result'], string> = {
   fatal: 'ลุกลามจนถึงแก่ชีวิต',
 };
 
+/**
+ * เรื่องในเรือนที่ไม่ผูกกับวันขึ้นปี — ปีละครั้งเท่าเดิม แต่คนละวัน (นับจาก 1 ม.ค. = 0) ไม่ให้เวลาหยุดด้วยหลายหน้าต่างพร้อมกันวันที่ 1 ม.ค.
+ * บวชมาก่อนทาบทามคู่ (การบวชยุติการสมรส lore: kinship.marriage_law_three_seals) · วันเป็นของเกม
+ * เรื่องที่ต้องคิดวันขึ้นปี (คนตาย งานศพ ไข้หนัก ราชการ ลูกแต่งงาน) อยู่ในรอบรายปีตามเดิม
+ */
+export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) => PreparedEvent | null }> = [
+  { day: 20, make: (ctx) => inoculationEvent(ctx) },
+  { day: 50, make: (ctx) => divorceEvent(ctx) },
+  { day: 85, make: (ctx) => jealousyEvent(ctx) },
+  { day: 115, make: (ctx) => minorWifeEvent(ctx) },
+  { day: 150, make: (ctx) => ordinationEvent(ctx) },
+  { day: 170, make: (ctx) => parentIllnessEvent(ctx) },
+  { day: 190, make: (ctx) => arrangedMatchEvent(ctx) },
+  { day: 210, make: (ctx) => elderPreceptsEvent(ctx) },
+  { day: 240, make: (ctx) => topknotEvent(ctx) },
+  { day: 270, make: (ctx) => drowningEvent(ctx) },
+  { day: 310, make: (ctx) => legendTruthPrepared(ctx) },
+];
+
+/** ความลับตำนานแตก: ญาติที่ทันเห็นเรื่องจริงเล่าให้ฟัง — ส่งข้อความตำนานทั้งสองแบบเป็นตัวแปรของ event */
+function legendTruthPrepared(ctx: Ctx): PreparedEvent | null {
+  const truth = legendTruthEvent(ctx);
+  return truth && prepareEvent(ctx, 'family.legend_truth', { actor: ctx.state.meta.playerCharacterId, elder: truth.witness.id }, {
+    legend: truth.legend.id, told: renderLegend(ctx, truth.legend, 'current'), truth: renderLegend(ctx, truth.legend, 'truth'),
+  } as Record<string, TagId>);
+}
+
 export function advanceDay(ctx: Ctx): WorldSignal[] {
   const S = ctx.state;
   const B = ctx.content.balance;
@@ -179,8 +206,6 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const home = (make: () => PreparedEvent | null) => (atHome ? make() : null);
     const frail = home(() => hardToRaiseEvent(ctx));
     if (frail) out.push({ type: 'event', prepared: frail });
-    const inoc = home(() => inoculationEvent(ctx));
-    if (inoc) out.push({ type: 'event', prepared: inoc });
     const feud = home(() => feudEvent(ctx));
     if (feud) out.push({ type: 'event', prepared: feud });
     if (S.meta.childIllness) {
@@ -211,31 +236,6 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     })) out.push({ type: 'log', kind: 'family', line });
     const inEvents = out.flatMap((o) => (o.type === 'event' ? Object.values(o.prepared.instance.bindings) : []));
     for (const line of meetPeople(ctx, inEvents)) out.push({ type: 'log', kind: 'people', line });
-    // บวชก่อนแต่ง (การบวชยุติการสมรส lore: kinship.marriage_law_three_seals) — ถามก่อนผู้ใหญ่ทาบทามคู่
-    const ordination = home(() => ordinationEvent(ctx));
-    if (ordination) out.push({ type: 'event', prepared: ordination });
-    const minorWife = home(() => minorWifeEvent(ctx));
-    if (minorWife) out.push({ type: 'event', prepared: minorWife });
-    // วัยผู้ใหญ่และวัยชรา: โกนจุกลูก พ่อแม่ป่วยหนัก ถือศีลวันพระ
-    for (const life of !atHome ? [] : [topknotEvent(ctx), parentIllnessEvent(ctx), elderPreceptsEvent(ctx), drowningEvent(ctx)]) {
-      if (life) out.push({ type: 'event', prepared: life });
-    }
-    const jealous = home(() => jealousyEvent(ctx));
-    if (jealous) out.push({ type: 'event', prepared: jealous });
-    const split = home(() => divorceEvent(ctx));
-    if (split) out.push({ type: 'event', prepared: split });
-    // ความลับตำนานแตก: ญาติที่ทันเห็นเรื่องจริงเล่าให้ฟัง — ส่งข้อความตำนานทั้งสองแบบเป็นตัวแปรของ event
-    const truth = player && isAlive(player) && atHome ? legendTruthEvent(ctx) : null;
-    if (truth) {
-      out.push({
-        type: 'event',
-        prepared: prepareEvent(ctx, 'family.legend_truth', { actor: player!.id, elder: truth.witness.id }, {
-          legend: truth.legend.id, told: renderLegend(ctx, truth.legend, 'current'), truth: renderLegend(ctx, truth.legend, 'truth'),
-        } as Record<string, TagId>),
-      });
-    }
-    const match = home(() => arrangedMatchEvent(ctx));
-    if (match) out.push({ type: 'event', prepared: match });
     // ราชการ: ถวายตัว รายได้ตามตำแหน่ง เลื่อนยศ/ถูกลงโทษ
     const career = careerYearTick(ctx);
     for (const line of career.lines) out.push({ type: 'log', kind: 'career', line });
@@ -245,6 +245,14 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const mourning = home(() => kinDeathEvent(ctx));
     if (mourning) out.push({ type: 'event', prepared: mourning });
     settleDeathsToday();
+  }
+
+  // เรื่องในเรือนปีละครั้งที่กระจายไว้คนละวัน (YEARLY_HOME_EVENTS)
+  if (player && isAlive(player) && atHome) {
+    for (const y of YEARLY_HOME_EVENTS) {
+      const prepared = y.day === doy ? y.make(ctx) : null;
+      if (prepared) out.push({ type: 'event', prepared });
+    }
   }
 
   // event ตามปฏิทินประวัติศาสตร์ (ศึกพม่า 2308–2310 ฯลฯ — rules.json historyEvents)

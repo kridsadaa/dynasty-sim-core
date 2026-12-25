@@ -125,6 +125,9 @@ function renderDates(solar: string, lunar: string) {
   }
 }
 
+/** หมุดที่แตะค้างไว้ (ลำดับใน eraPins) — จำข้ามการวาดใหม่ ขึ้นปีใหม่แล้วกลับไปแสดงเหตุการณ์ล่าสุด */
+let eraPick: { index: number; year: number } | null = null;
+
 /** หลอดยุคสมัย: ความกว้างตามจำนวนปี ยุคที่ยังไม่ถึงไม่บอกชื่อ */
 function eraBarEl(segs: CharacterView['eraBar'], year: number, pins: CharacterView['eraPins'] = [], note: string | null = null): HTMLElement {
   const wrap = el('div', '', 'era-wrap');
@@ -136,17 +139,39 @@ function eraBarEl(segs: CharacterView['eraBar'], year: number, pins: CharacterVi
     if (g.state === 'now') seg.style.setProperty('--pos', String(Math.round(((year - g.from) / (g.to - g.from)) * 100)) + '%');
     bar.append(seg);
   }
-  // หมุดเหตุการณ์ใหญ่: ผ่านมาแล้วมีสีและชื่อ (ชี้ค้างดู) · ยังไม่ถึงเป็นหมุดกลวงไม่บอกว่าอะไร
-  const row = el('div', '', 'era-pins');
+  // หมุดเหตุการณ์ใหญ่: ผ่านมาแล้วมีสีและชื่อ · ยังไม่ถึงเป็นหมุดกลวงไม่บอกว่าอะไร
+  //  ทั้งแถวเป็นปุ่มเดียว: แตะตรงไหนได้หมุดที่ใกล้สุด (หมุดเล็กและชิดกันเกินจะแตะทีละอัน) แตะซ้ำที่เดิมหรือกดจากแป้นพิมพ์ = หมุดถัดไป
+  const row = el('button', '', 'era-pins') as HTMLButtonElement;
+  row.type = 'button';
+  row.setAttribute('aria-label', 'ดูเหตุการณ์ใหญ่บนหลอดยุคทีละเรื่อง');
   for (const p of pins) {
     const pin = el('span', '', `era-pin ${p.state}${p.tone ? ' ' + p.tone : ''}`);
     pin.style.left = p.pos + '%';
     pin.title = p.label ?? 'เหตุการณ์ใหญ่ที่ยังมาไม่ถึง';
-    pin.setAttribute('aria-label', pin.title);
     row.append(pin);
   }
   wrap.append(bar, row);
-  if (note) wrap.append(el('div', note, 'era-note muted'));
+  const noteEl = el('div', '', 'era-note muted');
+  noteEl.setAttribute('aria-live', 'polite');
+  const show = () => {
+    if (eraPick && (eraPick.year !== year || !pins[eraPick.index])) eraPick = null;
+    [...row.children].forEach((c, i) => c.classList.toggle('picked', i === eraPick?.index));
+    noteEl.textContent = eraPick ? pins[eraPick.index]!.label ?? 'เหตุการณ์ใหญ่ที่ยังมาไม่ถึง' : note ?? '';
+  };
+  row.onclick = (e) => {
+    if (!pins.length) return;
+    const box = row.getBoundingClientRect();
+    const at = ((e.clientX - box.left) / box.width) * 100;
+    const near = pins.reduce((best, p, i) => (Math.abs(p.pos - at) < Math.abs(pins[best]!.pos - at) ? i : best), 0);
+    const cur = eraPick?.index;
+    // แตะซ้ำใกล้หมุดเดิม (ห่างไม่เกิน 4% ของหลอด) → เลื่อนไปหมุดถัดไป
+    const again = cur !== undefined && !!pins[cur] && Math.abs(pins[cur]!.pos - at) <= 4;
+    const index = e.detail === 0 || again ? ((cur ?? -1) + 1) % pins.length : near;
+    eraPick = { index, year };
+    show();
+  };
+  show();
+  wrap.append(noteEl);
   return wrap;
 }
 

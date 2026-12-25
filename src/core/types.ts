@@ -218,7 +218,7 @@ export interface Character {
   hardToRaise?: true;
   /** เคยเป็นไข้ทรพิษแล้วรอด — ไม่เป็นซ้ำ (lore: health.smallpox_endemic) */
   hadSmallpox?: boolean;
-  /** ถูกเสนอให้ปลูกฝีแล้ว (health.inoculation) — เสนอครั้งเดียวต่อเด็ก */
+  /** ถูกเสนอให้ปลูกฝีแล้ว (health.inoculation) — เสนอครั้งเดียวต่อเด็ก เว้นแต่ไปแล้วหมอไม่มีเชื้อ (effect inoculateRetry) */
   inoculationOffered?: boolean;
   /** ก่อนวันนี้ไม่ตายด้วยโรค/ความชรา/โรคระบาด — ใช้กับตัวละครแรกของผู้เล่น (ความสะดวกของเกม ไม่ใช่ประวัติศาสตร์) */
   deathGraceUntil?: Day;
@@ -721,6 +721,8 @@ export type Effect =
   | { op: 'treat'; role: string; quality: Unit }
   /** ปลูกฝีให้ role: ไม่เป็นไข้ทรพิษอีก (hadSmallpox) โดยไม่มีแผลเป็น — ดู health.inoculation */
   | { op: 'inoculate'; role: string }
+  /** พาไปแล้วหมอไม่มีเชื้อ → ปีหน้าเสนอให้ปลูกฝีได้อีก */
+  | { op: 'inoculateRetry'; role: string }
   /** role สั่งลอบฆ่าสำเร็จ → ญาติเหยื่อสืบรู้และตามล้างแค้น 1–3 ปีต่อมา (event feud.revenge, ผ่าน meta.feuds) */
   | { op: 'feud'; role: string }
   /** role ล้มป่วยหนักปีนี้ (illYear) — ผู้เล่นที่ป่วยหนักเสี่ยงตายตอนทอยรายปีสูงขึ้น (balance.mortality.illMult) */
@@ -1021,6 +1023,8 @@ export interface JunkState {
   year: number;
   action: 'big' | 'small' | 'guarantee';
   stake: number;
+  /** ชื่อคนที่ลงหุ้น — ผลมาถึงตอนผู้สืบรับช่วงแล้วก็ยังบอกถูกคน; เซฟเก่าไม่มี */
+  by?: string;
 }
 
 export interface CampaignState {

@@ -20,7 +20,7 @@ import { applyMarriageStep, purse } from './systems/marriage';
 import { activeIntent, planIntent, startIntent, targetProblem } from './systems/intent';
 import { bootstrapScenario } from './systems/scenario';
 import { kinYearTick, markNursing } from './systems/lifeEvents';
-import { applyCareer, careerSkill, careerYearTick, officeRank, officeStatus, officeTier } from './systems/career';
+import { applyCareer, careerSkill, careerYearTick, nobleFriend, officeRank, officeStatus, officeTier } from './systems/career';
 import { companions, habitOption } from './systems/festivals';
 import { findSlaveConcubines, interactionsFor, performInteraction, takeSlaveConcubine } from './systems/interactions';
 import { dropMatches } from './systems/matchmaking';
@@ -320,7 +320,7 @@ function balanceCheck(): void {
     ['ตัวละครแรกตายก่อนอายุ 30 (ไม่นับกรุงแตก)', bal.firstDeathAges.filter((a) => a < 30).length / SEEDS, 0, 0.35],
     // ผู้เล่นอัตโนมัติเลือกตัวเลือกแรก (ปักหลัก ไม่ฝังทรัพย์) = กรณีเลวร้ายที่สุดของคนในกรุง ~57%; เพดานกันศึกโหดเกินเป้า
     ['ตัวละครแรกตายหรือถูกกวาดต้อนตอนกรุงแตก', bal.firstWarDeaths / SEEDS, 0, 0.7],
-    // 30 seed แกว่ง ±8 จุด รอบค่าจริงราว 25% — เพดาน 0.3 กันล้มเพราะดวง เป้าจริง ≤ 25% อยู่ที่ประตู sim:policy n ≥ 150 (PLAN ข้อ 9, 2026-11-05)
+    // npm test ใช้ 60 seed (2026-12-25: 30 seed ได้ 10/30 ทั้งที่ 100 seed ได้ 19% เท่ารุ่นก่อน 20%) · 30 seed แกว่ง ±8 จุด รอบค่าจริงราว 25% — เพดาน 0.3 กันล้มเพราะดวง เป้าจริง ≤ 25% อยู่ที่ประตู sim:policy n ≥ 150 (PLAN ข้อ 9, 2026-11-05)
     ['ตระกูลสิ้นสายก่อนจบเรื่อง', extinct / SEEDS, 0, 0.3],
     ['อายุมัธยฐานของผู้สืบตอนรับช่วง', median(bal.takeoverAges), 25, 60],
     ['ความหนักใจเฉลี่ยของผู้เล่น', ratio(bal.stress), 0.05, 0.35],
@@ -2005,6 +2005,8 @@ if (LONG) {
     hero.sex = 'm'; hero.social.estate = 'noble'; delete hero.office;
     return { ctx, hero };
   };
+  /** ข่าวผลสำเภา: อยู่เรือนเป็นหน้าต่างเรื่อง ไม่อยู่เรือนเป็นบรรทัดในบันทึก */
+  const junkNews = (t: ReturnType<typeof junkToday>) => t.events.find((e) => e.def.id === 'trade.junk_result')?.instance.vars.news ?? t.lines[0] ?? '';
   const at = (ctx: Ctx, hero: Character, year: number, day: number, age = 30) => {
     ctx.state.meta.day = yearStart(ctx, year) + day;
     hero.birthDay = ctx.state.meta.day - yearsToDays(age) - 30;
@@ -2047,19 +2049,19 @@ if (LONG) {
     for (let i = 0; i < N; i++) {
       const { ctx, hero } = fresh(1000 + i);
       const option = i % 4 === 0 ? 'guarantee' : 'big';
+      hero.social.wealth = 100;
       ctx.state.meta.day = yearStart(ctx, 2360) + J.offerDay;
       hero.birthDay = ctx.state.meta.day - yearsToDays(30);
       const offer = junkToday(ctx).events[0];
       if (!offer) { problems.push('ปี 2360 วันชวน ไม่มี event ลงหุ้นสำเภา'); break; }
-      hero.social.wealth = 100;
       chooseOption(ctx, offer, option);
       const afterPay = hero.social.wealth;
       if (option === 'big' && afterPay !== 80) problems.push(`ลงหุ้นใหญ่แล้วเงินเหลือ ${afterPay} (ควร 80)`);
       ctx.state.meta.day = yearStart(ctx, 2360) + J.resolveDay;
-      if (junkToday(ctx).lines.length) problems.push('รู้ผลสำเภาในปีเดียวกับที่ลงหุ้น');
+      if (junkNews(junkToday(ctx))) problems.push('รู้ผลสำเภาในปีเดียวกับที่ลงหุ้น');
       ctx.state.meta.day = yearStart(ctx, 2361) + J.resolveDay;
       const r = junkToday(ctx);
-      if (!r.lines.length || ctx.state.meta.junk) problems.push('ต้นปีถัดไปไม่มีผลสำเภา');
+      if (!junkNews(r) || ctx.state.meta.junk) problems.push('ต้นปีถัดไปไม่มีผลสำเภา');
       const got = hero.social.wealth - afterPay;
       if (option === 'big') { if (got === 0) losses++; back += got; }
       else if (got < 0) { guaranteeLosses++; fines += -got; }
@@ -2100,6 +2102,73 @@ if (LONG) {
     }
     const rate = cowOk / (N - 1);
     if (Math.abs(rate - 0.6) > 0.1) problems.push(`ปลูกฝีวัวมีเชื้อ ${rate.toFixed(2)} (ควรราว 0.6)`);
+  }
+  // เณรอยู่วัดไม่ได้เรื่องสมโภช 2328 (historyEvents.ts กรองตามที่อยู่)
+  {
+    const { ctx, hero } = fresh(83);
+    if (!at(ctx, hero, 2328, 100, 9).includes('festival.city_celebration')) problems.push('เด็ก 9 ขวบอยู่เรือนไม่ได้เรื่องสมโภช');
+    hero.noviceUntilYear = 2330;
+    if (at(ctx, hero, 2328, 100, 9).length) problems.push('เณรอยู่วัดได้เรื่องสมโภช');
+  }
+  // สำเภา: คนไม่มีเงินไม่ถูกชวน/ค้ำประกันไม่ได้ · ค้ำไว้แล้วเงินหมดก่อนรู้ผล → ไม่ขึ้น "0 ตำลึง" และหนักใจกว่าปกติ
+  {
+    const offerWith = (wealth: number) => {
+      const { ctx, hero } = fresh(84);
+      ctx.state.meta.day = yearStart(ctx, 2360) + J.offerDay;
+      hero.birthDay = ctx.state.meta.day - yearsToDays(30);
+      for (const c of Object.values(ctx.state.characters)) c.social.wealth = 0;
+      hero.social.wealth = wealth;
+      return junkToday(ctx).events[0]?.options.map((o) => o.id);
+    };
+    const saved = J.offerChance;
+    (J as { offerChance: number }).offerChance = 1;
+    if (offerWith(0)) problems.push('คนไม่มีเงินถูกชวนลงหุ้นสำเภา');
+    if (offerWith(10)?.includes('guarantee') !== false) problems.push('เงินไม่พอค่าปรับแต่รับค้ำประกันได้');
+    if (!offerWith(J.guaranteeFine)?.includes('guarantee')) problems.push('มีเงินพอค่าปรับแต่ค้ำประกันไม่ได้');
+    (J as { offerChance: number }).offerChance = saved;
+    let broke = 0;
+    for (let i = 0; i < 40; i++) {
+      const { ctx, hero } = fresh(4000 + i);
+      for (const c of Object.values(ctx.state.characters)) c.social.wealth = 0;
+      ctx.state.meta.day = yearStart(ctx, 2361) + J.resolveDay;
+      ctx.state.meta.junk = { year: 2360, action: 'guarantee', stake: 0 };
+      hero.stress = 0;
+      const line = junkNews(junkToday(ctx));
+      if (!line.includes('คุก')) continue;
+      broke++;
+      if (line.includes('0 ตำลึง') || hero.stress <= J.guaranteeStress) problems.push('ค้ำประกันแล้วไม่มีเงินไถ่ แต่ไม่เสียอะไรเพิ่ม');
+    }
+    if (!broke) problems.push('ตัวตรวจค้ำประกันไม่เจอเรือเสียหายเลย');
+  }
+  // ผลสำเภา: ข้อความในหน้าต่างครบ และผู้สืบเห็นชื่อคนที่ลงหุ้นจริง · ไปวัดเป็นเณร → บรรทัดในบันทึก
+  {
+    const { ctx, hero } = fresh(85);
+    const settle = () => {
+      ctx.state.meta.day = yearStart(ctx, 2361) + J.resolveDay;
+      ctx.state.meta.junk = { year: 2360, action: 'big', stake: 20, by: 'ปู่ทดลอง' };
+      return junkToday(ctx);
+    };
+    const p = settle().events[0];
+    const v = p && eventView(ctx, p, load('text.th.json') as Record<string, string>);
+    if (!v || !/สำเภา/.test(v.text) || /[{}]/.test(v.text) || v.options.length < 1) problems.push(`หน้าต่างผลสำเภาข้อความไม่ครบ: ${v?.text}`);
+    if (![...Array(20)].some(() => junkNews(settle()).includes('ปู่ทดลอง'))) problems.push('ผลสำเภาไม่บอกชื่อคนที่ลงหุ้น');
+    hero.noviceUntilYear = 2365;
+    const away = settle();
+    if (away.events.length || !away.lines.length) problems.push('ไม่อยู่เรือนแต่ได้หน้าต่างผลสำเภา');
+  }
+  // ฝีวัว: หมอไม่มีเชื้อ → ปีหน้าเสนออีก · ปลูกสำเร็จหรือไม่เอา → ไม่เสนอซ้ำ
+  for (let i = 0, none = 0, ok = 0; i < 60 && !(none && ok); i++) {
+    const { ctx, hero } = fresh(5000 + i);
+    for (const c of Object.values(ctx.state.characters)) c.inoculationOffered = true;
+    ctx.state.meta.day = yearStart(ctx, 2385);
+    const kid = spawnCharacter(ctx, { name: 'ทดลอง', sex: 'm', birthYear: 2380, estate: 'noble', father: hero });
+    hero.social.wealth = 20;
+    const p = inoculationEvent(ctx);
+    if (!p) { problems.push('ไม่เสนอปลูกฝีปี 2385'); break; }
+    chooseOption(ctx, p, 'cowpox');
+    if (kid.hadSmallpox) ok++; else none++;
+    ctx.state.meta.day = yearStart(ctx, 2386);
+    if (!!inoculationEvent(ctx) === !!kid.hadSmallpox) problems.push(kid.hadSmallpox ? 'ปลูกฝีวัวสำเร็จแล้วยังเสนอซ้ำ' : 'หมอไม่มีเชื้อแล้วไม่เสนอซ้ำปีหน้า');
   }
   check('เนื้อหายุครอบ 3', problems);
   if (failed === before) console.log(`  ✓ กำแพง 2326 ขุนนาง/ไพร่คนละ event · สมโภช 2328 ข้าวกระทงเฉพาะขุนนาง · สำเภาเสียหาย ${Math.round(lossRate * 100)}% ได้คืนเฉลี่ย ${meanBack.toFixed(2)} เท่า · ค้ำประกันเสีย ${J.guaranteeFine} · ฝีวัวตั้งแต่ 2383 มีเชื้อ ${Math.round((cowOk / 199) * 100)}%`);
@@ -2174,6 +2243,50 @@ if (LONG) {
   }
   check('ชั้นยุค', problems);
   if (failed === before) console.log(`  ✓ ${eras.length} ยุคต่อกัน · เงื่อนไขปี/ยุค · สถาบันยังเปิด · ข้าวแจกเฉพาะ 2311–2312 · เลือกข้างก่อน shock · ฝ่ายพระยาสรรค์ถูกกวาดล้าง ${purged}/${N}`);
+}
+
+// [5h4d0] ราชการระหว่างไปทัพ: world.ts ไม่ส่ง event ราชการ → ห้ามนับความผิดหรือบอกว่าเพื่อนฝากฝังโดยไม่มีเรื่องให้เห็น
+{
+  const before = failed;
+  console.log('ราชการระหว่างไปทัพ:');
+  const problems: string[] = [];
+  let homeVouched = 0;
+  const setup = (seed: number, office: boolean, mode: 'serve' | 'pay') => {
+    const ctx = makeCtx(emptyState(seed), content);
+    const hero = bootstrapScenario(ctx);
+    hero.sex = 'm'; hero.social.estate = 'noble'; delete hero.office; hero.social.wealth = 500;
+    ctx.state.meta.day = yearStart(ctx, 2328) + 335;
+    hero.birthDay = ctx.state.meta.day - yearsToDays(30);
+    if (office) applyCareer(ctx, hero, 'enter_dept', 'patrol');
+    chooseOption(ctx, prepareEvent(ctx, 'war2328.levy', { actor: hero.id }), mode);
+    ctx.state.meta.day = yearStart(ctx, 2329);
+    return { ctx, hero };
+  };
+  for (let i = 0; i < 40; i++) {
+    const { ctx, hero } = setup(6000 + i, true, 'serve');
+    hero.office!.favor = -0.9;
+    if (!atWar(ctx, hero)) { problems.push('ตัวตรวจ: ไม่ได้อยู่ในทัพ'); break; }
+    const r = careerYearTick(ctx);
+    if (hero.offences || r.events.length) problems.push('นับความผิดระหว่างไปทัพ');
+    ctx.state.meta.day = yearStart(ctx, 2330);
+    const back = careerYearTick(ctx);
+    if (hero.offences !== 1 || back.events.length !== 1) problems.push('กลับจากทัพแล้วไม่ได้ชำระความที่ค้าง');
+    for (const mode of ['serve', 'pay'] as const) {
+      const s = setup(6100 + i, false, mode);
+      for (let k = 0; k < 60 && !nobleFriend(s.ctx, s.hero); k++) {
+        const f = spawnLocal(s.ctx, s.hero, { sex: 'm', age: 30, distance: 'near' });
+        setRelation(s.ctx, s.hero.id, f.id, 'friend', 0.9);
+        setRelation(s.ctx, f.id, s.hero.id, 'friend', 0.9);
+      }
+      const t = careerYearTick(s.ctx);
+      const vouched = t.lines.some((l) => l.includes('ช่วยฝากฝัง'));
+      if (mode === 'serve' && (vouched || t.events.length)) problems.push('ไปทัพอยู่แต่บันทึกว่าเพื่อนฝากฝัง');
+      if (mode === 'pay' && vouched) homeVouched++;
+    }
+  }
+  if (!homeVouched) problems.push('อยู่บ้านแล้วเพื่อนไม่เคยฝากฝังเลย — ตัวตรวจไม่ได้ตรวจอะไร');
+  check('ราชการระหว่างไปทัพ', problems);
+  if (failed === before) console.log(`  ✓ ไปทัพ 40 seed ไม่นับความผิด กลับมาแล้วชำระความ · ไม่มีบรรทัดฝากฝังลอยๆ (อยู่บ้านได้ ${homeVouched}/40)`);
 }
 
 // [5h4d] ไปทัพเองไม่อยู่บ้าน (BACKLOG 2026-11-07 → PLAN ข้อ 5): ตั้งแต่รับหมายว่าไปเองจนศึกจบ ไม่มี event งานบ้าน งานวัด ทาบทาม เฝ้าไข้
@@ -2745,7 +2858,7 @@ if (LONG) {
     if (e.id === 'family.legend_truth') continue;
     const keys = new Set<string>([e.textKey]);
     for (const o of e.options) { keys.add(o.textKey); if (o.replyKey) keys.add(o.replyKey); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
-    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {})]);
+    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : [])]); // {news} มาจาก junk.ts
     for (const k of keys) {
       const t = textTh[k];
       if (t === undefined) { badText.push(`${e.id}: ไม่มีข้อความ ${k}`); continue; }

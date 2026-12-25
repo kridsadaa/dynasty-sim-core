@@ -3,6 +3,7 @@ import type { Character } from '../core/types';
 import { spawnLocal } from './acquaintance';
 import { campaignBindings, resolveCampaign } from './campaign';
 import { prepareEvent, requirementsMet, type PreparedEvent } from './events';
+import { allowedAt, whereabouts } from './whereabouts';
 
 // ============================================================================
 // event ตามปฏิทินประวัติศาสตร์ — ต่างจาก applyHistoricalShocks (ผลต่อทุกคนในตระกูล) ตรงที่ส่ง event ให้ผู้เล่นตัดสินใจ
@@ -21,7 +22,7 @@ export function historyEventsToday(ctx: Ctx): PreparedEvent[] {
   for (const s of ctx.content.historyEvents) {
     if (!s.event || s.year !== year || s.day !== day || ageOf(ctx, player) < (s.minAge ?? 0)) continue;
     const def = ctx.content.events[s.event];
-    if (!def) continue;
+    if (!def || !allowedAt(def, whereabouts(ctx, player))) continue; // เช่น เณรอยู่วัดไม่ได้ไปงานสมโภช
     // role son/kin = ญาติชายในเรือนที่ส่งไปทัพแทนได้ (systems/campaign.ts) — ไม่มีคนก็ไม่ผูก
     const bindings: Record<string, Character['id']> = { actor: player.id, ...campaignBindings(ctx, player, Object.keys(def.roles)) };
     const age = ageOf(ctx, player);

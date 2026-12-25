@@ -7,6 +7,7 @@ import { opinion } from './opinion';
 import { hasPerk, legacyLevel, SKILL_TRACKS } from './skills';
 import { institutionActive } from './eras';
 import { relationStrength, tradeOf } from './acquaintance';
+import { whereabouts } from './whereabouts';
 
 // ============================================================================
 // Career — รับราชการ (บันไดจากทำเนียบศักดินาจริง ตำแหน่งนาพลเรือน)
@@ -305,6 +306,8 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
   const parents = livingParents(ctx, player);
   const elder = parents.find((p) => p.householdId === player.householdId) ?? parents[0];
   const bind = { actor: player.id, ...(elder ? { elder: elder.id } : {}) };
+  // ไม่อยู่เรือน (ไปทัพ/เป็นเณร): world.ts ไม่ส่ง event ราชการ → ห้ามเปลี่ยน state หรือเขียนบันทึกที่คู่กับ event นั้น
+  const away = whereabouts(ctx, player) !== 'home';
 
   if (!player.office && player.formerOffice) {
     // ราชสำนักใหม่เรียกผู้ที่เคยมีตำแหน่ง — ผ่านช่วงปีไปแล้วก็หมดโอกาส
@@ -325,6 +328,7 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
     return { lines, events };
   }
   if (!player.office) {
+    if (away) return { lines, events };
     const age = ageOf(ctx, player);
     const courtLvl = legacyLevel(ctx, player, 'court');
     // เพื่อนสนิทบ้านขุนนางช่วยฝากฝัง → ได้โอกาสเข้ารับราชการบ่อยขึ้น และบอกในบันทึกว่าใครช่วย
@@ -388,6 +392,8 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
     else lines.push(...applyCareer(ctx, player, 'dismiss'));
     return { lines, events };
   }
+  // ต้องโทษระหว่างไปทัพ → รอชำระความปีหน้าหลังกลับมา (ไม่นับความผิด และความไม่โปรดปรานไม่จางไประหว่างรอ)
+  if (away && favor <= C.punishAt) return { lines, events };
   if (favor <= C.punishAt) {
     // อาชญาหลวง: ขุนนางหนุ่มผิดครั้งแรกให้ภาคทัณฑ์ · ผิดซ้ำปรับเพิ่มทีละเท่า · ครั้งที่ห้าริบทรัพย์แล้วเอาออกจากราชการ
     //  (lore: social.official_probation_first_offence, social.official_repeat_offence_escalation)

@@ -1009,7 +1009,8 @@
         "event:war2328.news",
         "place:market",
         "event:riot2391.news",
-        "event:trade.junk_offer"
+        "event:trade.junk_offer",
+        "event:trade.junk_result"
       ],
       "alt": "ข่าวศึกที่ท่าน้ำและตลาด",
       "width": 1024,

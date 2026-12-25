@@ -1207,7 +1207,8 @@
         "event:war2328.news",
         "place:market",
         "event:riot2391.news",
-        "event:trade.junk_offer"
+        "event:trade.junk_offer",
+        "event:trade.junk_result"
       ],
       "alt": "ข่าวศึกที่ท่าน้ำและตลาด",
       "subject": "A busy river landing and market at midday: a travelling boatman, still standing in his boat, speaking urgently to a small crowd of merchants, porters and women who have stopped their trading; baskets of fruit and fish forgotten on the ground, one old man with a hand over his mouth, a child holding a woman's lower cloth; covered boats and a canal lined with raised houses behind. The mood is uneasy murmuring, not panic."

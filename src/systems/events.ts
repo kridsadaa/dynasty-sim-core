@@ -461,6 +461,9 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
       case 'inoculate':
         ch.hadSmallpox = true;
         break;
+      case 'inoculateRetry':
+        delete ch.inoculationOffered;
+        break;
       case 'treat': {
         for (const wid of ch.woundIds) {
           const w = ctx.state.wounds[wid];

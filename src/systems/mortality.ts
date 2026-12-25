@@ -130,7 +130,7 @@ export function hardToRaiseEvent(ctx: Ctx): PreparedEvent | null {
 
 /**
  * ปลูกฝี (ตั้งแต่ rules.json › institutions.inoculation.from): เสนอให้ผู้เล่นตัดสินใจปีละไม่เกินหนึ่งครั้ง สำหรับลูกที่ยังไม่เคยเป็นไข้ทรพิษ อายุ 1–14
- * เสนอครั้งเดียวต่อเด็ก (inoculationOffered) — เรียกทุก 1 ม.ค. หลัง mortalityYearTick
+ * เสนอครั้งเดียวต่อเด็ก (inoculationOffered) เว้นแต่หมอไม่มีเชื้อ ปีหน้าเสนอใหม่ — เรียกปีละครั้ง (world.ts YEARLY_HOME_EVENTS)
  */
 export function inoculationEvent(ctx: Ctx): PreparedEvent | null {
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
