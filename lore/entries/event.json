@@ -325,6 +325,7 @@
       "year": 2392,
       "kind": "epidemic",
       "disease": "อหิวาตกโรค",
+      "route": "มาจากประเทศฝ่ายทะเล ขึ้นที่หัวเมืองฝ่ายตะวันตกก่อน แล้วลามเข้ากรุงเทพมหานครเมื่อเดือน 7 แรม 1 ค่ำ จากนั้นขึ้นไปถึงหัวเมืองฝ่ายเหนือ และออกไปเขมร-ญวน",
       "deaths": "พงศาวดาร: บัญชีเบี้ยหวัดข้าราชการตายราว 10 ลด 2 ทุกหมู่ทุกกรม; บ้านใหญ่ร้อยคนเสียยี่สิบเศษ; (ราษฎรลางบ้าน 10 ส่วนเสีย 3 หรือ 2 — ประโยคนี้ต่อจากข่าวเมืองเขมร อาจหมายถึงเขมร)",
       "response": [
         "ทำบุญหลวง ซื้อสัตว์ปล่อยทุกวัน",
@@ -337,6 +338,11 @@
     "status": "attested",
     "contested": "ตัวเลข 'ไม่ต่ำกว่าสี่หมื่น' ที่อ้างกันทั่วไปมาจาก Feltus (2467) ซึ่งไม่ได้บอกแหล่ง — ยังไม่ควรใช้",
     "citations": [
+      {
+        "sourceId": "src.phongsawadan_r3_thiphakorawong",
+        "locator": "บทที่ ๒๔๗ ทรงบำเพ็ญพระราชกุศลในคราวเกิดไข้ปวง",
+        "quote": "ไข้นั้นเป็นมาแต่ประเทศฝ่ายทะเล เป็นมาแต่เมืองฝ่ายตะวันตกขึ้นมาก่อน ไข้นั้นเป็นขึ้นมาถึงกรุงเทพมหานคร เป็นขึ้นไปจนถึงเมืองฝ่ายเหนือ"
+      },
       {
         "sourceId": "src.phongsawadan_r3_thiphakorawong",
         "locator": "บทที่ ๒๔๗ ทรงบำเพ็ญพระราชกุศลในคราวเกิดไข้ปวง",
@@ -354,10 +360,10 @@
       ]
     },
     "aiCheck": {
-      "date": "2026-10-31",
+      "date": "2026-12-25",
       "result": "partial",
-      "checked": "ข้อความที่ยกมาตรงต้นฉบับ 1/1; ตำแหน่งถูก 2/2; เทียบกับ https://vajirayana.org/พระราชพงศาวดาร-กรุงรัตนโกสินทร์-รัชชกาลที่-๓/๒๔๗-ทรงบำเพ็ญพระราชกุศลในคราวเกิดไข้ปวง · https://www.gutenberg.org/cache/epub/68647/pg68647.txt",
-      "notes": "deaths \"บางบ้านเสีย 3 ใน 10 / 2 ใน 10\": partial — the sentence comes right after \"เมืองเขมรก็เข้ามาว่าความไข้เป็นออกไปถึงเมืองเขมร และเมืองญวน\" and is followed by \"แต่ที่เมืองญวนนั้นจะมากน้อยเท่าใดไม่ทราบความ\", so it most likely describes Cambodia, not Bangkok | response sacred thread round the palace, native doctors fleeing, corpses left in houses, bodies in river, mass pyres at wats: not in the chronicle; they are in Feltus ch. VI (House's letters): \"The native doctors fled from their patients.\"; \"A cordon of such yarn hung looped from battlement to battlement entirely around the royal palac",
+      "checked": "ข้อความที่ยกมาตรงต้นฉบับ 2/2 (เส้นทางและคำพูดที่เติมใหม่ตรวจ 2026-12-25; ส่วนอื่นตรวจ 2026-10-31); ตำแหน่งถูก 2/2; เทียบกับ https://vajirayana.org/พระราชพงศาวดาร-กรุงรัตนโกสินทร์-รัชชกาลที่-๓/๒๔๗-ทรงบำเพ็ญพระราชกุศลในคราวเกิดไข้ปวง · https://www.gutenberg.org/cache/epub/68647/pg68647.txt",
+      "notes": "route: supported — บทเดียวกันบอกว่ามาแต่ประเทศฝ่ายทะเล ผ่านเมืองฝ่ายตะวันตก ถึงกรุงเทพฯ แล้วขึ้นเมืองฝ่ายเหนือ และเมืองเขมรแจ้งว่าไปถึงเขมรและญวน; ไม่ได้ระบุชื่อเมืองฝ่ายตะวันตก | deaths \"บางบ้านเสีย 3 ใน 10 / 2 ใน 10\": partial — the sentence comes right after \"เมืองเขมรก็เข้ามาว่าความไข้เป็นออกไปถึงเมืองเขมร และเมืองญวน\" and is followed by \"แต่ที่เมืองญวนนั้นจะมากน้อยเท่าใดไม่ทราบความ\", so it most likely describes Cambodia, not Bangkok | response sacred thread round the palace, native doctors fleeing, corpses left in houses, bodies in river, mass pyres at wats: not in the chronicle; they are in Feltus ch. VI (House's letters): \"The native doctors fled from their patients.\"; \"A cordon of such yarn hung looped from battlement to battlement entirely around the royal palac",
       "fixed": true
     }
   },

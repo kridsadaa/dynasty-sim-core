@@ -121,5 +121,152 @@
       "checked": "ข้อความที่ยกมาตรงต้นฉบับ 2/2 (ค้นสตริงตรงตัวในข้อความบทที่ดึงมา); ตำแหน่งถูก 2/2; เทียบกับ https://vajirayana.org/พระราชพงศาวดารกรุงรัตนโกสินทร์-รัชกาลที่-๑/๑๗-สร้างพระนคร",
       "notes": ""
     }
+  },
+  {
+    "id": "place.chao_phraya_corridor",
+    "domain": "place",
+    "title": "ลำน้ำเจ้าพระยา (ปากน้ำ–บางกอก–อยุธยา): ชื่อเมืองหลักและระยะเวลาเดินทาง",
+    "period": [
+      2233,
+      2400
+    ],
+    "region": "ลุ่มน้ำเจ้าพระยาตอนล่าง",
+    "appliesAs": "fact",
+    "claim": {
+      "townsSouthToNorth": [
+        "ปากน้ำ (สมุทรปราการ): ปากแม่น้ำเจ้าพระยา มีป้อม 3 ป้อม สันดอนกว้าง 3–4 ไมล์ ประชากรราว 6,000–7,000 คน (Bowring 2400)",
+        "ปากลัด (นครเขื่อนขันธ์): ห่างใต้กรุงเทพฯ 15 ไมล์ ชาวมอญราว 7,000 คน มีป้อมและโซ่กั้นแม่น้ำ มีคลองลัดย่นระยะทาง (Bowring 2400)",
+        "บางกอก/ธนบุรี: ห่างปากน้ำ 18 ไมล์ทางตรง เกือบ 30 ไมล์ตามโค้งน้ำ (Kaempfer 2233 เรียก Key of the Kingdom ห่างปากอ่าว 6 leagues)",
+        "นนทบุรี (ตลาดขวัญ) และปากเกร็ด: หัวเมืองภาคกลางเหนือบางกอก (Bowring/Pallegoix)",
+        "สามโคก (ปทุมธานี): ชุมชนชาวมอญ ห่างเหนือกรุงเทพฯ 15–20 ไมล์ (Bowring 2400)",
+        "กรุงศรีอยุธยา (กรุงเก่า): อดีตเมืองหลวง ตั้งบนเกาะกลางแม่น้ำ หลังเสียกรุงยังมีชุมชนแพค้าราว 40,000 คน (Bowring 2400)"
+      ],
+      "travelDays": "แกมป์เฟอร์ (มิ.ย.–ก.ค. 2233): เดินทางเรือทวนน้ำจากคลังอัมสเตอร์ดัม (2 leagues จากปากน้ำ) ผ่านบางกอกขึ้นไปอยุธยา 9–11 มิ.ย. (~2 วัน); ขาล่องจากอยุธยาเย็น 4 ก.ค. ถึงบางกอกเช้า 6 ก.ค. และถึงอัมสเตอร์ดัมก่อนค่ำ 6 ก.ค. ('two days Journey')"
+    },
+    "summary": "ฐานรายชื่อเมืองและระยะเวลาเดินทางหลักตามลำน้ำเจ้าพระยาสำหรับแผนที่ PLAN 4b — อยุธยาถึงปากน้ำราว 2 วัน (ขึ้นกับลมและน้ำขึ้น-ลง)",
+    "status": "attested",
+    "projection": "แกมป์เฟอร์บันทึกปี 2233 (ก่อนเริ่มเกม 55 ปี) ส่วนบาวริงบันทึกปี 2400 (ปลายเกม) — แนวลำน้ำเจ้าพระยาและหัวเมืองหลักคงอยู่ตลอดช่วง 2288–2400 โดยปากลัด (นครเขื่อนขันธ์) และปทุมธานีเปลี่ยนชื่อ/ขยายฐานะสมัยรัตนโกสินทร์",
+    "citations": [
+      {
+        "sourceId": "src.kaempfer_1727",
+        "locator": "vol. 1 Book I ch. I pp. 19–20, ch. III pp. 73–74 (ฉบับ Glasgow 1906)",
+        "quote": "which lay at anchor two days Journey from hence, and four Leagues from the mouth of the River."
+      },
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 pp. 1–2, 22–23, 396",
+        "quote": "from which Bangkok is distant about eighteen miles in a straight line, but nearly thirty in consequence of a considerable bend in the river."
+      },
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 p. 396",
+        "quote": "Their principal settlements are Paek-late, fifteen miles below Bangkok, and Samkok and the neighbouring villages, fifteen or twenty miles above."
+      }
+    ],
+    "verified": true,
+    "aiCheck": {
+      "date": "2026-12-17",
+      "result": "supported",
+      "checked": "ข้อความที่ยกมาตรงต้นฉบับ 3/3 จาก archive.org historyofjapanto01kaem_djvu.txt และ kingdompeoplesi1bowr_djvu.txt"
+    }
+  },
+  {
+    "id": "place.western_canal_route",
+    "domain": "place",
+    "title": "เส้นทางคลองตะวันตก: กรุงเทพฯ – ท่าจีน (สาครบุรี) – คลองสุนัขหอน – แม่กลอง – เพชรบุรี",
+    "period": [
+      2350,
+      2400
+    ],
+    "region": "หัวเมืองฝ่ายตะวันตกและปากอ่าว",
+    "appliesAs": "fact",
+    "claim": {
+      "towns": [
+        "สาครบุรี (ท่าจีน): ปากแม่น้ำท่าจีน เชื่อมกรุงเทพฯ ทางคลองมหาชัย/คลองด่าน",
+        "นครไชยศรี: แหล่งปลูกอ้อยและโรงน้ำตาลใหญ่บนลำน้ำท่าจีน (โรงจีนกว่า 30 แห่ง)",
+        "สมุทรสงคราม (แม่กลอง): เมืองใหญ่ริมแม่น้ำแม่กลอง ประชากรราว 10,000–12,000 คน แหล่งนาเกลือส่งทั่วราชอาณาจักร เชื่อมท่าจีนด้วยคลองสุนัขหอน ('Ma-Hou / dog-howl')",
+        "ราชบุรี และเพชรบุรี: หัวเมืองตะวันตก/ใต้เชื่อมต่อจากแม่กลองและก้นอ่าว"
+      ],
+      "travelTimes": {
+        "bangkokToMahachaiTachin": "ออกจากกรุงเทพฯ 15:00 น. ล่องคลองที่เรือพลุกพล่าน ถึงคลองมหาชัยเที่ยงคืน (~ครึ่งวัน–1 คืน)",
+        "tachinToMeklong": "ผ่านคลองสุนัขหอน (พักรอระดับน้ำชนกัน 1.5 ชม.) ใช้เวลาราว 1 วัน (หลังเที่ยงถึงเช้าวันรุ่งขึ้น 9:30 น.)",
+        "meklongToPhetchaburi": "รอลมสงบแล้วข้ามอ่าวตื้น (น้ำไม่เกิน 6 ฟุต) ใช้เวลา 3 ชม. ขึ้นแม่น้ำเพชรบุรี (~ครึ่งวัน)",
+        "totalBangkokToPhetchaburi": "ราว 2.5–3 วัน"
+      },
+      "lodging": "ศาลาวัดริมน้ำเป็นที่พักเดียวของคนเดินทาง ไม่มีโรงแรม ผู้เดินทางต้องนำเสบียงและเครื่องครัวไปเอง"
+    },
+    "summary": "เส้นทางคมนาคมทางเรือเชื่อมกรุงเทพฯ กับหัวเมืองฝ่ายตะวันตก ไข้ป่วง 2363 และ 2392 ผ่านหัวเมืองฝ่ายตะวันตกก่อนถึงกรุง แต่พงศาวดารไม่ได้บอกว่ามาทางคลองสายนี้ (ปี 2363 ระบุว่าเข้าทางปากน้ำเจ้าพระยา)",
+    "status": "attested",
+    "citations": [
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 pp. 1–2, 23–25 (อ้าง Dr. Dean และ Pallegoix)",
+        "quote": "when we entered the Me-Klong canal, which connects the Ta- Chin with the Me-Klong river."
+      },
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 p. 24 (Dr. Dean)",
+        "quote": "having stopped an hour and a half where the tides meet, at a place called Ma-Hou (dog-howl)."
+      },
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 p. 24 (Dr. Dean)",
+        "quote": "These wats are the only hotels as well as the only school-houses and colleges in the country."
+      },
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 pp. 164–166 (Excursion to Pechaburi)",
+        "quote": "We left Bangkok about three in the afternoon"
+      }
+    ],
+    "verified": true,
+    "aiCheck": {
+      "date": "2026-12-17",
+      "result": "supported",
+      "checked": "ข้อความที่ยกมาตรงต้นฉบับ 4/4 จาก archive.org kingdompeoplesi1bowr_djvu.txt"
+    }
+  },
+  {
+    "id": "place.chao_phraya_flood_season",
+    "domain": "place",
+    "title": "ฤดูน้ำหลากเจ้าพระยา คลองลัด และการเดินทางด้วยเรือ",
+    "period": [
+      2288,
+      2400
+    ],
+    "region": "ลุ่มน้ำเจ้าพระยา",
+    "appliesAs": "fact",
+    "claim": {
+      "inundationMonths": "น้ำเริ่มขึ้นเดือนมิถุนายน ท่วมตลิ่งเดือนสิงหาคม (บางครั้งสูงกว่า 6 ฟุต) ท่วมขังถึงเดือนพฤศจิกายน — เรือพายข้ามทุ่งไปได้ทุกทิศทาง",
+      "tidalLowerZone": "พื้นที่ต่ำระยะราว 30 ไมล์จากทะเลไม่ท่วมขังเพราะน้ำขึ้น-ลงทะเลช่วยระบาย",
+      "shortcutCanal": "คลองลัดปากลัดย่นระยะทางหลายไมล์ ใช้ได้เฉพาะเรือท้องตื้นหรือตอนน้ำขึ้น",
+      "transport": "ถนนหนทางหลักของกรุงเทพฯ คือแม่น้ำและคลอง เรือคือพาหนะทั่วไป"
+    },
+    "summary": "ฐานข้อมูลฤดูน้ำมาก/น้ำแล้งสำหรับระยะเดินทางของเส้นทางน้ำและคลองลัดใน PLAN 4b",
+    "status": "attested",
+    "projection": "หลักฐานมีแค่บาวริง (ราวปี 2400 ปลายเกม) — ฤดูน้ำขึ้นและน้ำท่วมทุ่งใช้ย้อนถึง 2288 โดยอนุมานว่าเป็นวงจรมรสุมประจำปีของลุ่มน้ำเดียวกัน ส่วนเดือนและระดับน้ำแต่ละปีอาจต่างไป; คำว่าถนนของกรุงเทพฯ คือแม่น้ำและคลองเป็นสภาพเมืองปลายช่วง และการใช้คลองลัดปากลัดช่วงก่อนรัตนโกสินทร์ยังไม่ได้ตรวจ",
+    "citations": [
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 pp. 6–8",
+        "quote": "in the month of June its waters begin to rise, and in August they overflow the banks to a height sometimes exceeding six feet above the ordinary level."
+      },
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 pp. 401–402",
+        "quote": "a shorter cut through a straight and narrow branch, which has an outlet at Paklat, by which the distance is diminished many miles"
+      },
+      {
+        "sourceId": "src.bowring_1857",
+        "locator": "vol. 1 p. 402",
+        "quote": "The highways of Bangkok are not streets or roads, but the river and the canals. Boats are the universal means of conveyance and communication."
+      }
+    ],
+    "verified": true,
+    "aiCheck": {
+      "date": "2026-12-17",
+      "result": "supported",
+      "checked": "ข้อความที่ยกมาตรงต้นฉบับ 3/3 จาก archive.org kingdompeoplesi1bowr_djvu.txt"
+    }
   }
 ]
