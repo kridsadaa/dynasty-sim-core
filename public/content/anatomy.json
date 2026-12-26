@@ -1,7 +1,6 @@
 {
   "human": {
     "id": "human",
-    "root": "torso",
     "parts": {
       "torso":   { "id": "torso", "parent": null, "label": { "th": "ลำตัว" }, "tags": ["body:torso"], "visibility": "covered", "vital": true, "hitWeight": 4, "capabilities": {} },
       "head":    { "id": "head", "parent": "torso", "label": { "th": "ศีรษะ" }, "tags": ["body:head"], "visibility": "exposed", "vital": true, "hitWeight": 1, "capabilities": {} },

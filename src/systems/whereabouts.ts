@@ -1,6 +1,7 @@
 import { isNovice, type Ctx } from '../core/ctx';
 import type { Character, GameEventDef, Whereabouts } from '../core/types';
 import { atWar } from './campaign';
+import { isDrafted } from './draft';
 
 // ============================================================================
 // ที่อยู่ตอนนี้ (PLAN ข้อ 5b) — ตัวละครอยู่เรือน อยู่วัด หรืออยู่ในทัพ
@@ -11,7 +12,7 @@ import { atWar } from './campaign';
 // ============================================================================
 
 export function whereabouts(ctx: Ctx, ch: Character): Whereabouts {
-  if (atWar(ctx, ch)) return 'army';
+  if (atWar(ctx, ch) || isDrafted(ctx, ch)) return 'army';
   if (isNovice(ctx, ch) || ch.social.estate === 'monk') return 'temple';
   return 'home';
 }

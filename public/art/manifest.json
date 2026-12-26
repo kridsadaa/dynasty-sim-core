@@ -8,7 +8,13 @@
       "tags": [
         "group:family",
         "event:family.legend_truth",
-        "place:domestic"
+        "place:domestic",
+        "event:husband.office_offer",
+        "event:husband.gift_for_wife",
+        "event:women.kin_loan",
+        "event:women.cargo_boat",
+        "event:slaves2417.children",
+        "event:slaves2448.abolition"
       ],
       "alt": "เรือนหมู่ไม้จริงของขุนนางผู้น้อย มีชานแล่น โรงครัว เรือนบ่าวไพร่ในรั้วไผ่ริมคลองตะเคียน",
       "width": 1024,
@@ -23,7 +29,10 @@
         "event:intent.befriend.done",
         "event:intent.befriend.failed",
         "event:intent.befriend.mischief",
-        "event:intent.called_home"
+        "event:intent.called_home",
+        "event:women.neighbour_fields",
+        "event:rail2440.first_train",
+        "event:dress2484.order"
       ],
       "alt": "เรือนไผ่ยกสูงของชาวบ้านริมน้ำ",
       "width": 1024,
@@ -40,7 +49,8 @@
         "group:childhood",
         "chore:kitchen",
         "event:childhood.kitchen_cut",
-        "event:chore.learn_chop"
+        "event:chore.learn_chop",
+        "event:family.inlaw_friction"
       ],
       "alt": "ลานครัวหลังเรือน มีเตาไฟกองเล็กและข้าวของทำครัว",
       "width": 1024,
@@ -62,7 +72,11 @@
       "file": "art/scene.chore_craft.webp",
       "style": "reality",
       "tags": [
-        "chore:craft"
+        "chore:craft",
+        "event:family.teach_child",
+        "event:goal.setback",
+        "event:goal.trade_done",
+        "event:women.embroidery_order"
       ],
       "alt": "หญิงชรานั่งสานเสื่อบนชานเรือน เด็กหญิงนั่งหัดเย็บปักผ้าอยู่ข้างๆ",
       "width": 1024,
@@ -95,7 +109,9 @@
       "file": "art/scene.meal.webp",
       "style": "reality",
       "tags": [
-        "situation:feast"
+        "situation:feast",
+        "event:family.promoted_home",
+        "event:family.heir_slighted"
       ],
       "alt": "สำรับข้าวกับปลาแห้งบนถาดไม่มีขา",
       "width": 1024,
@@ -106,7 +122,8 @@
       "file": "art/scene.court_feast.webp",
       "style": "reality",
       "tags": [
-        "event:adult.court_feast"
+        "event:adult.court_feast",
+        "event:husband.superior_visits"
       ],
       "alt": "แขกนั่งล้อมถาดอาหารบนเสื่อในงานเลี้ยงของขุนนาง",
       "width": 1024,
@@ -131,9 +148,13 @@
       "style": "reality",
       "tags": [
         "event:family.parent_illness",
+        "event:family.parent_illness_away",
+        "event:family.kin_illness_away",
         "event:body.grave_illness",
         "event:body.wound_infected",
-        "situation:illness"
+        "situation:illness",
+        "event:cholera2416.dispensary",
+        "event:flu2461.house"
       ],
       "alt": "ผู้เฒ่านอนป่วยบนเสื่อ ลูกนั่งเฝ้าข้างกาย",
       "width": 1024,
@@ -225,7 +246,8 @@
         "event:career.page_found_out",
         "event:career.punished_page",
         "event:career.present_page",
-        "event:career.assign_department"
+        "event:career.assign_department",
+        "event:reform2435.ministry"
       ],
       "alt": "มหาดเล็กหนุ่มนั่งเรียงรอรับใช้ในลานพระราชวัง",
       "width": 1024,
@@ -241,7 +263,9 @@
         "event:career.reported",
         "event:career.recall",
         "event:war2376.muster",
-        "event:rama3.old_retainers"
+        "event:rama3.old_retainers",
+        "event:princes2301.night",
+        "event:court2416.no_prostration"
       ],
       "alt": "ขุนนางสวมลอมพอกหมอบเฝ้าเป็นแถวในท้องพระโรง",
       "width": 1024,
@@ -268,7 +292,9 @@
         "group:ritual",
         "event:festival.holy_day",
         "event:ritual.elder_precepts",
-        "group:temple"
+        "group:temple",
+        "event:ritual.late_ordination",
+        "event:newyear2484.january"
       ],
       "alt": "ชาวบ้านนำของไปถวายพระที่วัดในวันพระ",
       "width": 1024,
@@ -370,7 +396,9 @@
       "style": "reality",
       "tags": [
         "event:temple.elder",
-        "event:temple.elder_visit"
+        "event:temple.elder_visit",
+        "event:monk.advice",
+        "event:monk.leave"
       ],
       "alt": "สามีภรรยากราบพระเถระชราที่นั่งถือตาลปัตร มีพานดอกไม้เทียนวางตรงหน้า",
       "width": 1024,
@@ -381,7 +409,11 @@
       "file": "art/scene.heavy_heart.webp",
       "style": "reality",
       "tags": [
-        "event:adult.heavy_heart"
+        "event:adult.heavy_heart",
+        "event:family.demoted_home",
+        "event:goal.failed",
+        "event:goal.failed_last",
+        "event:rama5.mourning"
       ],
       "alt": "ชายวัยกลางคนนั่งเงียบคนเดียวบนชานเรือนยามพลบค่ำ มองไปทางลำคลอง",
       "width": 1024,
@@ -1010,7 +1042,12 @@
         "place:market",
         "event:riot2391.news",
         "event:trade.junk_offer",
-        "event:trade.junk_result"
+        "event:trade.junk_result",
+        "event:goal.shop_done",
+        "event:princes2301.news",
+        "event:women.market_credit",
+        "event:rama5.accession_news",
+        "event:paknam2436.guns"
       ],
       "alt": "ข่าวศึกที่ท่าน้ำและตลาด",
       "width": 1024,
@@ -1047,7 +1084,17 @@
         "event:war2376.levy",
         "event:war2376.levy_f",
         "event:war2376.levy_old",
-        "event:city2326.levy"
+        "event:city2326.levy",
+        "event:war2352.levy",
+        "event:war2352.levy_f",
+        "event:war2352.levy_old",
+        "event:war2369.levy",
+        "event:war2369.levy_f",
+        "event:war2369.levy_old",
+        "event:war2384.levy",
+        "event:war2384.levy_f",
+        "event:war2384.levy_old",
+        "event:draft.call"
       ],
       "alt": "การเกณฑ์ไพร่พลที่ศาลาว่าการแขวง",
       "width": 1024,
@@ -1058,7 +1105,8 @@
       "file": "art/scene.war_bury.webp",
       "style": "reality",
       "tags": [
-        "event:war.prepare"
+        "event:war.prepare",
+        "event:family.hidden_estate"
       ],
       "alt": "ฝังเงินทองและของมีค่าใต้ถุนเรือนตอนกลางคืน",
       "width": 1024,
@@ -1069,7 +1117,8 @@
       "file": "art/scene.war_leave.webp",
       "style": "reality",
       "tags": [
-        "event:war.decide_leave"
+        "event:war.decide_leave",
+        "event:princes2301.hunted"
       ],
       "alt": "ครอบครัวขนของลงเรือออกจากพระนครยามเช้ามืด",
       "width": 1024,
@@ -1127,7 +1176,8 @@
       "file": "art/scene.plague_news.webp",
       "style": "reality",
       "tags": [
-        "event:plague.news"
+        "event:plague.news",
+        "event:plague.flee_where"
       ],
       "alt": "ท่าน้ำริมคลองบางกอก พ่อค้าเรือเล่าข่าวไข้ป่วงใหญ่ ชาวบ้านมุงฟังหน้าเครียด บางเรือนขนของลงเรือ",
       "width": 1024,
@@ -1172,7 +1222,8 @@
       "style": "reality",
       "tags": [
         "event:career.punished",
-        "event:career.removed"
+        "event:career.removed",
+        "event:husband.punished"
       ],
       "alt": "ขุนนางถูกใส่คานั่งก้มหน้าอยู่หน้ากำแพงที่ทำการ",
       "width": 1024,
@@ -1183,7 +1234,8 @@
       "file": "art/scene.promotion.webp",
       "style": "reality",
       "tags": [
-        "event:career.promotion"
+        "event:career.promotion",
+        "event:husband.promoted"
       ],
       "alt": "ขุนนางหมอบรับเครื่องยศที่ได้พระราชทาน",
       "width": 1024,
@@ -1194,7 +1246,8 @@
       "file": "art/scene.petition.webp",
       "style": "reality",
       "tags": [
-        "event:career.petition"
+        "event:career.petition",
+        "event:surname2456.choose"
       ],
       "alt": "ชายหนุ่มกับญาติผู้ใหญ่หมอบฝากตัวกับเจ้ากรมพร้อมของกำนัล",
       "width": 1024,
@@ -1506,7 +1559,9 @@
       "file": "art/scene.tavoy_hunger.webp",
       "style": "reality",
       "tags": [
-        "event:war2336.march"
+        "event:war2336.march",
+        "event:war2369.front",
+        "event:war2384.siege"
       ],
       "alt": "ค่ายทหารกลางป่าระหว่างเดินทัพไปทวาย ทหารผอมโซต้มหน่อไม้ในหม้อดิน คนหนึ่งนอนจับไข้บนใบไม้",
       "width": 1024,
@@ -1528,7 +1583,8 @@
       "file": "art/scene.annam_landing.webp",
       "style": "reality",
       "tags": [
-        "event:war2376.front"
+        "event:war2376.front",
+        "event:war2352.front"
       ],
       "alt": "ทัพเรือไทยขึ้นบกที่ปากน้ำบันทายมาศ ทหารลุยน้ำจากเรือยาวเข้าหาค่ายดินริมคลอง",
       "width": 1024,
@@ -1587,7 +1643,10 @@
       "file": "art/scene.novice_lessons.webp",
       "style": "reality",
       "tags": [
-        "event:novice.lessons"
+        "event:novice.lessons",
+        "event:goal.school_done",
+        "event:monk.kuti",
+        "event:family.palace_school"
       ],
       "alt": "พระอาจารย์สอนเณรน้อยสามรูปอ่านเขียนหน้ากุฏิ",
       "width": 1024,

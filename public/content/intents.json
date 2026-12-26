@@ -48,12 +48,12 @@
     }
   },
   "trades": [
-    { "id": "farmer", "label": { "th": "ชาวนา" }, "estate": "phrai_som", "skill": "farming", "weight": 4 },
-    { "id": "orchard", "label": { "th": "ชาวสวน" }, "estate": "phrai_som", "skill": "gardening", "weight": 2 },
-    { "id": "goldsmith", "label": { "th": "ช่างทอง" }, "estate": "phrai_luang", "skill": "goldsmith", "weight": 1.5 },
-    { "id": "carpenter", "label": { "th": "ช่างไม้" }, "estate": "phrai_luang", "skill": "carpentry", "weight": 1.5 },
-    { "id": "herbalist", "label": { "th": "หมอยา" }, "estate": "phrai_som", "skill": "medicine", "weight": 1 },
-    { "id": "boat_trader", "label": { "th": "ค้าเรือ" }, "estate": "merchant", "skill": "trade", "weight": 1.5 },
+    { "id": "farmer", "label": { "th": "ชาวนา" }, "estate": "phrai_som", "skill": "farming", "weight": 4, "work": { "yearly": 7, "minSkill": 0, "rice": "grows" } },
+    { "id": "orchard", "label": { "th": "ชาวสวน" }, "estate": "phrai_som", "skill": "gardening", "weight": 2, "work": { "yearly": 8, "minSkill": 10, "rice": "buys" } },
+    { "id": "goldsmith", "label": { "th": "ช่างทอง" }, "estate": "phrai_luang", "skill": "goldsmith", "weight": 1.5, "work": { "yearly": 14, "minSkill": 25, "rice": "buys", "sex": "m" } },
+    { "id": "carpenter", "label": { "th": "ช่างไม้" }, "estate": "phrai_luang", "skill": "carpentry", "weight": 1.5, "work": { "yearly": 11, "minSkill": 20, "rice": "buys", "sex": "m" } },
+    { "id": "herbalist", "label": { "th": "หมอยา" }, "estate": "phrai_som", "skill": "medicine", "weight": 1, "work": { "yearly": 10, "minSkill": 25, "rice": "buys" } },
+    { "id": "boat_trader", "label": { "th": "ค้าเรือ" }, "estate": "merchant", "skill": "trade", "weight": 1.5, "work": { "yearly": 11, "minSkill": 15, "rice": "trades" } },
     { "id": "noble", "label": { "th": "ขุนนาง" }, "estate": "noble", "skill": "court", "weight": 1.5 }
   ]
 }

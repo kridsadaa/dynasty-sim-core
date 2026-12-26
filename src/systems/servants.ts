@@ -3,6 +3,7 @@ import { DAYS_PER_YEAR } from '../core/calendar';
 import { clamp01 } from '../core/rng';
 import type { Character, Household, HouseholdId, SlaveCare, SlaveTask } from '../core/types';
 import { purse, spend } from './marriage';
+import { houseEconomy } from './livelihood';
 import { hasPerk, legacyLevel } from './skills';
 import { institutionActive } from './eras';
 
@@ -120,12 +121,13 @@ export function householdMonth(ctx: Ctx, hh: Household): { upkeep: number; slave
   if (hasPerk(head, 'stewardship_4')) landFactor *= 1.25;
   if (legacyLevel(ctx, head, 'wealth') >= 1) landFactor *= 1.2;
 
+  const eco = houseEconomy(ctx, hh); // ราคาข้าวปีนี้ (livelihood.ts)
   return {
-    upkeep: (members * (B.memberUpkeep[head?.social.estate ?? 'phrai_som'] ?? 0) * upkeepFactor) / 12,
+    upkeep: (members * (B.memberUpkeep[head?.social.estate ?? 'phrai_som'] ?? 0) * upkeepFactor * eco.upkeep) / 12,
     slaveCost: ((r?.that ?? 0) * care.cost) / 12,
     // ทาสที่รักนายทำงานเต็มมือ — ใจไม่อยู่กับงานก็ได้ครึ่งเดียว
     slaveYield: ((r?.that ?? 0) * B.slaveYield * care.work * slaveWorkFactor * (0.5 + loyalty)) / 12,
-    landYield: (landOf(ctx, hh) * LAND_YEARLY_YIELD * landFactor) / 12,
+    landYield: (landOf(ctx, hh) * LAND_YEARLY_YIELD * landFactor * eco.land) / 12,
     phraiGifts: ((r?.phrai ?? 0) * B.phraiGift) / 12,
   };
 }
@@ -165,12 +167,37 @@ export function buyHouseholdLand(ctx: Ctx, me: Character): string {
   return `${me.name}ซื้อที่นาและสวนเพิ่มอีก 1 แปลง เป็นเงิน ${cost} ตำลึง (รวมมีที่ดิน ${hh.land} แปลง)`;
 }
 
+/** ปล่อยทุกคนในเรือนเป็นไทวันนี้ (op freeSlaves) — บุญ/บารมีอยู่ในผลของตัวเลือก */
+export function freeAllSlaves(ctx: Ctx, me: Character): string | null {
+  const hh = me.householdId ? ctx.state.households[me.householdId] : undefined;
+  const n = hh?.retainers?.that ?? 0;
+  if (!hh?.retainers || !n) return null;
+  hh.retainers.that = 0;
+  hh.lastFreedDay = ctx.state.meta.day;
+  return `ทาส ${n} คนในเรือนพ้นค่าตัวเป็นไททั้งหมด`;
+}
+
+/**
+ * หลังเลิกทาส (institutions.slavery หมด): คนที่ยังมีฐานะทาสนับเป็นไท — ปีละครั้งก่อนรอบเรือน
+ * ชาวบ้านที่รู้จักในฐานะ "บ้านทาส" เปลี่ยนเป็นอาชีพไพร่ที่พบมากสุด ข้อความจะได้ไม่เรียกว่าทาสอีก
+ */
+export function endSlaveEstate(ctx: Ctx): void {
+  if (institutionActive(ctx, 'slavery')) return;
+  const free = [...ctx.content.trades].filter((t) => t.estate === 'phrai_som').sort((a, b) => b.weight - a.weight)[0];
+  for (const ch of Object.values(ctx.state.characters)) {
+    if (ch.social.estate !== 'that' || !isAlive(ch)) continue;
+    ch.social.estate = 'phrai_som';
+    if (ch.local && free) ch.local.trade = free.id;
+  }
+}
+
 /** ไถ่ทาสเพิ่มเข้าเรือน 1 คน */
 export function buyHouseholdSlave(ctx: Ctx, me: Character): string {
   const hh = canManage(ctx, me);
   if (!hh) throw new Error('ต้องเป็นหัวเรือนหรือแม่เรือน');
   const B = ctx.content.balance.servants;
   const r = retainersOf(ctx, hh);
+  if (!institutionActive(ctx, 'slavery')) throw new Error('กฎหมายห้ามเอาคนมาเป็นทาสแล้ว');
   if (r.that >= B.maxSlaves) throw new Error('มีทาสในเรือนมากพอแล้ว');
   if (r.that >= slaveCapacity(ctx, hh)) throw new Error('ทรัพย์ของหัวเรือนเลี้ยงทาสเพิ่มไม่ไหว (ทาสจะไถ่ตัวออกไปเอง)');
   if (purse(ctx, me) < B.slavePrice) throw new Error(`เงินไม่พอค่าไถ่ทาส (${B.slavePrice} ตำลึง)`);
@@ -204,7 +231,7 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   if (!isAlive(head)) return [];
   const log: string[] = [];
   const care = B.care[hh.care ?? 'normal'];
-  // ชั้นยุค: เลิกทาส/เลิกเกณฑ์ไพร่แล้วไม่ได้บ่าวไพร่เพิ่ม (rules.json › institutions — ตอนนี้มีผลตลอด 2288–2400)
+  // ชั้นยุค: เลิกทาส/เลิกเกณฑ์ไพร่แล้วไม่ได้บ่าวไพร่เพิ่ม และที่มีอยู่พ้นไป (rules.json › institutions, docs/design-2453.md)
   const keepsSlaves = B.estates.includes(head.social.estate) && institutionActive(ctx, 'slavery');
   const wantThat = keepsSlaves ? Math.min(B.maxSlaves, Math.floor(head.social.wealth / B.wealthPerSlave)) : 0;
   const wantPhrai = institutionActive(ctx, 'corvee') ? Math.min(B.maxPhrai, Math.floor(head.social.sakdina / B.sakdinaPerPhrai)) : 0;
@@ -214,6 +241,15 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
     return log;
   }
   const r = retainersOf(ctx, hh);
+  // พ.ร.บ. ทาส ร.ศ. 124: ลดค่าตัวเดือนละ 4 บาท (1 ตำลึง) — ค่าตัวในเกมหมดภายในปีเดียว จึงพ้นทั้งเรือนตอนขึ้นปีถัดไป
+  if (r.that && !institutionActive(ctx, 'slavery')) {
+    log.push(`ค่าตัวทาสในเรือน${head.name}ลดจนหมดตามกฎหมาย ${r.that} คนเป็นไท บางคนไปหากินเอง บางคนยังปลูกกระท่อมอยู่ท้ายสวน`);
+    r.that = 0;
+  }
+  if (r.phrai && !institutionActive(ctx, 'corvee')) {
+    log.push(`เลิกสังกัดมูลนายแล้ว ไพร่ ${r.phrai} คนพ้นจาก${head.name} ของกำนัลประจำปีหมดไปด้วย`);
+    r.phrai = 0;
+  }
   const targetLoyalty = Math.min(1, care.loyalty + (legacyLevel(ctx, head, 'wealth') >= 2 ? 0.12 : 0));
   r.loyalty += (targetLoyalty - r.loyalty) * B.loyaltyDrift;
 

@@ -103,6 +103,7 @@ test('ขุนนางทุกกรม × ทุกขั้นยศได�
       assert.equal(got, `portrait.m.adult.official_${dept}_${rank}`, `${dept} ${rank}`);
     }
   }
+  assert.equal(pickArt(all, 'portrait', portraitArtTags({ sex: 'm', age: 22, estate: 'noble', roles: ['official', 'official_scholar'], rank: 'low' }))?.id, 'portrait.m.adult.official_scholar_low', 'เข้ากรมตั้งแต่ยังหนุ่ม');
   // มหาดเล็กยังได้ภาพมหาดเล็ก · คนไม่มีตำแหน่งไม่ได้ภาพขั้นยศ · ขุนนางชราใช้ภาพชราเดิม
   assert.equal(pickArt(all, 'portrait', portraitArtTags({ sex: 'm', age: 20, estate: 'noble', roles: ['page'], rank: 'page' }))?.id, 'portrait.m.youth.page');
   assert.ok(!pickArt(all, 'portrait', portraitArtTags({ sex: 'm', age: 35, estate: 'noble' }))?.tags.some((t) => t.startsWith('rank:')));
@@ -171,7 +172,10 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 });
 
 // event ที่ยังรอภาพใหม่ — สร้างภาพแล้วให้ลบออกจากรายการนี้ (ว่างได้)
-const AWAITING_ART = new Set<string>([]);
+// 2460–2484: ภาพที่มีเป็นผู้คนและเรือสมัยอยุธยา ยืมแล้วขัดกับเรื่อง (docs/design-2484.md)
+const AWAITING_ART = new Set<string>([
+  'ww1.volunteers', 'retrench.list', 'coup2475.morning', 'boworadet2476.guns', 'marriage2478.register', 'war2484.morning',
+]);
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;

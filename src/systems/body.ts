@@ -116,6 +116,25 @@ export function inflictWound(
   return w;
 }
 
+const WOUND_WORD: Record<WoundKind, string> = {
+  cut: 'แผลฟัน', stab: 'แผลแทง', burn: 'แผลไฟลวก', blunt: 'รอยฟกช้ำ', fracture: 'กระดูกที่หัก', bite: 'แผลถูกกัด',
+};
+
+/** "แผลแทงลึกที่ลำตัว" — ชนิด ความหนัก และตำแหน่งของแผล */
+export function woundText(ctx: Ctx, ch: Character, w: Wound): string {
+  const label = anatomyOf(ctx, ch).parts[w.partDefId]?.label.th ?? 'ร่างกาย';
+  const finger = w.kind === 'cut' && w.severity < 0.9 && anatomyOf(ctx, ch).parts[w.partDefId]?.tags.some((t) => ctx.tags.isA(t, 'body:finger' as TagId));
+  const depth = w.severity >= 0.6 ? (w.kind === 'cut' || w.kind === 'stab' ? 'ลึก' : 'อาการหนัก') : '';
+  return `${finger ? 'แผลมีดบาด' : WOUND_WORD[w.kind]}${depth}ที่${label}`;
+}
+
+/** วันที่ผ่านมาหลังบาดเจ็บ และ key หัวเรื่องของ event ที่ทำให้บาดเจ็บ (views เปลี่ยนเป็นข้อความ) */
+export function woundOrigin(ctx: Ctx, w: Wound): { origin: string; cause: string } {
+  const days = ctx.state.meta.day - w.inflictedDay;
+  const def = w.sourceEventId ? ctx.content.events[ctx.state.eventLog[w.sourceEventId]?.defId ?? ''] : undefined;
+  return { origin: days <= 0 ? 'วันนี้เอง' : `เมื่อ ${days} วันก่อน`, cause: def ? `${def.textKey}.title` : '' };
+}
+
 // ----------------------------------------------------------------------------
 // Wound lifecycle:  bleeding → open → (infected → (festering)) → healing → [finalize]
 // แต่ละ transition ทอยครั้งเดียว ไม่ทอยทุกวัน → ผลลัพธ์ไม่ขึ้นกับขนาด tick
@@ -164,14 +183,15 @@ export function tickWounds(ctx: Ctx, ch: Character): WoundOutcome[] {
         } else advance('healing', STAGE_DAYS.infected);
       } else if (w.stage === 'festering' && elapsed >= STAGE_DAYS.festering) {
         // เฉพาะผู้เล่น: แผลเน่าไม่ได้รักษาถึงตายได้ (ผู้เรียก tickWounds ตั้ง markDead เมื่อเห็น result 'fatal')
-        if (ch.id === ctx.state.meta.playerCharacterId && ctx.rng.chance(clamp01(B.festerDeathChance * (0.5 + w.severity) * (1 - B.festerDeathTreatCut * q)))) {
+        if (ch.id === ctx.state.meta.playerCharacterId && w.severity >= B.lightBelow && ctx.rng.chance(clamp01(B.festerDeathChance * (0.5 + w.severity) * (1 - B.festerDeathTreatCut * q)))) {
           delete ctx.state.wounds[w.id];
           ch.woundIds = ch.woundIds.filter((id) => id !== w.id);
           outcomes.push({ woundId: w.id, partDefId: w.partDefId, result: 'fatal', scar: null, integrityAfter: 0 });
           break;
         }
         if (ch.id === ctx.state.meta.playerCharacterId) ch.closeCalls = (ch.closeCalls ?? 0) + 1; // แผลเน่าผ่านมาได้โดยไม่ตาย
-        if (ctx.rng.chance(B.festerLossChance)) {
+        // อวัยวะสำคัญ (ลำตัว ศีรษะ) เสียไปทั้งชิ้นไม่ได้ — ถึงตายหรือไม่ก็หาย
+        if (!anatomyOf(ctx, ch).parts[w.partDefId]?.vital && ctx.rng.chance(B.festerLossChance)) {
           outcomes.push(finalizeWound(ctx, ch, w, true));
           break;
         }

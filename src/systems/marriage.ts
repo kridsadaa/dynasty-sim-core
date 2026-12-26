@@ -410,7 +410,7 @@ export function marriageStatus(ctx: Ctx, ch: Character): string[] {
   }
   // พ้นวัยออกเรือนแล้วยังไม่เคยมีคู่
   const age = ageOf(ctx, ch);
-  const never = (S.familyNodes[ch.familyNodeId]?.spouseIds.length ?? 0) === 0 && !ch.betrothal && !ch.eloped;
+  const never = ch.social.estate !== 'monk' && (S.familyNodes[ch.familyNodeId]?.spouseIds.length ?? 0) === 0 && !ch.betrothal && !ch.eloped;
   if (never && age > ctx.content.balance.world.marriageAge[ch.sex][1]) out.push(`${singleLabel(ctx, ch.sex, age)} — พ้นวัยออกเรือนแล้วยังไม่มีคู่`);
   return out;
 }

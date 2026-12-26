@@ -3,12 +3,12 @@ import { dayOfYear, isAlive, must, newId, yearOf, yearsBetween, yearStart, type 
 import type {
   Character, Day, Dynasty, DynastyId, Estate, FamilyNode, GameState, Household, HouseholdId, Parentage, Personality,
 } from '../core/types';
-import { capitalAt } from './places';
+import { capitalAt, inLawTown, placeName } from './places';
 
 export function emptyState(seed: number): GameState {
   return {
     meta: {
-      schemaVersion: 3, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
+      schemaVersion: 5, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
       seed, rngState: seed, day: 0, nextSerial: 1,
       playerCharacterId: '' as Character['id'], playerDynastyId: '' as DynastyId,
     },
@@ -120,7 +120,8 @@ export function spawnCharacter(ctx: Ctx, o: SpawnOpts): Character {
     social: { estate: o.estate, sakdina: 0, title: null, patronId: null, wealth: o.wealth ?? 0, debt: 0 },
     horoscope: { weekday: Math.floor(ctx.rng.range(0, 7)), yearAnimal: (birthYear - 2280 + 12) % 12, omenTags: [] },
     lod: 'full',
-    constitution: inheritConstitution(ctx, o.father, o.mother),
+    constitution: inheritTrait(ctx, o.father?.constitution, o.mother?.constitution, !!(o.father || o.mother)),
+    fecundity: inheritTrait(ctx, o.father?.fecundity, o.mother?.fecundity, !!(o.father || o.mother)),
   };
   node.characterId = ch.id;
   ctx.state.familyNodes[node.id] = node;
@@ -132,12 +133,12 @@ export function spawnCharacter(ctx: Ctx, o: SpawnOpts): Character {
 }
 
 /**
- * ร่างกายแต่กำเนิด: คนนอก/คนรุ่นแรกสุ่มจากประชากร ลูกได้ค่าเฉลี่ยพ่อแม่บางส่วน (ฝ่ายที่ไม่รู้ = 0)
+ * ร่างกายแต่กำเนิดและความดกของลูก: คนนอก/คนรุ่นแรกสุ่มจากประชากร ลูกได้ค่าเฉลี่ยพ่อแม่บางส่วน (ฝ่ายที่ไม่รู้ = 0)
  * ค่าเฉลี่ยพ่อแม่กระจาย ±√½ → ส่วนสุ่ม √(1 − b²/2) ทำให้ลูกยังกระจาย ±1 เท่าประชากร
  */
-function inheritConstitution(ctx: Ctx, father: Character | undefined, mother: Character | undefined): number {
-  const b = father || mother ? ctx.content.balance.constitution.inherit : 0;
-  const mid = ((father?.constitution ?? 0) + (mother?.constitution ?? 0)) / 2;
+function inheritTrait(ctx: Ctx, father: number | undefined, mother: number | undefined, born: boolean): number {
+  const b = born ? ctx.content.balance.constitution.inherit : 0;
+  const mid = ((father ?? 0) + (mother ?? 0)) / 2;
   return Math.round((b * mid + Math.sqrt(1 - (b * b) / 2) * ctx.rng.normal()) * 100) / 100;
 }
 
@@ -266,6 +267,7 @@ export function wed(ctx: Ctx, ch: Character, spouse: Character): string {
   const day = ctx.state.meta.day;
   marry(ctx, ch, spouse);
   ch.marriedDay = day;
+  const town = inLawTown(ctx, ch, spouse.local && spouse.local.distance === 'far');
   delete spouse.local; // คนรู้จักนอกตระกูลที่แต่งเข้ามา กลายเป็นคนในเรือน
   const stay = yearsToDays(Math.round(ctx.rng.range(W.stayYears[0], W.stayYears[1])));
 
@@ -274,17 +276,20 @@ export function wed(ctx: Ctx, ch: Character, spouse: Character): string {
     // เขยเข้าเรือนพ่อแม่ฝ่ายหญิง (ลักษณผัวเมีย ม.61 รองรับชายที่ไปอยู่บ้านฝ่ายหญิง)
     joinHousehold(ctx, spouse, parentsHome ?? createHousehold(ctx, ch));
     ch.moveOutDay = day + stay;
+    if (town) ch.moveOutTown = town;
     return `${ch.name}แต่งงานกับ${spouse.name} เขยเข้ามาอยู่เรือนพ่อแม่ฝ่ายหญิง`;
   }
   if (parentsHome && ctx.rng.chance(W.patrilocalChance)) {
     joinHousehold(ctx, spouse, parentsHome);
     ch.moveOutDay = day + stay;
+    if (town) ch.moveOutTown = town;
     return `${ch.name}แต่งงานกับ${spouse.name} พาเมียมาอยู่เรือนพ่อแม่`;
   }
   // ไปอยู่กับครอบครัวภรรยา — ครอบครัวฝ่ายหญิงไม่ได้จำลอง จึงนับเป็นเรือนใหม่ของคู่นี้
   const home = createHousehold(ctx, ch);
+  if (town) home.placeId = town;
   joinHousehold(ctx, spouse, home);
-  return `${ch.name}แต่งงานกับ${spouse.name} ไปอยู่กับครอบครัวเมีย`;
+  return `${ch.name}แต่งงานกับ${spouse.name} ไปอยู่กับครอบครัวเมีย${town ? `ที่${placeName(ctx, town)}` : ''}`;
 }
 
 export function createDynasty(ctx: Ctx, name: string, founder: Character, faction: string | null): Dynasty {

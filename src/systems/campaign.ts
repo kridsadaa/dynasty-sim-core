@@ -13,7 +13,7 @@ import { markDead, settleDeath } from './handover';
 //  รอบ 2 ของชั้นยุค (docs/design-eras.md หัวข้อ 7): ทัพไปทวาย 2335–2336 (event.tavoy_campaign_2336), ทัพญวน 2376–2377 (event.annam_war_2376)
 // ============================================================================
 
-export type CampaignKey = 'nine_armies' | 'tha_din_daeng' | 'tavoy' | 'annam';
+export type CampaignKey = 'nine_armies' | 'tha_din_daeng' | 'tavoy' | 'annam' | 'thalang' | 'anuwong' | 'chau_doc';
 
 /**
  * deathScale: ความเสี่ยงตายเทียบเก้าทัพ ตามสัดส่วน deathRisk ชายของ history shock (เก้าทัพ 0.08 = 1)
@@ -29,6 +29,13 @@ export const CAMPAIGNS: Record<CampaignKey, { tag: `${string}:${string}`; victor
     lost: 'ล้มป่วยเพราะอดอยากกลางป่า และไม่ได้เดินกลับมาพร้อมหมู่',
   },
   annam: { tag: 'history:annam_war_2376', victory: 'ทัพที่ไปเขมรและญวนผลัดกันกลับเข้ากรุง ศึกกับญวนยังไม่จบ แต่หมู่ที่ครบกำหนดได้กลับบ้าน', deathScale: 0.75 },
+  // docs/design-eras.md รอบ 3 — วันออกหมายและวันจบเป็นของเกม (พงศาวดารไม่บอกวันที่ถึงเรือน)
+  thalang: { tag: 'history:thalang_war', victory: 'ข่าวจากปักษ์ใต้มาถึงกรุง ทัพกรุงตีเมืองถลางคืนได้ แต่ตัวเมืองยับเยิน', deathScale: 0.375 },
+  anuwong: { tag: 'history:anuwong_revolt', victory: 'ทัพที่ขึ้นไปเวียงจันท์ตีเมืองได้แล้ว หมู่ที่ครบกำหนดทยอยกลับเข้ากรุง', deathScale: 0.75 },
+  chau_doc: {
+    tag: 'history:chau_doc_2384', victory: 'ทัพที่ล้อมเมืองโจฎกถูกญวนตีแตก คนที่เหลือทยอยกลับมาถึงกรุง เล่าว่าคนล้มตายเพราะอดข้าวมากกว่าถูกอาวุธ', deathScale: 0.75,
+    lost: 'ล้มป่วยเพราะอดข้าวอยู่ในค่ายล้อมเมือง',
+  },
 };
 
 /** วัยถูกเกณฑ์ (ตรงกับ ages ของ history:nine_armies ใน rules.json) */

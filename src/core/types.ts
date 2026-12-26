@@ -91,7 +91,6 @@ export interface BodyPartDef {
 
 export interface AnatomyTemplate {
   id: string;
-  root: PartDefId;
   parts: Record<PartDefId, BodyPartDef>;
 }
 
@@ -214,6 +213,16 @@ export interface Character {
    * ได้จากพ่อแม่บางส่วน ปรับความเสี่ยงตายรายปี (systems/mortality.ts) ไม่มี = 0 (เซฟเก่า)
    */
   constitution?: number;
+  /** มีลูกง่ายหรือยากแต่กำเนิด (ซ่อน): ค่ามาตรฐานเหมือน constitution ได้จากพ่อแม่บางส่วน — ปรับโอกาสตั้งครรภ์รายปี; เซฟเก่าไม่มี = 0 */
+  fecundity?: number;
+  /** ตัวเลือกสำคัญที่เคยเลือก (op mark) → วันที่เลือก */
+  marks?: Record<string, number>;
+  /** เป็นทหารประจำการถึงวันนี้ (systems/draft.ts) */
+  draftUntilDay?: number;
+  /** ฐานะและเรือนก่อนบวชไม่สึก — ใช้ตอนลาสิกขา (systems/monk.ts) */
+  layLife?: { estate: Estate; householdId: HouseholdId | null };
+  /** ปีที่นึกถึงเรื่องบวชตอนบั้นปลายครั้งล่าสุด */
+  askedOrdainYear?: number;
   /** เคยถูกทักว่าเลี้ยงยากแล้ว — event ขึ้นครั้งเดียว (lore: psyche.hard_to_raise_child) */
   hardToRaise?: true;
   /** เคยเป็นไข้ทรพิษแล้วรอด — ไม่เป็นซ้ำ (lore: health.smallpox_endemic) */
@@ -224,6 +233,8 @@ export interface Character {
   deathGraceUntil?: Day;
   /** วันที่คู่นี้จะแยกเรือนออกจากบ้านพ่อแม่ (ยกเว้นลูกที่อยู่ดูแลพ่อแม่) */
   moveOutDay?: Day;
+  /** แยกเรือนแล้วไปอยู่เมืองของคู่ครอง (คู่มาจากต่างเมือง) */
+  moveOutTown?: PlaceId;
   /**
    * คนนอกตระกูลที่ผู้เล่นรู้จัก (เพื่อนบ้าน คนต่างตำบล) — ไม่มีเรือน/ตระกูลในฉาก ครอบครัวของเขาไม่ได้จำลอง
    * wed: ออกเรือนไปกับคนนอกฉากแล้ว · หายไปเมื่อแต่งเข้าตระกูลผู้เล่น
@@ -257,6 +268,14 @@ export interface Character {
   ordainedYear?: number;
   /** เป็นเณรอยู่ที่วัดจนถึงปีนี้ (1 ม.ค. ปีนี้สึกกลับเรือน) — ไม่มี = ไม่ได้เป็นเณรอยู่ (isNovice ใน core/ctx) */
   noviceUntilYear?: number;
+  /** ปีล่าสุดที่ผู้เล่นได้สอนวิชาให้ (family.teach_child) */
+  taughtYear?: number;
+  /** ปีที่ขึ้นมาสืบตระกูลแทนผู้เล่นคนก่อน — พี่น้องอาจน้อยใจในปีถัดไป (homelife.ts) */
+  succeededYear?: number;
+  /** อาชีพนอกราชการ (TradeDef.id ที่มี work) — systems/livelihood.ts; เซฟเก่าไม่มี */
+  occupation?: string;
+  /** เป้าหมายชีวิตที่ใช้เวลาหลายปี (ผู้เล่น) */
+  goal?: LifeGoal;
   /** minor = เมียกลางนอก (เมียน้อย) — ลูกเป็นบุตรภรรยาน้อย; ไม่มี = เมียหลวง/ไม่ใช่เมียใคร */
   wifeRank?: 'minor';
   /** วันครบกำหนดคลอด (ถ้ากำลังตั้งครรภ์) */
@@ -495,6 +514,8 @@ export interface BranchSummary {
 export interface Dynasty {
   id: DynastyId;
   name: string;
+  /** นามสกุลที่จดหลัง พ.ร.บ. 2456 (systems/surname.ts) */
+  surname?: string;
   founderNodeId: FamilyNodeId;
   headNodeId: FamilyNodeId;
   prestige: number;
@@ -505,6 +526,8 @@ export interface Dynasty {
   branchSummaries: BranchSummary[];
   /** ผู้นำตระกูลแต่ละคนตามลำดับ — ใช้ในหน้าสรุปตอนจบ (เซฟเก่าไม่มี / มีแค่ช่วงหลัง) */
   headHistory?: Array<{ nodeId: FamilyNodeId; name: string; fromYear: number }>;
+  /** ฉายาของตัวละครที่ผู้เล่นเคยเล่นและตายไปแล้ว (lifeEpithet) — ใช้ในหน้าสรุปและการ์ด */
+  lives?: Array<{ name: string; fromYear: number; toYear: number; epithet: string }>;
   /** รุ่นของทายาทใน handover ล่าสุดที่เล่าตำนานต่อ/ข้อห้ามเสื่อมแล้ว — handover ซ้ำในรุ่นเดียวกันไม่บิดเบือนซ้ำ (เซฟเก่าไม่มี) */
   agedGeneration?: number;
   /** มรดกตระกูลที่ปลดล็อกแล้ว (สายละ 0..4 ขั้น สืบทอดถาวรทุกรุ่น) */
@@ -618,6 +641,9 @@ export interface PlaceDef {
   kind: 'town' | 'riverside' | 'checkpoint';
   /** ขนาดประชากร 1–5 ตอนไม่ได้เป็นเมืองหลวง (ตัวเลขของเกม) */
   population: number;
+  /** หนีโรคไปอาศัยได้ / เป็นเมืองของครอบครัวเมียได้ (systems/travel.ts, places.ts — กติกาของเกม) */
+  refuge?: true;
+  inLaws?: true;
   loreRefs: string[];
 }
 
@@ -656,11 +682,14 @@ export interface EraDef {
   loreRefs?: string[];
 }
 
-export type InstitutionId = 'slavery' | 'corvee' | 'sakdinaIncome' | 'surnames' | 'inoculation' | 'royalBargeProcession';
+export type InstitutionId = 'slavery' | 'corvee' | 'conscription' | 'sakdinaIncome' | 'salary' | 'minorWives' | 'surnames' | 'inoculation' | 'royalBargeProcession';
 /** มีผลตั้งแต่ปี from ถึงปี until (รวมทั้งสองข้าง) — ไม่มี = ไม่จำกัดด้านนั้น */
 export interface InstitutionDef {
   from?: number;
   until?: number;
+  /** ปีแรก/ปีสุดท้ายมีผลไม่เต็มปี: เริ่มวันที่ fromDay ของปี from · เลิกตั้งแต่วันที่ untilDay ของปี until (0 = 1 ม.ค.) */
+  fromDay?: number;
+  untilDay?: number;
   /** ช่วงปีที่งด (รวมทั้งสองข้าง) — เช่น ขบวนเรือหลวงงด 2308–2324 */
   gaps?: Array<[number, number]>;
   note?: string;
@@ -689,10 +718,18 @@ export type Condition =
   | { type: 'warPrep'; min: number }
   /** มีตำแหน่งราชการระดับ minRank..maxRank (0 = มหาดเล็ก) */
   | { type: 'office'; minRank?: number; maxRank?: number }
+  /** ในเรือนมีทาสอย่างน้อย min คน (ไม่ใส่ = 1) */
+  | { type: 'slaves'; min?: number }
+  /** มีคู่ครองที่ยังมีชีวิต */
+  | { type: 'married' }
   /** ไม่มีตำแหน่งราชการ (ไพร่ได้หมายเกณฑ์แรงงาน ขุนนางได้หน้าที่คุมแทน — เช่น ก่อกำแพงพระนคร 2326) */
   | { type: 'noOffice' }
+  /** เคยเลือกตัวเลือกที่จด op 'mark' คีย์นี้ (absent = ต้องยังไม่เคย) — ผูกกับตัวผู้เล่นคนที่เลือก */
+  | { type: 'mark'; key: string; absent?: true }
   /** ทักษะอย่างน้อย min (เช่น อ่านออกเขียนได้ literacy) */
-  | { type: 'skill'; skill: string; min: number }
+  | { type: 'skill'; skill: string; min: number; /** ไม่ระบุ = ผู้เล่น */ role?: string }
+  /** ตระกูลมีตำราประจำตระกูล (Item.teaches) */
+  | { type: 'manual' }
   /** ความหนักใจของ actor อยู่ในช่วงนี้ (0..1) */
   | { type: 'stress'; min?: number; max?: number }
   /**
@@ -706,7 +743,7 @@ export type Condition =
   | { type: 'era'; in: string[] };
 
 /** pardon = ได้พระราชทานอภัยโทษ กลับเข้ากรมเดิม · absolve = ไถ่โทษพ้นความผิด แต่ยังไม่ได้ตำแหน่ง (ดู career.ts) */
-export type CareerAction = 'enter' | 'assign' | 'enter_dept' | 'promote' | 'demote' | 'dismiss' | 'remove' | 'restore' | 'decline' | 'pardon' | 'absolve';
+export type CareerAction = 'enter' | 'assign' | 'enter_dept' | 'promote' | 'demote' | 'dismiss' | 'resign' | 'remove' | 'restore' | 'decline' | 'pardon' | 'absolve';
 
 export type Effect =
   /** ตระกูลของ role ถูกนับเป็นฝ่ายนี้ (Dynasty.faction) — ใช้กับ shock.purgeFactions เช่น เลือกข้างตอนผลัดแผ่นดิน 2325 */
@@ -729,6 +766,14 @@ export type Effect =
   /** ตั้งชื่อคนใน role: input = ชื่อที่ผู้เล่นพิมพ์ (ไม่ส่งมา = ใช้ชื่อเดิม), pick = สุ่มจากคลังชื่อใหม่ */
   | { op: 'name'; role: string; by: 'input' | 'pick' }
   | { op: 'merit'; role: string; delta: number }
+  /** จดว่าผู้เล่นเลือกข้างนี้ไว้ ให้ event ที่นัดวันไว้ทีหลังถามกลับ (เงื่อนไข mark) */
+  | { op: 'mark'; role: string; key: string }
+  /** ปล่อยทาสทุกคนในเรือนของ role เป็นไทวันนี้ (systems/servants.ts) */
+  | { op: 'freeSlaves'; role: string }
+  /** role เข้ากองประจำการ 2 ปี (systems/draft.ts) */
+  | { op: 'draft'; role: string }
+  /** จดนามสกุลของตระกูล role (systems/surname.ts) */
+  | { op: 'surname'; role: string; style: 'ancestor' | 'place' | 'district' }
   /** ความตั้งใจที่ role กำลังทำอยู่: เดินหน้า/ถอยหลัง (progress) และโอกาสสำเร็จ (odds) */
   /** end: เลิกความตั้งใจนั้นเลย (เกี้ยวแล้วพูดผิดร้ายแรง) */
   | { op: 'intent'; role: string; progress?: number; odds?: number; end?: boolean }
@@ -740,7 +785,7 @@ export type Effect =
   | { op: 'marriage'; role: string; with: string; step: MarriageStep }
   /**
    * ราชการ: enter = ถวายตัวเป็นมหาดเล็ก, assign = พ้นมหาดเล็กไปสังกัดกรม dept แล้วเลื่อนหนึ่งขั้น,
-   * promote/demote = เลื่อน/ลดหนึ่งขั้น, dismiss = ถอดจากราชการ, remove = ถอดเพราะความผิด (ติด disgrace) — ดู systems/career.ts
+   * promote/demote = เลื่อน/ลดหนึ่งขั้น, dismiss = ถอดจากราชการ, resign = ออกเอง, remove = ถอดเพราะความผิด (ติด disgrace) — ดู systems/career.ts
    */
   | { op: 'career'; role: string; action: CareerAction; dept?: string }
   /** ความโปรดปรานในราชการ */
@@ -753,8 +798,12 @@ export type Effect =
    */
   | { op: 'chore'; role: string; action: 'join' | 'learn' | 'decline'; teacher?: string; factor?: number }
   | { op: 'skill'; role: string; skill: string; delta: number }
+  /** สอนวิชาให้ role — ไม่เกินระดับที่ teacher มี หรือเรียนจากตำราประจำตระกูล (manual) — systems/homelife.ts */
+  | { op: 'teach'; role: string; skill: string; teacher?: string; manual?: true }
+  /** เป้าหมายหลายปี: ทุ่มเพิ่ม เลิก หรือขอเวลาอีกปี (systems/livelihood.ts) */
+  | { op: 'goal'; role: string; action: 'push' | 'drop' | 'retry' }
   /** บวชเรียนหนึ่งพรรษาแล้วสึก — จด Character.ordainedYear */
-  | { op: 'ordain'; role: string }
+  | { op: 'ordain'; role: string; /** บวชไม่สึก / ลาสิกขา (systems/monk.ts) */ forLife?: true; leave?: true }
   /**
    * ตำนานในตัวแปร $legend ของ event: reveal = เล่าเรื่องจริงให้ลูกหลาน (ตำนานกลับเป็นความจริง บารมีที่เคยได้จากการเสริมแต่งหายไป),
    * record = reveal แล้วจดลงสมุดข่อย, keep = ปล่อยไว้อย่างเดิม
@@ -777,7 +826,7 @@ export type Effect =
   /** role ล้มป่วยหนักปีนี้ (illYear) — ผู้เล่นที่ป่วยหนักเสี่ยงตายตอนทอยรายปีสูงขึ้น (balance.mortality.illMult) */
   | { op: 'ill'; role: string }
   /** เตรียมรับโรคระบาดที่จะมาปีหน้า (plague.news): ผลต่อโอกาสตายของคนในเรือนของ role ตอน applyHistoricalShocks (balance.plague.deathMult) */
-  | { op: 'plague'; role: string; kind: 'flee' | 'home' | 'merit' }
+  | { op: 'plague'; role: string; kind: 'flee' | 'home' | 'merit'; placeId?: PlaceId }
   /** role หย่ากับ with: แบ่งลูกตามลำดับเกิด เมียได้ส่วนหนึ่งของเงิน */
   | { op: 'divorce'; role: string; with: string }
   /** โกนจุกคนใน role แล้ว (หรือปล่อยผ่าน) */
@@ -870,6 +919,8 @@ export interface GameEventDef {
   /** weight 0 = ไม่สุ่มขึ้นเอง เกิดได้เฉพาะเป็น followUp ของ event อื่น */
   /** สถานการณ์ที่อันตรายโดยตัวมันเอง ทุกตัวเลือกเสี่ยงตายได้ (เช่นไข้หนัก) — ยกเว้นกฎ "ต้องมีทางปลอดภัย" แต่ทุกตัวเลือกยังต้องมี risk.hintKey */
   perilous?: boolean;
+  /** เติมตัวเลือกจากแผนที่ตอนเตรียม event (systems/travel.ts): flee = หนีโรคไปเมืองไหน, visit = ไปหา role elder ทางไหน */
+  travel?: 'flee' | 'visit';
   trigger: {
     ageRange?: [number, number]; estates?: Estate[]; weight: number; cooldownDays?: number;
     /** เกิดเฉพาะคนที่รับราชการอยู่ในระดับนี้ (0 = มหาดเล็ก) */
@@ -1045,12 +1096,26 @@ export interface ChoresDef {
 }
 
 /** บ้านของคนนอกตระกูล — อาชีพกำหนดฐานะและทักษะที่ได้เมื่อไปช่วยงาน */
+export interface LifeGoal {
+  kind: 'trade' | 'school' | 'shop';
+  trade?: string;
+  childId?: CharacterId;
+  startDay: Day;
+  dueDay: Day;
+  /** โอกาสที่เพิ่มจากการทุ่มระหว่างทาง */
+  push: number;
+  /** ขอเวลาเพิ่มไปแล้วครั้งหนึ่ง */
+  asked?: true;
+}
+
 export interface TradeDef {
   id: string;
   label: { th: string };
   estate: Estate;
   skill: string;
   weight: number;
+  /** ทำเป็นอาชีพของผู้เล่นได้ (systems/livelihood.ts) — rice: ปลูกข้าวเอง / ซื้อข้าวกิน / ค้าข้ามเมือง ใช้คิดผลของราคาข้าว */
+  work?: { yearly: number; minSkill: number; rice: 'grows' | 'buys' | 'trades'; sex?: 'm' | 'f' };
 }
 
 // ============================================================================
@@ -1095,7 +1160,7 @@ export interface HistoryEventSchedule {
   minAge?: number;
 }
 
-/** เหตุการณ์ในสำรับเรื่องสมมติหลัง 2400 (rules.json › fiction.deck) — เหมือน HistoricalEvent แต่ไม่ผูกปี และมีบรรทัดเล่าเรื่อง */
+/** เหตุการณ์ในสำรับเรื่องสมมติหลัง 2484 (rules.json › fiction.deck) — เหมือน HistoricalEvent แต่ไม่ผูกปี และมีบรรทัดเล่าเรื่อง */
 export type FictionEntry = Omit<HistoricalEvent, 'year'> & { note?: string };
 
 export interface FictionRules {
@@ -1109,7 +1174,7 @@ export interface FictionRules {
 export interface HistoricalEvent {
   tag: TagId;
   year: number;
-  /** boon = ปีดี (ทรัพย์เพิ่ม ใจเบาลง) — มีเฉพาะเหตุการณ์สมมติหลัง 2400 */
+  /** boon = ปีดี (ทรัพย์เพิ่ม ใจเบาลง) — มีเฉพาะเหตุการณ์สมมติหลัง 2484 */
   kind: 'war' | 'plague' | 'succession' | 'famine' | 'boon';
   /** วันของปีที่ shock ลง (นับจาก 1 ม.ค. = 0; ไม่ระบุ = 1 ม.ค.) — ให้ event ที่นัดไว้ก่อนวันนั้นได้ตัดสินใจก่อน (เช่น เลือกข้างตอนผลัดแผ่นดิน 2325) */
   day?: number;
@@ -1143,6 +1208,18 @@ export interface HistoricalEvent {
 // ============================================================================
 
 export interface Balance {
+  /** เรื่องในเรือน (systems/homelife.ts) — ราชการของผัว สอนลูก วิชาของญาติ รอยร้าวในเรือน ตัวเลขของเกม */
+  livelihood: {
+    price: Partial<Record<HistoricalEvent['kind'], number>>; swing: Unit; townSwing: Unit; foodShare: Unit; famineHarvest: Unit;
+    craftDrop: number; tradeSpread: number; practice: number; practiceCap: number; minAge: number;
+    schoolAges: [number, number]; schoolLiteracy: number; goalSkillBonus: number; shopReturn: number; push: Unit; setbackChance: Unit; newsMaxDays: number;
+    goals: Record<LifeGoal['kind'], { years: number; cost: number; odds: Unit; perSkill: number }>;
+  };
+  homelife: {
+    husbandFavor: number; husbandDutyChance: Unit; inlawChance: Unit;
+    kinSkillAges: [number, number]; kinSkillGain: number; kinSkillCap: [number, number];
+    parentGain: number; teachMin: number; teachAges: [number, number]; teachEveryYears: number; teachChance: Unit; teachGain: number; manualCap: number;
+  };
   epochYear: number;
   trauma: {
     memoryThreshold: Unit;
@@ -1169,7 +1246,8 @@ export interface Balance {
   };
   /** ตัวคูณโอกาสตายจากโรคระบาดของคนในเรือนผู้เล่น ตามที่เตรียมตัว (ของเกม ไม่ใช่ข้อมูลประวัติศาสตร์) */
   plague: {
-    deathMult: Record<'flee' | 'home' | 'merit', Unit>;
+    /** flee = หนีแบบไม่เลือกเมือง (เซฟเก่า), refuge = หนีไปเมืองที่เลือก */
+    deathMult: Record<'flee' | 'refuge' | 'home' | 'merit', Unit>;
     /** โรคที่ลามตามแผนที่ (systems/epidemic.ts) — ทุกค่าเป็นของเกม ปรับให้ถึงกรุงราว 15 วันหลังเริ่ม */
     spread: {
       /** คนป่วยหนึ่งคนแพร่ต่อกี่คนในเมืองที่ยังไม่มีใครเคยเป็น */
@@ -1182,7 +1260,34 @@ export interface Balance {
       /** ติดไปเท่านี้ของเมืองแล้วถือว่า "โรคลง" (ขึ้นข่าว) / คนป่วยเหลือน้อยกว่านี้ถือว่าซา */
       arrivalShare: Unit;
       overShare: Unit;
+      /** ส่วนของยอดตายต่อวันที่ถือว่า "เบาบางแล้ว" — คนที่หนีไปพากันกลับ */
+      calmShare: Unit;
     };
+  };
+  /** การเดินทางและเส้นทาง (systems/travel.ts) — ตัวเลขของเกมทั้งหมด */
+  travel: {
+    /** โอกาสติดโรคต่อเมืองที่มีโรคซึ่งผ่านไป */
+    contagion: Unit;
+    /** วันที่ยอมเสียเพื่อเลี่ยงความเสี่ยง 1.0 */
+    riskWeight: number;
+    /** ทางอ้อมนานเกินกี่เท่าของทางเร็วสุดแล้วไม่เสนอ */
+    detourMax: number;
+    /** ใช้ช่วงทางร่วมกับทางอื่นเกินสัดส่วนนี้ = นับเป็นทางเดียวกัน */
+    overlapMax: Unit;
+    /** ตำลึงที่เสียเมื่อถูกปล้น */
+    robbed: number;
+    drownDeath: Unit;
+    diseaseDeath: Unit;
+    /** ไปถึงภายในกี่วันจึงนับว่าทันเฝ้าไข้ */
+    soonDays: number;
+    visitCostPerDay: number;
+    /** ค่าหนีโรคทั้งเรือน: ฐาน + ต่อวันเดินทาง */
+    fleeCost: [number, number];
+    /** โอกาสที่คู่ที่เกมจัดให้ลูกชายมีบ้านอยู่ต่างเมือง */
+    awayInLawChance: Unit;
+    /** โอกาสต่อปีที่ลูกหรือพี่น้องซึ่งอยู่ต่างเมืองล้มป่วยแล้วส่งข่าวมา */
+    kinIllnessChance: Unit;
+    pace: Record<'night' | 'plain' | 'rest', { days: number; risk: number }>;
   };
   wound: {
     infection: Record<WoundKind, Unit>;
@@ -1193,6 +1298,9 @@ export interface Balance {
     festerLossChance: Unit;
     /** แผลหนองเน่า (festering) ของผู้เล่น: โอกาสตายพื้นฐาน × (0.5 + ความรุนแรง) × (1 − festerDeathTreatCut × คุณภาพการรักษา) — เฉพาะผู้เล่น (docs/design-choice-risk.md 1d) */
     festerDeathChance: Unit;
+    /** แผลของผู้เล่นที่รุนแรงต่ำกว่านี้คนในเรือนพอกยาให้เอง (คุณภาพ lightCareQuality) ไม่ถาม และไม่ถึงตาย */
+    lightBelow: Unit;
+    lightCareQuality: Unit;
     festerDeathTreatCut: Unit;
   };
   social: {
@@ -1249,6 +1357,12 @@ export interface Balance {
     oldFrom: number;
     oldBase: Unit;
     oldDoublingYears: number;
+    /** เพดานความเสี่ยงฐานต่อปีของวัยชรา — ไม่ให้ชน 100% จนไม่มีใครอายุถึงร้อย */
+    oldMax: Unit;
+    /** วิชา/มรดกที่ช่วยให้อายุยืนมีน้ำหนักเพิ่มตั้งแต่อายุ oldShieldFrom จนเต็ม (ยกกำลัง oldShieldPower) ที่ oldShieldFull */
+    oldShieldFrom: number;
+    oldShieldFull: number;
+    oldShieldPower: number;
     /** ตัวคูณลูกเต๋ารายปีของผู้เล่นอายุ 15 ขึ้นไป — ชดเชยความเสี่ยงที่ผูกกับตัวเลือก (docs/design-choice-risk.md ข้อ 5); 1 = ไม่ปรับ */
     playerAdultScale: number;
     /** ผู้เล่นที่ป่วยหนัก (illYear) ในปีที่ผ่านไป: ตัวคูณความเสี่ยงตายรายปี */
@@ -1277,6 +1391,10 @@ export interface Balance {
     inherit: number;
     /** ความเสี่ยงตาย × e^(−riskPerSD × ค่า) หารค่าเฉลี่ยของตัวคูณ → อัตราตายรวมของเด็กแรกเกิดเท่าเดิม */
     riskPerSD: number;
+    /** โอกาสตั้งครรภ์ × e^(fecundPerSD × ค่าเฉลี่ยของคู่) */
+    fecundPerSD: number;
+    /** คำชาวบ้านเรื่องร่างกาย/ลูกของบ้านนั้น ขึ้นเมื่อค่าห่างจากกลางเกินนี้ */
+    talkAt: number;
     /** ลูกผู้เล่นที่ค่าต่ำกว่านี้ ถูกทักว่าเลี้ยงยากเมื่ออายุ hardToRaiseAge */
     hardToRaiseBelow: number;
     hardToRaiseAge: number;
@@ -1449,8 +1567,7 @@ export interface Balance {
     /** ญาติผู้ชายในตระกูล (ไม่ใช่ผู้เล่น) บวชเมื่ออายุ age[0] + 1 */
     npcChance: Unit;
     /** บวชแล้วอ่านออกเขียนได้อย่างน้อยเท่านี้ (literacy) */
-    literacy: number;
-  };
+    literacy: number; lifeAge: number; lifeChance: Unit; lifeEveryYears: number; lifeKinAge: number; lifeKinChance: Unit };
   career: {
     /** ลูกขุนนางชายถวายตัวเป็นมหาดเล็กได้ช่วงอายุนี้ */
     entryAge: [number, number];
@@ -1626,7 +1743,7 @@ export interface GameState {
     customNames?: Array<{ name: string; sex: 'm' | 'f' }>;
     /** เรื่องจบเมื่อถึง 1 ม.ค. ปีนี้ — ฉากเริ่มเป็นคนกำหนด (เซฟเก่าไม่มี → END_YEAR ใน scenario.ts) */
     endYear?: number;
-    /** โหมดเล่นต่อหลัง 2400: ปีนัดจั่วเหตุการณ์ถัดไป สำรับที่เหลือ และที่จั่วไปล่าสุด (เซฟเก่าไม่มี) */
+    /** โหมดเล่นต่อหลัง 2484: ปีนัดจั่วเหตุการณ์ถัดไป สำรับที่เหลือ และที่จั่วไปล่าสุด (เซฟเก่าไม่มี) */
     fiction?: { next: number; bag: string[]; recent: Array<{ tag: string; year: number }> };
     /** สถานะศึกพม่า 2308–2310 — ไม่มี = ยังไม่เริ่ม/ยังไม่ได้ตัดสินใจอะไร (เซฟเก่าไม่มี) */
     /** การเตรียมรับโรคระบาดปี year (ตั้งโดย op plague ปีก่อน) — ใช้ครั้งเดียวแล้วลบ */
@@ -1636,7 +1753,7 @@ export interface GameState {
     /** ลูกของผู้เล่นที่ทอยตายด้วยไข้ปีนี้แล้วกลายเป็น event ลูกไข้หนัก (family.child_grave_illness) — ปีละคนเดียว (docs/design-sick-child.md) */
     childIllness?: CharacterId;
     feuds?: Array<{ actorId: CharacterId; dueDay: number }>;
-    plague?: { year: number; kind: 'flee' | 'home' | 'merit'; householdId: Character['householdId'] };
+    plague?: { year: number; kind: 'flee' | 'home' | 'merit'; householdId: Character['householdId']; /** เมืองที่หนีไปหลบอยู่ */ placeId?: PlaceId; /** หนีไปแล้วกลับมาแล้ว */ returned?: true };
     /** โรคที่กำลังลามตามแผนที่ (systems/epidemic.ts) — ไม่มี = ไม่มีโรคระบาดอยู่ */
     epidemic?: EpidemicState;
     /** โรคที่เซฟเก่าผ่านไปแล้วแบบลงทั้งแผ่นดิน — ไม่ให้เกิดซ้ำแบบลามตามแผนที่ */
@@ -1648,6 +1765,10 @@ export interface GameState {
     barge?: BargeState;
     /** หุ้นสำเภาที่ลงไว้ (systems/junk.ts) — รู้ผลต้นปีถัดไป; เซฟเก่าไม่มี */
     junk?: JunkState;
+    /** ความสำเร็จที่ปลดในเกมนี้ → ปีที่ปลด (systems/achievements.ts); เซฟเก่าไม่มี */
+    achieved?: Record<string, number>;
+    /** ข่าวจากเมืองหลวงที่ยังเดินทางมาไม่ถึงเมืองของผู้เล่น (systems/livelihood.ts) */
+    news?: Array<{ day: number; line: string; art?: TagId[] }>;
   };
   characters: Table<Character>;
   bodyParts: Table<BodyPart>;

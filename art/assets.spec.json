@@ -28,8 +28,7 @@
       "tags": [
         "group:family",
         "event:family.legend_truth",
-        "place:domestic"
-      ],
+        "place:domestic", "event:husband.office_offer", "event:husband.gift_for_wife", "event:women.kin_loan", "event:women.cargo_boat", "event:slaves2417.children", "event:slaves2448.abolition"],
       "alt": "เรือนหมู่ไม้จริงของขุนนางผู้น้อย มีชานแล่น โรงครัว เรือนบ่าวไพร่ในรั้วไผ่ริมคลองตะเคียน",
       "subject": "Wide view of a minor Siamese official's compound (ruean mu) by a canal: a main cluster of raised teak-wood pavilions with traditional recessed-panelled timber walls (fa pakon), open sitting hall (ho nang), and a separate semi-open kitchen house at the back, all linked by a broad raised wooden deck (chan laen) on stout timber posts; inside the surrounding bamboo compound fence stand two smaller woven-bamboo houses for minor wives and household slaves; shaded by betel-nut palms, banana clusters, and a large takian tree by a wooden canal landing with a moored boat; earthenware water jars, servants pound rice and carry water under the high stilts, an elderly woman seated on the veranda, a child with a topknot playing in the yard; morning light.",
       "loreRefs": [
@@ -45,8 +44,7 @@
         "event:intent.befriend.done",
         "event:intent.befriend.failed",
         "event:intent.befriend.mischief",
-        "event:intent.called_home"
-      ],
+        "event:intent.called_home", "event:women.neighbour_fields", "event:rail2440.first_train", "event:dress2484.order"],
       "alt": "เรือนไผ่ยกสูงของชาวบ้านริมน้ำ",
       "subject": "Wide view of a small Siamese commoner house by a canal: walls, floor and roof of woven split-bamboo panels, raised about four metres on six tall bamboo piles because of seasonal floods, reached by a hanging bamboo ladder tied with ropes; open muddy bank sloping down to the water with banana trees and coconut palms, a small dugout boat tied to a post; river behind, rainy-season sky. No enclosed perimeter fence, no people in the foreground.",
       "loreRefs": [
@@ -63,8 +61,7 @@
         "group:childhood",
         "chore:kitchen",
         "event:childhood.kitchen_cut",
-        "event:chore.learn_chop"
-      ],
+        "event:chore.learn_chop", "event:family.inlaw_friction"],
       "alt": "ลานครัวหลังเรือน มีเตาไฟกองเล็กและข้าวของทำครัว",
       "subject": "Medium-wide view of an outdoor kitchen in a house yard seen from the side: a small wood fire on the ground with an earthenware pot, a grating board and split coconuts, garlic and shallots on a flat basket, dried fish hanging from a pole, bamboo water tubes; a woman squatting by the fire with her back half turned, a child in a lower cloth watching; stilt house behind.",
       "loreRefs": [
@@ -92,8 +89,7 @@
       "id": "scene.chore_craft",
       "style": "reality",
       "tags": [
-        "chore:craft"
-      ],
+        "chore:craft", "event:family.teach_child", "event:goal.setback", "event:goal.trade_done", "event:women.embroidery_order"],
       "alt": "หญิงชรานั่งสานเสื่อบนชานเรือน เด็กหญิงนั่งหัดเย็บปักผ้าอยู่ข้างๆ",
       "subject": "Medium view of a shaded veranda of a house: an old woman seated on the floor plaiting a reed mat, strips of dried reed fanned out around her and a half-finished mat across her lap; beside her a girl of about ten, head bent, sewing a small piece of cotton cloth with a needle and thread, a flat basket of thread and cloth between them; afternoon light, a younger child playing in the shade under the house below.",
       "loreRefs": [
@@ -134,8 +130,7 @@
       "id": "scene.meal",
       "style": "reality",
       "tags": [
-        "situation:feast"
-      ],
+        "situation:feast", "event:family.promoted_home", "event:family.heir_slighted"],
       "alt": "สำรับข้าวกับปลาแห้งบนถาดไม่มีขา",
       "subject": "Top-down still life on a reed mat: a round footless lacquered wooden tray holding a mound of rice, dried salted fish already cut into small pieces, a small bowl of fermented shrimp paste with garlic, spring onions and fresh herbs, coconut-shell and earthenware bowls, a bamboo water tube; no whole fish, no spoons, forks or chopsticks.",
       "loreRefs": [
@@ -147,8 +142,7 @@
       "id": "scene.court_feast",
       "style": "reality",
       "tags": [
-        "event:adult.court_feast"
-      ],
+        "event:adult.court_feast", "event:husband.superior_visits"],
       "alt": "แขกนั่งล้อมถาดอาหารบนเสื่อในงานเลี้ยงของขุนนาง",
       "subject": "Medium-wide view inside a timber house during a household feast: adult men seated cross-legged on reed mats in small groups around round footless trays of rice and dishes, lacquered betel boxes beside them, eating with their right hands, a servant kneeling to bring a water jar; lamplight in the evening.",
       "loreRefs": [
@@ -175,10 +169,11 @@
       "style": "reality",
       "tags": [
         "event:family.parent_illness",
+        "event:family.parent_illness_away",
+        "event:family.kin_illness_away",
         "event:body.grave_illness",
         "event:body.wound_infected",
-        "situation:illness"
-      ],
+        "situation:illness", "event:cholera2416.dispensary", "event:flu2461.house"],
       "alt": "ผู้เฒ่านอนป่วยบนเสื่อ ลูกนั่งเฝ้าข้างกาย",
       "subject": "Interior of a house in dim daylight: an old man lying ill on a reed mat under a thin cotton cloth, a grown son kneeling beside him holding an earthenware bowl of herbal medicine, a bundle of dried roots and leaves on a tray; quiet, worried mood.",
       "loreRefs": [
@@ -280,8 +275,7 @@
         "event:career.page_found_out",
         "event:career.punished_page",
         "event:career.present_page",
-        "event:career.assign_department"
-      ],
+        "event:career.assign_department", "event:reform2435.ministry"],
       "alt": "มหาดเล็กหนุ่มนั่งเรียงรอรับใช้ในลานพระราชวัง",
       "subject": "A paved palace courtyard beside a pavilion with tiered roofs: a row of young royal pages under twenty-five in white muslin over-shirts and silk lower cloths kneeling and sitting in order, one holding a lacquered betel box, an older official in a tall white conical hat with gold bands watching them. No king or royal figure visible.",
       "loreRefs": [
@@ -298,8 +292,7 @@
         "event:career.reported",
         "event:career.recall",
         "event:war2376.muster",
-        "event:rama3.old_retainers"
-      ],
+        "event:rama3.old_retainers", "event:princes2301.night", "event:court2416.no_prostration"],
       "alt": "ขุนนางสวมลอมพอกหมอบเฝ้าเป็นแถวในท้องพระโรง",
       "subject": "Interior of a palace audience hall seen from behind the officials: rows of Siamese officials in open-front white muslin over-shirts and tall white conical hats with gold bands prostrating on the floor in strict order, betel boxes beside them, tall red columns; the throne area is off-frame. No king or royal figure visible.",
       "loreRefs": [
@@ -329,8 +322,7 @@
         "group:ritual",
         "event:festival.holy_day",
         "event:ritual.elder_precepts",
-        "group:temple"
-      ],
+        "group:temple", "event:ritual.late_ordination", "event:newyear2484.january"],
       "alt": "ชาวบ้านนำของไปถวายพระที่วัดในวันพระ",
       "subject": "A temple compound on a holy day: villagers in clean lower cloths carrying fruit, cloth and rice in baskets toward a monastery hall, older people in white sitting on mats listening to a monk preaching from a raised seat while holding a palm-leaf fan, candles lit; whitewashed brick hall with a tiled roof, bodhi tree.",
       "loreRefs": [
@@ -447,8 +439,7 @@
       "style": "reality",
       "tags": [
         "event:temple.elder",
-        "event:temple.elder_visit"
-      ],
+        "event:temple.elder_visit", "event:monk.advice", "event:monk.leave"],
       "alt": "สามีภรรยากราบพระเถระชราที่นั่งถือตาลปัตร มีพานดอกไม้เทียนวางตรงหน้า",
       "subject": "Interior of a modest monastery residence in the morning: an elderly Siamese Buddhist monk in his sixties with a shaved head and shaved eyebrows, in a patched ochre robe leaving the right shoulder bare, seated on a raised mat holding a palm-leaf fan; in front of him a layman and his wife kneeling low with palms pressed together, a tray of flowers, candles and betel offerings between them; timber walls, light falling through a small window.",
       "loreRefs": [
@@ -460,8 +451,7 @@
       "id": "scene.heavy_heart",
       "style": "reality",
       "tags": [
-        "event:adult.heavy_heart"
-      ],
+        "event:adult.heavy_heart", "event:family.demoted_home", "event:goal.failed", "event:goal.failed_last", "event:rama5.mourning"],
       "alt": "ชายวัยกลางคนนั่งเงียบคนเดียวบนชานเรือนยามพลบค่ำ มองไปทางลำคลอง",
       "subject": "Dusk on the veranda of a timber house: a Siamese man in his thirties seated alone, bare-chested, in a knee-length lower cloth, one forearm resting on his knee and his head slightly bowed, looking out toward a canal and fading sky; an untouched lacquered betel box beside him, a small oil lamp not yet lit, the rest of the household quiet and out of sight; still, melancholy mood.",
       "loreRefs": [
@@ -1208,10 +1198,10 @@
         "place:market",
         "event:riot2391.news",
         "event:trade.junk_offer",
-        "event:trade.junk_result"
-      ],
+        "event:trade.junk_result", "event:goal.shop_done", "event:princes2301.news", "event:women.market_credit", "event:rama5.accession_news", "event:paknam2436.guns"],
       "alt": "ข่าวศึกที่ท่าน้ำและตลาด",
-      "subject": "A busy river landing and market at midday: a travelling boatman, still standing in his boat, speaking urgently to a small crowd of merchants, porters and women who have stopped their trading; baskets of fruit and fish forgotten on the ground, one old man with a hand over his mouth, a child holding a woman's lower cloth; covered boats and a canal lined with raised houses behind. The mood is uneasy murmuring, not panic."
+      "subject": "A busy river landing and market at midday: a travelling boatman, still standing in his boat, speaking urgently to a small crowd of merchants, porters and women who have stopped their trading; baskets of fruit and fish forgotten on the ground, one old man with a hand over his mouth, a child holding a woman's lower cloth; covered boats and a canal lined with raised houses behind. The mood is uneasy murmuring, not panic.",
+      "loreRefs": ["event.burmese_war_2308_2310"]
     },
     {
       "id": "scene.war_refugees",
@@ -1220,7 +1210,8 @@
         "event:war.west_falls"
       ],
       "alt": "ผู้คนหนีภัยสงครามจากหัวเมืองตะวันตกเดินทางมาถึงท่าน้ำริมกรุง",
-      "subject": "Late afternoon at a canal landing on the edge of a city: a long low boat just touching the bank, crowded with exhausted families from the west carrying cloth bundles, cooking pots, a rolled mat and a caged chicken; a mother lifting a thin child ashore, an old man leaning on a staff, locals standing on the bank offering a water jar and a bowl of rice; dust-covered clothes, dull tired faces."
+      "subject": "Late afternoon at a canal landing on the edge of a city: a long low boat just touching the bank, crowded with exhausted families from the west carrying cloth bundles, cooking pots, a rolled mat and a caged chicken; a mother lifting a thin child ashore, an old man leaning on a staff, locals standing on the bank offering a water jar and a bowl of rice; dust-covered clothes, dull tired faces.",
+      "loreRefs": ["event.burmese_war_2308_2310"]
     },
     {
       "id": "scene.war_levy",
@@ -1241,28 +1232,28 @@
         "event:war2376.levy",
         "event:war2376.levy_f",
         "event:war2376.levy_old",
-        "event:city2326.levy"
-      ],
+        "event:city2326.levy", "event:war2352.levy", "event:war2352.levy_f", "event:war2352.levy_old", "event:war2369.levy", "event:war2369.levy_f", "event:war2369.levy_old", "event:war2384.levy", "event:war2384.levy_f", "event:war2384.levy_old", "event:draft.call"],
       "alt": "การเกณฑ์ไพร่พลที่ศาลาว่าการแขวง",
-      "subject": "Morning in the open yard of a pillared hall at a district office: a row of village men in plain lower cloths and head cloths standing in line, bare-chested, some with spears or long knives; a clerk seated on a mat writing names in a palm-leaf register with a stylus, an officer in a plain white lower cloth and a simple sash standing over him pointing along the line; wives and mothers watching quietly from beyond a bamboo fence. No crowns, no gold regalia."
+      "subject": "Morning in the open yard of a pillared hall at a district office: a row of village men in plain lower cloths and head cloths standing in line, bare-chested, some with spears or long knives; a clerk seated on a mat writing names in a palm-leaf register with a stylus, an officer in a plain white lower cloth and a simple sash standing over him pointing along the line; wives and mothers watching quietly from beyond a bamboo fence. No crowns, no gold regalia.",
+      "loreRefs": ["event.burmese_war_2308_2310", "social.corvee"]
     },
     {
       "id": "scene.war_bury",
       "style": "reality",
       "tags": [
-        "event:war.prepare"
-      ],
+        "event:war.prepare", "event:family.hidden_estate"],
       "alt": "ฝังเงินทองและของมีค่าใต้ถุนเรือนตอนกลางคืน",
-      "subject": "Night under a raised timber house: by the light of a single clay oil lamp held by a woman, a man digging in the packed earth between the house posts with a short hoe, a sealed clay jar with a wax-and-cloth cover beside the hole, sacks of rice stacked against a post; shadows large on the underside of the floorboards, a child asleep on a mat in the background. Quiet, secretive mood, small intimate scene."
+      "subject": "Night under a raised timber house: by the light of a single clay oil lamp held by a woman, a man digging in the packed earth between the house posts with a short hoe, a sealed clay jar with a wax-and-cloth cover beside the hole, sacks of rice stacked against a post; shadows large on the underside of the floorboards, a child asleep on a mat in the background. Quiet, secretive mood, small intimate scene.",
+      "loreRefs": ["material.buried_valuables", "material.houses_1680s"]
     },
     {
       "id": "scene.war_leave",
       "style": "reality",
       "tags": [
-        "event:war.decide_leave"
-      ],
+        "event:war.decide_leave", "event:princes2301.hunted"],
       "alt": "ครอบครัวขนของลงเรือออกจากพระนครยามเช้ามืด",
-      "subject": "Grey dawn at the family landing below a raised house: a family loading a long covered boat — a man handing bundles and a rolled mat to a boatman, a woman with a baby on her hip, two children with shaved heads and small topknots in small lower cloths, a sack of rice and a few pots; behind them the house door left half-open and the bamboo ladder hanging; mist on the water, a neighbour watching from his veranda."
+      "subject": "Grey dawn at the family landing below a raised house: a family loading a long covered boat — a man handing bundles and a rolled mat to a boatman, a woman with a baby on her hip, two children with shaved heads and small topknots in small lower cloths, a sack of rice and a few pots; behind them the house door left half-open and the bamboo ladder hanging; mist on the water, a neighbour watching from his veranda.",
+      "loreRefs": ["event.burmese_war_2308_2310", "material.boats_1680s", "material.houses_1680s"]
     },
     {
       "id": "scene.war_siege",
@@ -1288,7 +1279,8 @@
         "event:war2328.rice_dear"
       ],
       "alt": "ครอบครัวนั่งล้อมยุ้งข้าวที่แทบว่าง แม่เทเมล็ดข้าวสุดท้ายลงหม้อ",
-      "subject": "Inside a house at evening: an empty woven rice bin standing open on the floor, a woman kneeling and scraping the last few grains from the bottom into a clay pot with her hand, a man sitting with his head lowered beside her, two thin children with shaved heads and topknots, in small lower cloths, waiting quietly; a single small fish on a footless tray. Dim warm light from the doorway, bare and quiet, no melodrama."
+      "subject": "Inside a house at evening: an empty woven rice bin standing open on the floor, a woman kneeling and scraping the last few grains from the bottom into a clay pot with her hand, a man sitting with his head lowered beside her, two thin children with shaved heads and topknots, in small lower cloths, waiting quietly; a single small fish on a footless tray. Dim warm light from the doorway, bare and quiet, no melodrama.",
+      "loreRefs": ["event.burmese_war_2308_2310", "material.houses_1680s", "material.household_objects_1680s"]
     },
     {
       "id": "scene.war_breakout",
@@ -1319,7 +1311,8 @@
       "style": "reality",
       "era": "late",
       "tags": [
-        "event:plague.news"
+        "event:plague.news",
+        "event:plague.flee_where"
       ],
       "alt": "ท่าน้ำริมคลองบางกอก พ่อค้าเรือเล่าข่าวไข้ป่วงใหญ่ ชาวบ้านมุงฟังหน้าเครียด บางเรือนขนของลงเรือ",
       "subject": "Set in early Bangkok (about 1820 to 1850), not Ayutthaya. A wooden landing on a Bangkok canal at morning: a trader standing in his long boat moored at the steps, telling news and pointing back downriver; a small crowd of townspeople on the landing listening with worried faces, a woman pulling a child close, two men whispering to each other; behind them a few market stalls on the bank half empty, baskets covered; further along the canal one family loading rolled mats, pots and bundles into a small boat as if to leave. Overcast hot-season light, uneasy quiet mood. No sick or dead people shown, no bodies. Hair: Every Siamese adult, man or woman, including small background figures, crops the hair short all over, only an inch or two long and standing up like a brush; men keep a round patch about four inches across on the crown where it is only slightly longer, women a smaller such patch, all in the same upright brush-like texture; no shaved sides under a longer top, never tied up, no one bald except Buddhist monks; small children have shaved heads with a small topknot. Avoid: an undercut, high fade, slicked-back or combed-back hair, a pompadour, a bun or any tied-up hair on adults, long hair, a fully shaved bald head on laymen.",
@@ -1374,8 +1367,7 @@
       "style": "reality",
       "tags": [
         "event:career.punished",
-        "event:career.removed"
-      ],
+        "event:career.removed", "event:husband.punished"],
       "alt": "ขุนนางถูกใส่คานั่งก้มหน้าอยู่หน้ากำแพงที่ทำการ",
       "subject": "A packed-earth yard outside the whitewashed wall of a government compound: a middle-aged official without his over-shirt, bare-chested, no shirt, in a silk lower cloth, sits on the ground with a heavy flat wooden cangue, a large square board locked around his neck, his head bowed; two other men in cangues sit near him in a loose circle; a guard with a rattan cane stands nearby, and passers-by glance and look away. No blood, no visible wounds; sober, humiliating mood; mouths closed. Hair: Every man wears the traditional old Siamese men's hairstyle (ทรงผมไทยโบราณ, the Mahatthai cut): a round patch of short dark hair about 2 to 3 cm long on top of the head like a small cap, the sides and back below it shaved close; not a bald head and not an undercut. Everyone else in the scene, including small background figures, also wears traditional old Siamese hairstyles (ทรงผมไทยโบราณ): no one has a bun, topknot or tied-up hair except small children, and no adult is bald except Buddhist monks; background women wear only a breast-cloth or nothing above the waist, never sleeves or a jacket. Avoid: an undercut, slicked-back or combed-back hair, a quiff, pompadour or high fade, a fully shaved bald head on laymen, a bun, man-bun, ponytail or any tied-up hair on adults, a tall flat-topped or block-shaped crest.",
       "loreRefs": [
@@ -1387,8 +1379,7 @@
       "id": "scene.promotion",
       "style": "reality",
       "tags": [
-        "event:career.promotion"
-      ],
+        "event:career.promotion", "event:husband.promoted"],
       "alt": "ขุนนางหมอบรับเครื่องยศที่ได้พระราชทาน",
       "subject": "Inside a department pavilion: an official in his forties in an open-front collarless white muslin over-shirt with wide long sleeves and a patterned silk lower cloth kneels with palms pressed together before a low stand holding his new insignia of rank, a silver betel box and a lacquered tray with a folded cloth, which an elderly senior official in a tall white conical hat with a gold band presents on behalf of the crown; other officials kneel in rows behind, watching; quiet ceremonial mood, mouths closed. No king or royal figure visible. Hair: Every official not wearing a hat wears the traditional old Siamese men's hairstyle (ทรงผมไทยโบราณ, the Mahatthai cut): a round patch of short dark hair about 2 to 3 cm long on top of the head like a small cap, the sides and back below it shaved close; not a bald head and not an undercut. Everyone else in the scene, including small background figures, also wears traditional old Siamese hairstyles (ทรงผมไทยโบราณ): no one has a bun, topknot or tied-up hair except small children, and no adult is bald except Buddhist monks; background women wear only a breast-cloth or nothing above the waist, never sleeves or a jacket. Avoid: an undercut, slicked-back or combed-back hair, a quiff, pompadour or high fade, a fully shaved bald head on laymen, a bun, man-bun, ponytail or any tied-up hair on adults, a tall flat-topped or block-shaped crest.",
       "loreRefs": [
@@ -1400,8 +1391,7 @@
       "id": "scene.petition",
       "style": "reality",
       "tags": [
-        "event:career.petition"
-      ],
+        "event:career.petition", "event:surname2456.choose"],
       "alt": "ชายหนุ่มกับญาติผู้ใหญ่หมอบฝากตัวกับเจ้ากรมพร้อมของกำนัล",
       "subject": "Late morning at the veranda of a senior official's large timber house: a young man of about twenty, bare-chested, no shirt, in a knee-length lower cloth, kneels on the lower step beside an older male relative, both with palms pressed together and heads lowered; before them a footless tray of gifts with folded cloth, fruit and a small jar; the senior official, in an open-front collarless white muslin over-shirt with wide long sleeves and a patterned silk lower cloth, seated above on a mat beside his betel box, looks down at the young man appraisingly; servants in the background. Mouths closed. Hair: The young man, his relative and the senior official all wear the traditional old Siamese men's hairstyle (ทรงผมไทยโบราณ, the Mahatthai cut): a round patch of short dark hair about 2 to 3 cm long on top of the head like a small cap, the sides and back below it shaved close; not a bald head and not an undercut. Everyone else in the scene, including small background figures, also wears traditional old Siamese hairstyles (ทรงผมไทยโบราณ): no one has a bun, topknot or tied-up hair except small children, and no adult is bald except Buddhist monks; background women wear only a breast-cloth or nothing above the waist, never sleeves or a jacket. Avoid: an undercut, slicked-back or combed-back hair, a quiff, pompadour or high fade, a fully shaved bald head on laymen, a bun, man-bun, ponytail or any tied-up hair on adults, a tall flat-topped or block-shaped crest.",
       "loreRefs": [
@@ -1770,8 +1760,7 @@
       "id": "scene.tavoy_hunger",
       "style": "reality",
       "tags": [
-        "event:war2336.march"
-      ],
+        "event:war2336.march", "event:war2369.front", "event:war2384.siege"],
       "alt": "ค่ายทหารกลางป่าระหว่างเดินทัพไปทวาย ทหารผอมโซต้มหน่อไม้ในหม้อดิน คนหนึ่งนอนจับไข้บนใบไม้",
       "subject": "Set in 1793, a generation after Ayutthaya fell, with the same dress and hairstyles as the late Ayutthaya era. A forest camp of a Siamese army marching through the hills toward Tavoy, late afternoon under tall trees: gaunt, exhausted foot soldiers with ribs showing and hollow cheeks, bare-chested in knee-length pleated lower cloths, sit around a small fire where bamboo shoots and wild yam boil in a blackened clay pot; one soldier pours the last handful of rice from a cloth bag into his palm and stares at it; another lies on a bed of leaves shivering with fever while a comrade lays a damp cloth on his forehead; spears and empty shoulder bags lean against a tree trunk; far away between the trees, the thatched granaries of a hill village. Exhausted, quiet mood; no fighting, no corpses; mouths closed. Hair: Every soldier wears the traditional old Siamese men's hairstyle (ทรงผมไทยโบราณ, the Mahatthai cut): a round patch of short dark hair only 2 to 3 cm long sitting on top of the head like a small skullcap, standing up or lying flat but never combed back or to the side and never longer than 3 cm; around it the head is shaved close, and the edge between the patch and the shaved skin is soft and natural, not a sharp barber's fade line. Not bald, not an undercut, not slicked back. Everyone else in the scene, including small background figures, also wears traditional old Siamese hairstyles (ทรงผมไทยโบราณ): no one has a bun, topknot or tied-up hair, and no adult is bald except Buddhist monks. Avoid: an undercut, a high fade, slicked-back, combed-back or side-parted hair, longer hair on top, a quiff or pompadour, a fully shaved bald head on laymen, a bun, man-bun, ponytail or any tied-up hair on adults.",
       "loreRefs": [
@@ -1797,8 +1786,7 @@
       "style": "reality",
       "era": "late",
       "tags": [
-        "event:war2376.front"
-      ],
+        "event:war2376.front", "event:war2352.front"],
       "alt": "ทัพเรือไทยขึ้นบกที่ปากน้ำบันทายมาศ ทหารลุยน้ำจากเรือยาวเข้าหาค่ายดินริมคลอง",
       "subject": "Set in 1833, early Bangkok period, not Ayutthaya. The mouth of a muddy river on the Cambodian coast at Banteay Meas, overcast morning: several long Siamese war boats with rows of paddlers run onto the shallow bank; foot soldiers, bare-chested in knee-length pleated lower cloths, with spears, swords and round rattan shields, jump into knee-deep water and wade toward an earthen stockade with a wooden palisade on the far bank half hidden by smoke from a cannon on a boat's bow; an officer in an open-front white jacket points the way from the lead boat. Tense, determined mood; no blood, no one shown dying; mouths closed. Hair: Every man, including small background figures, crops his hair short all over, only an inch or two long and standing up like a brush, with a round patch about four inches across on the crown where it is only slightly longer, in the same upright brush-like texture; no shaved sides under a longer top, not an undercut, not bald, never tied up. Avoid: an undercut, high fade, slicked-back or combed-back hair, a pompadour, a bun or any tied-up hair, a fully shaved bald head.",
       "loreRefs": [
@@ -1866,8 +1854,7 @@
       "id": "scene.novice_lessons",
       "style": "reality",
       "tags": [
-        "event:novice.lessons"
-      ],
+        "event:novice.lessons", "event:goal.school_done", "event:monk.kuti", "event:family.palace_school"],
       "alt": "พระอาจารย์สอนเณรน้อยสามรูปอ่านเขียนหน้ากุฏิ",
       "subject": "Morning on the open veranda of a simple wooden monastery dwelling in Siam: an older Buddhist monk with a shaved head and shaved eyebrows, in a patched ochre-yellow robe leaving the right shoulder bare, sits cross-legged and points to letters he has written on a board, while three small novices sit in a row on a mat before him — boys of eight to ten, each with a completely shaved head and shaved eyebrows (no topknot, no hair at all), wearing a small patched ochre-yellow robe leaving the right shoulder bare and a yellow waist sash — one copying the letters carefully, one reciting with palms together, one drowsy and glancing up at birds in a large bodhi tree beside the veranda. Quiet, warm, unhurried; mouths closed.",
       "loreRefs": [

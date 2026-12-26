@@ -1,4 +1,5 @@
 import { comingPlagueYear } from './epidemic';
+import { travelOptions } from './travel';
 import { ageOf, must, newId, yearOf, type Ctx, isAlive } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type {
@@ -9,6 +10,9 @@ import { capability, inflictWound, selectPart } from './body';
 import { cleanName, livingSpouse, pickNameFor, rememberCustomName, renameCharacter, wed } from './factory';
 import { adjustFavor, applyCareer, offenceMultiple, officeRank } from './career';
 import { applyChore } from './chores';
+import { familyManual, teach } from './homelife';
+import { goalEffect } from './livelihood';
+import { leaveMonkhood, ordainForLife } from './monk';
 import { applyMarriageStep, canPay, purse, settleNpcSinsot, spend } from './marriage';
 import { buryValuables, joinTaksin, leaveCity, stayInCity, warWhere } from './war';
 import { applyBarge } from './barge';
@@ -21,6 +25,9 @@ import { divorce, takeMinorWife } from './wives';
 import { recordHabit } from './festivals';
 import { disrobeNovice, markNursing, markTopknot } from './lifeEvents';
 import { eraAt } from './eras';
+import { enlist } from './draft';
+import { takeSurname } from './surname';
+import { freeAllSlaves } from './servants';
 
 // ============================================================================
 // Contextual Event Injection
@@ -120,7 +127,7 @@ export function prepareEvent(
   };
   ctx.state.eventLog[instance.id] = instance;
 
-  const baseOptions = def.options
+  const baseOptions = [...(def.travel ? travelOptions(ctx, def.travel, actor, bindings) : []), ...def.options]
     .filter((o) => (o.conditions ?? []).every((c) => checkCondition(ctx, actor, c, bindings)))
     .map((o) => ({ ...o, tags: (o.tags ?? []).map(sub) }));
 
@@ -155,6 +162,8 @@ function applyWill(ctx: Ctx, p: PreparedEvent): void {
 /** event ถัดไปที่ตัวเลือกพาไป (followUp) — role และตัวแปรชุดเดิม */
 export function prepareFollowUp(ctx: Ctx, p: PreparedEvent, report: EventReport): PreparedEvent | null {
   if (!report.followUp || !ctx.content.events[report.followUp]) return null;
+  // เรื่องต่อที่ต้องมีคนครบ (เช่น เมียตอนได้เลื่อนยศ) ไม่มีคนนั้นก็จบแค่นี้
+  if (!requirementsMet(ctx, ctx.content.events[report.followUp]!, p.actor, p.instance.bindings)) return null;
   return prepareEvent(ctx, report.followUp, p.instance.bindings, p.instance.vars);
 }
 
@@ -192,10 +201,18 @@ function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       const rank = officeRank(ctx, ch);
       return rank !== undefined && rank >= (c.minRank ?? 0) && rank <= (c.maxRank ?? Infinity);
     }
+    case 'slaves':
+      return ((ch.householdId && ctx.state.households[ch.householdId]?.retainers?.that) || 0) >= (c.min ?? 1);
+    case 'married':
+      return !!livingSpouse(ctx, ch);
     case 'noOffice':
       return officeRank(ctx, ch) === undefined;
+    case 'mark':
+      return (ch.marks?.[c.key] !== undefined) === !c.absent;
     case 'skill':
-      return (ch.skills[c.skill] ?? 0) >= c.min;
+      return ((c.role ? ctx.state.characters[bindings[c.role]!] : ch)?.skills[c.skill] ?? 0) >= c.min;
+    case 'manual':
+      return !!familyManual(ctx, ch);
     case 'stress':
       return ch.stress >= (c.min ?? 0) && ch.stress <= (c.max ?? 1);
     case 'year': {
@@ -412,11 +429,37 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         if (e.awe) adjustBond(ctx, ch, other, 'awe', e.awe);
         break;
       }
+      case 'goal': {
+        const line = goalEffect(ctx, ch, e.action);
+        if (line) report.notes.push(line);
+        break;
+      }
+      case 'teach': {
+        const line = teach(ctx, ch, e.manual ? undefined : who(e.teacher ?? 'actor'), e.skill);
+        if (line) report.notes.push(line);
+        break;
+      }
       case 'skill':
         ch.skills[e.skill] = Math.min(100, Math.max(0, (ch.skills[e.skill] ?? 0) + e.delta));
         break;
       case 'merit':
         ch.merit += e.delta;
+        break;
+      case 'mark':
+        ch.marks = { ...ch.marks, [e.key]: ctx.state.meta.day };
+        break;
+      case 'freeSlaves': {
+        const line = freeAllSlaves(ctx, ch);
+        if (line) report.notes.push(line);
+        break;
+      }
+      case 'surname': {
+        const line = takeSurname(ctx, ch, e.style);
+        if (line) report.notes.push(line);
+        break;
+      }
+      case 'draft':
+        report.notes.push(enlist(ctx, ch));
         break;
       case 'topknot':
         report.notes.push(markTopknot(ctx, ch));
@@ -449,7 +492,7 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       }
       case 'plague':
-        ctx.state.meta.plague = { year: comingPlagueYear(ctx), kind: e.kind, householdId: ch.householdId ?? null };
+        ctx.state.meta.plague = { year: comingPlagueYear(ctx), kind: e.kind, householdId: ch.householdId ?? null, ...(e.placeId ? { placeId: e.placeId } : {}) };
         break;
       case 'feud': {
         const day = ctx.state.meta.day;
@@ -484,6 +527,10 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       }
       case 'ordain':
+        if (e.forLife || e.leave) {
+          report.notes.push(...(e.leave ? leaveMonkhood(ctx, ch) : ordainForLife(ctx, ch)));
+          break;
+        }
         ch.ordainedYear = yearOf(ctx, ctx.state.meta.day);
         ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, ctx.content.balance.ordination.literacy);
         report.notes.push(`${ch.name}เข้าพิธีอุปสมบท เล่าเรียนหนังสือกับพระอาจารย์ที่วัด — อ่านออกเขียนได้`);

@@ -81,6 +81,7 @@ export function targetProblem(ctx: Ctx, def: IntentDef, actor: Character, target
     return relationStrength(ctx, actor.id, target.id, 'friend') >= 0.5 ? 'friends' : null;
   }
   if (target.sex === actor.sex) return 'invalid';
+  if (actor.social.estate === 'monk') return 'monk';
   if (ageOf(ctx, target) < def.minAge) return 'young';
   // ชายที่มีเมียแล้วเกี้ยวหญิงอื่นได้ถ้ารับเมียน้อยไหว — สำเร็จแล้วรับเป็นเมียน้อย (ดู tickIntents)
   if (livingSpouse(ctx, actor) && minorWifeProblem(ctx, actor)) return 'married';

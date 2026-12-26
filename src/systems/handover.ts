@@ -235,7 +235,8 @@ export function heirCandidates(ctx: Ctx, deceased: Character): Array<{ ch: Chara
   };
   return kinTiers(ctx, deceased)
     .flatMap((tier, i) => tier.map((ch) => ({ ch, score: score(ch, i) })))
-    .sort((a, b) => b.score - a.score);
+    // พระรับเป็นคนท้ายสุด — ต่อเมื่อไม่เหลือใครแล้ว
+    .sort((a, b) => Number(a.ch.social.estate === 'monk') - Number(b.ch.social.estate === 'monk') || b.score - a.score);
 }
 
 /**
@@ -333,7 +334,10 @@ export function performHandover(
     }
   }
 
-  if (opts.asPlayer !== false) ctx.state.meta.playerCharacterId = heir.id;
+  if (opts.asPlayer !== false) {
+    ctx.state.meta.playerCharacterId = heir.id;
+    heir.succeededYear = yearOf(ctx, ctx.state.meta.day);
+  }
   const prune = pruneState(ctx);
   const drifted = driftLine(prune);
   if (drifted) log.push(drifted);
@@ -420,7 +424,7 @@ function holdFuneral(ctx: Ctx, dead: Character): string | null {
  * เอาผู้ตายออกจากเรือน: กฎที่ผู้ตายตั้งไว้หายไปด้วย (กฎของสมาชิกคนอื่นยังอยู่)
  * ถ้าผู้ตายเป็นหัวเรือน → หัวเรือนคนต่อไป: คู่ครองที่ยังอยู่ → preferred (ลูกที่ได้เรือน, ทายาทหลัก) → คนแก่สุดในเรือน
  */
-function leaveHousehold(ctx: Ctx, dead: Character, preferred: Array<Character | undefined>): void {
+export function leaveHousehold(ctx: Ctx, dead: Character, preferred: Array<Character | undefined>): void {
   const hh = dead.householdId ? ctx.state.households[dead.householdId] : undefined;
   if (!hh) return;
   hh.memberIds = hh.memberIds.filter((id) => id !== dead.id);
@@ -622,7 +626,8 @@ export const historyHeadline = (ctx: Ctx, ev: HistoricalEvent) => `== ${ctx.tags
 export function plagueDeathMult(ctx: Ctx, c: Character, year: number): number {
   const p = ctx.state.meta.plague;
   if (!p || p.year !== year || !p.householdId || c.householdId !== p.householdId) return 1;
-  return ctx.content.balance.plague.deathMult[p.kind];
+  // หนีไปเมืองอื่น: รอดเพราะอยู่ในที่ที่โรคยังไม่ถึง (epidemic.ts) ตัวคูณนี้เหลือแค่ส่วนที่อยู่ห่างคนหมู่มาก
+  return ctx.content.balance.plague.deathMult[p.kind === 'flee' && (p.placeId || p.returned) ? 'refuge' : p.kind];
 }
 
 const PLAGUE_PREP_TH = { flee: 'หนีไปอยู่ไกลจากกรุง', home: 'ปิดเรือนอยู่กับบ้าน', merit: 'ทำบุญสะเดาะเคราะห์' } as const;
@@ -684,6 +689,7 @@ export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[]
     for (const c of Object.values(ctx.state.characters)) {
       if (!isAlive(c) || isGraced(ctx, c) || (!ev.shock.everyone && !c.dynastyId)) continue;
       if (ev.shock.ages && (ageOf(ctx, c) < ev.shock.ages[0] || ageOf(ctx, c) > ev.shock.ages[1])) continue;
+      if (ev.kind === 'war' && ev.shock.ages && c.social.estate === 'monk') continue; // พระไม่ถูกเกณฑ์
       if (campaignShockExempt(ctx, c, ev.tag)) continue; // คนในเรือนผู้เล่นที่ถูกเกณฑ์ ตายได้เฉพาะจากตัวเลือก
       const whereMult = (ev.tag === 'history:fall_of_ayutthaya' ? warDeathMult(ctx, c.id) : 1) * (ev.kind === 'plague' ? plagueDeathMult(ctx, c, ev.year) : 1);
       if (!ctx.rng.chance((ev.shock.deathRiskBySex?.[c.sex] ?? ev.shock.deathRisk) * whereMult)) continue;

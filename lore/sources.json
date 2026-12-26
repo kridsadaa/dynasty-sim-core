@@ -297,7 +297,7 @@
       2456
     ],
     "reliability": 5,
-    "notes": "ประกาศในราชกิจจานุเบกษา — เติมเล่ม/หน้า"
+    "notes": "ราชกิจจานุเบกษา เล่ม ๒๙ น.๒๘๓ — อ่านตัวบทจาก Wikisource"
   },
   {
     "id": "src.wat_ko_kaeo_murals",
@@ -1072,5 +1072,361 @@
     "reliability": 5,
     "url": "https://archive.org/details/4238424040000unse",
     "notes": "ตัวบทประกาศของรัชกาลที่ ๔ เรียงตามปี; composedYear 2399 คือปีของประกาศที่อ้างในรอบนี้ (ประกาศแต่ละฉบับออกปีต่างกัน 2394–2404) — ฉบับพิมพ์ 2511 โรงพิมพ์ดำรงธรรม พิมพ์ในงานพระราชทานเพลิงศพพระมหาโพธิวงศาจารย์ (สาลี อินทโชตเถระ) มีคำนำกรมศิลปากร; metadata ของ archive.org เขียนปีเป็น 2384 ซึ่งพิมพ์ผิด; OCR ภาษาไทยเพี้ยนมาก (สระ/วรรณยุกต์หายหรือสลับ เช่น ข้าว→ขาว/ขไว) จึงต้องเทียบภาพหน้ากระดาษก่อนตั้ง verified; text https://archive.org/download/4238424040000unse/4238424040000unse_djvu.txt"
-  }
+  },
+{
+ "id": "src.slave_act_rs124",
+ "title": "พระราชบัญญัติทาษ รัตนโกสินทรศก ๑๒๔",
+ "kind": "primary",
+ "composedYear": 2448,
+ "describesPeriod": [
+  2417,
+  2448
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B9%81%E0%B8%A5%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87_%E0%B9%86_%E0%B8%A3%E0%B8%B1%E0%B8%8A%E0%B8%81%E0%B8%B2%E0%B8%A5%E0%B8%97%E0%B8%B5%E0%B9%88_5/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%A1_11/%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87_2",
+ "notes": "ตัวบทบน Wikisource น.๒๓–๒๕ ของเล่มรวมกฎหมาย"
+},
+{
+ "id": "src.conscription_act_rs124",
+ "title": "พระราชบัญญัติลักษณเกณฑ์ทหาร รัตนโกสินทรศก ๑๒๔",
+ "kind": "primary",
+ "composedYear": 2448,
+ "describesPeriod": [
+  2448,
+  2453
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B9%81%E0%B8%A5%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87_%E0%B9%86_%E0%B8%A3%E0%B8%B1%E0%B8%8A%E0%B8%81%E0%B8%B2%E0%B8%A5%E0%B8%97%E0%B8%B5%E0%B9%88_5/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%A1_11/%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87_6",
+ "notes": "ตัวบทบน Wikisource น.๒๙๗–๓๐๘ — ใช้ทีละมณฑลเมื่อประกาศ ไม่ได้มีผลทั้งประเทศวันเดียว"
+},
+{
+ "id": "src.slave_children_notice_2417",
+ "title": "ประกาศเกษียณอายุลูกทาสลูกไท จ.ศ. ๑๒๓๖",
+ "kind": "primary",
+ "composedYear": 2417,
+ "describesPeriod": [
+  2417,
+  2448
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B9%80%E0%B8%81%E0%B8%A9%E0%B8%B5%E0%B8%A2%E0%B8%93%E0%B8%AD%E0%B8%B2%E0%B8%A2%E0%B8%B8%E0%B8%A5%E0%B8%B9%E0%B8%81%E0%B8%97%E0%B8%B2%E0%B8%AA%E0%B8%A5%E0%B8%B9%E0%B8%81%E0%B9%84%E0%B8%97",
+ "notes": "ลง 18 ต.ค. 2417 ตามหัวเรื่องใน Wikisource; ตัวพระราชบัญญัติลง 21 ส.ค. 2417"
+},
+{
+ "id": "src.gazette_2417_customs",
+ "title": "ราชกิจจานุเบกษา เล่ม ๑ แผ่นที่ ๗: ประกาศเปลี่ยนธรรมเนียมใหม่",
+ "kind": "primary",
+ "composedYear": 2417,
+ "describesPeriod": [
+  2416,
+  2417
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%81%E0%B8%B4%E0%B8%88%E0%B8%88%E0%B8%B2%E0%B8%99%E0%B8%B8%E0%B9%80%E0%B8%9A%E0%B8%81%E0%B8%A9%E0%B8%B2/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%A1_1/%E0%B9%81%E0%B8%9C%E0%B9%88%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88_7",
+ "notes": "พิมพ์ 29 มิ.ย. 2417 ลงประกาศที่อ่านในวันบรมราชาภิเษก 16 พ.ย. 2416"
+},
+{
+ "id": "src.phongsawadan_r5",
+ "title": "พระราชพงศาวดารกรุงรัตนโกสินทร์ รัชกาลที่ ๕ ตอนที่ ๑",
+ "author": "สมเด็จฯ กรมพระยาดำรงราชานุภาพ",
+ "kind": "secondary",
+ "composedYear": 2473,
+ "describesPeriod": [
+  2411,
+  2416
+ ],
+ "reliability": 4,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9E%E0%B8%87%E0%B8%A8%E0%B8%B2%E0%B8%A7%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B9%82%E0%B8%81%E0%B8%AA%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B9%8C_%E0%B8%A3%E0%B8%B1%E0%B8%8A%E0%B8%81%E0%B8%B2%E0%B8%A5%E0%B8%97%E0%B8%B5%E0%B9%88_5_%E0%B8%95%E0%B8%AD%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88_1",
+ "notes": "ปีเรียบเรียงเป็นค่าประมาณ ยังไม่ได้ตรวจกับคำนำ (Wikisource ใช้ฉบับพิมพ์ 2493); ผู้เรียบเรียงทันเหตุการณ์ในวัยเด็ก"
+},
+{
+ "id": "src.damrong_khwamsongcham",
+ "title": "ความทรงจำ",
+ "author": "สมเด็จฯ กรมพระยาดำรงราชานุภาพ",
+ "kind": "secondary",
+ "composedYear": 2486,
+ "describesPeriod": [
+  2405,
+  2430
+ ],
+ "reliability": 4,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%88%E0%B8%B3/%E0%B9%91%E0%B9%98%E0%B9%92",
+ "notes": "บันทึกความจำวัยเด็กเรื่องไข้อหิวาต์ปีระกา เขียนเมื่อชรา; ปีเขียนเป็นค่าประมาณ"
+},
+{
+ "id": "src.damrong_government_2498",
+ "title": "ลักษณะการปกครองประเทศไทยแต่โบราณ",
+ "author": "สมเด็จฯ กรมพระยาดำรงราชานุภาพ",
+ "kind": "secondary",
+ "composedYear": 2470,
+ "describesPeriod": [
+  1893,
+  2470
+ ],
+ "reliability": 4,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%A9%E0%B8%93%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%81%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B9%81%E0%B8%95%E0%B9%88%E0%B9%82%E0%B8%9A%E0%B8%A3%E0%B8%B2%E0%B8%93_%282498%29/%E0%B9%80%E0%B8%99%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B8%AB%E0%B8%B2",
+ "notes": "ปาฐกถา พิมพ์ซ้ำ 2498; ปีแสดงปาฐกถา 2470 ยังไม่ได้ตรวจกับคำนำ; ให้ปีกฎหมายเกณฑ์ทหารเป็น ร.ศ. 122 ต่างจากตัวบท ร.ศ. 124"
+},
+{
+ "id": "src.damrong_thesaphiban",
+ "title": "เทศาภิบาล",
+ "author": "สมเด็จฯ กรมพระยาดำรงราชานุภาพ",
+ "kind": "secondary",
+ "composedYear": 2486,
+ "describesPeriod": [
+  2425,
+  2458
+ ],
+ "reliability": 4,
+ "url": "https://th.wikisource.org/wiki/%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B8%B2%E0%B8%A0%E0%B8%B4%E0%B8%9A%E0%B8%B2%E0%B8%A5_%282498%29/%E0%B8%A0%E0%B8%B2%E0%B8%84_1_%E0%B8%95%E0%B8%AD%E0%B8%99_1",
+ "notes": "ความจำของเสนาบดีมหาดไทยเอง เขียนราว 50 ปีหลังเหตุการณ์; ปีเขียนเป็นค่าประมาณจากคำว่า \"ล่วงมาถึง ๕๐ ปีแล้ว\""
+},
+{
+ "id": "src.frus_1893_d537",
+ "title": "Papers Relating to the Foreign Relations of the United States, 1893, Document 537",
+ "kind": "primary",
+ "composedYear": 2436,
+ "describesPeriod": [
+  2436,
+  2436
+ ],
+ "reliability": 4,
+ "url": "https://history.state.gov/historicaldocuments/frus1893/d537",
+ "notes": "รายงานกงสุลสหรัฐในสยาม แนบข่าว Bangkok Times 15 ก.ค. 1893"
+},
+{
+ "id": "src.silpa_rail_106748",
+ "title": "ศิลปวัฒนธรรม: ทางรถไฟสายแรกของสยาม",
+ "kind": "secondary",
+ "composedYear": 2566,
+ "describesPeriod": [
+  2434,
+  2443
+ ],
+ "reliability": 2,
+ "url": "https://www.silpa-mag.com/?p=106748",
+ "notes": "บทความชั้นรอง ยังไม่ได้เทียบราชกิจจานุเบกษา; ปีเขียนเป็นค่าประมาณ"
+},
+{
+ "id": "src.silpa_cholera_136660",
+ "title": "ศิลปวัฒนธรรม: อหิวาตกโรคในสยาม",
+ "kind": "secondary",
+ "composedYear": 2567,
+ "describesPeriod": [
+  2363,
+  2416
+ ],
+ "reliability": 2,
+ "url": "https://www.silpa-mag.com/?p=136660",
+ "notes": "บทความชั้นรอง ให้ตัวเลขคนตาย 2416; ปีเขียนเป็นค่าประมาณ"
+},
+{
+ "id": "src.gazette_r5_death",
+ "title": "ราชกิจจานุเบกษา เล่ม ๒๗: ข่าวสวรรคต",
+ "kind": "primary",
+ "composedYear": 2453,
+ "describesPeriod": [
+  2453,
+  2453
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%82%E0%B9%88%E0%B8%B2%E0%B8%A7%E0%B8%AA%E0%B8%A7%E0%B8%A3%E0%B8%A3%E0%B8%84%E0%B8%95_%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B8%AA%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B9%87%E0%B8%88%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B8%E0%B8%A5%E0%B8%88%E0%B8%AD%E0%B8%A1%E0%B9%80%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%B2%E0%B9%80%E0%B8%88%E0%B9%89%E0%B8%B2%E0%B8%AD%E0%B8%A2%E0%B8%B9%E0%B9%88%E0%B8%AB%E0%B8%B1%E0%B8%A7",
+ "notes": "ลงวันเสาร์ที่ 22 ต.ค. ร.ศ. 129 เวลา ๒ ยาม ๔๕ นาที — หลังเที่ยงคืน จึงนับเป็น 23 ต.ค. ตามปฏิทินปัจจุบัน"
+},
+{
+ "id": "src.surname_postpone_2456",
+ "title": "ประกาศให้เลื่อนการใช้พระราชบัญญัติขนานนามสกุล (เลื่อนไป 1 เม.ย. 2458)",
+ "kind": "primary",
+ "composedYear": 2456,
+ "describesPeriod": [
+  2456,
+  2458
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A5%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%99%E0%B9%83%E0%B8%8A%E0%B9%89%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%82%E0%B8%99%E0%B8%B2%E0%B8%99%E0%B8%99%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%81%E0%B8%B8%E0%B8%A5_%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B8%A8%E0%B8%B1%E0%B8%81%E0%B8%A3%E0%B8%B2%E0%B8%8A_2456",
+ "notes": "ราชกิจจานุเบกษา เล่ม ๓๐ น.๔๙๓ ลงประกาศ 19 มี.ค. 2456 ตามศักราชเก่า"
+},
+{
+ "id": "src.time_notice_2460",
+ "title": "ประกาศนับเวลาในราชการ",
+ "kind": "primary",
+ "composedYear": 2460,
+ "describesPeriod": [
+  2460,
+  2484
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%99%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%A7%E0%B8%A5%E0%B8%B2%E0%B9%83%E0%B8%99%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%81%E0%B8%B2%E0%B8%A3",
+ "notes": "ราชกิจจานุเบกษา เล่ม ๓๔ น.๔๒๑ วันที่ 13 ก.ย. 2460"
+},
+{
+ "id": "src.calendar_act_2483",
+ "title": "พระราชบัญญัติปีประดิทิน พุทธศักราช 2483",
+ "kind": "primary",
+ "composedYear": 2483,
+ "describesPeriod": [
+  2483,
+  2484
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%9B%E0%B8%B5%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%94%E0%B8%B4%E0%B8%97%E0%B8%B4%E0%B8%99_%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B8%A8%E0%B8%B1%E0%B8%81%E0%B8%A3%E0%B8%B2%E0%B8%8A_2483",
+ "notes": "ตรา 6 ก.ย. 2483"
+},
+{
+ "id": "src.civil_code_b5",
+ "title": "พระราชบัญญัติให้ใช้บทบัญญัติบรรพ 5 แห่งประมวลกฎหมายแพ่งและพาณิชย์ พุทธศักราช 2477",
+ "kind": "primary",
+ "composedYear": 2478,
+ "describesPeriod": [
+  2478,
+  2484
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87_%E0%B9%86_%E0%B8%A3%E0%B8%B1%E0%B8%8A%E0%B8%8A%E0%B8%81%E0%B8%B2%E0%B8%A5%E0%B8%97%E0%B8%B5%E0%B9%88_8/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%A1_2/%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87_26",
+ "notes": "ตรา 27 พ.ค. 2478 ใช้ 1 ต.ค. 2478"
+},
+{
+ "id": "src.interim_charter_2475",
+ "title": "พระราชบัญญัติธรรมนูญการปกครองแผ่นดินสยามชั่วคราว พุทธศักราช 2475",
+ "kind": "primary",
+ "composedYear": 2475,
+ "describesPeriod": [
+  2475,
+  2475
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1%E0%B8%99%E0%B8%B9%E0%B8%8D%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%81%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B9%81%E0%B8%9C%E0%B9%88%E0%B8%99%E0%B8%94%E0%B8%B4%E0%B8%99%E0%B8%AA%E0%B8%A2%E0%B8%B2%E0%B8%A1%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%A7%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%A7_%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B8%A8%E0%B8%B1%E0%B8%81%E0%B8%A3%E0%B8%B2%E0%B8%8A_2475",
+ "notes": "ราชกิจจานุเบกษา เล่ม ๔๙ น.๑๖๖ วันที่ 27 มิ.ย. 2475"
+},
+{
+ "id": "src.khana_ratsadon_2475",
+ "title": "ประกาศคณะราษฎร",
+ "kind": "primary",
+ "composedYear": 2475,
+ "describesPeriod": [
+  2475,
+  2475
+ ],
+ "reliability": 4,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%A9%E0%B8%8E%E0%B8%A3",
+ "notes": "ใบแถลงของฝ่ายยึดอำนาจ เป็นความเห็นของฝ่ายเดียว ใช้เป็นหลักฐานว่ามีประกาศ ไม่ใช่ข้อเท็จจริงตามเนื้อความ"
+},
+{
+ "id": "src.martial_law_2476",
+ "title": "ประกาศใช้กฎอัยยการศึกในพื้นที่จังหวัดใหญ่ทหารบกกรุงเทพฯ",
+ "kind": "primary",
+ "composedYear": 2476,
+ "describesPeriod": [
+  2476,
+  2476
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B9%83%E0%B8%8A%E0%B9%89%E0%B8%81%E0%B8%8E%E0%B8%AD%E0%B8%B1%E0%B8%A2%E0%B8%A2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%A8%E0%B8%B6%E0%B8%81%E0%B9%83%E0%B8%99%E0%B8%9E%E0%B8%B7%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%83%E0%B8%AB%E0%B8%8D%E0%B9%88%E0%B8%97%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%9A%E0%B8%81%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%AF",
+ "notes": "ราชกิจจานุเบกษา เล่ม ๕๐ น.๕๙๗ วันที่ 12 ต.ค. 2476"
+},
+{
+ "id": "src.r7_abdication_ack",
+ "title": "หนังสือประธานสภา เรื่องรับทราบการสละราชสมบัติของรัชกาลที่ 7",
+ "kind": "primary",
+ "composedYear": 2478,
+ "describesPeriod": [
+  2478,
+  2478
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%95%E0%B9%88%E0%B8%B2%E0%B8%87_%E0%B9%86_%E0%B8%A3%E0%B8%B1%E0%B8%8A%E0%B8%8A%E0%B8%81%E0%B8%B2%E0%B8%A5%E0%B8%97%E0%B8%B5%E0%B9%88_8/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%A1_1/%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87_1",
+ "notes": "ลง 7 มี.ค. 2477 ตามศักราชเก่า = 2478 เมื่อนับปีเริ่ม ม.ค."
+},
+{
+ "id": "src.ratthaniyom_10",
+ "title": "รัฐนิยม ฉบับที่ 10 เรื่อง การแต่งกายของประชาชนชาวไทย",
+ "kind": "primary",
+ "composedYear": 2484,
+ "describesPeriod": [
+  2484,
+  2484
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%8A%E0%B8%B8%E0%B8%A1%E0%B8%81%E0%B8%8E%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%A2%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B3%E0%B8%A8%E0%B8%81/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%A1_54/%E0%B8%A0%E0%B8%B2%E0%B8%84_1/%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87_216",
+ "notes": "ลง 15 ม.ค. 2484"
+},
+{
+ "id": "src.dcj_influenza_2563",
+ "title": "Influenza pandemic in Siam during World War I (วารสารควบคุมโรค 46(2))",
+ "author": "Sukpanichnant S.",
+ "kind": "secondary",
+ "composedYear": 2563,
+ "describesPeriod": [
+  2461,
+  2462
+ ],
+ "reliability": 3,
+ "url": "https://he01.tci-thaijo.org/index.php/DCJ/article/view/241194",
+ "notes": "อ่านเฉพาะบทคัดย่อ; บทความอ้างแจ้งความกระทรวงมหาดไทย ราชกิจจานุเบกษา เล่ม 36 น.1193–1202 ที่ยังไม่ได้อ่าน"
+},
+{
+ "id": "src.wikipedia_siam_ww1",
+ "title": "Wikipedia: Siam in World War I",
+ "kind": "secondary",
+ "composedYear": 2569,
+ "describesPeriod": [
+  2457,
+  2464
+ ],
+ "reliability": 2,
+ "url": "https://en.wikipedia.org/wiki/Siam_in_World_War_I",
+ "notes": "สารานุกรมออนไลน์ ยังไม่ได้เทียบประกาศสงครามต้นฉบับ"
+},
+{
+ "id": "src.wikipedia_vajiravudh",
+ "title": "Wikipedia: Vajiravudh",
+ "kind": "secondary",
+ "composedYear": 2569,
+ "describesPeriod": [
+  2453,
+  2468
+ ],
+ "reliability": 2,
+ "url": "https://en.wikipedia.org/wiki/Vajiravudh",
+ "notes": "ใช้เฉพาะวันสวรรคต"
+},
+{
+ "id": "src.wikipedia_boworadet",
+ "title": "Wikipedia: Boworadet rebellion",
+ "kind": "secondary",
+ "composedYear": 2569,
+ "describesPeriod": [
+  2476,
+  2476
+ ],
+ "reliability": 2,
+ "url": "https://en.wikipedia.org/wiki/Boworadet_rebellion",
+ "notes": "ใช้เฉพาะลำดับเหตุการณ์"
+},
+{
+ "id": "src.thaipublica_2475",
+ "title": "ThaiPublica: 92 ปีหลังการเปลี่ยนแปลงการปกครอง 2475",
+ "kind": "secondary",
+ "composedYear": 2567,
+ "describesPeriod": [
+  2468,
+  2475
+ ],
+ "reliability": 2,
+ "url": "https://thaipublica.org/2024/06/92-years-24th-june-1932-the-siamese-revolution/",
+ "notes": "บทความชั้นรอง ไม่ให้จำนวนข้าราชการที่ถูกปลด"
+},
+{
+ "id": "src.frus_1941_d406",
+ "title": "Foreign Relations of the United States, 1941, vol. V, Document 406",
+ "kind": "primary",
+ "composedYear": 2484,
+ "describesPeriod": [
+  2484,
+  2484
+ ],
+ "reliability": 4,
+ "url": "https://history.state.gov/historicaldocuments/frus1941v05/d406",
+ "notes": "โทรเลขของทูตสหรัฐในกรุงเทพฯ เช้าวันที่ 8 ธ.ค."
+}
 ]

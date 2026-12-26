@@ -18,7 +18,7 @@ import type { SaveSlotInfo } from './protocol';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 3;
+export const CURRENT_SCHEMA = 5;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -37,6 +37,15 @@ const migrations: Record<number, (s: GameState) => void> = {
     for (const hh of Object.values(s.households)) hh.placeId = placeId;
     // ไข้ป่วง 2363 เดิมลงวันที่ 1 ม.ค. ตอนนี้ลามตั้งแต่ปลายเดือนเมษายน — เซฟที่อยู่กลางปี 2363 ผ่านมาแล้ว ต้องไม่โดนซ้ำ
     if (since(2363, 0) && !since(2364, 0)) s.meta.pastEpidemic = 'history:cholera_2363';
+  },
+  // ไข้ป่วง 2392 ก็ลามตามแผนที่แล้ว (เดิมลงทั้งแผ่นดิน 1 ม.ค.) — เซฟกลางปี 2392 ผ่านมาแล้ว ต้องไม่โดนซ้ำ
+  3: (s) => {
+    const since = (year: number) => s.meta.day >= yearStartDay(2280, year);
+    if (since(2392) && !since(2393)) s.meta.pastEpidemic = 'history:cholera_2392';
+  },
+  // เรื่องอิงประวัติศาสตร์ยาวถึงสิ้นปี 2484 (เดิมจบ 1 ม.ค. 2400) — เซฟที่ค้างอยู่หน้าจบเดินต่อได้เลย · ที่กดเล่นต่อไปไกลกว่านั้นแล้วคงปีเดิม
+  4: (s) => {
+    s.meta.endYear = Math.max(s.meta.endYear ?? 2400, 2485);
   },
 };
 

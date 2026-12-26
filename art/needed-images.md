@@ -52,7 +52,10 @@
 19. `body.wound_infected` แผลอักเสบ — ใช้ภาพผู้เฒ่านอนป่วย (0.3%)
 20. `marriage.minor_wife` รับเมียน้อย — ใช้ภาพแต่งงาน (0.4%)
 
+- **เหตุการณ์ 2460–2484 ที่ยังไม่มีภาพ (2026-12-27, รายการใน `AWAITING_ART` ของ `src/art/select.test.ts`):** `ww1.volunteers`, `retrench.list`, `coup2475.morning`, `boworadet2476.guns`, `marriage2478.register`, `war2484.morning` — ไม่ยืมภาพเดิมเพราะคนแต่งกายสมัยอยุธยา ต้องมี lore การแต่งกายช่วงนี้ก่อนสั่งภาพ
+
 ## ฉ. ภาพที่งานในอนาคตจะต้องใช้ (ยังไม่ต้องทำ)
+- **เรือเดินทางไกล** (event เลือกเส้นทาง 2026-12-26: `family.parent_illness_away` `family.kin_illness_away` ยืม `scene.sickbed`, `plague.flee_where` ยืม `scene.plague_news`) — เรือแจวลำเดียวกลางคลอง แวะศาลาวัดริมน้ำตอนค่ำ (lore `place.western_canal_route`, `material.boats_1680s`)
 - event ยุค ร.1 ร.2–3 ร.4 (PLAN ข้อ 4 ที่เหลือ) · เรือ ท่าน้ำ เส้นทางน้ำ (PLAN 4b) · อาชีพพ่อค้า ช่าง ชาวนา (PLAN 4c) · รูปเรือนตามขั้น (PLAN ข้อ 11)
 
 ## ข้อจำกัดของการตรวจ

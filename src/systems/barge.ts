@@ -39,9 +39,10 @@ const isLunar = (ctx: Ctx, month: number, waxing: boolean, day: number) => {
 function officialBoat(ctx: Ctx, ch: Character): string {
   const tier = officeTier(ctx, ch);
   if (tier === 'page') return 'ตามเสด็จอยู่ในเรือแซงกับมหาดเล็กคนอื่น ห่างเรือพระที่นั่งไม่กี่ลำ';
+  const rowers = institutionActive(ctx, 'corvee') ? 'ไพร่ในสังกัด' : 'คนประจำเรือ';
   const right = deptOf(ctx, ch).label.th.includes('ขวา');
-  if (tier === 'low') return 'นั่งใต้ร่มคันเดียวกลางเรือของตัว ฝีพายเป็นไพร่ในสังกัด';
-  return `นั่งยกพื้นใต้หลังคาเรือ${right ? 'ที่ลงรักสีแดงตามธรรมเนียมขุนนางฝ่ายขวา' : ''} ฝีพายเป็นไพร่ในสังกัด`;
+  if (tier === 'low') return `นั่งใต้ร่มคันเดียวกลางเรือของตัว ฝีพายเป็น${rowers}`;
+  return `นั่งยกพื้นใต้หลังคาเรือ${right ? 'ที่ลงรักสีแดงตามธรรมเนียมขุนนางฝ่ายขวา' : ''} ฝีพายเป็น${rowers}`;
 }
 
 export interface BargeTick {
@@ -64,6 +65,7 @@ export function bargeToday(ctx: Ctx): BargeTick {
   const official = officeRank(ctx, player) !== undefined;
 
   if (levyDay) {
+    if (!institutionActive(ctx, 'corvee')) return out; // เลิกเกณฑ์ไพร่แล้ว ฝีพายเป็นทหารและคนประจำเรือ
     if (player.sex !== 'm' || official || age < B.levyAge[0] || age > B.levyAge[1] || !ctx.rng.chance(B.levyChance)) return out;
     S.meta.barge = { year };
     out.events.push({ event: 'barge.levy', bindings: { actor: player.id, ...campaignBindings(ctx, player, ['son', 'kin']) }, vars: {} });

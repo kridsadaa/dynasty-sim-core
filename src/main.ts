@@ -1,8 +1,9 @@
 import { EngineClient, requestPersistentStorage } from './engine/client';
 import type {
-  CharacterView, ChoiceResult, ClockState, DeathNotice, DynastyView, HouseholdView, InteractionView, MatchView, EndingView, EventView, InspectView, IntentPlanView, KnownPersonView, LogKind, SaveSlotInfo,
+  AchievementView, CharacterView, Command, LivelihoodView, ChoiceResult, ChronicleCard, ClockState, DeathNotice, DynastyView, HouseholdView, InteractionView, MatchView, EndingView, EventView, InspectView, IntentPlanView, KnownPersonView, LogKind, SaveSlotInfo,
   SkillsView, StatusBadge, TreeView,
 } from './engine/protocol';
+import { drawCard, saveCard, shareCard } from './card';
 import { pickArt, type ArtManifest, type ArtStyle } from './art/select';
 import { canPromptInstall, initPwa, installOffered, isIOS, promptInstall } from './pwa';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releaseNotes, thaiDate, type ChangelogEntry } from './release';
@@ -76,6 +77,12 @@ function showTab(next: Tab) {
   if (next === 'saves') void refreshSlots();
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>('.tabs button')) b.onclick = () => showTab(b.dataset.tab as Tab);
+// แถบคุมเวลาอยู่เหนือหน้าต่างเหตุการณ์และสูงขึ้นเมื่อจอแคบจนปุ่มตกบรรทัด — บอก CSS ว่าต้องเว้นด้านบนเท่าไร ไม่ให้บังชื่อเรื่อง
+const headBar = document.querySelector('header')!;
+const fitHead = () => document.documentElement.style.setProperty('--head', `${Math.max(0, Math.round(headBar.getBoundingClientRect().bottom))}px`);
+new ResizeObserver(fitHead).observe(headBar);
+window.addEventListener('scroll', fitHead, { passive: true });
+
 window.addEventListener('resize', () => {
   if (tab === 'player' && window.innerWidth > 800) showTab('log');
 });
@@ -325,6 +332,42 @@ function refreshSoon() {
   void refresh().catch(() => {});
 }
 
+/** อาชีพนอกราชการ ราคาข้าว และเป้าหมายหลายปี */
+function livelihoodBox(l: LivelihoodView): HTMLElement {
+  const box = el('div', undefined, 'house-box');
+  const run = (cmd: Extract<Command, { type: 'setOccupation' | 'startGoal' | 'dropGoal' }>) => async () => {
+    try {
+      const r = await engine.request(cmd);
+      write(r.line, 'choice');
+      renderPlayer(r.player);
+    } catch (e) {
+      status.textContent = errorText(e);
+    }
+  };
+  const choice = (label: string, hint: string, problem: string | undefined, onclick: () => void, on = false) => {
+    const row = el('div', undefined, 'work-row');
+    const b = button(label, onclick, on ? 'on' : undefined);
+    b.disabled = !!problem;
+    row.append(b, el('span', problem ?? hint, 'muted'));
+    return row;
+  };
+  box.append(el('h2', 'อาชีพ'), el('div', l.current ?? 'ยังไม่ได้ทำอาชีพอะไร', 'lifestyle'), el('div', `ปีนี้${l.rice}`, 'muted'));
+  for (const o of l.occupations) {
+    box.append(choice(o.on ? `เลิกเป็น${o.label}` : `ทำงานเป็น${o.label}`, o.hint, o.on ? undefined : o.problem, run({ type: 'setOccupation', occupation: o.on ? null : o.id }), o.on));
+  }
+  box.append(el('h2', 'เป้าหมายชีวิต'));
+  if (l.goal) {
+    const g = l.goal;
+    const bar = el('progress') as HTMLProgressElement;
+    Object.assign(bar, { max: 100, value: g.progress });
+    bar.setAttribute('aria-label', `ผ่านไป ${g.progress}%`);
+    box.append(el('strong', g.title), bar, el('div', `รู้ผล${g.yearsLeft} · โอกาสสำเร็จราว ${g.odds}%`, 'muted'),
+      button('เลิกเป้าหมายนี้', () => { if (confirm(`เลิก${g.title}? เงินที่จ่ายไปแล้วไม่ได้คืน`)) void run({ type: 'dropGoal' })(); }));
+  }
+  for (const g of l.goals) box.append(choice(g.label, g.hint, g.problem, run({ type: 'startGoal', goal: g.id })));
+  return box;
+}
+
 function renderHouse(h: HouseholdView | undefined) {
   const box = $('house');
   if (!h) {
@@ -458,7 +501,7 @@ function renderHouse(h: HouseholdView | undefined) {
     servantBox.append(row);
     servantBox.append(el('div', h.care.options.find((o) => o.id === h.care!.current)!.note, 'muted'));
   }
-  box.append(servantBox);
+  if (servantBox.childNodes.length > 1) box.append(servantBox); // หลังเลิกทาสไม่มีอะไรให้จัดการ
 }
 
 let latestSkills: SkillsView | null = null;
@@ -589,6 +632,7 @@ function renderPlayer(v: CharacterView) {
     if (h.lines[h.lines.length - 1] && h.lines.length > 1) box.append(el('div', h.lines[h.lines.length - 1]!, 'muted'));
   }
   renderHouse(v.household);
+  if (v.livelihood) $('house').append(livelihoodBox(v.livelihood));
   latestSkills = v.skills;
   renderSkillsAndLegacies();
   const sHead = el('div', undefined, 'panelhead');
@@ -861,6 +905,7 @@ function renderDynasty(v: DynastyView) {
   const head = el('div', undefined, 'panelhead');
   head.append(el('h2', v.name), button('มรดกตระกูล', () => showTab('skills'), 'small'));
   box.replaceChildren(head);
+  if (v.surname) box.append(el('div', `นามสกุล ${v.surname}`));
   box.append(el('div', `บารมี ${v.prestige} · สมาชิกที่ยังมีชีวิต ${v.livingMembers} · ผังตระกูล ${v.familyNodes} คน`));
   const unlockedLegacies = v.legacies.filter((l) => l.level > 0).map((l) => `${l.name} ขั้น ${l.level}`);
   if (unlockedLegacies.length) {
@@ -1285,11 +1330,72 @@ function showDeathNotice(n: DeathNotice) {
     el('h2', `${n.name}สิ้นชีวิต`),
     el('p', `พ.ศ. ${n.year} อายุ ${n.age} ปี`, 'muted'),
     el('p', `สาเหตุ: ${n.cause}`),
+    el('p', n.epithet),
     el('p', next),
     ok,
+    button('ทำการ์ดชีวิตนี้', () => void showCard(n.card, () => showDeathNotice(n))),
   );
   queueMicrotask(() => ok.focus());
 }
+
+// ---------------- การ์ดสรุป (บันทึกเป็นรูปหรือแชร์) ----------------
+async function showCard(card: ChronicleCard, back: () => void) {
+  try {
+    const canvas = await drawCard(card);
+    canvas.className = 'card-preview';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', `${card.title} — ${card.epithet} ${card.years}`);
+    const name = `${card.title} ${card.years}`.replace(/[\\/:*?"<>|]/g, ' ');
+    const share = shareCard(canvas, name);
+    const note = el('p', '', 'muted');
+    const run = (job: () => Promise<void>) => void job().catch((e: unknown) => (note.textContent = errorText(e)));
+    const row = el('div', undefined, 'row');
+    row.append(
+      button('บันทึกเป็นรูป', () => run(() => saveCard(canvas, name))),
+      ...(share ? [button('แชร์', () => run(share))] : []),
+      button('กลับ', back),
+    );
+    openModal(el('h2', 'การ์ดสรุป'), canvas, note, row);
+  } catch (e) {
+    status.textContent = errorText(e);
+  }
+}
+
+// ---------------- ความสำเร็จ: ป้ายมุมจอ และหน้ารวม (จำต่อเครื่อง) ----------------
+function onAchievements(items: Array<{ id: string; name: string; desc: string }>) {
+  const known = prefs.get<string[]>('achievements', []);
+  const fresh = items.filter((i) => !known.includes(i.id));
+  if (!fresh.length) return; // เคยปลดในเกมก่อนแล้ว ไม่เด้งซ้ำ
+  prefs.set('achievements', [...known, ...fresh.map((i) => i.id)]);
+  for (const i of fresh) {
+    const t = el('div', undefined, 'toast');
+    t.append(el('b', i.name), el('span', i.desc));
+    t.addEventListener('animationend', () => t.remove());
+    $('toasts').append(t);
+  }
+}
+
+async function showAchievements() {
+  let all: AchievementView[];
+  try {
+    all = await engine.request({ type: 'viewAchievements' });
+  } catch (e) {
+    status.textContent = errorText(e);
+    return;
+  }
+  const known = new Set(prefs.get<string[]>('achievements', []));
+  const ul = el('ul', undefined, 'ach');
+  for (const a of all) {
+    const got = known.has(a.id) || a.year !== undefined;
+    const li = el('li', undefined, got ? '' : 'locked');
+    li.append(el('b', got || !a.secret ? a.name : 'ยังไม่เปิดเผย'), el('span', got || !a.secret ? a.desc : 'เล่นไปจะรู้เอง'));
+    if (a.year !== undefined) li.append(el('div', `ปลดในเกมนี้ พ.ศ. ${a.year}`, 'muted'));
+    ul.append(li);
+  }
+  const got = all.filter((a) => known.has(a.id) || a.year !== undefined).length;
+  openModal(el('h2', `ความสำเร็จ ${got}/${all.length}`), ul, button('ปิด', closeModal));
+}
+$('achBtn').onclick = () => void showAchievements();
 
 // ---------------- หน้าสรุปตอนจบ: ถึงปีจบของเรื่อง หรือตระกูลสิ้นสาย ----------------
 let endingShown = false;
@@ -1326,6 +1432,7 @@ async function showEnding() {
       showTab('tree');
     }),
     ...(v.continueTo ? [button(`เล่นต่อ (เรื่องสมมติถึง พ.ศ. ${v.continueTo})`, () => confirmContinue(v, parts, row))] : []),
+    button('ทำการ์ดตระกูล', () => void showCard(v.card, () => openModal(...parts, row))),
     button('เริ่มใหม่', () => void $('new').click()),
   );
   row.append(button('☕ เลี้ยงน้ำร้อนน้ำชา', () => showDonate(() => openModal(...parts, row))), right);
@@ -1397,6 +1504,9 @@ engine.onPush((p) => {
       break;
     case 'playerDied':
       showDeathNotice(p.notice);
+      break;
+    case 'achievement':
+      onAchievements(p.items);
       break;
     case 'handover':
       write(`สิ้น${p.deceased} — ${p.heir} สืบทอดตระกูล`, 'inherit', 'handover-head');
@@ -1579,7 +1689,7 @@ function showAbout() {
   row.append(button('☕ เลี้ยงน้ำร้อนน้ำชาผู้พัฒนา', () => showDonate(showAbout)), right);
   openModal(
     el('h2', 'หนึ่งตระกูล'),
-    el('p', 'เกมจำลองตระกูลขุนนางผู้น้อย ปลายอยุธยาถึงต้นรัตนโกสินทร์ เล่นต่อกันหลายรุ่นจน พ.ศ. 2400 — ตัวเลขสมดุลเป็นของเกม ส่วนเนื้อหาประวัติศาสตร์อ้างอิงที่มาในคลัง lore', 'release-meta'),
+    el('p', 'เกมจำลองตระกูลขุนนางผู้น้อย ปลายอยุธยาถึงก่อนสงครามใหญ่ เล่นต่อกันหลายรุ่นจน พ.ศ. 2484 — ตัวเลขสมดุลเป็นของเกม ส่วนเนื้อหาประวัติศาสตร์อ้างอิงที่มาในคลัง lore', 'release-meta'),
     dl,
     links,
     el('p', 'ขอบคุณที่ลองเล่นนะครับ ถ้าเจอข้อผิดพลาดหรือมีไอเดีย บอกได้ตามลิงก์ด้านบน', 'release-meta'),

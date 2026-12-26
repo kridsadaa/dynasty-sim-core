@@ -1,9 +1,11 @@
 import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
-import type { Character } from '../core/types';
+import type { Character, TagId } from '../core/types';
 import { prepareEvent, type PreparedEvent } from './events';
 import { spawnLocal } from './acquaintance';
 import { livingChildren, livingParents } from './factory';
+import { livingSiblings } from './handover';
+import { placeOf, spokenPlace } from './places';
 import { bond } from './will';
 import { livingWives } from './wives';
 
@@ -46,7 +48,26 @@ export function parentIllnessEvent(ctx: Ctx): PreparedEvent | null {
   const parent = livingParents(ctx, player).find((p) => ageOf(ctx, p) >= B.illnessAge && p.illYear !== year);
   if (!parent || !ctx.rng.chance(B.illnessChance)) return null;
   parent.illYear = year;
+  // พ่อแม่อยู่คนละเมือง (ลูกแต่งไปอยู่บ้านเมียต่างเมือง) → ต้องเลือกทางไป
+  const at = placeOf(ctx, parent);
+  if (at !== placeOf(ctx, player)) return prepareEvent(ctx, 'family.parent_illness_away', { actor: player.id, elder: parent.id }, { place: spokenPlace(ctx, at) as TagId });
   return prepareEvent(ctx, 'family.parent_illness', { actor: player.id, elder: parent.id });
+}
+
+/** ลูกหรือพี่น้องที่ไปอยู่ต่างเมืองล้มป่วย — เลือกทางไปเยี่ยม (systems/travel.ts) ไม่เกี่ยวกับมรดกแบบไข้ของพ่อแม่ */
+export function kinIllnessAwayEvent(ctx: Ctx): PreparedEvent | null {
+  const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
+  if (!isAlive(player) || ageOf(ctx, player) < ctx.content.balance.life.adultAge) return null;
+  const year = yearOf(ctx, ctx.state.meta.day);
+  const here = placeOf(ctx, player);
+  const away = (c: Character) => c.illYear !== year && placeOf(ctx, c) !== here && ageOf(ctx, c) >= ctx.content.balance.life.adultAge;
+  const kids = livingChildren(ctx, player).filter(away);
+  const kin = kids[0] ?? livingSiblings(ctx, player).find(away);
+  if (!kin || !ctx.rng.chance(ctx.content.balance.travel.kinIllnessChance)) return null;
+  kin.illYear = year;
+  return prepareEvent(ctx, 'family.kin_illness_away', { actor: player.id, elder: kin.id }, {
+    place: spokenPlace(ctx, placeOf(ctx, kin)) as TagId, kin: (kids.length ? 'ลูก' : 'พี่น้อง') as TagId,
+  });
 }
 
 /**

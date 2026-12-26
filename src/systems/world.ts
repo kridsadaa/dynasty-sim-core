@@ -1,7 +1,7 @@
 import { DAYS_PER_YEAR } from '../core/calendar';
 import { ageOf, dayOfYear, isAlive, lunarOf, must, yearOf, yearsBetween, type Ctx } from '../core/ctx';
 import type { Character, GameEventDef, TagId } from '../core/types';
-import { tickWounds, type WoundOutcome } from './body';
+import { tickWounds, woundOrigin, woundText, type WoundOutcome } from './body';
 import { chooseOption, prepareEvent, prepareFollowUp, requirementsMet, type EventReport, type PreparedEvent } from './events';
 import { familiarity, findCourtier, forgetLocal, knownLocals, meetPeople, newCourtier, setRelation, spawnLocal } from './acquaintance';
 import {
@@ -15,9 +15,11 @@ import { campaignResolutionsToday, historyEventsToday } from './historyEvents';
 import { pruneState } from './prune';
 import { legendTruthEvent, renderLegend } from './legend';
 import { divorceEvent, jealousyEvent, livingWives, minorWifeEvent } from './wives';
-import { householdMonthTick, servantsYearTick } from './servants';
+import { endSlaveEstate, householdMonthTick, servantsYearTick } from './servants';
+import { draftCallEvent, draftToday } from './draft';
+import { surnameYearTick } from './surname';
 import { skillsMonthTick, skillsYearTick } from './skills';
-import { drowningEvent, elderPreceptsEvent, parentIllnessEvent, topknotEvent, kinYearTick } from './lifeEvents';
+import { drowningEvent, elderPreceptsEvent, kinIllnessAwayEvent, parentIllnessEvent, topknotEvent, kinYearTick } from './lifeEvents';
 import { tickChores, tickOutings } from './chores';
 import { habitOption, tickFestivals } from './festivals';
 import { arrangedMatchEvent, awayLabor, tickIntents } from './intent';
@@ -25,8 +27,11 @@ import { withArmy } from './campaign';
 import { allowedAt, whereabouts } from './whereabouts';
 import { bargeToday } from './barge';
 import { epidemicToday } from './epidemic';
-import { followCapital } from './places';
+import { followCapital, moveForOffice, placeName, placeOf } from './places';
 import { junkToday } from './junk';
+import { householdRiftEvent, husbandYearTick, kinSkillsYearTick, palaceSchoolEvent, teachChildEvent } from './homelife';
+import { isMonk, kinMonkYearTick, lateOrdinationEvent } from './monk';
+import { goalYearEvent, livelihoodMonthTick, newsArriving, newsDelay } from './livelihood';
 import { settleNpcSinsot, tickMarriage } from './marriage';
 import { householdYearTick } from './socialLearning';
 import { frailty, hardToRaiseEvent, inoculationEvent, mortalityYearTick, unattendedChildIllness } from './mortality';
@@ -64,13 +69,20 @@ const WOUND_RESULT_TH: Record<WoundOutcome['result'], string> = {
  */
 export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) => PreparedEvent | null }> = [
   { day: 20, make: (ctx) => inoculationEvent(ctx) },
+  { day: 95, make: (ctx) => draftCallEvent(ctx) },
   { day: 50, make: (ctx) => divorceEvent(ctx) },
   { day: 85, make: (ctx) => jealousyEvent(ctx) },
   { day: 115, make: (ctx) => minorWifeEvent(ctx) },
   { day: 150, make: (ctx) => ordinationEvent(ctx) },
+  { day: 100, make: (ctx) => householdRiftEvent(ctx) },
+  { day: 130, make: (ctx) => teachChildEvent(ctx) },
+  { day: 140, make: (ctx) => palaceSchoolEvent(ctx) },
+  { day: 160, make: (ctx) => goalYearEvent(ctx) },
   { day: 170, make: (ctx) => parentIllnessEvent(ctx) },
   { day: 190, make: (ctx) => arrangedMatchEvent(ctx) },
+  { day: 205, make: (ctx) => lateOrdinationEvent(ctx) },
   { day: 210, make: (ctx) => elderPreceptsEvent(ctx) },
+  { day: 225, make: (ctx) => kinIllnessAwayEvent(ctx) },
   { day: 240, make: (ctx) => topknotEvent(ctx) },
   { day: 270, make: (ctx) => drowningEvent(ctx) },
   { day: 310, make: (ctx) => legendTruthPrepared(ctx) },
@@ -111,9 +123,18 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   // แผลของผู้เล่นเริ่มอักเสบ → ถามว่าจะรักษาอย่างไร (ครั้งเดียวต่อแผล) — ทางเลือกนี้กำหนดโอกาสรอดของแผลหนองเน่า
   if (player && isAlive(player)) {
     const w = Object.values(S.wounds).find((x) => x.characterId === player.id && x.stage === 'infected' && !x.consulted);
-    if (w) {
+    const B = ctx.content.balance.wound;
+    if (w && w.severity < B.lightBelow) {
+      // แผลเบา: คนในเรือนพอกยาให้เอง ไม่ต้องหยุดถาม และไม่ลุกลามถึงตาย (tickWounds)
       w.consulted = true;
-      out.push({ type: 'event', prepared: prepareEvent(ctx, 'body.wound_infected', { actor: player.id }) });
+      w.treatment ??= { quality: B.lightCareQuality, by: null, remedy: null };
+      out.push({ type: 'log', kind: 'body', line: `${woundText(ctx, player, w)}ของ${player.name}บวมแดงขึ้นมา แต่ไม่หนัก พอกยาที่มีอยู่ก็ค่อยยุบ` });
+    } else if (w) {
+      w.consulted = true;
+      const { origin, cause } = woundOrigin(ctx, w);
+      out.push({ type: 'event', prepared: prepareEvent(ctx, 'body.wound_infected', { actor: player.id }, {
+        wound: woundText(ctx, player, w) as TagId, origin: origin as TagId, cause: cause as TagId,
+      }) });
     }
   }
 
@@ -145,6 +166,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   // ค่ากินอยู่ งานของทาส และการฝึกวิชาประจำเดือน — เดือนละครั้ง (ทุก 30 วัน)
   if (S.meta.day % 30 === 0) {
     for (const hh of Object.values(S.households)) householdMonthTick(ctx, hh.id);
+    livelihoodMonthTick(ctx);
     const sk = skillsMonthTick(ctx);
     for (const line of sk.lines) out.push({ type: 'log', kind: 'daily', line });
     for (const line of sk.ready) out.push({ type: 'log', kind: 'skill', line });
@@ -185,13 +207,21 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   const doy = dayOfYear(ctx, S.meta.day);
   /** เมืองหลวงย้ายวันนี้ → เรือนย้ายตาม (หลัง shock ก่อนมีเรือนใหม่ของวันนี้) */
   const moveHouses = () => {
-    for (const line of followCapital(ctx)) out.push({ type: 'log', kind: 'household', line });
+    for (const line of [...followCapital(ctx), ...moveForOffice(ctx)]) out.push({ type: 'log', kind: 'household', line });
   };
+  // ข่าวบ้านเมืองออกจากเมืองหลวง — อยู่เมืองไกลรู้ช้ากว่า (livelihood.ts)
+  const history = (line: string, art: string[]) => {
+    const delay = player && isAlive(player) ? newsDelay(ctx, placeOf(ctx, player)) : 0;
+    if (!delay) out.push({ type: 'log', kind: 'history', line, art: art as TagId[] });
+    else (S.meta.news ??= []).push({ day: S.meta.day + delay, line, art: art as TagId[] });
+  };
+  for (const n of newsArriving(ctx)) out.push({ type: 'log', kind: 'history', line: `ข่าวจากเมืองหลวงเพิ่งมาถึง — ${n.line.replace(/^== | ==$/g, '')}`, ...(n.art ? { art: n.art } : {}) });
   if (doy !== 0 && historyOn(ctx, year, doy).length) {
     const events = historyOn(ctx, year, doy);
     for (const line of applyHistoricalShocks(ctx, year, doy)) {
       const ev = events.find((e) => line === historyHeadline(ctx, e));
-      out.push({ type: 'log', kind: 'history', line, ...(ev ? { art: [ev.tag, `historykind:${ev.kind}`] } : {}) });
+      if (ev) history(line, [ev.tag, `historykind:${ev.kind}`]);
+      else out.push({ type: 'log', kind: 'history', line });
     }
     moveHouses();
     settleDeathsToday();
@@ -212,12 +242,15 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const events = [...historyOn(ctx, year, 0), ...fictionEventsOfYear(ctx, year)];
     for (const line of shocks) {
       const ev = events.find((e) => line === historyHeadline(ctx, e));
-      out.push({ type: 'log', kind: 'history', line, ...(ev ? { art: [ev.tag, `historykind:${ev.kind}`] } : {}) });
+      if (ev) history(line, [ev.tag, `historykind:${ev.kind}`]);
+      else out.push({ type: 'log', kind: 'history', line });
     }
     moveHouses();
     // ตายในปีที่ผ่านมา (เด็ก ไข้ทรพิษ ป่วย ชรา) — ก่อนการเกิด/แต่งงาน/พบคนใหม่ของปีนี้ ไม่ให้ event ผูกกับคนที่จะตาย
     for (const line of mortalityYearTick(ctx)) out.push({ type: 'log', kind: 'death', line });
     kinYearTick(ctx);
+    kinSkillsYearTick(ctx);
+    for (const line of kinMonkYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     for (const line of skillsYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
     // เรื่องในเรือนที่ต้องอยู่บ้านถึงจะเลือกได้ — ไม่อยู่เรือนก็ข้ามไป (whereabouts)
     const home = (make: () => PreparedEvent | null) => (atHome ? make() : null);
@@ -241,6 +274,8 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
       delete S.meta.graveIllness;
       if (player && isAlive(player)) out.push({ type: 'event', prepared: prepareEvent(ctx, 'body.grave_illness', { actor: player.id }) });
     }
+    endSlaveEstate(ctx);
+    for (const line of surnameYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     for (const hh of Object.values(S.households)) {
       const logs = [...householdYearTick(ctx, hh.id), ...servantsYearTick(ctx, hh.id)];
       if (player && hh.memberIds.includes(player.id)) for (const line of logs) out.push({ type: 'log', kind: 'household', line });
@@ -258,6 +293,10 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     for (const line of career.lines) out.push({ type: 'log', kind: 'career', line });
     // ไปทัพอยู่: ถวายตัว/ฝากตัว/เข้าเฝ้ารับยศรอปีหน้า (careerYearTick ทอยใหม่ทุกปี)
     for (const req of !atHome ? [] : career.events) out.push({ type: 'event', prepared: prepareEvent(ctx, req.event, req.bindings) });
+    // ผู้เล่นหญิง: ราชการของผัว (homelife.ts)
+    const husband = atHome ? husbandYearTick(ctx) : { lines: [], event: null };
+    for (const line of husband.lines) out.push({ type: 'log', kind: 'career', line });
+    if (husband.event) out.push({ type: 'event', prepared: husband.event });
     // ญาติใกล้ชิดของผู้เล่นตายปีนี้ → งานศพ (คนที่ใกล้ที่สุด)
     const mourning = home(() => kinDeathEvent(ctx));
     if (mourning) out.push({ type: 'event', prepared: mourning });
@@ -273,6 +312,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   }
 
   // event ตามปฏิทินประวัติศาสตร์ (ศึกพม่า 2308–2310 ฯลฯ — rules.json historyEvents)
+  for (const line of draftToday(ctx)) out.push({ type: 'log', kind: 'career', line });
   for (const line of campaignResolutionsToday(ctx)) out.push({ type: 'log', kind: 'history', line });
   for (const prepared of historyEventsToday(ctx)) out.push({ type: 'event', prepared });
   // งานบุญ/งานประจำปี: วันพระ งานวัด ลอยโคม รดน้ำพ่อแม่ — ที่ทำจนเป็นนิสัยแล้วเลือกให้เอง
@@ -472,7 +512,7 @@ export function lifeMilestones(
 
     const neverMarried = (ctx.state.familyNodes[ch.familyNodeId]?.spouseIds.length ?? 0) === 0;
     // ผู้เล่นไม่ถูกจับแต่ง — เกี้ยวเอง หรือรับ/ปฏิเสธคู่ที่ผู้ใหญ่ทาบทาม (arrangedMatchEvent)
-    if (neverMarried && ch.id !== ctx.state.meta.playerCharacterId && marriesThisYear(ctx, ch.sex, age)) {
+    if (neverMarried && !isMonk(ch) && ch.id !== ctx.state.meta.playerCharacterId && marriesThisYear(ctx, ch.sex, age)) {
       const line = marryOut(ctx, ch, year, onChildWedding);
       if (line) out.push(line);
     }
@@ -480,6 +520,8 @@ export function lifeMilestones(
     // แยกเรือนเมื่อครบกำหนด — ลูกที่อยู่ดูแลพ่อแม่ไม่ย้าย
     if (ch.moveOutDay !== undefined && day >= ch.moveOutDay) {
       ch.moveOutDay = undefined;
+      const town = ch.office ? undefined : ch.moveOutTown;
+      delete ch.moveOutTown;
       const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
       const head = hh ? ctx.state.characters[hh.headId] : undefined;
       if (hh && head && livingChildren(ctx, head).some((c) => c.id === ch.id)) {
@@ -488,8 +530,9 @@ export function lifeMilestones(
           out.push(`${ch.name}อยู่ดูแล${head.name}ต่อที่เรือนเดิม`);
         } else {
           const home = createHousehold(ctx, ch);
+          if (town) home.placeId = town;
           for (const m of [spouse, ...livingChildren(ctx, ch)]) if (m && m.householdId === hh.id) joinHousehold(ctx, m, home);
-          out.push(`${ch.name}แยกเรือนออกจากบ้าน${head.name}`);
+          out.push(`${ch.name}แยกเรือนออกจากบ้าน${head.name}${town ? ` ไปอยู่บ้านเดิมของ${spouse?.name ?? 'คู่ครอง'}ที่${placeName(ctx, town)}` : ''}`);
         }
       }
     }
@@ -572,7 +615,11 @@ function conceives(ctx: Ctx, ch: Character, mother: Character, year: number): bo
   const last = Math.max(-Infinity, ...(nodes[mother.familyNodeId]?.childIds ?? []).map((id) => nodes[id]?.birthYear ?? -Infinity));
   // ผัวมาค้างด้วยบ่อย (เมนูตัวละคร) → ปีนี้มีลูกง่ายขึ้น
   const favored = (mother.favoredUntil ?? -1) >= ctx.state.meta.day ? ctx.content.balance.interactions.favoredBirthFactor : 1;
-  return year - last >= B.minGapYears && ctx.rng.chance(Math.min(0.95, B.yearlyChance * favored));
+  // ความดกของคู่นี้ (ซ่อน) — หารค่าเฉลี่ยของตัวคูณ อัตราเกิดรวมจึงเท่าเดิม (ค่าเฉลี่ยของคู่กระจาย √½)
+  const k = ctx.content.balance.constitution.fecundPerSD;
+  const other = mother === ch ? livingSpouse(ctx, ch) : ch;
+  const fecund = Math.exp(k * (((mother.fecundity ?? 0) + (other?.fecundity ?? 0)) / 2) - (k * k) / 4);
+  return year - last >= B.minGapYears && ctx.rng.chance(Math.min(0.95, B.yearlyChance * favored * fecund));
 }
 
 function marryOut(ctx: Ctx, ch: Character, year: number, onChildWedding?: (child: Character, spouse: Character) => boolean): string {
@@ -582,7 +629,7 @@ function marryOut(ctx: Ctx, ch: Character, year: number, onChildWedding?: (child
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
   if (onChildWedding && isAlive(player) && livingParents(ctx, ch).some((p) => p.id === player.id)) {
     const trade = ctx.rng.weighted(ctx.content.trades.filter((t) => t.estate === ch.social.estate), (t) => t.weight);
-    const match = spawnLocal(ctx, ch, { sex: spouseSex, age: spouseAge, distance: 'town', single: true, avoid: inLawNames(ctx, ch), ...(trade ? { trade } : {}) });
+    const match = spawnLocal(ctx, ch, { sex: spouseSex, age: spouseAge, distance: ctx.rng.chance(ctx.content.balance.travel.awayInLawChance) ? 'far' : 'town', single: true, avoid: inLawNames(ctx, ch), ...(trade ? { trade } : {}) });
     // ผู้เล่นได้เห็นหน้าแล้ว — ไม่งั้นรอบคนรู้จักปีเดียวกันลบทิ้งก่อน event ขึ้น
     setRelation(ctx, player.id, match.id, 'acquaintance', 0.05);
     if (onChildWedding(ch, match)) return '';

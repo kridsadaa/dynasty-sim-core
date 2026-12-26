@@ -2,7 +2,7 @@ import { DAYS_PER_YEAR } from '../core/calendar';
 import { ageOf, isAlive, must, yearOf, type Ctx } from '../core/ctx';
 import type { CareerAction, Character, CharacterId, DepartmentDef, OfficePostDef } from '../core/types';
 import type { OfficeTier } from '../art/select';
-import { livingParents } from './factory';
+import { livingParents, livingSpouse } from './factory';
 import { opinion } from './opinion';
 import { hasPerk, legacyLevel, SKILL_TRACKS } from './skills';
 import { institutionActive } from './eras';
@@ -49,6 +49,16 @@ export function officeTier(ctx: Ctx, ch: Character): OfficeTier | undefined {
 }
 
 export const officeRank = (ctx: Ctx, ch: Character): number | undefined => postOf(ctx, ch)?.rank;
+
+/**
+ * รายได้จากตำแหน่งต่อปี — ก่อน 2435 เป็นของกำนัลตามศักดินา (institutions.sakdinaIncome) หลังจากนั้นเป็นเงินเดือน (institutions.salary)
+ * จำนวนเงินใช้สูตรเดียวกันทั้งสองช่วง: ยังไม่มีหลักฐานอัตราเงินเดือนตามยศ (docs/design-2453.md)
+ */
+export function officeIncome(ctx: Ctx, sakdina: number, mult = 1): number {
+  return institutionActive(ctx, 'sakdinaIncome') || institutionActive(ctx, 'salary') ? Math.round(sakdina * ctx.content.balance.career.incomePerSakdina * mult) : 0;
+}
+
+export const incomeWord = (ctx: Ctx): string => (institutionActive(ctx, 'salary') ? 'เงินเดือนทั้งปี' : 'ของกำนัลและผลประโยชน์ตามตำแหน่ง');
 
 /** แรงงานที่หายจากเรือนเพราะเข้าเวรในวัง */
 export const officeLabor = (ctx: Ctx, ch: Character): number => (ch.office ? ctx.content.balance.career.dutyLabor : 0);
@@ -253,12 +263,13 @@ export function applyCareer(ctx: Ctx, ch: Character, action: CareerAction, deptI
       ch.disgrace = { year: yearOf(ctx, ctx.state.meta.day), ...(ch.office.deptId ? { deptId: ch.office.deptId } : {}) };
       return [...(fine > 0 ? [`${ch.name}ถูกริบทรัพย์ ${fine} ตำลึง`] : []), ...applyCareer(ctx, ch, 'dismiss'), ...blamePatron(ctx, ch), ...blameFriend(ctx, ch)];
     }
+    case 'resign':
     case 'dismiss': {
       if (!ch.office) return [];
       delete ch.office;
       ch.social.title = null;
       ch.social.sakdina = 0;
-      return [`${ch.name}ถูกถอดจากราชการ`];
+      return [`${ch.name}${action === 'resign' ? 'ออก' : 'ถูกถอด'}จากราชการ`];
     }
   }
 }
@@ -305,7 +316,8 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
   }
   const parents = livingParents(ctx, player);
   const elder = parents.find((p) => p.householdId === player.householdId) ?? parents[0];
-  const bind = { actor: player.id, ...(elder ? { elder: elder.id } : {}) };
+  const mate = livingSpouse(ctx, player); // เมียที่อยู่เรือนเดียวกัน — ฉากต่อหลังเลื่อนยศ/ถูกลด (family.promoted_home)
+  const bind = { actor: player.id, ...(elder ? { elder: elder.id } : {}), ...(mate && mate.householdId === player.householdId ? { spouse: mate.id } : {}) };
   // ไม่อยู่เรือน (ไปทัพ/เป็นเณร): world.ts ไม่ส่ง event ราชการ → ห้ามเปลี่ยน state หรือเขียนบันทึกที่คู่กับ event นั้น
   const away = whereabouts(ctx, player) !== 'home';
 
@@ -352,11 +364,10 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
   const post = must(postOf(ctx, player), player.office.postId);
   const courtLvl = legacyLevel(ctx, player, 'court');
   const incomeMult = (courtLvl >= 4 ? 1.25 : 1) * (hasPerk(player, 'stewardship_4') ? 1.15 : 1);
-  // ชั้นยุค: รายได้ตามศักดินา (rules.json › institutions.sakdinaIncome — ตอนนี้มีผลตลอด 2288–2400)
-  const income = institutionActive(ctx, 'sakdinaIncome') ? Math.round(post.sakdina * C.incomePerSakdina * incomeMult) : 0;
+  const income = officeIncome(ctx, post.sakdina, incomeMult);
   if (income > 0) {
     player.social.wealth += income;
-    lines.push(`ได้ของกำนัลและผลประโยชน์ตามตำแหน่ง ${income} ตำลึง`);
+    lines.push(`ได้${incomeWord(ctx)} ${income} ตำลึง`);
   }
   if (courtLvl >= 2) {
     player.office.favor = Math.min(1, player.office.favor + 0.03);
@@ -424,7 +435,8 @@ export function officeStatus(ctx: Ctx, ch: Character): string | null {
   const years = Math.floor((ctx.state.meta.day - ch.office.sinceDay) / DAYS_PER_YEAR);
   const f = ch.office.favor;
   const mood = f >= 0.3 ? 'เป็นที่โปรดปราน' : f <= -0.3 ? 'กำลังถูกเพ่งเล็ง' : 'ทรงตัว';
-  const where = post.rank === 0 ? 'ในวัง' : deptOf(ctx, ch).label.th;
+  const dept = deptOf(ctx, ch).label.th;
+  const where = post.rank === 0 ? 'ในวัง' : (ch.social.title ?? post.label.th).includes(dept) ? '' : dept;
   const skill = careerSkill(ctx, ch);
   const help = skill.tier > 0
     ? `วิชา${skill.track.name} ขั้น ${skill.tier} ช่วยให้เป็นที่โปรดปรานขึ้น ${+(skill.favor * 100).toFixed(1)}% ต่อปี`
@@ -432,7 +444,7 @@ export function officeStatus(ctx: Ctx, ch: Character): string | null {
   const record = ch.offences ? ` · เคยต้องโทษ ${ch.offences} ครั้ง` : '';
   const friend = nobleFriend(ctx, ch);
   const friendHelp = friend ? ` · ${friend.name}เพื่อนจากบ้านขุนนางช่วยพูดให้ ${+(ctx.content.balance.career.friendFavor * 100).toFixed(1)}% ต่อปี` : '';
-  return `${ch.social.title ?? post.label.th} ${where} · ศักดินา ${post.sakdina} · อยู่ในตำแหน่ง ${years} ปี · ${mood}${record} · ${help}${friendHelp}`;
+  return `${[ch.social.title ?? post.label.th, where].filter(Boolean).join(' ')} · ศักดินา ${post.sakdina} · อยู่ในตำแหน่ง ${years} ปี · ${mood}${record} · ${help}${friendHelp}`;
 }
 
 /** ข้อความใต้ตัวเลือก event ราชการ — ราคา/ผลที่ตามมาให้เห็นก่อนเลือก */
@@ -474,5 +486,5 @@ export function careerHint(ctx: Ctx, ch: Character, action: CareerAction, deptId
     const fine = removalFine(ctx, ch);
     return `${ch.offences ? `ความผิดครั้งที่ ${ch.offences} · ` : ''}${fine > 0 ? `ริบทรัพย์ ${fine} ตำลึง · ` : ''}ถูกถอดจากราชการ · ยื่นเข้ากรมเองไม่ได้จนกว่าจะพ้นโทษ`;
   }
-  return 'ถูกถอดจากราชการ';
+  return action === 'resign' ? 'ออกจากราชการ ยื่นเข้ากรมใหม่ได้' : 'ถูกถอดจากราชการ';
 }

@@ -12,10 +12,10 @@ import { snapshotToNode } from './handover';
  * TODO: ย้ายไปเป็น scenarios.json เมื่อมีหลายฉาก
  */
 /**
- * เรื่องจบ 1 ม.ค. 2400 — ปลาย gamePeriod (2275–2400) ใน lore/config.json ซึ่งเป็นช่วงที่ lore ตอนนี้ครอบคลุม
+ * เรื่องจบ 1 ม.ค. 2485 คือเล่นครบปี 2484 (ญี่ปุ่นขึ้นบก) — ปลาย gamePeriod ใน lore/config.json (docs/design-2484.md)
  * ใช้เป็นค่าตั้งต้นของเซฟเก่าที่ไม่มี meta.endYear ด้วย
  */
-export const END_YEAR = 2400;
+export const END_YEAR = 2485;
 export const START_YEAR = 2288;
 
 export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา'): Character {

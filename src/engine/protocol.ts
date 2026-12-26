@@ -27,6 +27,8 @@ export type Command =
   | { type: 'viewTree' }
   | { type: 'viewCharacter'; nodeId: string }
   | { type: 'viewEnding' }
+  /** หน้ารวมความสำเร็จ */
+  | { type: 'viewAchievements' }
   /** หน้าจบ (ถึงปีจบของเรื่อง): เล่นต่อเป็นเรื่องสมมติอีก CONTINUE_YEARS ปี */
   | { type: 'continueEra' }
   | { type: 'viewKnown' }
@@ -47,6 +49,10 @@ export type Command =
   | { type: 'expandHouse' }
   | { type: 'buyLand' }
   | { type: 'buySlave' }
+  /** อาชีพนอกราชการ (null = เลิก) และเป้าหมายหลายปี — LivelihoodView */
+  | { type: 'setOccupation'; occupation: string | null }
+  | { type: 'startGoal'; goal: string }
+  | { type: 'dropGoal' }
   | { type: 'freeSlave' }
   /** ฝึกวิชาประจำตัว 4 สาย และมรดกตระกูล 5 สาย */
   | { type: 'setFocus'; focus: 'martial' | 'diplomacy' | 'stewardship' | 'learning' | null }
@@ -75,6 +81,7 @@ export interface ReplyData {
   viewTree: TreeView;
   viewCharacter: InspectView;
   viewEnding: EndingView;
+  viewAchievements: AchievementView[];
   continueEra: ClockState;
   viewKnown: KnownPersonView[];
   planIntent: IntentPlanView;
@@ -90,6 +97,9 @@ export interface ReplyData {
   expandHouse: { line: string; player: CharacterView };
   buyLand: { line: string; player: CharacterView };
   buySlave: { line: string; player: CharacterView };
+  setOccupation: { line: string; player: CharacterView };
+  startGoal: { line: string; player: CharacterView };
+  dropGoal: { line: string; player: CharacterView };
   freeSlave: { line: string; player: CharacterView };
   setFocus: { line: string; player: CharacterView };
   unlockPerk: { line: string; player: CharacterView };
@@ -138,6 +148,26 @@ export interface ClockState {
 
 export type EndReason = 'era' | 'extinct';
 
+/** การ์ดสรุปสำหรับบันทึกเป็นรูป/แชร์ (src/card.ts วาด) */
+export interface ChronicleCard {
+  kicker: string;
+  title: string;
+  epithet: string;
+  years: string;
+  facts: Array<[string, string]>;
+  highlights: string[];
+  footer: string;
+}
+
+export interface AchievementView {
+  id: string;
+  name: string;
+  desc: string;
+  secret: boolean;
+  /** ปีที่ปลดในเกมนี้ */
+  year?: number;
+}
+
 /** หน้าแจ้งการตายของตัวละครผู้เล่น */
 export interface DeathNotice {
   name: string;
@@ -149,6 +179,8 @@ export interface DeathNotice {
   heir?: string;
   /** ตระกูลสิ้นสาย */
   extinct: boolean;
+  epithet: string;
+  card: ChronicleCard;
 }
 
 /** หน้าสรุปตอนจบ */
@@ -160,6 +192,7 @@ export interface EndingView {
   text: string;
   facts: Array<[string, string]>;
   sections: Array<{ title: string; items: string[] }>;
+  card: ChronicleCard;
 }
 
 export interface Request<T extends Command['type'] = Command['type']> {
@@ -178,6 +211,8 @@ export type Push =
   | { type: 'pendingEvent'; event: EventView }
   /** ผู้เล่นตาย — หน้าแจ้งสาเหตุขึ้นก่อนเลือกผู้สืบ (เวลาหยุดรอจนผู้เล่นรับทราบ) */
   | { type: 'playerDied'; notice: DeathNotice }
+  /** ปลดความสำเร็จใหม่ — UI เด้งป้ายมุมจอ */
+  | { type: 'achievement'; items: Array<{ id: string; name: string; desc: string }> }
   | { type: 'handover'; deceased: string; heir: string; lines: string[] }
   | { type: 'error'; message: string }; // ผิดพลาดที่ไม่ผูกกับ request ใด (เช่น โหลด content ไม่ได้, worker พัง)
 
@@ -225,6 +260,16 @@ export interface HouseholdView {
   slaveConcubine?: boolean;
   care?: { current: 'stingy' | 'normal' | 'generous'; options: Array<{ id: 'stingy' | 'normal' | 'generous'; label: string; note: string }> };
   slaveTask?: { current: 'farm' | 'house' | 'guard'; options: Array<{ id: 'farm' | 'house' | 'guard'; label: string; note: string }> };
+}
+
+/** อาชีพ ราคาข้าว และเป้าหมายหลายปีของผู้เล่น (systems/livelihood.ts) */
+export interface LivelihoodView {
+  /** "ช่างทอง — ได้ปีละราว 9 ตำลึง" */
+  current: string | null;
+  rice: string;
+  occupations: Array<{ id: string; label: string; hint: string; problem?: string; on: boolean }>;
+  goal: { title: string; progress: number; yearsLeft: string; odds: number } | null;
+  goals: Array<{ id: string; label: string; hint: string; problem?: string }>;
 }
 
 export interface SkillTrackView {
@@ -284,11 +329,13 @@ export interface CharacterView {
   /** เงินที่ใช้ได้รวมเงินในเรือน (ผัว/เมีย พ่อแม่ที่เป็นหัวเรือน) — มากกว่า wealth เมื่อใช้เงินก้อนเดียวกับคนอื่น */
   purse: number;
   household?: HouseholdView;
+  /** ผู้เล่นวัยทำงานเท่านั้น */
+  livelihood?: LivelihoodView;
   skills: SkillsView;
   statuses: StatusBadge[];
   /** สภาวะบ้านเมืองที่กำลังดำเนินอยู่ (ศึก ข้าวยาก โรคระบาด) — คำนวณจากปีปัจจุบัน ไม่เก็บใน state */
   conditions: StatusBadge[];
-  /** หลอดยุคสมัย 2288–2400 — ยุคที่ยังไม่ถึงซ่อนชื่อไว้ (ไม่สปอยล์) คำนวณจากปี ไม่เก็บใน state */
+  /** หลอดยุคสมัย 2288–2484 — ยุคที่ยังไม่ถึงซ่อนชื่อไว้ (ไม่สปอยล์) คำนวณจากปี ไม่เก็บใน state */
   eraBar: EraSegment[];
   eraPins: EraPin[];
   /** บรรทัดใต้หลอด: เหตุการณ์ล่าสุด และเหลืออีกกี่ครั้งก่อนสิ้นเรื่อง (อ่านได้บนมือถือที่ไม่มี hover) */
@@ -376,6 +423,8 @@ export interface LegacyTrackView {
 
 export interface DynastyView {
   name: string;
+  /** นามสกุลที่จดแล้ว (หลัง 2456) */
+  surname?: string;
   prestige: number;
   isHead: boolean;
   nextLegacyCost: number;

@@ -1,4 +1,5 @@
 import { must, yearOf, type Ctx } from '../core/ctx';
+import { lifeEpithet } from '../systems/achievements';
 import { heirCandidates, performHandover } from '../systems/handover';
 import type { LogLine, Push } from './protocol';
 import { deathNotice } from './views';
@@ -13,6 +14,8 @@ export type DeathOutcome = 'extinct' | 'choose' | 'handed_over';
 export function settlePlayerDeath(c: Ctx, lines: LogLine[], push: (p: Push) => void): DeathOutcome {
   const dead = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
   const cands = heirCandidates(c, dead);
+  const dyn = c.state.dynasties[c.state.meta.playerDynastyId];
+  if (dyn) (dyn.lives ??= []).push({ name: dead.name, fromYear: yearOf(c, dead.birthDay), toYear: yearOf(c, dead.deathDay ?? c.state.meta.day), epithet: lifeEpithet(c, dead) });
   if (!cands.length) {
     lines.push({ kind: 'death', text: `${dead.name}สิ้นชีวิตโดยไม่มีทายาท — ตระกูลสิ้นสาย` });
     push({ type: 'playerDied', notice: deathNotice(c, dead, undefined, true) });

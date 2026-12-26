@@ -8,6 +8,8 @@ import { buyHouseholdLand, buyHouseholdSlave, canManage, expandHousehold, freeHo
 import { setSkillFocus, unlockDynastyLegacy, unlockNextPerk } from '../systems/skills';
 import { findSlaveConcubines, performInteraction, takeSlaveConcubine, type InteractionId } from '../systems/interactions';
 import { cleanName, emptyState, pickName, rememberCustomName } from '../systems/factory';
+import { dropGoal, setOccupation, startGoal } from '../systems/livelihood';
+import { newAchievements } from '../systems/achievements';
 import { heirCandidates, performHandover } from '../systems/handover';
 import { bootstrapScenario, END_YEAR, START_YEAR } from '../systems/scenario';
 import { describeTrait } from '../systems/traits';
@@ -17,7 +19,7 @@ import { deleteSlot, listSlots, loadState, saveState } from './persistence';
 import type { ClockState, Command, EndReason, LogLine, Push, ReplyData, Request, WorkerMessage } from './protocol';
 import { abandonIntent, startIntent } from '../systems/intent';
 import {
-  dynastyView, deathNotice, endingView, eventView, HEIR_CHOICE_ID, heirChoiceView, inspectView, intentPlanView, knownView, habitLines, outcomeLine, playerView, choiceSnapshot, choiceResult, matchView, interactionView,
+  achievementsView, dynastyView, deathNotice, endingView, eventView, HEIR_CHOICE_ID, heirChoiceView, inspectView, intentPlanView, knownView, habitLines, outcomeLine, playerView, choiceSnapshot, choiceResult, matchView, interactionView,
   treeView,
   type TextTable,
 } from './views';
@@ -142,6 +144,12 @@ function settleDeathNow(c: Ctx): void {
   pushClock();
 }
 
+/** ความสำเร็จที่เพิ่งปลด — ตรวจเดือนละครั้งและหลังตัดสินใจ */
+function announceAchievements(c: Ctx): void {
+  const items = newAchievements(c).map(({ id, name, desc }) => ({ id, name, desc }));
+  if (items.length) push({ type: 'achievement', items });
+}
+
 /** เดินทีละวัน n วัน — หยุดก่อนครบถ้ามี event, ต้องเลือกผู้สืบ, สิ้นสาย หรือถึงปีจบ */
 function step(c: Ctx, days: number, lines: LogLine[]): 'done' | 'event' | 'heir' | 'gameOver' | 'end' {
   for (let i = 0; i < days; i++) {
@@ -159,6 +167,7 @@ function step(c: Ctx, days: number, lines: LogLine[]): 'done' | 'event' | 'heir'
         stop = 'heir'; // หยุดเวลารอผู้เล่นอ่านหน้าแจ้งการตาย — ปิดแล้วส่ง resume
       }
     }
+    if (c.state.meta.day % 30 === 0) announceAchievements(c);
     if (stop !== 'done') return stop;
   }
   return 'done';
@@ -284,6 +293,8 @@ async function handle(cmd: Command): Promise<unknown> {
       if (endReason === 'era' && c.content.fiction) view.continueTo = (c.state.meta.endYear ?? END_YEAR) + CONTINUE_YEARS;
       return view satisfies ReplyData['viewEnding'];
     }
+    case 'viewAchievements':
+      return achievementsView(ctx);
     case 'continueEra': {
       const c = need();
       if (endReason !== 'era') throw new Error('เรื่องยังไม่ถึงปีจบ');
@@ -341,6 +352,7 @@ async function handle(cmd: Command): Promise<unknown> {
       // เซฟทันทีหลังเลือก — ปิดแท็บก่อนเดินเวลาแล้วโหลด จะไม่เจอ event เดิมซ้ำ
       // (DB เปิดค้างไว้แล้วจาก autosave ตอนหยุดเพื่อ event จึงไม่มี choose อื่นแทรกระหว่างเซฟ)
       await save('autosave');
+      announceAchievements(c);
       if (!result) settleDeathNow(c); // ไม่มีหน้าผลให้อ่าน → แจ้งการตายทันที
       // หยุดเพราะ event → ตัดสินใจครบแล้วเดินต่อเอง (มีหน้าผล → รอผู้เล่นปิดก่อน แล้ว UI ส่ง resume)
       if (!result && !pending.size && !awaitingHeir(c) && resumeAfterEvent) play();
@@ -453,6 +465,14 @@ async function handle(cmd: Command): Promise<unknown> {
       const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
       const line = buyHouseholdLand(c, me);
       return { line, player: playerView(c, text) } satisfies ReplyData['buyLand'];
+    }
+    case 'setOccupation':
+    case 'startGoal':
+    case 'dropGoal': {
+      const c = need();
+      const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
+      const line = cmd.type === 'setOccupation' ? setOccupation(c, me, cmd.occupation) : cmd.type === 'startGoal' ? startGoal(c, me, cmd.goal) : dropGoal(c, me);
+      return { line, player: playerView(c, text) } satisfies ReplyData['startGoal'];
     }
     case 'buySlave': {
       const c = need();

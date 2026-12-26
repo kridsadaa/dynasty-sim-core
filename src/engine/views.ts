@@ -9,9 +9,14 @@ import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor 
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeRank, officeStatus, officeTier } from '../systems/career';
 import { warBadges } from '../systems/war';
 import { whereabouts } from '../systems/whereabouts';
-import { placeName } from '../systems/places';
+import { draftReleaseYear, isDrafted } from '../systems/draft';
+import { institutionActive } from '../systems/eras';
+import { placeName, refugeOf, placeOf } from '../systems/places';
 import { activeFiction, isFictionYear } from '../systems/fiction';
 import { livingWives } from '../systems/wives';
+import { goalOdds, goalOffers, goalTitle, occupationOf, occupationProblem, ricePrice, workTrades, yearlyIncome, type WorkTrade } from '../systems/livelihood';
+import { husbandInOffice } from '../systems/homelife';
+import { ACHIEVEMENTS, lifeEpithet } from '../systems/achievements';
 import { estateHeirs, heirCandidates, PARENTAGE_TH, RELATION_TH } from '../systems/handover';
 import { choreSkills } from '../systems/chores';
 import { funds, marriageHint, marriageStatus, purse } from '../systems/marriage';
@@ -27,6 +32,7 @@ import {
 import { hasPerk, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
 import { interactionsFor, slaveConcubineProblem } from '../systems/interactions';
 import type {
+  AchievementView, ChronicleCard, LivelihoodView,
   InteractionView,
   HouseholdView,
   MatchView,
@@ -47,6 +53,8 @@ const CAPS: CapabilityId[] = ['manipulation.fine', 'manipulation.gross', 'mobili
 const t = (text: TextTable, prefix: string, id: string) => text[`${prefix}.${id}`] ?? id;
 
 const estateLabel = (ctx: Ctx, estate: string) => {
+  // เลิกสังกัดมูลนายแล้ว (institutions.corvee หมด) คำว่าไพร่หลวง/ไพร่สมไม่มีความหมายในปีนั้น
+  if (estate.startsWith('phrai') && !institutionActive(ctx, 'corvee')) return 'ราษฎร';
   const tag = `estate:${estate}` as const;
   return ctx.tags.def(tag) ? ctx.tags.label(tag) : estate;
 };
@@ -157,8 +165,8 @@ function characterRoles(ctx: Ctx, ch: Character, node?: FamilyNode): string[] {
   else if (rank !== undefined && rank > 0) {
     roles.push('official');
     const dept = ch.office?.deptId;
-    if (dept === 'royal_chamber_right') roles.push('official_palace');
-    else if (dept === 'royal_scholars') roles.push('official_scholar');
+    if (dept === 'royal_chamber_right' || dept === 'royal_treasury') roles.push('official_palace');
+    else if (dept === 'royal_scholars' || dept === 'royal_physicians') roles.push('official_scholar');
     else roles.push('official_patrol');
   } else if (ch.social.title && !ch.formerOffice) {
     // มีบรรดาศักดิ์แต่ไม่มีตำแหน่งในระบบราชการของเกม (พ่อในฉากเริ่ม) — บรรดาศักดิ์ผูกกับตำแหน่ง จึงแต่งกายแบบขุนนาง
@@ -229,7 +237,9 @@ export function eraPins(ctx: Ctx): { pins: EraPin[]; note: string | null } {
   const done = pins.filter((p) => p.state !== 'future');
   const ahead = pins.length - done.length;
   const last = done[done.length - 1];
+  const era = eras.find((e) => now >= e.from && now < e.to);
   const parts = [
+    era ? `ยุคนี้: ${era.name}` : null, // หลอดแคบจนชื่อยุคถูกตัดเมื่อมีหลายยุค
     last ? `เหตุการณ์ใหญ่ล่าสุด: ${last.name} (พ.ศ. ${last.year})` : null,
     ahead > 0 && now < end ? `ยังมีเหตุการณ์ใหญ่อีก ${ahead} ครั้งก่อน พ.ศ. ${end}` : null,
   ].filter(Boolean);
@@ -263,8 +273,9 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
     capabilities: Object.fromEntries(CAPS.map((c) => [t(text, 'capability', c), Math.round(capability(ctx, ch, c) * 100) / 100])),
     ...lifestyleView(ctx, ch, text),
     marriage: marriageStatus(ctx, ch),
-    office: officeStatus(ctx, ch),
+    office: officeStatus(ctx, ch) ?? husbandOffice(ctx, ch),
     household: householdView(ctx, ch),
+    livelihood: livelihoodView(ctx, ch),
     skills: skillsView(ctx, ch),
     craftSkills: choreSkills(ctx, ch),
     portraitTags: portraitArtTags({
@@ -297,6 +308,7 @@ function lifestyleView(ctx: Ctx, ch: Character, text: TextTable): { lifestyle: s
   const r = lifestyleAtHome(ctx, ch, text);
   // ที่อยู่ตอนนี้ (whereabouts.ts): ไม่อยู่เรือน — งานบ้านและงานบุญกับครอบครัวงดไว้ก่อน ความตั้งใจที่ค้างอยู่หยุดเดินไว้
   const where = whereabouts(ctx, ch);
+  if (isDrafted(ctx, ch)) return { ...r, lifestyle: `เป็นทหารประจำการ ครบกำหนดกลับเรือนปี ${draftReleaseYear(ctx, ch)}${r.intent ? ' · เรื่องที่ตั้งใจไว้ต้องรอกลับมาก่อน' : ''}` };
   if (where === 'army') return { ...r, lifestyle: `ไปทัพ ไม่ได้อยู่บ้านจนกว่าทัพจะกลับ${r.intent ? ' · เรื่องที่ตั้งใจไว้ต้องรอกลับมาก่อน' : ''}` };
   if (where === 'temple' && ch.noviceUntilYear !== undefined) return { ...r, lifestyle: `เป็นเณรเรียนหนังสืออยู่ที่วัด จะสึกกลับเรือนปี ${ch.noviceUntilYear}` };
   return r;
@@ -313,7 +325,7 @@ function lifestyleAtHome(ctx: Ctx, ch: Character, text: TextTable): { lifestyle:
     ? `เข้าเวรรับราชการ${officeRank(ctx, ch) === 0 ? 'ในวัง' : ''} ไม่ได้อยู่ช่วยงานบ้านราว ${pct(ctx.content.balance.career.dutyLabor)}%`
     : null;
   if (!st) {
-    const fallback = ageOf(ctx, ch) < 6 ? 'ยังเล็ก อยู่ในความดูแลของผู้ใหญ่' : 'อยู่บ้าน ช่วยงานในเรือนตามปกติ';
+    const fallback = ch.social.estate === 'monk' ? 'อยู่วัด บวชโดยตั้งใจว่าจะไม่สึก' : ageOf(ctx, ch) < 6 ? 'ยังเล็ก อยู่ในความดูแลของผู้ใหญ่' : 'อยู่บ้าน ช่วยงานในเรือนตามปกติ';
     return { lifestyle: [serving, onDuty].filter(Boolean).join(' · ') || fallback, intent: null };
   }
   const learn = st.approach.learnTrade ? tradeOf(ctx, st.target)?.label.th ?? null : null;
@@ -363,6 +375,21 @@ function closeness(f: number): string {
   return f < 0.25 ? 'รู้จักแค่หน้า' : f < 0.55 ? 'คุ้นเคย' : 'สนิทสนม';
 }
 
+/**
+ * คำชาวบ้านเรื่องบ้านของคนที่อาจเป็นคู่: ลูกมาก/น้อย เลี้ยงยาก อายุยืน — เดาได้จากค่าที่ตกทอด แต่ไม่บอกตัวเลข
+ * (คนสมัยนั้นไม่รู้จักพันธุกรรม บอกได้แค่สิ่งที่เห็นกับบ้านนั้น — PLAN 4d; ถ้อยคำเป็นของเกม ไม่ใช่คำจากเอกสาร)
+ */
+export function familyTalk(ctx: Ctx, c: Character): string {
+  const at = ctx.content.balance.constitution.talkAt;
+  const body = c.constitution ?? 0;
+  const kids = c.fecundity ?? 0;
+  const said = [
+    kids >= at ? 'พี่น้องมาก' : kids <= -at ? 'มีลูกยาก' : '',
+    body >= at ? 'คนแก่อยู่ยืน' : body <= -at ? 'เด็กเจ็บป่วยบ่อย' : '',
+  ].filter(Boolean);
+  return said.length ? `ว่ากันว่าบ้านนี้${said.join(' ')}` : '';
+}
+
 export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
   const me = must(ctx.state.characters[ctx.state.meta.playerCharacterId], 'player');
   const current = activeIntent(ctx, me.id);
@@ -388,6 +415,7 @@ export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
         kin: false, inHousehold: false,
         statuses: statusBadges(ctx, c, text),
         detail: [localOrigin(ctx, c), DISTANCE_TH[c.local!.distance], status, closeness(familiarity(ctx, me.id, c.id)),
+          c.sex !== me.sex && isSingle(ctx, c) && familiarity(ctx, me.id, c.id) >= 0.25 ? familyTalk(ctx, c) : null,
           c.id === helper?.id ? 'ช่วยพูดให้ในราชการ' : null].filter(Boolean).join(' · '),
         actions: Object.values(ctx.content.intents)
           // สิ่งที่กำลังทำกับคนนี้อยู่แล้วไม่ต้องมีปุ่มซ้ำ (เลิก/ดูความคืบหน้าที่แผงตัวละคร)
@@ -433,6 +461,7 @@ export function dynastyView(ctx: Ctx): DynastyView {
   const cost = legacyCost(dyn);
   return {
     name: dyn.name,
+    ...(dyn.surname ? { surname: dyn.surname } : {}),
     prestige: Math.round(dyn.prestige * 10) / 10,
     taboos: dyn.taboos.map((t) => `${t.kind === 'ban' ? 'ห้าม' : 'พิธีเกี่ยวกับ'}${ctx.tags.label(t.target)} (${Math.round(t.strength * 100)}%)`),
     legends: dyn.legendIds.map((id) => ctx.state.legends[id]).filter((l) => !!l).map((l) => ({
@@ -479,7 +508,7 @@ function effectHint(
   ctx: Ctx, p: PreparedEvent, effects: PreparedEvent['options'][number]['effects'], vars: Record<string, string>, text: TextTable,
 ): string | undefined {
   const skills = skillHints(ctx, effects, vars, text);
-  if (!p.def.id.startsWith('career.')) {
+  if (!p.def.id.startsWith('career.') && !p.def.id.startsWith('husband.')) {
     // เงินที่ได้/เสียไม่อยู่ในข้อความตัวเลือก → บอกในคำใบ้ (หมายเกณฑ์ war2328/2330/2336/2376 บอกราคาในข้อความแล้ว จึงไม่รวม)
     const showCost = ['festival.', 'intent.', 'war.', 'war2336.march', 'riot2391.'].some((prefix) => p.def.id.startsWith(prefix));
     const base = everydayHint(effects, vars, showCost, !!p.actor.office);
@@ -499,6 +528,9 @@ function effectHint(
     }
     if (e.op === 'favor' && Math.abs(e.delta) >= 0.05) parts.push(e.delta > 0 ? 'เป็นที่พอใจ' : 'ถูกมองไม่ดี');
     if (e.op === 'merit' && e.delta) parts.push(e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป');
+    if (e.op === 'freeSlaves') parts.push('ทาสทั้งเรือนเป็นไทวันนี้');
+    if (e.op === 'draft') parts.push('เป็นทหารประจำการ 2 ปี ไม่ได้อยู่เรือน');
+    if (e.op === 'surname') parts.push('ใช้ทั้งตระกูล เปลี่ยนภายหลังไม่ได้');
   }
   parts.push(...skills);
   return parts.length ? parts.join(' · ') : undefined;
@@ -511,7 +543,7 @@ function effectHint(
 function skillHints(ctx: Ctx, effects: PreparedEvent['options'][number]['effects'], vars: Record<string, string>, text: TextTable): string[] {
   const out: string[] = [];
   for (const e of effects) {
-    if (e.op !== 'skill' || e.delta <= 0) continue;
+    if ((e.op !== 'skill' || e.delta <= 0) && e.op !== 'teach') continue;
     const label = ctx.content.chores.skillLabels[e.skill] ?? text[`skill.${e.skill}`];
     if (!label) continue;
     out.push(`${e.role === 'actor' ? '' : (vars[e.role] ?? e.role)}ได้ฝึก${label}`);
@@ -532,6 +564,7 @@ function everydayHint(effects: PreparedEvent['options'][number]['effects'], vars
     }
     if (e.op === 'wound' && e.role === 'actor') parts.push(e.severity[1] >= 0.3 ? 'เจ็บหนัก' : 'เจ็บตัว');
     if (e.op === 'ill' && e.role === 'actor') parts.push('ล้มป่วย');
+    if (e.op === 'goal') parts.push(e.action === 'push' ? 'มีหวังมากขึ้น' : e.action === 'drop' ? 'เลิกเป้าหมายนี้' : 'รู้ผลอีกครั้งปีหน้า');
     // คนอื่นรู้สึกต่อเรา: "{rival}ไม่พอใจ" / "{patron}เอ็นดู"
     if (e.op === 'relation' && e.role !== 'actor' && e.toward === 'actor' && e.delta) {
       const who = vars[e.role] ?? e.role;
@@ -556,6 +589,10 @@ function everydayHint(effects: PreparedEvent['options'][number]['effects'], vars
     }
     if (e.op === 'stress' && e.role === 'actor' && e.delta) parts.push(e.delta > 0 ? 'หนักใจขึ้น' : 'สบายใจขึ้น');
     if (e.op === 'merit' && e.delta) parts.push(e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป');
+    if (e.op === 'freeSlaves') parts.push('ทาสทั้งเรือนเป็นไทวันนี้');
+    if (e.op === 'career' && e.action === 'dismiss') parts.push('พ้นจากราชการ');
+    if (e.op === 'draft') parts.push('เป็นทหารประจำการ 2 ปี ไม่ได้อยู่เรือน');
+    if (e.op === 'surname') parts.push('ใช้ทั้งตระกูล เปลี่ยนภายหลังไม่ได้');
     if (e.op === 'war' && e.action === 'prep' && e.delta > 0) parts.push('รับมือศึกได้ดีขึ้น');
     if (e.op === 'war' && e.action === 'bury') parts.push('ฝังเงินทองไว้ (ใช้ไม่ได้จนกว่าศึกจะผ่าน)');
     if (e.op === 'war' && e.action === 'stay') parts.push('อยู่ในกรุง');
@@ -582,8 +619,8 @@ function riskHint(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][number
   if (!o.risk) return undefined;
   const who = (role: string) => ctx.state.characters[p.instance.bindings[role] ?? ('' as Character['id'])];
   const chance = Math.round(riskChance(ctx, p.actor, o.risk, who) * 20) * 5; // ปัดทีละ 5% — เดาได้แค่คร่าวๆ
-  const ifFail = everydayHint(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars);
-  return `${fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, vars)} (ราว ${chance}%)${ifFail ? ` — ถ้าพลาด: ${ifFail}` : ''}`;
+  const ifFail = o.params?.harm ?? everydayHint(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars);
+  return `${fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params })} (ราว ${chance}%)${ifFail ? ` — ถ้าพลาด: ${ifFail}` : ''}`;
 }
 
 /** ชื่อคนในแต่ละ role (พ่อแม่ของ actor เรียกแบบลูก) และตัวแปรของ event — ใช้เติมข้อความ event และบรรทัดผลของตัวเลือก */
@@ -629,7 +666,7 @@ export function habitLines(ctx: Ctx, p: PreparedEvent, report: EventReport, text
 
 /** บรรทัดในบันทึกที่บอกว่าตัวเลือกเสี่ยงสำเร็จหรือพลาด */
 export function outcomeLine(ctx: Ctx, p: PreparedEvent, textKey: string, text: TextTable): string {
-  return fill(text[ageKey(ctx, p, textKey, text)] ?? textKey, eventVars(ctx, p));
+  return fill(text[ageKey(ctx, p, textKey, text)] ?? textKey, { ...eventVars(ctx, p), ...p.options.find((o) => o.id === p.instance.optionId)?.params });
 }
 
 /** ตัวเลือกที่เป็นขั้นตอนแต่งงาน → บอกราคาและโอกาสไว้ก่อนเลือก */
@@ -649,6 +686,8 @@ function optionHint(ctx: Ctx, p: PreparedEvent, effects: PreparedEvent['options'
 
 export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventView {
   const vars = eventVars(ctx, p);
+  // เรื่องที่ทำให้บาดเจ็บ (body.wound_infected) ส่งมาเป็น key หัวเรื่อง — หัวเรื่องที่มีช่องเติมหรือไม่มีข้อความไม่ต้องแสดง
+  if ('cause' in vars) vars['cause'] = text[vars['cause']!] && !text[vars['cause']!]!.includes('{') ? `${text[vars['cause']!]} ` : '';
   const willNote = (id: string) => {
     const r = p.resist.get(id);
     if (!r) return undefined;
@@ -666,7 +705,7 @@ export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventVie
       injected: !!o.injectedBy,
       note: willNote(o.id),
       nameInput: o.input === 'name' ? nameInput(ctx, p) : undefined,
-      hint: [o.hintKey ? fill(text[o.hintKey] ?? o.hintKey, vars) : optionHint(ctx, p, o.effects) ?? effectHint(ctx, p, o.effects, vars, text), riskHint(ctx, p, o, text, vars)]
+      hint: [o.hintKey ? fill(text[o.hintKey] ?? o.hintKey, { ...vars, ...o.params }) : optionHint(ctx, p, o.effects) ?? effectHint(ctx, p, o.effects, vars, text), riskHint(ctx, p, o, text, vars)]
         .filter(Boolean).join(' · ') || undefined,
     })),
     triggered: [...new Set(p.hits.map((h) => describeTrait(ctx, h.trait)))],
@@ -971,6 +1010,76 @@ export function heirChoiceView(ctx: Ctx): EventView | null {
   };
 }
 
+function livelihoodView(ctx: Ctx, ch: Character): LivelihoodView | undefined {
+  if (ageOf(ctx, ch) < ctx.content.balance.livelihood.minAge) return undefined;
+  const now = occupationOf(ctx, ch);
+  const price = ricePrice(ctx, placeOf(ctx, ch));
+  const skill = (t: WorkTrade) => Math.round(ch.skills[t.skill] ?? 0);
+  const yearly = (t: WorkTrade) => money(yearlyIncome(ctx, ch, t));
+  const g = ch.goal;
+  return {
+    current: now ? `${now.label.th} — ปีนี้ได้ราว ${yearly(now)} ตำลึง (ฝีมือ ${skill(now)})` : ch.office ? 'รับราชการ' : null,
+    rice: price >= 1.6 ? 'ข้าวแพงมาก คนที่ซื้อข้าวกินลำบาก' : price >= 1.12 ? 'ข้าวแพงกว่าปกติ' : price <= 0.88 ? 'ข้าวถูก' : 'ข้าวราคาปกติ',
+    occupations: ch.office ? [] : workTrades(ctx).map((t) => {
+      const problem = occupationProblem(ctx, ch, t);
+      return {
+        id: t.id, label: t.label.th, on: now?.id === t.id,
+        hint: `ปีนี้ได้ราว ${yearly(t)} ตำลึง · ${t.work.rice === 'grows' ? 'ปีข้าวยากยังมีข้าวของตัวเอง' : t.work.rice === 'trades' ? 'ได้มากเมื่อราคาข้าวแต่ละเมืองต่างกัน' : 'ข้าวแพงแล้วคนจ้างน้อยลง'}`,
+        ...(problem ? { problem: t.work.minSkill > skill(t) && problem.startsWith('ฝีมือ') ? `ฝีมือ ${skill(t)} ต้องถึง ${t.work.minSkill}` : problem } : {}),
+      };
+    }),
+    goal: g ? {
+      title: goalTitle(ctx, g),
+      progress: Math.round(Math.min(1, (ctx.state.meta.day - g.startDay) / Math.max(1, g.dueDay - g.startDay)) * 100),
+      yearsLeft: g.dueDay - ctx.state.meta.day > 365 ? `อีกราว ${Math.round((g.dueDay - ctx.state.meta.day) / 365)} ปี` : 'ภายในปีนี้หรือปีหน้า',
+      odds: pct(goalOdds(ctx, ch, g)),
+    } : null,
+    goals: g ? [] : goalOffers(ctx, ch),
+  };
+}
+
+/** ราชการของผัว — ผู้เล่นหญิงเห็นในแผงตัวละคร เพราะรายได้และเรื่องในกรมมาถึงเรือน */
+function husbandOffice(ctx: Ctx, me: Character): string | null {
+  const him = husbandInOffice(ctx, me);
+  const s = him && officeStatus(ctx, him);
+  return s ? `${him.name} (สามี): ${s}` : null;
+}
+
+const CARD_FOOTER = 'เกมจำลองตระกูลสมัยอยุธยา–ต้นรัตนโกสินทร์ (เรื่องแต่ง)';
+
+/** การ์ดของชีวิตหนึ่งคน */
+function lifeCard(ctx: Ctx, ch: Character): ChronicleCard {
+  const S = ctx.state;
+  const dyn = S.dynasties[S.meta.playerDynastyId];
+  const end = ch.deathDay ?? S.meta.day;
+  const born = yearOf(ctx, ch.birthDay);
+  const kids = S.familyNodes[ch.familyNodeId]?.childIds.length ?? 0;
+  const seen = ctx.content.history
+    .filter((h) => h.year >= born + 5 && (h.year < yearOf(ctx, end) || (h.year === yearOf(ctx, end) && !!ch.deathDay)) && (h.kind === 'war' || h.kind === 'plague' || h.kind === 'famine'))
+    .map((h) => `ผ่าน${ctx.tags.label(h.tag)} พ.ศ. ${h.year}`);
+  const facts: ChronicleCard['facts'] = [
+    ['อายุ', `${ageOf(ctx, ch, end)} ปี`],
+    ['ลูก', kids ? `${kids} คน` : 'ไม่มี'],
+    ['เงินที่ทิ้งไว้', `${Math.round(ch.social.wealth)} ตำลึง`],
+    ['บุญ', String(Math.round(ch.merit))],
+  ];
+  if (ch.social.title) facts.unshift(['ยศ', ch.social.title]);
+  return {
+    kicker: dyn ? `ตระกูล${dyn.name}` : '',
+    title: ch.name,
+    epithet: lifeEpithet(ctx, ch),
+    years: `พ.ศ. ${born}–${yearOf(ctx, end)}`,
+    facts,
+    highlights: [...new Set(seen)].slice(0, 5),
+    footer: CARD_FOOTER,
+  };
+}
+
+export function achievementsView(ctx: Ctx | null): AchievementView[] {
+  const got = ctx?.state.meta.achieved ?? {};
+  return ACHIEVEMENTS.map((a) => ({ id: a.id, name: a.name, desc: a.desc, secret: !!a.secret, ...(got[a.id] !== undefined ? { year: got[a.id]! } : {}) }));
+}
+
 export function deathNotice(ctx: Ctx, dead: Character, heir: Character | undefined, extinct: boolean): DeathNotice {
   return {
     name: dead.name,
@@ -979,18 +1088,22 @@ export function deathNotice(ctx: Ctx, dead: Character, heir: Character | undefin
     cause: ctx.tags.label(dead.deathCause ?? 'situation:old_age'),
     ...(heir ? { heir: heir.name } : {}),
     extinct,
+    epithet: lifeEpithet(ctx, dead),
+    card: lifeCard(ctx, dead),
   };
 }
 
 export function endingView(ctx: Ctx, reason: EndReason, startYear: number): EndingView {
   const S = ctx.state;
   const dyn = must(S.dynasties[S.meta.playerDynastyId], 'dynasty');
-  const year = yearOf(ctx, S.meta.day);
+  // จบตามเรื่อง = 1 ม.ค. ของ endYear จึงนับปีสุดท้ายที่เล่นครบ
+  const year = yearOf(ctx, S.meta.day) - (reason === 'era' ? 1 : 0);
   const nodes = Object.values(S.familyNodes).filter((n) => n.dynastyId === dyn.id);
   const gens = nodes.map((n) => n.generation);
   const folded = dyn.branchSummaries.reduce((a, b) => a + b.memberCount, 0);
   const living = Object.values(S.characters).filter((c) => c.dynastyId === dyn.id && isAlive(c)).length;
   const facts: EndingView['facts'] = [
+    ...(dyn.surname ? [['นามสกุล', dyn.surname] as [string, string]] : []),
     ['ช่วงเวลา', `พ.ศ. ${startYear}–${year} (${year - startYear} ปี)`],
     ['จำนวนรุ่น', String(gens.length ? Math.max(...gens) - Math.min(...gens) + 1 : 1)],
     ['คนในตระกูลตลอดเรื่อง', `${nodes.length + folded} คน${folded ? ` (รวมสายที่ยุบแล้ว ${folded} คน)` : ''}`],
@@ -999,6 +1112,8 @@ export function endingView(ctx: Ctx, reason: EndReason, startYear: number): Endi
   ];
   const sections: EndingView['sections'] = [];
   const heads = dyn.headHistory ?? [];
+  const lives = dyn.lives ?? [];
+  if (lives.length) sections.push({ title: 'ชีวิตที่ผ่านมา', items: lives.map((l) => `${l.name} พ.ศ. ${l.fromYear}–${l.toYear} — ${l.epithet}`) });
   if (heads.length) sections.push({ title: 'ผู้นำตระกูลแต่ละช่วง', items: heads.map((h) => `พ.ศ. ${h.fromYear} ${h.name}`) });
   const legends = dyn.legendIds.map((id) => S.legends[id]).filter((l) => !!l);
   if (legends.length) {
@@ -1024,6 +1139,15 @@ export function endingView(ctx: Ctx, reason: EndReason, startYear: number): Endi
       : 'ไม่เหลือลูก หลาน หรือพี่น้องที่จะสืบตระกูลต่อ',
     facts,
     sections,
+    card: {
+      kicker: reason === 'era' ? 'ตระกูลที่อยู่มาจนจบเรื่อง' : 'ตระกูลที่สิ้นสาย',
+      title: `ตระกูล${dyn.name}`,
+      epithet: `${year - startYear} ปี ${facts.find((f) => f[0] === 'จำนวนรุ่น')![1]} รุ่น`,
+      years: `พ.ศ. ${startYear}–${year}`,
+      facts: facts.filter((f) => f[0] !== 'ช่วงเวลา' && f[0] !== 'จำนวนรุ่น'),
+      highlights: lives.slice(-6).map((l) => `${l.name} — ${l.epithet}`),
+      footer: CARD_FOOTER,
+    },
   };
 }
 
@@ -1119,7 +1243,7 @@ export function matchView(ctx: Ctx, mode: MatchView['mode'], people: Character[]
           : p.piety >= 0.7 ? 'ว่ากันว่าเข้าวัดเป็นนิจ' : p.boldness >= 0.65 ? 'ว่ากันว่าใจกล้า' : p.pride >= 0.7 ? 'ว่ากันว่าถือตัว' : '');
       const detail = mode === 'slave_wife'
         ? ['ทาสในเรือน', said].filter(Boolean).join(' · ')
-        : [localOrigin(ctx, c), estateLabel(ctx, c.social.estate), DISTANCE_TH[c.local!.distance], said].filter(Boolean).join(' · ');
+        : [localOrigin(ctx, c), estateLabel(ctx, c.social.estate), DISTANCE_TH[c.local!.distance], said, familyTalk(ctx, c)].filter(Boolean).join(' · ');
       return {
         id: c.id, nodeId: c.familyNodeId, name: c.name, age: ageOf(ctx, c),
         detail,
@@ -1145,7 +1269,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   const crowded = members > cap;
   const landPlots = landOf(ctx, hh);
   const lines = [
-    `ตั้งอยู่ที่${placeName(ctx, hh.placeId)}`,
+    `ตั้งอยู่ที่${placeName(ctx, hh.placeId)}${refugeOf(ctx, hh) ? ` (ตอนนี้หนีไข้ป่วงไปอยู่${placeName(ctx, refugeOf(ctx, hh)!)})` : ''}`,
     `คนในเรือน ${members}/${cap} คน${crowded ? ' (เรือนคับแคบ คนในเรือนอึดอัดใจ)' : ''} — ค่ากินอยู่ปีละ ${money(m.upkeep)} ตำลึง`,
   ];
   if (landPlots > 0) {
@@ -1157,7 +1281,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   }
   if (r?.phrai) lines.push(`ไพร่ในสังกัด ${r.phrai} คน — ของกำนัลปีละ ${money(m.phraiGifts)} ตำลึง`);
   const net = m.slaveYield + m.phraiGifts + m.landYield - m.upkeep - m.slaveCost;
-  lines.push(`รวมเรือนนี้ ${net >= 0 ? 'ได้' : 'เสีย'}ปีละ ${money(Math.abs(net))} ตำลึง หักและรับทุกเดือน (ไม่นับเบี้ยหวัดราชการ)`);
+  lines.push(`รวมเรือนนี้ ${net >= 0 ? 'ได้' : 'เสีย'}ปีละ ${money(Math.abs(net))} ตำลึง หักและรับทุกเดือน (ไม่นับรายได้จากราชการ)`);
   const C = ctx.content.balance.servants.care;
   const note = (id: keyof typeof C) => id === 'stingy' ? 'ประหยัด แต่ทาสทำงานไม่เต็มมือ ป่วยตายและหนีง่าย ชาวบ้านติฉิน'
     : id === 'generous' ? 'จ่ายมาก ทาสรักนาย ทำงานดี อยู่ยาว ได้บุญ' : 'เลี้ยงดูพอสมควร';
@@ -1189,8 +1313,8 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
       cost: lCost,
       canAfford: manage && totalPurse >= lCost,
     } : undefined,
-    slaveActions: manage ? {
-      canBuy: totalPurse >= slaveBuyCost && (r?.that ?? 0) < slaveCapacity(ctx, hh),
+    slaveActions: manage && (r?.that || institutionActive(ctx, 'slavery')) ? {
+      canBuy: institutionActive(ctx, 'slavery') && totalPurse >= slaveBuyCost && (r?.that ?? 0) < slaveCapacity(ctx, hh),
       buyCost: slaveBuyCost,
       canFree: (r?.that ?? 0) > 0 && (hh.lastFreedDay === undefined || S.meta.day - hh.lastFreedDay >= 360),
     } : undefined,

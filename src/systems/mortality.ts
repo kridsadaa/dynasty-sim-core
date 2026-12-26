@@ -22,12 +22,16 @@ export function frailty(ctx: Ctx, ch: Character): number {
   return Math.exp(-k * (ch.constitution ?? 0) - (k * k) / 2);
 }
 
-/** ความเสี่ยงตายด้วยโรคทั่วไป/ชราในหนึ่งปีของคนที่อายุ age ตลอดปีนั้น (ไม่รวมไข้ทรพิษ) */
-export function yearlyDeathRisk(ctx: Ctx, age: number, frail = 1): number {
+/**
+ * ความเสี่ยงตายด้วยโรคทั่วไป/ชราในหนึ่งปีของคนที่อายุ age ตลอดปีนั้น (ไม่รวมไข้ทรพิษ)
+ * shield = ตัวคูณจากวิชา/มรดก (mortalityShield) — วัยชรามีน้ำหนักมากขึ้น เพื่อให้คนที่ลงทุนไว้มีลุ้นถึงร้อยปี (ตัวเลขของเกม)
+ */
+export function yearlyDeathRisk(ctx: Ctx, age: number, frail = 1, shield = 1): number {
   const M = ctx.content.balance.mortality;
   const base = age < 1 ? M.infant : age < 5 ? M.young : age < 15 ? M.child : age < M.oldFrom ? M.adult
-    : M.oldBase * 2 ** ((age - M.oldFrom) / M.oldDoublingYears);
-  return Math.min(1, base * frail);
+    : Math.min(M.oldMax, M.oldBase * 2 ** ((age - M.oldFrom) / M.oldDoublingYears));
+  const ramp = Math.min(1, Math.max(0, (age - M.oldShieldFrom) / (M.oldShieldFull - M.oldShieldFrom)));
+  return Math.min(1, base * frail * shield ** (1 + ramp * (M.oldShieldPower - 1)));
 }
 
 /** คืน log — ผู้เล่นที่ตายไม่ขึ้นใน log (world ส่ง playerDied เอง) */
@@ -49,7 +53,8 @@ export function mortalityYearTick(ctx: Ctx): string[] {
     const age = ageOf(ctx, ch, day - 1);
     if (age < 0) continue;
     const isPlayer = ch.id === S.meta.playerCharacterId;
-    const frail = frailty(ctx, ch) * mortalityShield(ctx, ch, age);
+    const shield = mortalityShield(ctx, ch, age);
+    const frail = frailty(ctx, ch) * shield;
     // ปีไข้ทรพิษ: เด็กที่ยังไม่เคยเป็นติดได้ — รอดแล้วไม่เป็นซ้ำ บางคนมีรอยบนหน้าไปตลอดชีวิต
     if (smallpox && age < 15 && !ch.hadSmallpox && ctx.rng.chance(M.smallpoxAttack)) {
       if (!isGraced(ctx, ch) && ctx.rng.chance(Math.min(1, M.smallpoxFatality * frail))) {
@@ -65,7 +70,7 @@ export function mortalityYearTick(ctx: Ctx): string[] {
     // ผู้เล่น: ลูกเต๋าฐานลดลง (playerAdultScale) และความหนักใจสูงเพิ่มความเสี่ยง — ดู docs/design-choice-risk.md
     const playerMult = isPlayer && age >= 15
       ? M.playerAdultScale * (1 + M.stressSlope * Math.max(0, ch.stress - M.stressFrom)) * (ch.illYear === yearOf(ctx, day - 1) ? M.illMult : 1) : 1;
-    const risk = Math.min(1, yearlyDeathRisk(ctx, age, frail) * playerMult);
+    const risk = Math.min(1, yearlyDeathRisk(ctx, age, frailty(ctx, ch), shield) * playerMult);
     if (isGraced(ctx, ch)) continue;
     const cause: TagId = age >= M.oldAgeCause ? 'situation:old_age' : 'situation:illness';
     // ผู้เล่นวัย 15–59: ส่วนหนึ่งของการตายด้วยไข้เปลี่ยนเป็น "ไข้หนัก" ให้ตัดสินใจรักษา (เสี่ยงรวมของผู้เล่นสุ่มคงเดิม)

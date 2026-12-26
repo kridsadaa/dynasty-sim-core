@@ -1,9 +1,9 @@
 import { DAYS_PER_YEAR } from '../core/calendar';
-import { isAlive, solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
-import type { Character, Day, HistoricalEvent, PlaceId, RouteDef, TagId } from '../core/types';
+import { isAlive, yearOf, yearStart, type Ctx } from '../core/ctx';
+import type { HistoricalEvent, PlaceId, TagId } from '../core/types';
 import { clamp01 } from '../core/rng';
 import { historyHeadline, isGraced, markDead, plagueDeathMult, plaguePrepSummary } from './handover';
-import { capitalAt, placeName } from './places';
+import { capitalAt, placeOf, refugeOf, routeDays, spokenPlace } from './places';
 
 // ============================================================================
 // โรคระบาดที่ลามตามแผนที่ (docs/design-travel.md หัวข้อ 3.3, PLAN 4b ขั้น 2) — ใช้กับเหตุการณ์ที่มี `spread` ใน rules.json › history
@@ -18,22 +18,12 @@ export interface EpidemicLine { line: string; art?: TagId[] }
 /** ขนาดเมือง 1–5 ณ ตอนนี้ — เมืองหลวงใหญ่สุดเสมอ */
 const populationOf = (ctx: Ctx, id: PlaceId) => (id === capitalAt(ctx) ? 5 : ctx.content.places[id]!.population);
 
-/** วันเดินทางของเส้นทางตามฤดู — หน้าน้ำ ส.ค.–พ.ย. (lore: place.chao_phraya_flood_season) */
-export function routeDays(ctx: Ctx, r: RouteDef, day: Day = ctx.state.meta.day): number {
-  const { month } = solarOf(ctx, day);
-  return month >= 8 && month <= 11 ? r.days.flood : r.days.dry;
-}
-
 /** สัดส่วนคนที่ติดโรคเมื่อจบการระบาดในเมืองหนึ่ง: z = 1 − e^(−R0·z) */
 function finalSize(r0: number): number {
   let z = 1;
   for (let k = 0; k < 60; k++) z = 1 - Math.exp(-r0 * z);
   return z;
 }
-
-/** เมืองที่คนนี้อยู่ — คนรู้จักที่ไม่มีเรือนในเกมถือว่าอยู่เมืองหลวง */
-export const placeOf = (ctx: Ctx, c: Character): PlaceId =>
-  (c.householdId ? ctx.state.households[c.householdId]?.placeId : undefined) ?? capitalAt(ctx);
 
 const defOf = (ctx: Ctx, tag: TagId): HistoricalEvent | undefined => ctx.content.history.find((h) => h.tag === tag && h.spread);
 
@@ -53,9 +43,10 @@ export function epidemicToday(ctx: Ctx): EpidemicLine[] {
   const out: EpidemicLine[] = [];
   const P = ctx.content.balance.plague.spread;
   const player = S.characters[S.meta.playerCharacterId];
-  /** ชื่อเมืองกลางประโยค — หลังไปยาลน้อย (กรุงเทพฯ) เว้นวรรค */
-  const spoken = (id: PlaceId) => placeName(ctx, id).replace(/ฯ$/, 'ฯ ');
+  const spoken = (id: PlaceId) => spokenPlace(ctx, id);
   const home = player ? placeOf(ctx, player) : capitalAt(ctx);
+  /** ที่ตั้งเรือนจริง — ต่างจาก home ตอนหนีไปหลบที่เมืองอื่น */
+  const own = (player?.householdId ? S.households[player.householdId]?.placeId : undefined) ?? home;
 
   if (!S.meta.epidemic) {
     const starting = ctx.content.history.find((h) => h.spread && yearStart(ctx, h.year) + (h.day ?? 0) === day);
@@ -106,8 +97,8 @@ export function epidemicToday(ctx: Ctx): EpidemicLine[] {
   }
 
   // 2) ข่าว: ก่อนถึงเมืองของผู้เล่นได้ยินว่าโรคลงที่ไหนแล้ว ถึงแล้วไม่มีใครมีแก่ใจฟังข่าวเมืองอื่น
+  if (arrived.includes(own)) out.push({ line: historyHeadline(ctx, def), art: [def.tag, `historykind:${def.kind}`] });
   if (arrived.includes(home)) {
-    out.push({ line: historyHeadline(ctx, def), art: [def.tag, `historykind:${def.kind}`] });
     out.push({ line: `ไข้ป่วงถึง${spoken(home)}แล้ว ตลาดปิด ผู้คนพากันหนี` });
   } else if (arrived.length && ep.places[home]?.arrivedDay === undefined) {
     out.push({ line: `มีข่าวว่าไข้ป่วงลงที่${arrived.map(spoken).join(' ').replace(/ +/g, ' ')}แล้ว` });
@@ -128,6 +119,14 @@ export function epidemicToday(ctx: Ctx): EpidemicLine[] {
     markDead(ctx, c, def.tag);
     out.push({ line: `${c.name}เสียชีวิตด้วย${ctx.tags.label(def.tag)}` });
     if (c.householdId && c.householdId === S.meta.plague?.householdId) ep.houseLost = (ep.houseLost ?? 0) + 1;
+  }
+
+  // เรือนที่หนีไป: กรุง (ที่ตั้งเรือน) ผ่านช่วงแรงไปแล้วจึงพากันกลับ — ส่วนที่เหลือของโรคยังเสี่ยงอยู่บ้าง
+  const fled = S.meta.plague?.householdId ? S.households[S.meta.plague.householdId] : undefined;
+  const back = fled && toll[fled.placeId];
+  if (fled && refugeOf(ctx, fled) && back && back.before > 0.5 && back.today < P.calmShare) {
+    if (player?.householdId === fled.id) out.push({ line: `มีข่าวว่าไข้ป่วงที่${spoken(fled.placeId)}เบาบางแล้ว คนในเรือนลงเรือจาก${spoken(refugeOf(ctx, fled)!)}กลับบ้าน` });
+    S.meta.plague = { ...S.meta.plague!, placeId: undefined, returned: true };
   }
 
   // 4) ซาลง: สรุปผลการเตรียมตัวของผู้เล่น แล้วเลิกติดตามเมื่อทุกเมืองจบ

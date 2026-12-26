@@ -10,6 +10,7 @@ import { minorWifeProposal } from './matchmaking';
 import { houseCapacity, houseMembersCount } from './servants';
 import { livingWives, minorWifeProblem, takeMinorWife } from './wives';
 import { adjustBond, bond } from './will';
+import { institutionActive } from './eras';
 
 // ============================================================================
 // เมนูตัวละคร (⋯) — สิ่งที่ผู้เล่นทำกับคนหนึ่งได้ตอนนี้ และเหตุผลถ้ายังทำไม่ได้
@@ -51,7 +52,7 @@ export function interactionsFor(ctx: Ctx, me: Character, target: Character): Int
   const out: Interaction[] = [];
   const intents = ctx.content.intents;
   const reason = (p: string | null) => (p ? { invalid: 'ทำกับคนนี้ไม่ได้', age: 'ยังเด็กเกินไป', young: 'อีกฝ่ายยังเด็ก', friends: 'สนิทกันแล้ว',
-    married: 'มีคู่อยู่แล้ว', betrothed: 'หมั้นหมายอยู่', taken: 'อีกฝ่ายมีคู่แล้ว' }[p] ?? p : undefined);
+    married: 'มีคู่อยู่แล้ว', betrothed: 'หมั้นหมายอยู่', taken: 'อีกฝ่ายมีคู่แล้ว', monk: 'บวชอยู่' }[p] ?? p : undefined);
   const busy = (kind: string) => activeIntent(ctx, me.id)?.targetId === target.id && activeIntent(ctx, me.id)?.kind === kind ? 'กำลังทำอยู่' : undefined;
 
   if (target.local && intents['befriend']) {
@@ -171,7 +172,7 @@ function visitScene(ctx: Ctx, me: Character, wife: Character): 'marriage.visit_f
 export function slaveConcubineProblem(ctx: Ctx, me: Character): string | null {
   const hh = me.householdId ? ctx.state.households[me.householdId] : undefined;
   if (me.sex !== 'm' || !hh || hh.headId !== me.id) return 'ต้องเป็นหัวเรือน';
-  if (!hh.retainers?.that) return 'ในเรือนไม่มีทาส';
+  if (!hh.retainers?.that || !institutionActive(ctx, 'slavery')) return 'ในเรือนไม่มีทาส';
   if (livingWives(ctx, me).length >= ctx.content.balance.matchmaking.maxWives) return 'มีเมียมากพอแล้ว';
   if (houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh)) return 'คนเต็มเรือนแล้ว (ต้องขยายเรือนก่อน)';
   const age = ageOf(ctx, me);

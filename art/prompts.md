@@ -43,7 +43,7 @@ Top-down still life on a reed mat: a round footless lacquered wooden tray holdin
 
 ### scene.compound — เรือนหมู่ไม้จริงของขุนนางผู้น้อย มีชานแล่น โรงครัว เรือนบ่าวไพร่ในรั้วไผ่ริมคลองตะเคียน
 
-✅ มีภาพแล้ว · tag: `group:family` `event:family.legend_truth` `place:domestic`
+✅ มีภาพแล้ว · tag: `group:family` `event:family.legend_truth` `place:domestic` `event:husband.office_offer` `event:husband.gift_for_wife` `event:women.kin_loan` `event:women.cargo_boat` `event:slaves2417.children` `event:slaves2448.abolition`
 
 lore: `material.houses_1680s` (attested, verified), `material.household_objects_1680s` (attested)
 
@@ -55,7 +55,7 @@ Wide view of a minor Siamese official's compound (ruean mu) by a canal: a main c
 
 ### scene.village — เรือนไผ่ยกสูงของชาวบ้านริมน้ำ
 
-✅ มีภาพแล้ว · tag: `group:intent` `event:intent.befriend.done` `event:intent.befriend.failed` `event:intent.befriend.mischief` `event:intent.called_home`
+✅ มีภาพแล้ว · tag: `group:intent` `event:intent.befriend.done` `event:intent.befriend.failed` `event:intent.befriend.mischief` `event:intent.called_home` `event:women.neighbour_fields` `event:rail2440.first_train` `event:dress2484.order`
 
 lore: `material.houses_1680s` (attested, verified)
 
@@ -67,7 +67,7 @@ Wide view of a small Siamese commoner house by a canal: walls, floor and roof of
 
 ### scene.kitchen_yard — ลานครัวหลังเรือน มีเตาไฟกองเล็กและข้าวของทำครัว
 
-✅ มีภาพแล้ว · tag: `place:kitchen` `situation:kitchen_work` `group:chore` `group:childhood` `chore:kitchen` `event:childhood.kitchen_cut` `event:chore.learn_chop`
+✅ มีภาพแล้ว · tag: `place:kitchen` `situation:kitchen_work` `group:chore` `group:childhood` `chore:kitchen` `event:childhood.kitchen_cut` `event:chore.learn_chop` `event:family.inlaw_friction`
 
 lore: `material.houses_1680s` (attested, verified), `material.kitchen_tasks` (inferred, verified), `material.food_1680s` (attested)
 
@@ -91,7 +91,7 @@ Medium-wide view of a timber house platform and yard in the morning: a girl of a
 
 ### scene.chore_craft — หญิงชรานั่งสานเสื่อบนชานเรือน เด็กหญิงนั่งหัดเย็บปักผ้าอยู่ข้างๆ
 
-✅ มีภาพแล้ว · tag: `chore:craft`
+✅ มีภาพแล้ว · tag: `chore:craft` `event:family.teach_child` `event:goal.setback` `event:goal.trade_done` `event:women.embroidery_order`
 
 lore: `material.crafts_1680s` (attested, verified), `kinship.child_chores_by_strength` (inferred, verified), `material.household_objects_1680s` (attested)
 
@@ -127,7 +127,7 @@ Early morning in front of a house gate: a Buddhist monk in an ochre robe standin
 
 ### scene.meal — สำรับข้าวกับปลาแห้งบนถาดไม่มีขา
 
-✅ มีภาพแล้ว · tag: `situation:feast`
+✅ มีภาพแล้ว · tag: `situation:feast` `event:family.promoted_home` `event:family.heir_slighted`
 
 lore: `material.food_1680s` (attested), `material.household_objects_1680s` (attested)
 
@@ -139,7 +139,7 @@ Top-down still life on a reed mat: a round footless lacquered wooden tray holdin
 
 ### scene.court_feast — แขกนั่งล้อมถาดอาหารบนเสื่อในงานเลี้ยงของขุนนาง
 
-✅ มีภาพแล้ว · tag: `event:adult.court_feast`
+✅ มีภาพแล้ว · tag: `event:adult.court_feast` `event:husband.superior_visits`
 
 lore: `material.household_objects_1680s` (attested), `material.food_1680s` (attested)
 
@@ -163,7 +163,7 @@ Interior of a house at dusk: a young mother wrapped in a lower cloth and a shawl
 
 ### scene.sickbed — ผู้เฒ่านอนป่วยบนเสื่อ ลูกนั่งเฝ้าข้างกาย
 
-✅ มีภาพแล้ว · tag: `event:family.parent_illness` `event:body.grave_illness` `event:body.wound_infected` `situation:illness`
+✅ มีภาพแล้ว · tag: `event:family.parent_illness` `event:family.parent_illness_away` `event:family.kin_illness_away` `event:body.grave_illness` `event:body.wound_infected` `situation:illness` `event:cholera2416.dispensary` `event:flu2461.house`
 
 lore: `material.household_objects_1680s` (attested)
 
@@ -235,7 +235,7 @@ Wide view of a lotus pond in the morning: two teenagers in a small narrow wooden
 
 ### scene.palace_pages — มหาดเล็กหนุ่มนั่งเรียงรอรับใช้ในลานพระราชวัง
 
-✅ มีภาพแล้ว · tag: `group:career` `place:court` `event:career.page_duty` `event:career.page_mistake` `event:career.page_found_out` `event:career.punished_page` `event:career.present_page` `event:career.assign_department`
+✅ มีภาพแล้ว · tag: `group:career` `place:court` `event:career.page_duty` `event:career.page_mistake` `event:career.page_found_out` `event:career.punished_page` `event:career.present_page` `event:career.assign_department` `event:reform2435.ministry`
 
 lore: `social.royal_pages_1680s` (inferred, verified), `attire.officials_1680s` (attested)
 
@@ -247,7 +247,7 @@ A paved palace courtyard beside a pavilion with tiered roofs: a row of young roy
 
 ### scene.audience_hall — ขุนนางสวมลอมพอกหมอบเฝ้าเป็นแถวในท้องพระโรง
 
-✅ มีภาพแล้ว · tag: `event:thonburi.succession_side` `event:career.audience_late` `event:career.reported` `event:career.recall` `event:war2376.muster` `event:rama3.old_retainers`
+✅ มีภาพแล้ว · tag: `event:thonburi.succession_side` `event:career.audience_late` `event:career.reported` `event:career.recall` `event:war2376.muster` `event:rama3.old_retainers` `event:princes2301.night` `event:court2416.no_prostration`
 
 lore: `attire.officials_1680s` (attested), `social.court_attendance_rules` (attested, verified)
 
@@ -271,7 +271,7 @@ Night by a canal bank: three patrol men, bare-chested, in lower cloths, carrying
 
 ### scene.temple_holy_day — ชาวบ้านนำของไปถวายพระที่วัดในวันพระ
 
-✅ มีภาพแล้ว · tag: `group:festival` `group:ritual` `event:festival.holy_day` `event:ritual.elder_precepts` `group:temple`
+✅ มีภาพแล้ว · tag: `group:festival` `group:ritual` `event:festival.holy_day` `event:ritual.elder_precepts` `group:temple` `event:ritual.late_ordination` `event:newyear2484.january`
 
 lore: `ritual.holy_days_1680s` (attested, verified), `ritual.alms_round_1680s` (attested, verified), `attire.monks_1680s` (attested)
 
@@ -379,7 +379,7 @@ Interior of a timber house in the evening: a wife of the household in her thirti
 
 ### scene.elder_visit — สามีภรรยากราบพระเถระชราที่นั่งถือตาลปัตร มีพานดอกไม้เทียนวางตรงหน้า
 
-✅ มีภาพแล้ว · tag: `event:temple.elder` `event:temple.elder_visit`
+✅ มีภาพแล้ว · tag: `event:temple.elder` `event:temple.elder_visit` `event:monk.advice` `event:monk.leave`
 
 lore: `attire.monks_1680s` (attested), `ritual.alms_round_1680s` (attested, verified)
 
@@ -391,7 +391,7 @@ Interior of a modest monastery residence in the morning: an elderly Siamese Budd
 
 ### scene.heavy_heart — ชายวัยกลางคนนั่งเงียบคนเดียวบนชานเรือนยามพลบค่ำ มองไปทางลำคลอง
 
-✅ มีภาพแล้ว · tag: `event:adult.heavy_heart`
+✅ มีภาพแล้ว · tag: `event:adult.heavy_heart` `event:family.demoted_home` `event:goal.failed` `event:goal.failed_last` `event:rama5.mourning`
 
 lore: `attire.commoner_men_1680s` (attested), `material.household_objects_1680s` (attested)
 
@@ -475,9 +475,9 @@ A muddy canal landing just after rain: a bare-chested Siamese man in a knee-leng
 
 ### scene.war_news — ข่าวศึกที่ท่าน้ำและตลาด
 
-✅ มีภาพแล้ว · tag: `event:war.news_tenasserim` `event:war2328.news` `place:market` `event:riot2391.news`
+✅ มีภาพแล้ว · tag: `event:war.news_tenasserim` `event:war2328.news` `place:market` `event:riot2391.news` `event:trade.junk_offer` `event:trade.junk_result` `event:goal.shop_done` `event:princes2301.news` `event:women.market_credit` `event:rama5.accession_news` `event:paknam2436.guns`
 
-lore: 
+lore: `event.burmese_war_2308_2310` (attested, verified)
 
 ```
 Historical illustration of everyday life in Siam (Ayutthaya kingdom), mid-18th century. Muted earthy watercolor and ink on textured paper, soft natural daylight, restrained palette of ochre, indigo, rust and off-white. Grounded, documentary, ordinary weathered faces without makeup. Unless stated otherwise, Men wear the traditional 'Mahatthai' hairstyle: short, slightly wavy hair is kept only on the top of the head (about 3-5 cm long) and combed to the side, while the sides and back of the head below the crown are shaved close to the skin with a sharp, straight, clean-edged perimeter line. Siamese women have short black hair on the top crown brushed straight up into a neat, flat-topped, brush-like crest about 4 to 5 cm high, the lower sides and back clipped very short, with very short thin sideburn wisps in front of the ears that end strictly at earlobe level. Faces are natural and unmade-up, with natural muted reddish-brown lips. Commoner men are bare-chested. Men's lower cloth is pulled between the legs and tucked in at the back, forming loose pleated breeches that end at the knee, lower legs bare. Commoner women are either bare-chested or wear only a tight horizontal breast-cloth wrapped around the chest, leaving both shoulders and both arms completely bare. Well-to-do women wear a horizontal breast-cloth wrapped snugly around the torso, optionally with a single-shoulder diagonal sash over the left shoulder only, leaving the right shoulder and both arms completely bare and uncovered. Commoner houses are small, of woven split-bamboo panels raised on tall bamboo piles, entered by a short bamboo ladder hanging from the doorway by ropes with its foot off the ground. Any children present are bare-chested and wear a small lower cloth; children under eleven have shaved heads with a small topknot of hair left on the crown. Avoid: black lips, dark lipstick, black-painted mouth, open-mouth grin, a shaved bald head, modern clothing or objects, tourist-poster look, fantasy costume, glossy digital rendering, glamour or model-like faces, makeup, buns or topknots on adult women, long loose hair, bob haircuts, a shawl covering both shoulders, fabric draping over the upper arms like sleeves, fitted blouses, sleeves of any kind, modern Thai costume, shirts on commoner men, a sarong, longyi or wrapped skirt on men, long trousers, tiled roofs or ornate gable finials on commoner houses, ladders leaning on the ground, shorts or shirts on children.
@@ -489,7 +489,7 @@ A busy river landing and market at midday: a travelling boatman, still standing 
 
 ✅ มีภาพแล้ว · tag: `event:war.west_falls`
 
-lore: 
+lore: `event.burmese_war_2308_2310` (attested, verified)
 
 ```
 Historical illustration of everyday life in Siam (Ayutthaya kingdom), mid-18th century. Muted earthy watercolor and ink on textured paper, soft natural daylight, restrained palette of ochre, indigo, rust and off-white. Grounded, documentary, ordinary weathered faces without makeup. Unless stated otherwise, Men wear the traditional 'Mahatthai' hairstyle: short, slightly wavy hair is kept only on the top of the head (about 3-5 cm long) and combed to the side, while the sides and back of the head below the crown are shaved close to the skin with a sharp, straight, clean-edged perimeter line. Siamese women have short black hair on the top crown brushed straight up into a neat, flat-topped, brush-like crest about 4 to 5 cm high, the lower sides and back clipped very short, with very short thin sideburn wisps in front of the ears that end strictly at earlobe level. Faces are natural and unmade-up, with natural muted reddish-brown lips. Commoner men are bare-chested. Men's lower cloth is pulled between the legs and tucked in at the back, forming loose pleated breeches that end at the knee, lower legs bare. Commoner women are either bare-chested or wear only a tight horizontal breast-cloth wrapped around the chest, leaving both shoulders and both arms completely bare. Well-to-do women wear a horizontal breast-cloth wrapped snugly around the torso, optionally with a single-shoulder diagonal sash over the left shoulder only, leaving the right shoulder and both arms completely bare and uncovered. Commoner houses are small, of woven split-bamboo panels raised on tall bamboo piles, entered by a short bamboo ladder hanging from the doorway by ropes with its foot off the ground. Any children present are bare-chested and wear a small lower cloth; children under eleven have shaved heads with a small topknot of hair left on the crown. Avoid: black lips, dark lipstick, black-painted mouth, open-mouth grin, a shaved bald head, modern clothing or objects, tourist-poster look, fantasy costume, glossy digital rendering, glamour or model-like faces, makeup, buns or topknots on adult women, long loose hair, bob haircuts, a shawl covering both shoulders, fabric draping over the upper arms like sleeves, fitted blouses, sleeves of any kind, modern Thai costume, shirts on commoner men, a sarong, longyi or wrapped skirt on men, long trousers, tiled roofs or ornate gable finials on commoner houses, ladders leaning on the ground, shorts or shirts on children.
@@ -499,9 +499,9 @@ Late afternoon at a canal landing on the edge of a city: a long low boat just to
 
 ### scene.war_levy — การเกณฑ์ไพร่พลที่ศาลาว่าการแขวง
 
-✅ มีภาพแล้ว · tag: `event:war.levy` `event:war2328.levy` `event:war2328.levy_f` `event:war2328.levy_old` `event:war2328.front` `event:war2330.levy` `event:war2330.levy_f` `event:war2330.levy_old` `event:war2330.front` `event:war2336.levy` `event:war2336.levy_f` `event:war2336.levy_old` `event:war2376.levy` `event:war2376.levy_f` `event:war2376.levy_old`
+✅ มีภาพแล้ว · tag: `event:war.levy` `event:war2328.levy` `event:war2328.levy_f` `event:war2328.levy_old` `event:war2328.front` `event:war2330.levy` `event:war2330.levy_f` `event:war2330.levy_old` `event:war2330.front` `event:war2336.levy` `event:war2336.levy_f` `event:war2336.levy_old` `event:war2376.levy` `event:war2376.levy_f` `event:war2376.levy_old` `event:city2326.levy` `event:war2352.levy` `event:war2352.levy_f` `event:war2352.levy_old` `event:war2369.levy` `event:war2369.levy_f` `event:war2369.levy_old` `event:war2384.levy` `event:war2384.levy_f` `event:war2384.levy_old` `event:draft.call`
 
-lore: 
+lore: `event.burmese_war_2308_2310` (attested, verified), `social.corvee` (inferred)
 
 ```
 Historical illustration of everyday life in Siam (Ayutthaya kingdom), mid-18th century. Muted earthy watercolor and ink on textured paper, soft natural daylight, restrained palette of ochre, indigo, rust and off-white. Grounded, documentary, ordinary weathered faces without makeup. Unless stated otherwise, Men wear the traditional 'Mahatthai' hairstyle: short, slightly wavy hair is kept only on the top of the head (about 3-5 cm long) and combed to the side, while the sides and back of the head below the crown are shaved close to the skin with a sharp, straight, clean-edged perimeter line. Siamese women have short black hair on the top crown brushed straight up into a neat, flat-topped, brush-like crest about 4 to 5 cm high, the lower sides and back clipped very short, with very short thin sideburn wisps in front of the ears that end strictly at earlobe level. Faces are natural and unmade-up, with natural muted reddish-brown lips. Commoner men are bare-chested. Men's lower cloth is pulled between the legs and tucked in at the back, forming loose pleated breeches that end at the knee, lower legs bare. Commoner women are either bare-chested or wear only a tight horizontal breast-cloth wrapped around the chest, leaving both shoulders and both arms completely bare. Well-to-do women wear a horizontal breast-cloth wrapped snugly around the torso, optionally with a single-shoulder diagonal sash over the left shoulder only, leaving the right shoulder and both arms completely bare and uncovered. Commoner houses are small, of woven split-bamboo panels raised on tall bamboo piles, entered by a short bamboo ladder hanging from the doorway by ropes with its foot off the ground. Any children present are bare-chested and wear a small lower cloth; children under eleven have shaved heads with a small topknot of hair left on the crown. Avoid: black lips, dark lipstick, black-painted mouth, open-mouth grin, a shaved bald head, modern clothing or objects, tourist-poster look, fantasy costume, glossy digital rendering, glamour or model-like faces, makeup, buns or topknots on adult women, long loose hair, bob haircuts, a shawl covering both shoulders, fabric draping over the upper arms like sleeves, fitted blouses, sleeves of any kind, modern Thai costume, shirts on commoner men, a sarong, longyi or wrapped skirt on men, long trousers, tiled roofs or ornate gable finials on commoner houses, ladders leaning on the ground, shorts or shirts on children.
@@ -511,9 +511,9 @@ Morning in the open yard of a pillared hall at a district office: a row of villa
 
 ### scene.war_bury — ฝังเงินทองและของมีค่าใต้ถุนเรือนตอนกลางคืน
 
-✅ มีภาพแล้ว · tag: `event:war.prepare`
+✅ มีภาพแล้ว · tag: `event:war.prepare` `event:family.hidden_estate`
 
-lore: 
+lore: `material.buried_valuables` (invented), `material.houses_1680s` (attested, verified)
 
 ```
 Historical illustration of everyday life in Siam (Ayutthaya kingdom), mid-18th century. Muted earthy watercolor and ink on textured paper, soft natural daylight, restrained palette of ochre, indigo, rust and off-white. Grounded, documentary, ordinary weathered faces without makeup. Unless stated otherwise, Men wear the traditional 'Mahatthai' hairstyle: short, slightly wavy hair is kept only on the top of the head (about 3-5 cm long) and combed to the side, while the sides and back of the head below the crown are shaved close to the skin with a sharp, straight, clean-edged perimeter line. Siamese women have short black hair on the top crown brushed straight up into a neat, flat-topped, brush-like crest about 4 to 5 cm high, the lower sides and back clipped very short, with very short thin sideburn wisps in front of the ears that end strictly at earlobe level. Faces are natural and unmade-up, with natural muted reddish-brown lips. Commoner men are bare-chested. Men's lower cloth is pulled between the legs and tucked in at the back, forming loose pleated breeches that end at the knee, lower legs bare. Commoner women are either bare-chested or wear only a tight horizontal breast-cloth wrapped around the chest, leaving both shoulders and both arms completely bare. Well-to-do women wear a horizontal breast-cloth wrapped snugly around the torso, optionally with a single-shoulder diagonal sash over the left shoulder only, leaving the right shoulder and both arms completely bare and uncovered. Commoner houses are small, of woven split-bamboo panels raised on tall bamboo piles, entered by a short bamboo ladder hanging from the doorway by ropes with its foot off the ground. Any children present are bare-chested and wear a small lower cloth; children under eleven have shaved heads with a small topknot of hair left on the crown. Avoid: black lips, dark lipstick, black-painted mouth, open-mouth grin, a shaved bald head, modern clothing or objects, tourist-poster look, fantasy costume, glossy digital rendering, glamour or model-like faces, makeup, buns or topknots on adult women, long loose hair, bob haircuts, a shawl covering both shoulders, fabric draping over the upper arms like sleeves, fitted blouses, sleeves of any kind, modern Thai costume, shirts on commoner men, a sarong, longyi or wrapped skirt on men, long trousers, tiled roofs or ornate gable finials on commoner houses, ladders leaning on the ground, shorts or shirts on children.
@@ -523,9 +523,9 @@ Night under a raised timber house: by the light of a single clay oil lamp held b
 
 ### scene.war_leave — ครอบครัวขนของลงเรือออกจากพระนครยามเช้ามืด
 
-✅ มีภาพแล้ว · tag: `event:war.decide_leave`
+✅ มีภาพแล้ว · tag: `event:war.decide_leave` `event:princes2301.hunted`
 
-lore: 
+lore: `event.burmese_war_2308_2310` (attested, verified), `material.boats_1680s` (attested), `material.houses_1680s` (attested, verified)
 
 ```
 Historical illustration of everyday life in Siam (Ayutthaya kingdom), mid-18th century. Muted earthy watercolor and ink on textured paper, soft natural daylight, restrained palette of ochre, indigo, rust and off-white. Grounded, documentary, ordinary weathered faces without makeup. Unless stated otherwise, Men wear the traditional 'Mahatthai' hairstyle: short, slightly wavy hair is kept only on the top of the head (about 3-5 cm long) and combed to the side, while the sides and back of the head below the crown are shaved close to the skin with a sharp, straight, clean-edged perimeter line. Siamese women have short black hair on the top crown brushed straight up into a neat, flat-topped, brush-like crest about 4 to 5 cm high, the lower sides and back clipped very short, with very short thin sideburn wisps in front of the ears that end strictly at earlobe level. Faces are natural and unmade-up, with natural muted reddish-brown lips. Commoner men are bare-chested. Men's lower cloth is pulled between the legs and tucked in at the back, forming loose pleated breeches that end at the knee, lower legs bare. Commoner women are either bare-chested or wear only a tight horizontal breast-cloth wrapped around the chest, leaving both shoulders and both arms completely bare. Well-to-do women wear a horizontal breast-cloth wrapped snugly around the torso, optionally with a single-shoulder diagonal sash over the left shoulder only, leaving the right shoulder and both arms completely bare and uncovered. Commoner houses are small, of woven split-bamboo panels raised on tall bamboo piles, entered by a short bamboo ladder hanging from the doorway by ropes with its foot off the ground. Any children present are bare-chested and wear a small lower cloth; children under eleven have shaved heads with a small topknot of hair left on the crown. Avoid: black lips, dark lipstick, black-painted mouth, open-mouth grin, a shaved bald head, modern clothing or objects, tourist-poster look, fantasy costume, glossy digital rendering, glamour or model-like faces, makeup, buns or topknots on adult women, long loose hair, bob haircuts, a shawl covering both shoulders, fabric draping over the upper arms like sleeves, fitted blouses, sleeves of any kind, modern Thai costume, shirts on commoner men, a sarong, longyi or wrapped skirt on men, long trousers, tiled roofs or ornate gable finials on commoner houses, ladders leaning on the ground, shorts or shirts on children.
@@ -535,7 +535,7 @@ Grey dawn at the family landing below a raised house: a family loading a long co
 
 ### scene.war_siege — ชาวกรุงตั้งรับการล้อมบนกำแพงเมืองฉาบปูน ผู้หญิงและเด็กขนดินและน้ำขึ้นเนินดินด้านในกำแพง
 
-✅ มีภาพแล้ว · tag: `event:war.siege_begins`
+✅ มีภาพแล้ว · tag: `event:war.siege_begins` `event:city2326.wall`
 
 lore: `place.ayutthaya_city_wall_1690` (attested, verified), `place.ayutthaya_city_wall_look` (inferred), `event.fall_of_ayutthaya_2310` (attested, verified)
 
@@ -549,7 +549,7 @@ Inside the walled city of Ayutthaya on an overcast day during the long siege of 
 
 ✅ มีภาพแล้ว · tag: `event:thonburi.rice_dole` `event:war.rice_gone` `event:war2328.rice_dear`
 
-lore: 
+lore: `event.burmese_war_2308_2310` (attested, verified), `material.houses_1680s` (attested, verified), `material.household_objects_1680s` (attested)
 
 ```
 Historical illustration of everyday life in Siam (Ayutthaya kingdom), mid-18th century. Muted earthy watercolor and ink on textured paper, soft natural daylight, restrained palette of ochre, indigo, rust and off-white. Grounded, documentary, ordinary weathered faces without makeup. Unless stated otherwise, Men wear the traditional 'Mahatthai' hairstyle: short, slightly wavy hair is kept only on the top of the head (about 3-5 cm long) and combed to the side, while the sides and back of the head below the crown are shaved close to the skin with a sharp, straight, clean-edged perimeter line. Siamese women have short black hair on the top crown brushed straight up into a neat, flat-topped, brush-like crest about 4 to 5 cm high, the lower sides and back clipped very short, with very short thin sideburn wisps in front of the ears that end strictly at earlobe level. Faces are natural and unmade-up, with natural muted reddish-brown lips. Commoner men are bare-chested. Men's lower cloth is pulled between the legs and tucked in at the back, forming loose pleated breeches that end at the knee, lower legs bare. Commoner women are either bare-chested or wear only a tight horizontal breast-cloth wrapped around the chest, leaving both shoulders and both arms completely bare. Well-to-do women wear a horizontal breast-cloth wrapped snugly around the torso, optionally with a single-shoulder diagonal sash over the left shoulder only, leaving the right shoulder and both arms completely bare and uncovered. Commoner houses are small, of woven split-bamboo panels raised on tall bamboo piles, entered by a short bamboo ladder hanging from the doorway by ropes with its foot off the ground. Any children present are bare-chested and wear a small lower cloth; children under eleven have shaved heads with a small topknot of hair left on the crown. Avoid: black lips, dark lipstick, black-painted mouth, open-mouth grin, a shaved bald head, modern clothing or objects, tourist-poster look, fantasy costume, glossy digital rendering, glamour or model-like faces, makeup, buns or topknots on adult women, long loose hair, bob haircuts, a shawl covering both shoulders, fabric draping over the upper arms like sleeves, fitted blouses, sleeves of any kind, modern Thai costume, shirts on commoner men, a sarong, longyi or wrapped skirt on men, long trousers, tiled roofs or ornate gable finials on commoner houses, ladders leaning on the ground, shorts or shirts on children.
@@ -583,7 +583,7 @@ A long line of roped-together civilians — men, women and children, thin and du
 
 ### scene.plague_news — ท่าน้ำริมคลองบางกอก พ่อค้าเรือเล่าข่าวไข้ป่วงใหญ่ ชาวบ้านมุงฟังหน้าเครียด บางเรือนขนของลงเรือ
 
-✅ มีภาพแล้ว · tag: `event:plague.news`
+✅ มีภาพแล้ว · tag: `event:plague.news` `event:plague.flee_where`
 
 lore: `event.cholera_2363` (attested, verified), `event.plague_response_options` (invented)
 
@@ -631,7 +631,7 @@ Inside an open-sided timber pavilion of a government department: an elderly depa
 
 ### scene.punished — ขุนนางถูกใส่คานั่งก้มหน้าอยู่หน้ากำแพงที่ทำการ
 
-✅ มีภาพแล้ว · tag: `event:career.punished` `event:career.removed`
+✅ มีภาพแล้ว · tag: `event:career.punished` `event:career.removed` `event:husband.punished`
 
 lore: `social.court_punishments_1680s` (attested, verified), `attire.officials_1680s` (attested)
 
@@ -643,7 +643,7 @@ A packed-earth yard outside the whitewashed wall of a government compound: a mid
 
 ### scene.promotion — ขุนนางหมอบรับเครื่องยศที่ได้พระราชทาน
 
-✅ มีภาพแล้ว · tag: `event:career.promotion`
+✅ มีภาพแล้ว · tag: `event:career.promotion` `event:husband.promoted`
 
 lore: `social.officers_no_salary_1680s` (attested, verified), `attire.officials_1680s` (attested)
 
@@ -655,7 +655,7 @@ Inside a department pavilion: an official in his forties in an open-front collar
 
 ### scene.petition — ชายหนุ่มกับญาติผู้ใหญ่หมอบฝากตัวกับเจ้ากรมพร้อมของกำนัล
 
-✅ มีภาพแล้ว · tag: `event:career.petition`
+✅ มีภาพแล้ว · tag: `event:career.petition` `event:surname2456.choose`
 
 lore: `social.protection_patronage` (inferred), `social.officers_no_salary_1680s` (attested, verified), `attire.officials_1680s` (attested)
 
@@ -679,7 +679,7 @@ Night inside a timber house lit only by a shallow open clay saucer lamp with a s
 
 ### scene.tavoy_hunger — ค่ายทหารกลางป่าระหว่างเดินทัพไปทวาย ทหารผอมโซต้มหน่อไม้ในหม้อดิน คนหนึ่งนอนจับไข้บนใบไม้
 
-✅ มีภาพแล้ว · tag: `event:war2336.march`
+✅ มีภาพแล้ว · tag: `event:war2336.march` `event:war2369.front` `event:war2384.siege`
 
 lore: `event.tavoy_campaign_2336` (inferred, verified)
 
@@ -703,7 +703,7 @@ Set in Bangkok in 1851, not Ayutthaya. Night in an outer courtyard of the royal 
 
 ### scene.annam_landing — ทัพเรือไทยขึ้นบกที่ปากน้ำบันทายมาศ ทหารลุยน้ำจากเรือยาวเข้าหาค่ายดินริมคลอง
 
-✅ มีภาพแล้ว · tag: `event:war2376.front`
+✅ มีภาพแล้ว · tag: `event:war2376.front` `event:war2352.front`
 
 lore: `event.annam_war_2376` (attested, verified)
 
@@ -751,7 +751,7 @@ Villagers of all ages, women, old people and children, crowd the riverbank and s
 
 ### scene.novice_lessons — พระอาจารย์สอนเณรน้อยสามรูปอ่านเขียนหน้ากุฏิ
 
-⬜ ยังไม่มีภาพ · tag: `event:novice.lessons`
+✅ มีภาพแล้ว · tag: `event:novice.lessons` `event:goal.school_done` `event:monk.kuti` `event:family.palace_school`
 
 lore: `ritual.novice_schooling_1680s` (attested, verified), `attire.monks_1680s` (attested)
 
@@ -763,7 +763,7 @@ Morning on the open veranda of a simple wooden monastery dwelling in Siam: an ol
 
 ### scene.novice_food — แม่นำอาหารมาส่งลูกที่บวชเณรอยู่ในวัดตอนเช้า
 
-⬜ ยังไม่มีภาพ · tag: `event:novice.food`
+✅ มีภาพแล้ว · tag: `event:novice.food`
 
 lore: `ritual.novice_schooling_1680s` (attested, verified), `attire.monks_1680s` (attested)
 
@@ -775,7 +775,7 @@ Early morning at the edge of a temple compound in Siam, under a large shady tree
 
 ### scene.novice_alms — เณรน้อยเดินตามพระออกบิณฑบาต ยืนนิ่งหน้าเรือนชาวบ้าน เด็กในหมู่บ้านยืนดู
 
-⬜ ยังไม่มีภาพ · tag: `event:novice.alms`
+✅ มีภาพแล้ว · tag: `event:novice.alms`
 
 lore: `ritual.alms_round_1680s` (attested, verified), `ritual.novice_schooling_1680s` (attested, verified), `attire.monks_1680s` (attested)
 
@@ -1499,7 +1499,7 @@ Medium portrait, head to waist: the same Siamese royal-scholar official througho
 
 ### portrait.m.child.novice — เณรน้อยหัวโกนห่มจีวรเหลือง
 
-⬜ ยังไม่มีภาพ · tag: `sex:m` `age:child` `age:youth` `role:novice`
+✅ มีภาพแล้ว · tag: `sex:m` `age:child` `age:youth` `role:novice`
 
 lore: `attire.monks_1680s` (attested), `ritual.novice_schooling_1680s` (attested, verified)
 

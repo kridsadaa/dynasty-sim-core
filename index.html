@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>หนึ่งตระกูล — Dynasty Sim</title>
-    <meta name="description" content="เกมจำลองตระกูลขุนนางชั้นผู้น้อย ปลายอยุธยาถึงต้นรัตนโกสินทร์ เล่นต่อกันหลายรุ่นจนถึง พ.ศ. 2400" />
+    <meta name="description" content="เกมจำลองตระกูลขุนนางชั้นผู้น้อย ปลายอยุธยาถึงก่อนสงครามใหญ่ เล่นต่อกันหลายรุ่นจนถึง พ.ศ. 2484" />
     <meta property="og:title" content="หนึ่งตระกูล" />
-    <meta property="og:description" content="เกมจำลองตระกูลขุนนางชั้นผู้น้อย ปลายอยุธยาถึงต้นรัตนโกสินทร์ เล่นต่อกันหลายรุ่นจนถึง พ.ศ. 2400" />
+    <meta property="og:description" content="เกมจำลองตระกูลขุนนางชั้นผู้น้อย ปลายอยุธยาถึงก่อนสงครามใหญ่ เล่นต่อกันหลายรุ่นจนถึง พ.ศ. 2484" />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#8a3b12" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -87,6 +87,19 @@
       .pill.bad { border-color: var(--accent); color: var(--accent); font-weight: 600; }
       .pill.warn { border-color: var(--muted); color: var(--fg); }
       .pill.good { border-color: var(--good); color: var(--good); font-weight: 600; }
+      #toasts { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; flex-direction: column; gap: 8px; max-width: min(320px, calc(100vw - 32px)); pointer-events: none; }
+      .toast { background: var(--panel); border: 1px solid var(--accent); border-left-width: 4px; border-radius: 6px; padding: 8px 14px; font-size: 14px; animation: toast 6s ease forwards; }
+      .toast b { display: block; color: var(--accent); }
+      @keyframes toast { 0% { opacity: 0; transform: translateY(12px); } 6%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { @keyframes toast { 0%, 95% { opacity: 1; } 100% { opacity: 0; } } }
+      .work-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 6px 0; font-size: 14px; }
+      .work-row button { font-size: 14px; padding: 4px 10px; }
+      .work-row button.on { border-color: var(--accent); color: var(--accent); }
+      .ach { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+      .ach li { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+      .ach li.locked { color: var(--muted); }
+      .ach li b { display: block; }
+      .card-preview { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto 12px; border: 1px solid var(--line); }
       .pill.info { border-color: var(--line); color: var(--muted); }
 
       /* ผังตระกูล */
@@ -112,9 +125,9 @@
       .slot .info b { display: block; }
 
       /* หน้าดูตัวละคร — เว้นด้านบนไว้ไม่ให้ซ้อนทับแถบคุมเวลา แบ่งหัวคงที่ + แท็บย่อย + เนื้อหาเลื่อนได้ */
-      #sheet { position: fixed; inset: 0; z-index: 9; display: flex; align-items: flex-start; justify-content: center; padding: 64px 16px 16px; background: rgb(0 0 0 / .35); }
+      #sheet { position: fixed; inset: 0; z-index: 9; display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--head, 56px) + 8px) 16px 16px; background: rgb(0 0 0 / .35); }
       #sheet[hidden] { display: none; }
-      #inspect { width: min(680px, 100%); max-height: calc(100vh - 80px); display: flex; flex-direction: column; overflow: hidden; padding: 0; box-shadow: 0 12px 40px rgb(0 0 0 / .3); }
+      #inspect { width: min(680px, 100%); max-height: calc(100vh - var(--head, 56px) - 24px); display: flex; flex-direction: column; overflow: hidden; padding: 0; box-shadow: 0 12px 40px rgb(0 0 0 / .3); }
       #inspect .inspect-head { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); flex-shrink: 0; background: var(--panel); }
       #inspect .top { display: flex; align-items: center; gap: 8px; }
       #inspect .top h2 { margin: 0 auto 0 0; color: var(--fg); font-size: 17px; }
@@ -131,9 +144,9 @@
       #inspect h3 { font-size: 14px; color: var(--muted); margin: 12px 0 4px; border-top: 1px solid var(--line); padding-top: 8px; }
       #inspect h3:first-child { margin-top: 0; border-top: none; padding-top: 0; }
       .who { padding: 0; border: none; background: none; font-weight: 600; text-decoration: underline dotted; }
-      #backdrop { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-start; justify-content: center; padding: 64px 16px 16px; background: rgb(0 0 0 / .45); }
+      #backdrop { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--head, 56px) + 8px) 16px 16px; background: rgb(0 0 0 / .45); }
       #backdrop[hidden] { display: none; }
-      #event { width: min(560px, 100%); max-height: calc(100vh - 80px); overflow-y: auto; box-shadow: 0 12px 40px rgb(0 0 0 / .35); }
+      #event { width: min(560px, 100%); max-height: calc(100vh - var(--head, 56px) - 24px); overflow-y: auto; box-shadow: 0 12px 40px rgb(0 0 0 / .35); }
       #event h2 { font-size: 18px; color: var(--fg); }
       #event .notice-rating { display: flex; gap: 12px; align-items: center; margin: 4px 0 8px; }
       #event .notice-rating b { font-size: 28px; line-height: 1; padding: 8px 10px; border: 2px solid var(--accent); border-radius: 8px; color: var(--accent); }
@@ -240,7 +253,7 @@
       .muted { color: var(--muted); font-size: 13px; }
       .lifestyle { font-size: 14px; margin-top: 4px; }
       .intent { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 6px; font-size: 14px; }
-      .intent progress { width: 100%; height: 8px; accent-color: var(--accent); }
+      .intent progress, #house progress { width: 100%; height: 8px; accent-color: var(--accent); }
       .intent .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
       .intent button, #known .acts button { padding: 2px 10px; font-size: 13px; }
       #known { flex: 1; min-height: 0; }
@@ -323,6 +336,7 @@
             <button id="saveBtn" type="submit" disabled>บันทึกลงช่องนี้</button>
           </form>
           <div id="slots"></div>
+          <p><button type="button" id="achBtn">ความสำเร็จ</button></p>
         </section>
       </div>
       <div id="sheet" hidden><section id="inspect"></section></div>
@@ -331,6 +345,7 @@
         <section id="dynasty"><h2>ตระกูล</h2></section>
       </aside>
     </main>
+    <div id="toasts" role="status" aria-live="polite"></div>
     <div id="backdrop" hidden><section id="event" role="dialog" aria-modal="true"></section></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

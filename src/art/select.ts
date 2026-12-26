@@ -93,7 +93,8 @@ export interface PortraitSpec {
 
 /** tag ภาพตัวละคร: เพศ + ช่วงวัย + ชนชั้น + บทบาท (มหาดเล็ก/ขุนนางแต่ละกรม/พระ/เมียเอก/เมียน้อย/เจ้าเรือน) */
 export function portraitArtTags(p: PortraitSpec): string[] {
-  const ageTag = p.age < 13 && !p.topknotCut ? 'age:child' : p.age < 25 ? 'age:youth' : p.age < 50 ? 'age:adult' : 'age:elder';
+  // ขุนนางมีภาพเฉพาะวัยผู้ใหญ่ขึ้นไป — คนหนุ่มที่เข้ากรมแล้วใช้ภาพผู้ใหญ่ ไม่ถอยไปเป็นภาพคนไม่มีตำแหน่ง
+  const ageTag = p.age < 13 && !p.topknotCut ? 'age:child' : p.age < 25 && !p.roles?.includes('official') ? 'age:youth' : p.age < 50 ? 'age:adult' : 'age:elder';
   // ยังไม่มีภาพเจ้านาย — ใช้ภาพขุนนางซึ่งแต่งกายใกล้ที่สุด
   const estate = p.estate === 'royal' ? 'noble' : p.estate;
   return [`sex:${p.sex}`, ageTag, `estate:${estate}`, ...(p.roles ?? []).map((r) => `role:${r}`), ...(p.rank ? [`rank:${p.rank}`] : [])];

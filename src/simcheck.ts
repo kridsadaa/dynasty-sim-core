@@ -8,36 +8,43 @@ import { ageOf, commitRng, dayOfYear, isAlive, isNovice, lunarOf, makeCtx, yearO
 import { bargeToday, bargeYear } from './systems/barge';
 import type { Character, ContentDB, GameEventDef } from './core/types';
 import { inflictWound, selectPart, tickWounds } from './systems/body';
-import { inoculationEvent, mortalityYearTick } from './systems/mortality';
+import { inoculationEvent, mortalityYearTick, yearlyDeathRisk } from './systems/mortality';
 import { feudEvent } from './systems/feud';
+import { ACHIEVEMENTS, newAchievements } from './systems/achievements';
+import { goalOffers, goalYearEvent, livelihoodMonthTick, newsDelay, occupationProblem, ricePrice, setOccupation, startGoal, workTrades, yearlyIncome } from './systems/livelihood';
+import { husbandYearTick, kinSkillsYearTick } from './systems/homelife';
 import { chooseOption, prepareEvent, prepareFollowUp, requirementsMet, type PreparedEvent } from './systems/events';
-import { createHousehold, emptyState, marry, spawnCharacter } from './systems/factory';
+import { createHousehold, emptyState, marry, spawnCharacter, wed } from './systems/factory';
 import { applyHistoricalShocks, estateHeirs, heirCandidates, markDead, performHandover, settleDeath } from './systems/handover';
 import { CAPTIVE_TAG } from './systems/war';
-import { atWar, campaignBindings, resolveCampaign, SUBSTITUTE_DEATH, SUBSTITUTE_FLOOR, substituteDeathChance } from './systems/campaign';
+import { atWar, campaignBindings, CAMPAIGNS, resolveCampaign, SUBSTITUTE_DEATH, SUBSTITUTE_FLOOR, substituteDeathChance } from './systems/campaign';
 import { knownLocals, setRelation, spawnLocal } from './systems/acquaintance';
 import { applyMarriageStep, purse } from './systems/marriage';
 import { activeIntent, planIntent, startIntent, targetProblem } from './systems/intent';
 import { bootstrapScenario } from './systems/scenario';
-import { kinYearTick, markNursing } from './systems/lifeEvents';
+import { kinYearTick, markNursing, parentIllnessEvent } from './systems/lifeEvents';
 import { applyCareer, careerSkill, careerYearTick, nobleFriend, officeRank, officeStatus, officeTier } from './systems/career';
 import { companions, habitOption } from './systems/festivals';
 import { findSlaveConcubines, interactionsFor, performInteraction, takeSlaveConcubine } from './systems/interactions';
 import { dropMatches } from './systems/matchmaking';
-import { buyHouseholdLand, buyHouseholdSlave, expandHousehold, freeHouseholdSlave, houseCapacity, householdMonth } from './systems/servants';
+import { buyHouseholdLand, buyHouseholdSlave, expandHousehold, freeHouseholdSlave, houseCapacity, householdMonth, endSlaveEstate, servantsYearTick } from './systems/servants';
+import { draftCallEvent, draftToday } from './systems/draft';
 import { hasPerk, legacyLevel, mortalityShield, setSkillFocus, SKILL_TRACKS, skillsMonthTick, skillsYearTick, unlockDynastyLegacy, unlockNextPerk } from './systems/skills';
 import { jealousyEvent, livingWives, minorWifeProblem, takeMinorWife } from './systems/wives';
 import { advanceDay, lifeMilestones } from './systems/world';
 import { allowedAt, whereabouts } from './systems/whereabouts';
-import { eraConditions, eraPins, eventView, playerView } from './engine/views';
+import { achievementsView, endingView, eraConditions, eraPins, eventView, familyTalk, playerView } from './engine/views';
 import { settlePlayerDeath } from './engine/death';
+import type { Push } from './engine/protocol';
 import { buryValuables, unearthBuried, warBadges, warDeathMult } from './systems/war';
 import { riskChance } from './systems/will';
 import { activeFiction, drawFictionEvents, isFictionYear } from './systems/fiction';
 import { eraAt, institutionActive } from './systems/eras';
 import { historyEventsToday } from './systems/historyEvents';
+import { surnameYearTick, takeSurname } from './systems/surname';
 import { junkToday } from './systems/junk';
-import { capitalAt, followCapital } from './systems/places';
+import { capitalAt, followCapital, moveForOffice, placeOf } from './systems/places';
+import { findTrips } from './systems/travel';
 import { epidemicToday } from './systems/epidemic';
 import { END_YEAR } from './systems/scenario';
 
@@ -57,10 +64,10 @@ const content: ContentDB = buildContentDB({
 });
 const SEEDS = Number(process.argv[2] ?? 5);
 const INVEST = process.argv[3] === 'invest';
-/** โหมด long (npm run sim:check -- 10 long): เล่นต่อหลัง 2400 ถึง 2600 แบบกดเล่นต่อ — รายงานเงิน/สิ้นสาย/ขนาดเซฟรายศตวรรษ ไม่นับ balanceCheck */
+/** โหมด long (npm run sim:check -- 10 long): เล่นต่อหลัง 2484 ถึง 2600 แบบกดเล่นต่อ — รายงานเงิน/สิ้นสาย/ขนาดเซฟรายศตวรรษ ไม่นับ balanceCheck */
 const LONG = process.argv[3] === 'long';
 const LONG_END_YEAR = 2600;
-const longSamples: Record<number, { wealth: number[]; family: number[]; alive: number }> = { 2400: { wealth: [], family: [], alive: 0 }, 2500: { wealth: [], family: [], alive: 0 }, 2590: { wealth: [], family: [], alive: 0 } };
+const longSamples: Record<number, { wealth: number[]; family: number[]; alive: number }> = { 2485: { wealth: [], family: [], alive: 0 }, 2500: { wealth: [], family: [], alive: 0 }, 2590: { wealth: [], family: [], alive: 0 } };
 let failed = 0;
 
 function check(label: string, problems: string[]) {
@@ -207,15 +214,23 @@ const checkWhereabouts = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
 
 // ที่ตั้งเรือน (places.ts): ขั้น 1 ทุกเรือนอยู่เมืองหลวงของวันนั้น และผู้เล่นเห็นบรรทัดย้ายเรือนสองครั้ง — สรุปผลใน [5h4s]
 const strayHomes = new Set<string>();
+const awayHomes = new Set<string>();
 const homeMoves: Record<string, number> = {};
 const checkHomes = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
   const cap = capitalAt(ctx);
-  for (const h of Object.values(ctx.state.households)) if (h.placeId !== cap) strayHomes.add(`พ.ศ. ${yearOf(ctx, ctx.state.meta.day)} ${h.id} อยู่ ${h.placeId}`);
+  for (const h of Object.values(ctx.state.households)) if (h.placeId !== cap) {
+    awayHomes.add(`${ctx.state.meta.seed}/${h.id}`);
+    // อยู่ต่างเมืองได้เฉพาะเรือนที่ไปอยู่กับครอบครัวเมีย หลังเสียกรุง
+    if (cap === 'ayutthaya' || !ctx.content.places[h.placeId]?.inLaws) strayHomes.add(`พ.ศ. ${yearOf(ctx, ctx.state.meta.day)} ${h.id} อยู่ ${h.placeId}`);
+  }
   for (const s of signals) if (s.type === 'log' && s.line.startsWith('เมืองหลวงย้ายแล้ว')) {
     const k = `${yearOf(ctx, ctx.state.meta.day)}/${dayOfYear(ctx, ctx.state.meta.day)} ${s.line}`;
     homeMoves[k] = (homeMoves[k] ?? 0) + 1;
   }
 };
+
+/** สิ้นสายก่อน พ.ศ. 2400 — เทียบกับรุ่นที่เรื่องจบปีนั้น (ก่อน 0.12) ได้ตรงๆ */
+let extinctBy2400 = 0;
 
 // [1] รันโลก
 for (let seed = 1; seed <= SEEDS; seed++) {
@@ -307,7 +322,10 @@ for (let seed = 1; seed <= SEEDS; seed++) {
       }
     }
   }
-  if (over) extinct++;
+  if (over) {
+    extinct++;
+    if (yearOf(ctx, S.meta.day) < 2400) extinctBy2400++;
+  }
   else {
     const family = Object.values(S.characters).filter((c) => c.dynastyId === S.meta.playerDynastyId && isAlive(c));
     if (family.length) bal.wealthPerHead.push(family.reduce((a, c) => a + c.social.wealth, 0) / family.length);
@@ -337,7 +355,9 @@ function balanceCheck(): void {
     // ผู้เล่นอัตโนมัติเลือกตัวเลือกแรก (ปักหลัก ไม่ฝังทรัพย์) = กรณีเลวร้ายที่สุดของคนในกรุง ~57%; เพดานกันศึกโหดเกินเป้า
     ['ตัวละครแรกตายหรือถูกกวาดต้อนตอนกรุงแตก', bal.firstWarDeaths / SEEDS, 0, 0.7],
     // npm test ใช้ 60 seed (2026-12-25: 30 seed ได้ 10/30 ทั้งที่ 100 seed ได้ 19% เท่ารุ่นก่อน 20%) · 30 seed แกว่ง ±8 จุด รอบค่าจริงราว 25% — เพดาน 0.3 กันล้มเพราะดวง เป้าจริง ≤ 25% อยู่ที่ประตู sim:policy n ≥ 150 (PLAN ข้อ 9, 2026-11-05)
-    ['ตระกูลสิ้นสายก่อนจบเรื่อง', extinct / SEEDS, 0, 0.3],
+    ['ตระกูลสิ้นสายก่อน พ.ศ. 2400', extinctBy2400 / SEEDS, 0, 0.3],
+    // อัตราต่อปีเท่าเกณฑ์บน: 1 − 0.7^(197/112) ≈ 0.46 แต่ตั้งไว้ 0.4 (PLAN 77–79)
+    ['ตระกูลสิ้นสายก่อนจบเรื่อง', extinct / SEEDS, 0, 0.4],
     ['อายุมัธยฐานของผู้สืบตอนรับช่วง', median(bal.takeoverAges), 25, 60],
     ['ความหนักใจเฉลี่ยของผู้เล่น', ratio(bal.stress), 0.05, 0.35],
     [`ผู้เล่นมีตำแหน่งราชการ (ตั้งแต่ พ.ศ. ${OFFICE_FROM_YEAR})`, ratio(bal.office), 0.15, 0.6],
@@ -543,6 +563,7 @@ if (LONG) {
   for (let i = 0; i < N; i++) {
     const p = prepareEvent(ctx, 'festival.holy_day', { actor: hero.id }, { moon: 'moon:full' });
     p.locked.clear();
+    p.resist.clear(); // ดูเฉพาะผลของการทอย — ความหนักใจจากการฝืนใจ (คนใจบุญจับปลาวันพระ) เป็นคนละเรื่อง
     const opt = p.options.find((o) => o.id === 'fish')!;
     expected += riskChance(ctx, hero, opt.risk!, () => undefined);
     const stress = hero.stress = 0.5;
@@ -583,12 +604,13 @@ if (LONG) {
 
   const kin: string[] = [];
   mom.personality.piety = 0.8;
+  mom.personality.neuroticism = 0.5; // เศร้ามากน้อยขึ้นกับนิสัย — ตรึงไว้ไม่ให้ขึ้นกับเลขสุ่ม
   mom.stress = 0.8;
   const merit0 = mom.merit;
   kinYearTick(ctx);
   if (!(mom.merit > merit0)) kin.push('ญาติไม่ได้บุญเลยทั้งปี');
   if (!(mom.stress < 0.8)) kin.push('ความหนักใจไม่คลายลง');
-  const calm = mom.stress;
+  const calm = (mom.stress = mom.personality.neuroticism * content.balance.life.stressRest); // ใจอยู่ระดับปกติแล้ว → ปีถัดไปขยับเพราะความเศร้าอย่างเดียว
   markDead(ctx, dad, 'situation:old_age');
   kinYearTick(ctx);
   if (!(mom.stress > calm)) kin.push('ผัวตายแล้วไม่หนักใจขึ้น');
@@ -1662,6 +1684,48 @@ if (LONG) {
   if (failed === before) console.log('  ✓ ทวาย: หมาย/กลางป่า/ถอยทัพ แยก campaigns · ญวน: ขุนนางคุมพลแล้วไม่ได้หมายซ้ำ สนามรบ ข่าวจบ shock วันที่ 330 ไม่สุ่มตายเรือนที่รับหมาย · ตั้วเหี่ยวันที่ 99 ปราบได้เฉพาะขุนนาง · เวรในวังเฉพาะขุนนาง · ข้อความครบ');
 }
 
+// [5h2j2] ศึกยุครัชกาลที่ 2–3 รอบ 3: ถลาง 2352 · เจ้าอนุวงศ์ 2369 · โจฎก 2384 — หมายมาก่อน shock, สนามรบเฉพาะคนที่ไปเอง, ข่าวจบ, เรือนที่รับหมายไม่ถูกสุ่มตาย
+{
+  const before = failed;
+  console.log('ศึกยุครัชกาลที่ 2–3 รอบ 3:');
+  const problems: string[] = [];
+  const text = load('text.th.json') as Record<string, string>;
+  for (const [key, pre, field, tag] of [
+    ['thalang', 'war2352', 'war2352.front', 'history:thalang_war'], ['anuwong', 'war2369', 'war2369.front', 'history:anuwong_revolt'], ['chau_doc', 'war2384', 'war2384.siege', 'history:chau_doc_2384'],
+  ] as const) {
+    const slot = (f: (s: (typeof content.historyEvents)[number]) => boolean) => content.historyEvents.find(f)!;
+    const levy = slot((s) => s.event === `${pre}.levy`);
+    const fight = slot((s) => s.event === field);
+    const end = slot((s) => s.resolve === key);
+    const shock = content.history.find((h) => h.tag === tag)!;
+    const at = (c: Ctx, s: { year: number; day?: number }) => yearStart(c, s.year) + (s.day ?? 0);
+    for (const goes of [true, false]) {
+      const c = makeCtx(emptyState(31900), content);
+      const h = bootstrapScenario(c);
+      if (!(at(c, levy) < at(c, shock) && at(c, fight) < at(c, end))) problems.push(`${key}: ลำดับวันหมาย/shock/สนามรบ/จบผิด`);
+      c.state.meta.day = at(c, levy) - 1;
+      h.birthDay = c.state.meta.day - 25 * 365;
+      h.social.wealth = 200;
+      const got = advanceDay(c).flatMap((s) => (s.type === 'event' ? [s.prepared] : [])).find((p) => p.def.id === `${pre}.levy`);
+      if (!got) { problems.push(`${key}: หมายไม่มา`); continue; }
+      const v = eventView(c, got, text);
+      if (/event\.|outcome\.|[{}]/.test(JSON.stringify([v.title, v.text, v.options.map((o) => o.text)]))) problems.push(`${key}: ข้อความหมายไม่ครบ`);
+      chooseOption(c, got, goes ? 'serve' : 'pay');
+      const men = goes ? [] : Array.from({ length: 80 }, (_, i) => spawnCharacter(c, { name: `ชาย${i}`, sex: 'm', birthYear: shock.year - 25, estate: 'noble', dynastyId: h.dynastyId, householdId: h.householdId }));
+      applyHistoricalShocks(c, shock.year, shock.day);
+      if (men.some((m) => !isAlive(m))) problems.push(`${key}: เรือนที่รับหมายแล้วถูกสุ่มตาย`);
+      c.state.meta.day = at(c, fight) - 1;
+      const f = advanceDay(c).flatMap((s) => (s.type === 'event' ? [s.prepared] : [])).find((p) => p.def.id === field);
+      if (!!f !== goes) problems.push(`${key}: สนามรบ${goes ? 'ไม่มา' : 'มาหาคนที่จ่ายแทน'}`);
+      if (f && /event\.|[{}]/.test(JSON.stringify(eventView(c, f, text).options.map((o) => [o.text, o.hint])))) problems.push(`${key}: ข้อความสนามรบไม่ครบ`);
+      c.state.meta.day = at(c, end) - 1;
+      if (!advanceDay(c).some((s) => s.type === 'log' && s.line === CAMPAIGNS[key].victory)) problems.push(`${key}: ไม่มีข่าวจบศึก`);
+    }
+  }
+  check('ศึกยุครัชกาลที่ 2–3 รอบ 3', problems);
+  if (failed === before) console.log('  ✓ ถลาง เจ้าอนุวงศ์ โจฎก: หมายมาก่อน shock · ไปเองเท่านั้นที่เจอสนามรบ · ข่าวจบ · เรือนที่รับหมายไม่ถูกสุ่มตาย');
+}
+
 // [5h2k] ศึกเก้าทัพ/ท่าดินแดง: ข้อความของทุก event และตัวเลือกครบ ชื่อคนในตัวเลือกส่งแทนถูกแทนที่ ไม่มี {ตัวแปร} ค้าง
 {
   const before = failed;
@@ -1676,7 +1740,7 @@ if (LONG) {
   hero.social.wealth = 500;
   ctx.state.households[hero.householdId!]!.retainers = { that: 2, phrai: 0, loyalty: 0.5 };
   spawnCharacter(ctx, { name: 'ลูกชายคนโต', sex: 'm', birthYear: 2308, estate: 'noble', father: hero, dynastyId: hero.dynastyId, householdId: hero.householdId });
-  spawnCharacter(ctx, { name: 'น้องชายพ่อ', sex: 'm', birthYear: 2295, estate: 'noble', dynastyId: hero.dynastyId, householdId: hero.householdId });
+  spawnCharacter(ctx, { name: 'น้องชายพ่อ', sex: 'm', birthYear: 2279, estate: 'noble', dynastyId: hero.dynastyId, householdId: hero.householdId });
   ctx.state.meta.campaigns = { nine_armies: { mode: 'self', soldier: hero.id, stocked: true }, tha_din_daeng: { mode: 'self', soldier: hero.id } };
   const ids = Object.keys(content.events).filter((id) => /^war23(28|30)./.test(id));
   if (ids.length !== 10) problems.push(`event ศึกเก้าทัพ/ท่าดินแดงควรมี 10 ตัว มี ${ids.length}`);
@@ -1707,10 +1771,10 @@ if (LONG) {
   if (failed === before) console.log(`  ✓ ครบ ${rendered} event ชื่อ/ข้อความ/ตัวเลือกไม่มีตัวแปรค้าง · ตัวเลือกส่งแทนใส่ชื่อคนที่ส่ง`);
 }
 
-// [5h3] เล่นต่อหลัง 2400: สำรับเหตุการณ์สมมติ — ไม่จั่วก่อน 2400, ไม่ซ้ำจนกว่าสำรับหมด, ห่างกัน 8–15 ปี, deterministic, เซฟได้
+// [5h3] เล่นต่อหลัง 2485: สำรับเหตุการณ์สมมติ — ไม่จั่วก่อน 2485, ไม่ซ้ำจนกว่าสำรับหมด, ห่างกัน 8–15 ปี, deterministic, เซฟได้
 {
   const before = failed;
-  console.log('เล่นต่อหลัง 2400 (เรื่องสมมติ):');
+  console.log('เล่นต่อหลัง 2485 (เรื่องสมมติ):');
   const problems: string[] = [];
   const F = content.fiction;
   if (!F) problems.push('rules.json ไม่มี fiction');
@@ -1723,10 +1787,10 @@ if (LONG) {
       for (let y = from; y <= to; y++) for (const d of drawFictionEvents(c, y)) drawn.push({ year: y, tag: d.ev.tag });
       return { c, drawn, rngBefore };
     };
-    const early = run(70, 2300, 2399);
-    if (early.drawn.length || early.c.rng.state !== early.rngBefore || early.c.state.meta.fiction) problems.push('ก่อน 2400 จั่วเหตุการณ์สมมติหรือใช้ rng');
-    const a = run(71, 2400, 2800);
-    const b = run(71, 2400, 2800);
+    const early = run(70, 2300, 2484);
+    if (early.drawn.length || early.c.rng.state !== early.rngBefore || early.c.state.meta.fiction) problems.push('ก่อน 2485 จั่วเหตุการณ์สมมติหรือใช้ rng');
+    const a = run(71, 2485, 2885);
+    const b = run(71, 2485, 2885);
     if (JSON.stringify(a.drawn) !== JSON.stringify(b.drawn)) problems.push('seed เดียวกันจั่วไม่เหมือนกัน');
     const gaps = a.drawn.slice(1).map((d, i) => d.year - a.drawn[i]!.year);
     if (a.drawn.length < 20 || gaps.some((g) => g < F.gap[0] - 1 || g > F.gap[1] + 1)) problems.push(`ช่วงห่างจั่วผิดปกติ: ${a.drawn.length} ครั้ง ห่าง ${Math.min(...gaps)}–${Math.max(...gaps)} ปี`);
@@ -1739,14 +1803,14 @@ if (LONG) {
     const def = F.deck.find((d) => d.tag === first.tag)!;
     if (!activeFiction(a.c, first.year).some((e) => e.tag === first.tag)) problems.push('ป้ายเหตุการณ์สมมติไม่ขึ้นในปีที่จั่ว');
     if (activeFiction(a.c, first.year + (def.lasts ?? 1) + 7).some((e) => e.tag === first.tag && e.year === first.year)) problems.push('ป้ายเหตุการณ์สมมติไม่หมดอายุ');
-    if (!isFictionYear(a.c, 2400) || isFictionYear(a.c, 2399)) problems.push('isFictionYear ผิด');
+    if (!isFictionYear(a.c, 2485) || isFictionYear(a.c, 2484)) problems.push('isFictionYear ผิด');
     // เซฟ/โหลด: คัดลอก state กลางทางแล้วจั่วต่อต้องได้ผลเหมือนเดิม
-    const mid = run(72, 2400, 2450);
+    const mid = run(72, 2485, 2535);
     commitRng(mid.c);
     const clone = makeCtx(JSON.parse(JSON.stringify(mid.c.state)), content);
     const rest1: string[] = [];
     const rest2: string[] = [];
-    for (let y = 2451; y <= 2600; y++) {
+    for (let y = 2536; y <= 2685; y++) {
       rest1.push(...drawFictionEvents(mid.c, y).map((d) => `${y}${d.ev.tag}`));
       rest2.push(...drawFictionEvents(clone, y).map((d) => `${y}${d.ev.tag}`));
     }
@@ -1760,8 +1824,8 @@ if (LONG) {
       const c = makeCtx(emptyState(73), content);
       const h = bootstrapScenario(c);
       h.social.wealth = 100;
-      c.state.meta.fiction = { next: 2401, bag: [tag], recent: [] };
-      applyHistoricalShocks(c, 2401);
+      c.state.meta.fiction = { next: 2486, bag: [tag], recent: [] };
+      applyHistoricalShocks(c, 2486);
       return { wealth: h.social.wealth, stress: h.stress };
     };
     const good = shockOf('fiction:good_harvest');
@@ -1769,10 +1833,10 @@ if (LONG) {
     if (!(good.wealth > 100)) problems.push(`ปีข้าวดีแล้วทรัพย์ไม่เพิ่ม (${good.wealth.toFixed(1)})`);
     if (!(flood.wealth < 100)) problems.push(`น้ำท่วมใหญ่แล้วทรัพย์ไม่ลด (${flood.wealth.toFixed(1)})`);
     if (good.stress < 0 || good.stress > 1) problems.push('ความหนักใจหลุดช่วง 0–1 หลังปีดี');
-    check('เล่นต่อหลัง 2400', problems);
-    if (failed === before) console.log(`  ✓ ไม่จั่วก่อน 2400 · จั่ว ${a.drawn.length} ครั้งใน 400 ปี ห่าง ${Math.min(...gaps)}–${Math.max(...gaps)} ปี ไม่ซ้ำภายในรอบสำรับ · deterministic และเซฟกลางทางได้ · ปีข้าวดีทรัพย์ 100→${good.wealth.toFixed(0)} · น้ำท่วมใหญ่ →${flood.wealth.toFixed(0)}`);
+    check('เล่นต่อหลัง 2485', problems);
+    if (failed === before) console.log(`  ✓ ไม่จั่วก่อน 2485 · จั่ว ${a.drawn.length} ครั้งใน 400 ปี ห่าง ${Math.min(...gaps)}–${Math.max(...gaps)} ปี ไม่ซ้ำภายในรอบสำรับ · deterministic และเซฟกลางทางได้ · ปีข้าวดีทรัพย์ 100→${good.wealth.toFixed(0)} · น้ำท่วมใหญ่ →${flood.wealth.toFixed(0)}`);
   }
-  if (!F) check('เล่นต่อหลัง 2400', problems);
+  if (!F) check('เล่นต่อหลัง 2485', problems);
 }
 
 // [5h2f] ศึกพม่า ขั้น 4: ล้อมกรุง ข้าวหมด ฝ่าวงล้อมตามพระยาตาก — เฉพาะคนที่ยังอยู่ในกรุง; เงินสดและการเตรียมตัวมีประโยชน์จริง
@@ -2229,7 +2293,86 @@ if (LONG) {
   if (failed === before) console.log(`  ✓ กำแพง 2326 ขุนนาง/ไพร่คนละ event · สมโภช 2328 ข้าวกระทงเฉพาะขุนนาง · สำเภาเสียหาย ${Math.round(lossRate * 100)}% ได้คืนเฉลี่ย ${meanBack.toFixed(2)} เท่า · ค้ำประกันเสีย ${J.guaranteeFine} · ฝีวัวตั้งแต่ 2383 มีเชื้อ ${Math.round((cowOk / 199) * 100)}%`);
 }
 
-// [5h4] ชั้นยุค (docs/design-eras.md): ยุคต่อกันครบช่วงเกม, เงื่อนไขปี/ยุค, สถาบันยังมีผลตลอด 2288–2400 (ช่องเสียบ),
+// [5h5] หลังเลิกทาสและเลิกเกณฑ์ไพร่ (docs/design-2453.md): กติกาเก่าต้องหยุด, ทหารประจำการครบ 2 ปีแล้วกลับเรือน
+{
+  const before = failed;
+  console.log('หลังเลิกทาส:');
+  const problems: string[] = [];
+  const setup = (year: number, day = 0) => {
+    const c = makeCtx(emptyState(78), content);
+    const h = bootstrapScenario(c);
+    c.state.meta.day = yearStart(c, year) + day;
+    h.sex = 'm';
+    h.birthDay = c.state.meta.day - yearsToDays(18) - 5;
+    delete h.office;
+    h.social.estate = 'phrai_som';
+    h.social.wealth = 200;
+    const hh = c.state.households[h.householdId!]!;
+    hh.headId = h.id;
+    hh.retainers = { that: 3, phrai: 4 } as never;
+    return { c, h, hh };
+  };
+  const old = setup(2447);
+  try { buyHouseholdSlave(old.c, old.h); } catch (e) { problems.push(`ปี 2447 ซื้อทาสไม่ได้: ${(e as Error).message}`); }
+  const now = setup(2449);
+  let refused = false;
+  try { buyHouseholdSlave(now.c, now.h); } catch { refused = true; }
+  if (!refused) problems.push('ปี 2449 ยังซื้อทาสได้');
+  servantsYearTick(now.c, now.hh.id);
+  if (now.hh.retainers!.that || now.hh.retainers!.phrai) problems.push(`ปี 2449 ยังมีทาส ${now.hh.retainers!.that} ไพร่ ${now.hh.retainers!.phrai}`);
+  now.h.social.estate = 'that';
+  endSlaveEstate(now.c);
+  if ((now.h.social.estate as string) !== 'phrai_som') problems.push('ฐานะทาสไม่เปลี่ยนเป็นไท');
+  for (let i = 0; i < 200; i++) if (spawnLocal(now.c, now.h, { sex: 'm', age: 20, distance: 'near' }).social.estate === 'that') { problems.push('ยังมีคนนอกเรือนที่เป็นทาส'); break; }
+  if (draftCallEvent(old.c)) problems.push('ปี 2447 มีหมายเรียกเกณฑ์ทหาร');
+  const call = draftCallEvent(now.c);
+  if (!call) problems.push('ชายอายุ 18 ปี 2449 ไม่ได้หมายเรียก');
+  else {
+    chooseOption(now.c, call, 'volunteer');
+    if (whereabouts(now.c, now.h) !== 'army') problems.push('ทหารประจำการยังอยู่เรือน');
+    if (draftCallEvent(now.c)) problems.push('ถูกเรียกซ้ำ');
+    now.c.state.meta.day += yearsToDays(2);
+    if (!draftToday(now.c).length || whereabouts(now.c, now.h) !== 'home') problems.push('ครบ 2 ปีแล้วไม่ได้กลับเรือน');
+  }
+  const ab = setup(2448, 92);
+  const law = prepareEvent(ab.c, 'slaves2448.abolition', { actor: ab.h.id });
+  chooseOption(ab.c, law, 'free');
+  if (ab.hh.retainers!.that) problems.push('ฉีกสารกรมธรรม์แล้วยังมีทาส');
+  check('กติกาหลัง 2448', problems);
+
+  // นามสกุลและทะเบียนสมรส (docs/design-2484.md)
+  const late: string[] = [];
+  for (const style of ['ancestor', 'place', 'district'] as const) for (let i = 0; i < 40; i++) {
+    const s = setup(2456, 100);
+    for (let k = 0; k <= i; k++) s.c.rng.next();
+    const d = s.c.state.dynasties[s.h.dynastyId!]!;
+    chooseOption(s.c, historyEventsToday(s.c).find((p) => p.def.id === 'surname2456.choose')!, style);
+    if (!d.surname || d.surname.length > 10) { late.push(`นามสกุลแบบ ${style} ผิดกฎหมาย: ${d.surname}`); break; }
+    const first = d.surname;
+    if (takeSurname(s.c, s.h, 'district') || d.surname !== first) { late.push('จดนามสกุลซ้ำแล้วเปลี่ยนได้'); break; }
+  }
+  const wait = setup(2458, 200);
+  if (surnameYearTick(wait.c).length) late.push('อำเภอตั้งนามสกุลให้ก่อนพ้นกำหนด');
+  wait.c.state.meta.day = yearStart(wait.c, 2459);
+  if (surnameYearTick(wait.c).length !== 1 || surnameYearTick(wait.c).length) late.push('พ้นกำหนดแล้วอำเภอไม่ตั้งนามสกุลให้ครั้งเดียว');
+  const LAW = 'กฎหมายให้จดทะเบียนเมียได้คนเดียว';
+  for (const [year, day, banned] of [[2478, 272, false], [2478, 273, true]] as const) {
+    const m = setup(year, day);
+    m.h.birthDay -= yearsToDays(12);
+    marry(m.c, m.h, spawnCharacter(m.c, { name: 'เมีย', sex: 'f', birthYear: year - 25, estate: 'phrai_som', dynastyId: null, householdId: m.h.householdId }));
+    if ((minorWifeProblem(m.c, m.h) === LAW) !== banned) late.push(`ปี ${year} วัน ${day} เรื่องเมียน้อย: ${minorWifeProblem(m.c, m.h)}`);
+    m.c.state.meta.day = yearStart(m.c, 2478) + 280;
+    const reg = historyEventsToday(m.c).find((p) => p.def.id === 'marriage2478.register');
+    if (!reg?.instance.bindings.spouse) late.push('คนมีคู่ไม่ได้เรื่องจดทะเบียนสมรส หรือไม่ผูกคู่ครอง');
+    else chooseOption(m.c, reg, 'go');
+  }
+  const single = setup(2478, 280);
+  if (historyEventsToday(single.c).length) late.push('คนโสดได้เรื่องจดทะเบียนสมรส');
+  check('นามสกุลและทะเบียนสมรส', late);
+  if (failed === before) console.log('  ✓ ซื้อทาสไม่ได้ ทาสและไพร่พ้นเรือน ไม่มีคนนอกเรือนเป็นทาส ทหารครบ 2 ปีกลับเรือน');
+}
+
+// [5h4] ชั้นยุค (docs/design-eras.md): ยุคต่อกันครบช่วงเกม, เงื่อนไขปี/ยุค, สถาบันเริ่มและเลิกตรงวัน (docs/design-2453.md),
 // ข้าวแจกที่ธนบุรีออกเฉพาะ 2311–2312, เลือกข้างตอนผลัดแผ่นดิน 2325 ก่อน shock (ลงกลางปี) และฝ่ายพระยาสรรค์ถูกกวาดล้าง
 {
   const before = failed;
@@ -2252,7 +2395,16 @@ if (LONG) {
   const at = (year: number, day = 0) => { ctx.state.meta.day = yearStart(ctx, year) + day; };
   for (const y of [2290, 2350, 2399]) for (const id of ['slavery', 'corvee', 'sakdinaIncome'] as const) {
     at(y);
-    if (!institutionActive(ctx, id)) problems.push(`${id} ไม่มีผลปี ${y} (ช่องเสียบต้องยังเปิดอยู่)`);
+    if (!institutionActive(ctx, id)) problems.push(`${id} ไม่มีผลปี ${y} (ต้องยังไม่เลิก)`);
+  }
+  // วันสุดท้าย/วันแรกของแต่ละสถาบันหลัง 2400
+  for (const [id, y, d, want] of [
+    ['slavery', 2448, 89, true], ['slavery', 2448, 90, false], ['slavery', 2449, 0, false],
+    ['corvee', 2448, 239, true], ['corvee', 2448, 240, false], ['conscription', 2448, 239, false], ['conscription', 2448, 240, true], ['conscription', 2453, 300, true],
+    ['sakdinaIncome', 2434, 364, true], ['sakdinaIncome', 2435, 0, false], ['salary', 2434, 364, false], ['salary', 2435, 0, true], ['minorWives', 2478, 272, true], ['minorWives', 2478, 273, false], ['surnames', 2455, 364, false], ['surnames', 2456, 200, true],
+  ] as const) {
+    at(y, d);
+    if (institutionActive(ctx, id) !== want) problems.push(`${id} วันที่ ${d} ปี ${y} ควรเป็น ${want}`);
   }
   at(2381); if (institutionActive(ctx, 'inoculation')) problems.push('ปลูกฝีมีก่อน 2382');
   at(2382); if (!institutionActive(ctx, 'inoculation')) problems.push('ปลูกฝีไม่มีปี 2382');
@@ -2750,7 +2902,7 @@ if (LONG) {
   // เหตุการณ์บ้านเมือง (โรคระบาด) ทำให้หนักใจ
   rested();
   hero.stress = 0;
-  applyHistoricalShocks(ctx, 2392);
+  applyHistoricalShocks(ctx, 2365); // 2363/2392 ลามตามแผนที่ ดู [5l2]
   if (isAlive(hero) && hero.stress <= 0) problems.push('โรคระบาดผ่านไปแต่ผู้เล่นไม่หนักใจเลย');
   check('ความหนักใจของผู้เล่น', problems);
   if (failed === before) console.log('  ✓ ปกติใจเบา · เมียไม่รักทำให้หนักใจ · คนที่รักตายหนักกว่า · โรคระบาดทำให้หนักใจ');
@@ -2913,7 +3065,7 @@ if (LONG) {
     if (e.id === 'family.legend_truth') continue;
     const keys = new Set<string>([e.textKey]);
     for (const o of e.options) { keys.add(o.textKey); if (o.replyKey) keys.add(o.replyKey); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
-    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : [])]); // {news} มาจาก junk.ts
+    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : [])]); // {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
     for (const k of keys) {
       const t = textTh[k];
       if (t === undefined) { badText.push(`${e.id}: ไม่มีข้อความ ${k}`); continue; }
@@ -2962,6 +3114,43 @@ if (LONG) {
   let again = 0;
   for (let i = 0; i < 3; i++) again += seen();
   if (first !== 1 || again !== 0) problems.push(`event แผลอักเสบออก ${first} ครั้งแรก แล้วซ้ำ ${again} (ควร 1 แล้ว 0)`);
+  // แผลเบา: ไม่ถาม คนในเรือนพอกยาให้เอง และเน่าแล้วไม่ถึงตาย
+  const lightAsk = (() => {
+    const c = makeCtx(emptyState(43), content);
+    const h = bootstrapScenario(c);
+    const w = inflictWound(c, h, selectPart(c, h, { tag: 'body:torso' })!, 'blunt', 0.2, null, null);
+    w.stage = 'infected';
+    w.stageSinceDay = c.state.meta.day;
+    const asked = advanceDay(c).some((s) => s.type === 'event' && s.prepared.def.id === 'body.wound_infected');
+    return asked || !w.treatment;
+  })();
+  if (lightAsk) problems.push('แผลเบาอักเสบแล้วยังถาม หรือไม่ได้พอกยาให้');
+  let lightDead = 0;
+  for (let i = 0; i < 200; i++) {
+    const c = makeCtx(emptyState(7600 + i), content);
+    const h = bootstrapScenario(c);
+    const w = inflictWound(c, h, selectPart(c, h, { tag: 'body:torso' })!, 'blunt', 0.2, null, null);
+    w.stage = 'festering';
+    w.stageSinceDay = c.state.meta.day - 10;
+    if (tickWounds(c, h).some((o) => o.result === 'fatal')) lightDead++;
+  }
+  if (lightDead) problems.push(`แผลเบาเน่าถึงตาย ${lightDead}/200`);
+  // อายุถึงร้อยปี (คิดเฉพาะเจ็บไข้/ชรา นับจากอายุ 15): ไม่มีตัวช่วยแทบเป็นไปไม่ได้ ตัวช่วยราวครึ่งหนึ่งพอมีลุ้น — docs/PLAN.md ข้อ 10
+  const toHundred = (shield: number) => {
+    // เฉลี่ยตามร่างกายแต่กำเนิด (riskPerSD) ด้วยตาราง ±3 SD
+    const k = content.balance.constitution.riskPerSD;
+    let sum = 0, weight = 0;
+    for (let z = -3; z <= 3; z += 0.25) {
+      let alive = 1;
+      for (let a = 15; a < 100; a++) alive *= 1 - yearlyDeathRisk(c2, a, Math.exp(-k * z - (k * k) / 2), shield);
+      const pdf = Math.exp(-(z * z) / 2);
+      sum += pdf * alive; weight += pdf;
+    }
+    return sum / weight;
+  };
+  const [none, one, half, all] = [1, 0.85, 0.85 * 0.85, 0.85 ** 3 * 0.9].map(toHundred) as [number, number, number, number];
+  if (none > 1 / 2000 || half < 0.005 || half > 0.03 || all < half) problems.push(`อายุร้อยปี: ไม่มีตัวช่วย ${(none * 100).toFixed(3)}% ครึ่งหนึ่ง ${(half * 100).toFixed(2)}% ครบ ${(all * 100).toFixed(2)}%`);
+  console.log(`  · ถึงอายุร้อยปี: ไม่มีตัวช่วย ${(none * 100).toFixed(3)}% · หนึ่งอย่าง ${(one * 100).toFixed(2)}% · ครึ่งหนึ่ง ${(half * 100).toFixed(2)}% · ครบ ${(all * 100).toFixed(1)}%`);
   chooseOption(c2, prepareEvent(c2, 'body.wound_infected', { actor: p2.id }), 'physician');
   const q2 = Object.values(c2.state.wounds).find((x) => x.characterId === p2.id)?.treatment?.quality;
   if (q2 !== 0.75) problems.push(`เลือกหมอยาแล้วคุณภาพการรักษา ${q2}`);
@@ -3091,12 +3280,12 @@ function runEpidemic(c: Ctx, each?: (lines: string[], day: number) => void): voi
   if (failed === before) console.log(`  ✓ เพชรบุรี → ปากน้ำ ${arrive.paknam} → ปากลัด ${arrive.paklat} → กรุงเทพฯ ${bkk} → อยุธยา ${arrive.ayutthaya} วัน · แรงในกรุง ${formatLunar(lunarOf(c0, d10))} ถึง ${formatLunar(lunarOf(c0, d90))} · ตาย ${(spreadRate.all * 100).toFixed(1)}% (แบบเดิม ${(shockRate.all * 100).toFixed(1)}%, n=${spreadRate.n})`);
 }
 
-// [5l] ชั้น 2b: เตรียมรับโรคระบาด (ไข้ป่วงใหญ่ 2363/2392) — ข่าวปีก่อน ผู้เล่นเลือกหนี/ปิดเรือน/ทำบุญ ผลต่อคนในเรือนเท่านั้น
+// [5l] ชั้น 2b: เตรียมรับโรคระบาด (ไข้ป่วงใหญ่ 2363/2392) — ข่าวตอนโรคลงหัวเมืองตะวันตก ผู้เล่นเลือกหนี/ปิดเรือน/ทำบุญ ผลต่อคนในเรือนเท่านั้น
 {
   const before = failed;
   console.log('เตรียมรับโรคระบาด:');
   const problems: string[] = [];
-  for (const y of [2363, 2391]) {
+  for (const y of [2363, 2392]) {
     if (!content.historyEvents.some((s) => s.year === y && s.event === 'plague.news')) problems.push(`ไม่มีข่าวโรคระบาดตามตาราง ${y}`);
   }
   // ไข้ป่วง 2363 ลามตามแผนที่: เดินเฉพาะโรคตั้งแต่วันได้ข่าว (วันที่ 123) จนจบ
@@ -3111,7 +3300,12 @@ function runEpidemic(c: Ctx, each?: (lines: string[], day: number) => void): voi
       followToBangkok(c);
       epidemicToday(c);
       c.state.meta.day += 3;
-      if (kind) chooseOption(c, prepareEvent(c, 'plague.news', { actor: h.id }), kind);
+      if (kind) {
+        const [first, to] = kind.split('>');
+        const p = prepareEvent(c, 'plague.news', { actor: h.id });
+        const next = prepareFollowUp(c, p, chooseOption(c, p, first!));
+        if (to) chooseOption(c, next!, `go:${to}`);
+      }
       const house = Object.values(c.state.characters).filter((x) => isAlive(x) && x.householdId && x.householdId === h.householdId);
       const others = Object.values(c.state.characters).filter((x) => isAlive(x) && !house.includes(x));
       runEpidemic(c);
@@ -3123,11 +3317,16 @@ function runEpidemic(c: Ctx, each?: (lines: string[], day: number) => void): voi
     return { members, dead, rate: dead / members, outsiders };
   };
   const none = trial(null, 250);
-  const flee = trial('flee', 250);
+  const flee = trial('flee>ayutthaya', 250);
+  const west = trial('flee>nakhonchaisi', 250);
+  const near = trial('flee>nonthaburi', 250);
   const home = trial('home', 250);
   const merit = trial('merit', 250);
   if (none.rate < 0.12 || none.rate > 0.28) problems.push(`ไม่เตรียมตัว คนในเรือนตาย ${(none.rate * 100).toFixed(0)}% (คาดราว 20%)`);
   if (!(flee.rate < none.rate * 0.7)) problems.push(`หนี ${(flee.rate * 100).toFixed(0)}% ไม่ต่ำกว่าไม่เตรียมตัว ${(none.rate * 100).toFixed(0)}% ชัดเจน`);
+  // หนีถูกทาง (เหนือ ไกลจากทางที่โรคมา) ต้องดีกว่าหนีไปเมืองที่โรคถึงไล่ๆ กับกรุงชัดเจน
+  if (!(flee.rate < west.rate * 0.6 && flee.rate < near.rate * 0.6)) problems.push(`หนีเหนือ ${(flee.rate * 100).toFixed(0)}% ไม่ดีกว่าหนีไปนครไชยศรี ${(west.rate * 100).toFixed(0)}% / นนทบุรี ${(near.rate * 100).toFixed(0)}% ชัดเจน`);
+  if (west.rate > none.rate * 1.05 || near.rate > none.rate * 1.05) problems.push('หนีผิดทางแย่กว่าไม่ทำอะไรเลย');
   if (!(home.rate < none.rate * 0.88)) problems.push(`ปิดเรือน ${(home.rate * 100).toFixed(0)}% ไม่ต่ำกว่าไม่เตรียมตัว`);
   if (merit.rate > none.rate * 1.08) problems.push(`ทำบุญ ${(merit.rate * 100).toFixed(0)}% แย่กว่าไม่เตรียมตัว`);
   // คนนอกเรือนไม่ได้อานิสงส์ (ตายใกล้เคียงกัน ในสัดส่วนเดียวกัน)
@@ -3136,7 +3335,419 @@ function runEpidemic(c: Ctx, each?: (lines: string[], day: number) => void): voi
     if (Math.abs(t.outsiders / 250 - base) > base * 0.25) problems.push(`คนนอกเรือนตายต่างกันเมื่อ${label} (${(t.outsiders / 250).toFixed(1)} vs ${base.toFixed(1)})`);
   }
   check('เตรียมรับโรคระบาด', problems.slice(0, 4));
-  if (failed === before) console.log(`  ✓ คนในเรือนตาย: ไม่เตรียม ${(none.rate * 100).toFixed(0)}% · หนี ${(flee.rate * 100).toFixed(0)}% · ปิดเรือน ${(home.rate * 100).toFixed(0)}% · ทำบุญ ${(merit.rate * 100).toFixed(0)}% · คนนอกเรือนไม่ได้อานิสงส์ · ข่าว 2363/2391 อยู่ในตาราง`);
+  if (failed === before) console.log(`  ✓ คนในเรือนตาย: ไม่เตรียม ${(none.rate * 100).toFixed(0)}% · หนีไปกรุงเก่า ${(flee.rate * 100).toFixed(0)}% นครไชยศรี ${(west.rate * 100).toFixed(0)}% นนทบุรี ${(near.rate * 100).toFixed(0)}% · ปิดเรือน ${(home.rate * 100).toFixed(0)}% · ทำบุญ ${(merit.rate * 100).toFixed(0)}% · คนนอกเรือนไม่ได้อานิสงส์ · ข่าว 2363/2392 อยู่ในตาราง`);
+}
+
+// [5l3] เลือกเส้นทาง (docs/design-travel.md หัวข้อ 11): ทางที่ต่างกันจริง, หนีโรคแล้วทั้งเรือนอยู่เมืองนั้นและกลับเองเมื่อกรุงซา,
+//  ไปเฝ้าไข้พ่อแม่ต่างเมือง, ได้ราชการแล้วย้ายเข้ากรุง, ไข้ป่วง 2392 ถึงกรุงเดือน 7 แรม 1 ค่ำ
+{
+  const before = failed;
+  console.log('เลือกเส้นทาง:');
+  const problems: string[] = [];
+  const text = load('text.th.json') as Record<string, string>;
+  const mk = (year: number, day: number) => {
+    const c = makeCtx(emptyState(41), content);
+    const h = bootstrapScenario(c);
+    c.state.meta.day = yearStart(c, year) + day;
+    for (const hh of Object.values(c.state.households)) hh.placeId = capitalAt(c);
+    h.birthDay = c.state.meta.day - yearsToDays(30);
+    h.social.wealth = 100;
+    return { c, h, hh: c.state.households[h.householdId!]! };
+  };
+  const shown = (c: Ctx, p: PreparedEvent) => {
+    const v = eventView(c, p, text);
+    for (const o of v.options) if (!o.text || /[{}]|^travel\.|^event\./.test(`${o.text}${o.hint ?? ''}`)) problems.push(`ข้อความค้าง: ${o.text} | ${o.hint}`);
+    return v;
+  };
+  // เส้นทาง: กรุงเทพฯ–แม่กลองมีทั้งทางคลองและทางทะเล, กรุงเทพฯ–อยุธยามีทางเดียว
+  {
+    const { c } = mk(2350, 100);
+    const paths = findTrips(c, 'bangkok', 'maeklong').map((t) => t.path.join('>'));
+    if (paths.length !== 2 || !paths[0]!.includes('sakhonburi') || !paths[1]!.includes('paknam')) problems.push(`กรุงเทพฯ–แม่กลอง: ${paths.join(' | ')}`);
+    if (findTrips(c, 'bangkok', 'ayutthaya').length !== 1) problems.push('กรุงเทพฯ–อยุธยาควรมีทางเดียว');
+    // โรคอยู่ที่สาครบุรี → มีทางที่ไม่ผ่านสาครบุรี และทางที่ผ่านบอกว่ามีโรค
+    c.state.meta.epidemic = { tag: 'history:cholera_2392', places: { sakhonburi: { i: 0.1, r: 0.1, arrivedDay: 0 } } };
+    const sick = findTrips(c, 'bangkok', 'maeklong');
+    if (!sick.some((t) => !t.sick.length) || !sick.some((t) => t.sick.includes('sakhonburi') && t.risk.disease > 0)) problems.push('ไม่มีทางเลี่ยงโรค');
+  }
+  // หนีโรค
+  let fleeText = '';
+  {
+    const { c, h, hh } = mk(2363, 120);
+    epidemicToday(c);
+    c.state.meta.day += 3;
+    const news = prepareEvent(c, 'plague.news', { actor: h.id });
+    shown(c, news);
+    const p = prepareFollowUp(c, news, chooseOption(c, news, 'flee'))!;
+    const v = shown(c, p);
+    fleeText = v.options.map((o) => `${o.text} [${o.hint ?? ''}]`).join(' / ');
+    if (p.options.map((o) => o.id).join() !== 'go:nonthaburi,go:ayutthaya,go:nakhonchaisi,stay') problems.push(`เมืองที่หนีไปได้: ${p.options.map((o) => o.id).join()}`);
+    chooseOption(c, p, 'go:ayutthaya');
+    if (placeOf(c, h) !== 'ayutthaya' || hh.placeId !== 'bangkok') problems.push('หนีแล้วไม่ได้อยู่กรุงเก่า หรือที่ตั้งเรือนเปลี่ยน');
+    const lines: string[] = [];
+    for (const x of Object.values(c.state.characters)) x.deathGraceUntil = c.state.meta.day + 400;
+    let backAfter = 0;
+    runEpidemic(c, (l) => { lines.push(...l); if (!backAfter && placeOf(c, h) === 'bangkok') backAfter = c.state.meta.day - yearStart(c, 2363) - 120; });
+    if (!(backAfter > 23 && backAfter < 40) || lines.filter((l) => l.includes('กลับบ้าน')).length !== 1) problems.push(`กลับกรุงวันที่ ${backAfter}: ${lines.filter((l) => l.includes('กลับ')).join('|')}`);
+    if (c.state.meta.plague) problems.push('meta.plague ค้างหลังโรคจบ');
+  }
+  // เฝ้าไข้ต่างเมือง
+  let visitText = '';
+  {
+    const { c, h } = mk(2350, 170);
+    const mom = spawnCharacter(c, { name: 'แม่ไกล', sex: 'f', birthYear: 2280, estate: 'noble' });
+    Object.assign(c.state.familyNodes[h.familyNodeId]!, { motherId: mom.familyNodeId, fatherId: null });
+    createHousehold(c, mom).placeId = 'maeklong';
+    const B = content.balance.life;
+    const keep = B.illnessChance;
+    B.illnessChance = 1;
+    const p = parentIllnessEvent(c);
+    B.illnessChance = keep;
+    if (p?.def.id !== 'family.parent_illness_away') problems.push(`พ่อแม่ป่วยต่างเมืองได้ event ${p?.def.id}`);
+    else {
+      const v = shown(c, p);
+      visitText = v.options.map((o) => `${o.text} [${o.hint ?? ''}]`).join(' / ');
+      const routes = p.options.filter((o) => o.id.startsWith('route:'));
+      if (routes.length !== 3 || new Set(routes.map((o) => o.textKey + o.params!.way)).size !== 3) problems.push(`ทางไปแม่กลอง ${routes.length} ทาง`);
+      if (!(routes[0]!.risk!.base > routes[1]!.risk!.base)) problems.push('แจวกลางคืนไม่เสี่ยงกว่าแวะนอนวัด');
+      const w = h.social.wealth;
+      chooseOption(c, p, 'route:1');
+      if (mom.neglectedBy?.includes(h.id) || h.social.wealth >= w) problems.push('ไปเฝ้าไข้แล้วยังนับว่าทอดทิ้ง หรือไม่เสียค่าเดินทาง');
+    }
+  }
+  // ได้ราชการทั้งที่เรือนอยู่ต่างเมือง
+  {
+    const { c, h, hh } = mk(2350, 10);
+    hh.placeId = 'phetchaburi';
+    if (moveForOffice(c).length) problems.push('ไม่มีตำแหน่งแต่ถูกย้ายเข้ากรุง');
+    applyCareer(c, h, 'enter');
+    if (moveForOffice(c).length !== 1 || (hh.placeId as string) !== 'bangkok') problems.push('รับราชการแล้วไม่ย้ายเข้ากรุง');
+  }
+  // 2392: ถึงกรุงเดือน 7 แรม 1 ค่ำ (lore event.cholera_2392)
+  {
+    const { c } = mk(2392, 141);
+    let at = 0;
+    runEpidemic(c, (_l, day) => { at ||= c.state.meta.epidemic?.places.bangkok?.arrivedDay !== undefined ? day : 0; });
+    const when = formatLunar(lunarOf(c, at));
+    if (!when.includes('แรม 1 ค่ำ') || lunarOf(c, at).month !== 7) problems.push(`ไข้ป่วง 2392 ถึงกรุง ${when}`);
+  }
+  check('เลือกเส้นทาง', problems.slice(0, 5));
+  if (failed === before) console.log(`  ✓ หนี: ${fleeText}\n  ✓ เฝ้าไข้: ${visitText}\n  ✓ เรือนที่เคยอยู่ต่างเมืองในการรันโลก ${awayHomes.size} เรือน · event ไข้จากต่างเมือง พ่อแม่ ${seenEvents['family.parent_illness_away'] ?? 0} ลูก/พี่น้อง ${seenEvents['family.kin_illness_away'] ?? 0} ครั้ง`);
+}
+
+// [5l4] เรื่องในเรือน (systems/homelife.ts): ราชการของผัว สอนลูก วิชาของญาติ ฉากหลังเลื่อนยศ รอยร้าวหลังผลัดรุ่น แผลที่ลำตัวไม่ทำให้ลำตัวหาย
+{
+  const before = failed;
+  console.log('เรื่องในเรือน:');
+  const problems: string[] = [];
+  const H = content.balance.homelife;
+  // ผู้เล่นหญิง ผัวบ้านขุนนาง 30 ปี
+  const husbands = { offers: 0, promoted: 0, punished: 0, duty: 0, incomes: 0 };
+  for (let seed = 0; seed < 25; seed++) {
+    const c = makeCtx(emptyState(31000 + seed), content);
+    const hero = bootstrapScenario(c);
+    const wife = spawnLocal(c, hero, { sex: 'f', age: 22, distance: 'near' });
+    hero.birthDay = c.state.meta.day - 26 * 365;
+    wed(c, hero, wife);
+    wife.dynastyId = hero.dynastyId;
+    c.state.meta.playerCharacterId = wife.id;
+    for (let y = 0; y < 30; y++) {
+      hero.deathDay = null;
+      const r = husbandYearTick(c);
+      husbands.incomes += r.lines.length;
+      const id = r.event?.def.id;
+      if (id === 'husband.office_offer') { husbands.offers++; chooseOption(c, r.event!, 'patrol'); }
+      else if (id === 'husband.promoted') { husbands.promoted++; const was = hero.social.sakdina; chooseOption(c, r.event!, 'quiet'); if (hero.social.sakdina <= was) problems.push('ผัวได้เลื่อนยศแล้วศักดินาไม่ขึ้น'); }
+      else if (id === 'husband.punished') { husbands.punished++; chooseOption(c, r.event!, 'accept'); }
+      else if (r.event) { husbands.duty++; chooseOption(c, r.event, r.event.def.id === 'husband.gift_for_wife' ? 'take' : 'excuse'); }
+      c.state.meta.day += 365;
+      hero.birthDay += 365; // คงอายุไว้ในวัยราชการ
+    }
+  }
+  if (!husbands.offers || !husbands.promoted || !husbands.duty || !husbands.incomes) problems.push(`ราชการของผัวไม่เดิน ${JSON.stringify(husbands)}`);
+  // ผู้เล่นชายไม่ได้เรื่องของผัว
+  {
+    const c = makeCtx(emptyState(31100), content);
+    bootstrapScenario(c);
+    if (husbandYearTick(c).event) problems.push('ผู้เล่นชายได้ event ราชการของผัว');
+  }
+  // สอนลูก: ไม่เกินที่ครูรู้ และตำราประจำตระกูลใช้ได้
+  {
+    const c = makeCtx(emptyState(31200), content);
+    const h = bootstrapScenario(c);
+    const kid = spawnCharacter(c, { name: 'ลูก', sex: 'm', birthYear: 2280, estate: 'noble', father: h });
+    h.skills['combat'] = 24;
+    kid.skills['combat'] = 20;
+    const p = prepareEvent(c, 'family.teach_child', { actor: h.id, child: kid.id });
+    if (p.options.some((o) => o.id === 'medicine') || !p.options.some((o) => o.id === 'combat') || !p.options.some((o) => o.id === 'manual')) problems.push(`ตัวเลือกสอนลูกผิด: ${p.options.map((o) => o.id).join(',')}`);
+    chooseOption(c, p, 'combat');
+    if (kid.skills['combat'] !== 24) problems.push(`สอนเกินที่ครูรู้: ${kid.skills['combat']}`);
+    chooseOption(c, prepareEvent(c, 'family.teach_child', { actor: h.id, child: kid.id }), 'manual');
+    if (!((kid.skills['goldsmith'] ?? 0) > H.teachGain)) problems.push('เรียนจากตำราช่างทองแล้วไม่ได้วิชา');
+  }
+  // ญาติเก่งขึ้นตามวัย ไม่เกินเพดาน
+  {
+    const c = makeCtx(emptyState(31300), content);
+    const h = bootstrapScenario(c);
+    for (let y = 0; y < 40; y++) { kinSkillsYearTick(c); c.state.meta.day += 365; }
+    const kin = Object.values(c.state.characters).filter((x) => x.id !== h.id && x.dynastyId === h.dynastyId);
+    const tops = kin.map((x) => Math.max(0, ...Object.values(x.skills)));
+    if (!tops.some((t) => t >= H.kinSkillCap[0] * 0.9)) problems.push(`ญาติไม่เก่งขึ้นตามวัย (${tops.join(',')})`);
+    if (tops.some((t) => t > H.kinSkillCap[1])) problems.push('วิชาของญาติเกินเพดาน');
+  }
+  // เลื่อนยศแล้วมีฉากกับเมีย เฉพาะคนที่มีเมีย
+  {
+    const c = makeCtx(emptyState(31400), content);
+    const h = bootstrapScenario(c);
+    h.birthDay = c.state.meta.day - 26 * 365;
+    applyCareer(c, h, 'enter_dept', 'patrol');
+    const single = prepareEvent(c, 'career.promotion', { actor: h.id });
+    if (prepareFollowUp(c, single, chooseOption(c, single, 'accept'))) problems.push('คนไม่มีเมียได้ฉากบอกข่าวเมีย');
+    const wife = spawnLocal(c, h, { sex: 'f', age: 22, distance: 'near' });
+    wed(c, h, wife);
+    const down = prepareEvent(c, 'career.punished', { actor: h.id, spouse: wife.id });
+    if (prepareFollowUp(c, down, chooseOption(c, down, 'demote'))?.def.id !== 'family.demoted_home') problems.push('ถูกลดยศแล้วไม่มีฉากกลับเรือน');
+  }
+  // แผลที่ลำตัว/ศีรษะเน่า: ตายหรือหาย แต่ไม่ "สูญเสียลำตัว"
+  let lostTorso = 0;
+  for (let i = 0; i < 200; i++) {
+    const c = makeCtx(emptyState(31500 + i), content);
+    const h = bootstrapScenario(c);
+    const w = inflictWound(c, h, selectPart(c, h, { tag: 'body:torso' })!, 'cut', 0.7, null, null);
+    w.stage = 'festering';
+    w.stageSinceDay = c.state.meta.day - 10;
+    if (tickWounds(c, h).some((o) => o.result === 'lost_part')) lostTorso++;
+  }
+  if (lostTorso) problems.push(`สูญเสียลำตัวทั้งที่ยังมีชีวิต ${lostTorso}/200`);
+  check('เรื่องในเรือน', problems.slice(0, 5));
+  if (failed === before) console.log(`  ✓ ผัว 25 เรือน × 30 ปี: ชวนเข้ากรม ${husbands.offers} เลื่อนยศ ${husbands.promoted} ต้องโทษ ${husbands.punished} เรื่องในกรม ${husbands.duty} · สอนลูกไม่เกินที่ครูรู้ · ฉากหลังเลื่อนยศเฉพาะคนมีเมีย · ลำตัวไม่หาย`);
+}
+
+// [5l5] ความสำเร็จ ฉายาชีวิต และการ์ดสรุป (systems/achievements.ts, views.ts) — ปลดครั้งเดียวต่อเกม ฉายาไม่ว่าง การ์ดไม่มีค่าหลุด
+{
+  const before = failed;
+  console.log('ความสำเร็จและการ์ดสรุป:');
+  const problems: string[] = [];
+  if (new Set(ACHIEVEMENTS.map((a) => a.id)).size !== ACHIEVEMENTS.length) problems.push('id ความสำเร็จซ้ำ');
+  const c = makeCtx(emptyState(31600), content);
+  const h = bootstrapScenario(c);
+  if (newAchievements(c).length) problems.push(`เริ่มเกมก็ปลดแล้ว: ${Object.keys(c.state.meta.achieved ?? {}).join(',')}`);
+  h.social.wealth = 1200;
+  h.merit = 120;
+  const got = newAchievements(c).map((a) => a.id);
+  if (!got.includes('rich') || !got.includes('merit')) problems.push(`เงิน 1,200 บุญ 120 แล้วไม่ปลด: ${got.join(',')}`);
+  if (newAchievements(c).length) problems.push('ปลดซ้ำ');
+  if (achievementsView(c).filter((a) => a.year !== undefined).length !== got.length) problems.push('หน้ารวมไม่ตรงกับที่ปลด');
+  if (achievementsView(null).some((a) => a.year !== undefined)) problems.push('ยังไม่มีเกมแต่หน้ารวมบอกว่าปลดแล้ว');
+  h.deathDay = c.state.meta.day;
+  h.deathCause = 'situation:smallpox';
+  const pushed: Push[] = [];
+  settlePlayerDeath(c, [], (m) => pushed.push(m));
+  const died = pushed.find((m) => m.type === 'playerDied');
+  const lives = c.state.dynasties[c.state.meta.playerDynastyId]!.lives ?? [];
+  if (died?.type !== 'playerDied' || !died.notice.epithet || lives.length !== 1 || lives[0]!.epithet !== died.notice.epithet) problems.push('ตายแล้วไม่จดฉายา หรือฉายาไม่ตรงกัน');
+  const cards = [died?.type === 'playerDied' ? died.notice.card : null, endingView(c, 'era', 2288).card];
+  for (const k of cards) if (!k || /undefined|NaN|null|\{[a-z]+\}/.test(JSON.stringify(k))) problems.push(`การ์ดมีค่าหลุด: ${JSON.stringify(k)}`);
+  check('ความสำเร็จและการ์ดสรุป', problems);
+  if (failed === before) console.log(`  ✓ ความสำเร็จ ${ACHIEVEMENTS.length} อย่าง ปลดครั้งเดียว · ฉายา "${lives[0]!.epithet}" · การ์ดชีวิตและการ์ดตระกูลครบ`);
+}
+
+// [5l6] อาชีพ ราคาข้าว เป้าหมายหลายปี และข่าวตามระยะ (systems/livelihood.ts)
+{
+  const before = failed;
+  console.log('อาชีพและเศรษฐกิจ:');
+  const problems: string[] = [];
+  const c = makeCtx(emptyState(31700), content);
+  const h = bootstrapScenario(c);
+  const at = (y: number) => { c.state.meta.day = yearStart(c, y) + 40; h.birthDay = c.state.meta.day - 30 * 365; };
+  const income = (id: string) => yearlyIncome(c, h, workTrades(c).find((t) => t.id === id)!);
+  for (const t of workTrades(c)) h.skills[t.skill] = 40;
+  const mean = (id: string, ys: number[]) => ys.reduce((a, y) => { at(y); return a + income(id); }, 0) / ys.length;
+  const calm = [2290, 2292, 2294, 2296, 2298, 2300, 2340, 2345];
+  const ratio = Object.fromEntries(workTrades(c).map((t) => [t.id, mean(t.id, [2311, 2312]) / mean(t.id, calm)]));
+  if (!(ratio['farmer']! > ratio['goldsmith']! + 0.3)) problems.push(`ปีข้าวยากกระทบชาวนากับช่างไม่ต่างกัน ${JSON.stringify(ratio)}`);
+  at(2311);
+  const famine = ricePrice(c, 'ayutthaya');
+  at(2292);
+  if (!(famine > 1.8 && ricePrice(c, 'ayutthaya') < 1.4)) problems.push(`ราคาข้าวปีข้าวยาก ${famine.toFixed(2)}`);
+  if (ricePrice(c, 'ayutthaya') !== ricePrice(c, 'ayutthaya')) problems.push('ราคาข้าวไม่คงที่ในปีเดียวกัน');
+  // เปลี่ยนอาชีพได้ และเข้ารับราชการแล้วอาชีพหยุด
+  setOccupation(c, h, 'farmer');
+  setOccupation(c, h, 'boat_trader');
+  const purse0 = h.social.wealth;
+  livelihoodMonthTick(c);
+  if (!(h.social.wealth > purse0)) problems.push('ทำงานครบเดือนแล้วไม่ได้เงิน');
+  applyCareer(c, h, 'enter_dept', 'patrol');
+  livelihoodMonthTick(c);
+  if (h.occupation) problems.push('รับราชการแล้วยังมีอาชีพเดิม');
+  // เป้าหมาย: ใช้เวลาหลายปี สำเร็จและล้มได้ทั้งคู่
+  const tally: Record<string, [number, number]> = {};
+  for (const goal of ['trade:goldsmith', 'shop']) {
+    const t = (tally[goal] = [0, 0]);
+    for (let i = 0; i < 80; i++) {
+      const g = makeCtx(emptyState(31800 + i), content);
+      const p = bootstrapScenario(g);
+      p.birthDay = g.state.meta.day - 25 * 365;
+      p.social.wealth = 100;
+      startGoal(g, p, goal);
+      const began = g.state.meta.day;
+      while (p.goal && g.state.meta.day - began < 9 * 365) {
+        g.state.meta.day += 365;
+        const e = goalYearEvent(g);
+        if (e && g.state.meta.day - began < 365 * 2 && /_done|failed/.test(e.def.id)) problems.push(`${goal} รู้ผลเร็วไป`);
+        if (e?.def.id.endsWith('_done')) t[0]++;
+        else if (e?.def.id === 'goal.failed_last') t[1]++;
+        if (e) chooseOption(g, e, e.def.id === 'goal.failed' ? 'retry' : e.options.find((o) => !e.locked.has(o.id) && o.id !== 'drop')!.id);
+      }
+      if (p.goal) problems.push(`${goal} ไม่จบ`);
+    }
+    if (!t[0] || !t[1]) problems.push(`${goal} สำเร็จ ${t[0]} ล้ม ${t[1]} — ต้องเกิดได้ทั้งสองทาง`);
+  }
+  // ข่าวตามระยะ
+  if (newsDelay(c, capitalAt(c)) !== 0) problems.push('อยู่เมืองหลวงแต่ข่าวช้า');
+  const far = Object.keys(content.places).map((p) => newsDelay(c, p));
+  if (!(Math.max(...far) >= 2)) problems.push(`เมืองไกลได้ข่าวไม่ช้ากว่า (${far.join(',')})`);
+  check('อาชีพและเศรษฐกิจ', [...new Set(problems)]);
+  if (failed === before) console.log(`  ✓ ปีข้าวยากรายได้เทียบปีปกติ ${Object.entries(ratio).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(' · ')} · เป้าหมาย (สำเร็จ/ล้ม) ${Object.entries(tally).map(([k, v]) => `${k} ${v.join('/')}`).join(' · ')} · ข่าวถึงเมืองไกลสุดช้า ${Math.max(...far)} วัน`);
+}
+
+// [5l7] บวชไม่สึก (systems/monk.ts) และลักษณะที่ตกทอด/คำชาวบ้าน (factory.ts, views.ts familyTalk)
+{
+  const before = failed;
+  console.log('บวชไม่สึกและลักษณะตกทอด:');
+  const problems: string[] = [];
+  const c = makeCtx(emptyState(32000), content);
+  const h = bootstrapScenario(c);
+  const son = spawnCharacter(c, { name: 'ลูกชาย', sex: 'm', birthYear: 2262, estate: 'noble', father: h, dynastyId: h.dynastyId, householdId: h.householdId });
+  h.birthDay = c.state.meta.day - 55 * 365;
+  h.social.wealth = 100;
+  setOccupation(c, Object.assign(h, { skills: { ...h.skills, farming: 10 } }), 'farmer');
+  const home = h.householdId!;
+  c.state.households[home]!.headId = h.id;
+  chooseOption(c, prepareEvent(c, 'ritual.late_ordination', { actor: h.id }), 'ordain');
+  if (whereabouts(c, h) !== 'temple' || h.householdId || h.occupation || h.social.wealth !== 0 || son.social.wealth < 100) problems.push('บวชไม่สึกแล้วยังอยู่เรือน มีอาชีพ หรือไม่ได้แบ่งทรัพย์');
+  if (c.state.households[home]?.headId === h.id) problems.push('พระยังเป็นหัวเรือน');
+  const seen = new Set<string>();
+  for (let d = 0; d < 365 * 6 && isAlive(h); d++) for (const s of advanceDay(c)) if (s.type === 'event') {
+    seen.add(s.prepared.def.id);
+    if (!(s.prepared.def.trigger.at ?? ['home']).includes('temple')) problems.push(`พระได้เรื่องที่ไม่ใช่ที่วัด: ${s.prepared.def.id}`);
+    const o = s.prepared.options.find((x) => !s.prepared.locked.has(x.id) && x.id !== 'disrobe');
+    if (o) chooseOption(c, s.prepared, o.id);
+  }
+  if (isAlive(h) && ![...seen].some((id) => id.startsWith('monk.'))) problems.push('อยู่วัด 6 ปีไม่มีเรื่องที่วัดเลย');
+  const txt = load('text.th.json') as Record<string, string>;
+  if (isAlive(h)) {
+    playerView(c, txt); // พระไม่มีเรือน — ทุกแผงต้องเปิดได้
+    if (minorWifeProblem(c, h) !== 'บวชอยู่' || goalOffers(c, h).some((o) => !o.problem) || workTrades(c).some((t) => !occupationProblem(c, h, t))) problems.push('พระยังรับเมีย ตั้งเป้าหมาย หรือทำอาชีพได้');
+    chooseOption(c, prepareEvent(c, 'monk.leave', { actor: h.id }), 'disrobe');
+    if (whereabouts(c, h) !== 'home' || !h.householdId || h.social.estate !== 'noble') problems.push('ลาสิกขาแล้วไม่ได้กลับเรือน');
+  }
+  // ความดกตกทอดและมีผลจริง
+  const g = makeCtx(emptyState(32001), content);
+  const kidsOf = (f: number) => {
+    const p = spawnCharacter(g, { name: 'พ่อ', sex: 'm', birthYear: 2250, estate: 'noble' });
+    const m = spawnCharacter(g, { name: 'แม่', sex: 'f', birthYear: 2252, estate: 'noble' });
+    p.fecundity = m.fecundity = f;
+    let sum = 0;
+    for (let i = 0; i < 400; i++) sum += spawnCharacter(g, { name: 'ลูก', sex: 'f', birthYear: 2275, estate: 'noble', father: p, mother: m }).fecundity ?? 0;
+    return sum / 400;
+  };
+  const [up, down] = [kidsOf(1.5), kidsOf(-1.5)];
+  if (!(up > 0.55 && down < -0.55)) problems.push(`ความดกไม่ตกทอด (${up.toFixed(2)} / ${down.toFixed(2)})`);
+  const talk = (body: number, kids: number) => familyTalk(g, { constitution: body, fecundity: kids } as Character);
+  if (!talk(1, 1) || !talk(-1, -1) || talk(0, 0) || /[0-9%]/.test(talk(1, -1))) problems.push('คำชาวบ้านไม่ตรงกับลักษณะ หรือบอกเป็นตัวเลข');
+  check('บวชไม่สึกและลักษณะตกทอด', [...new Set(problems)]);
+  if (failed === before) console.log(`  ✓ บวชแล้วอยู่วัด แบ่งทรัพย์ พ้นหัวเรือน ได้เฉพาะเรื่องที่วัด (${[...seen].join(', ')}) ลาสิกขากลับเรือนได้ · ลูกของบ้านลูกดก ${up.toFixed(2)} บ้านลูกน้อย ${down.toFixed(2)} · คำชาวบ้านไม่มีตัวเลข`);
+}
+
+// [5l8] คืนสวรรคต พ.ศ. 2301 (event princes2301.*) และกรมพระคลัง/กรมหมอยา (offices.json)
+{
+  const before = failed;
+  console.log('เจ้าสามกรม 2301 และกรมใหม่:');
+  const problems: string[] = [];
+  const at = (seed: number, day: number) => {
+    const c = makeCtx(emptyState(seed), content);
+    const h = bootstrapScenario(c);
+    h.sex = 'm';
+    h.social.estate = 'noble';
+    h.birthDay = yearStart(c, 2301) - yearsToDays(20);
+    c.state.meta.day = yearStart(c, 2301) + day;
+    return { c, h };
+  };
+  const today = (c: Ctx) => historyEventsToday(c).map((p) => p.def.id).filter((id) => id.startsWith('princes2301.'));
+  // วันสวรรคตตามพงศาวดาร: แรม 5 ค่ำ เดือน 6 · วันสำเร็จโทษ แรม 13 ค่ำ (lore: event.three_princes_2301)
+  const lunar = (d: number) => { const { c } = at(33000, d); const l = lunarOf(c); return `${l.month}/${l.waxing ? 'ขึ้น' : 'แรม'} ${l.phaseDay}`; };
+  const days = ['princes2301.night', 'princes2301.news'].map((e) => content.historyEvents.find((s) => s.event === e)!.day);
+  if (lunar(days[0]!) !== '6/แรม 5' || lunar(days[1]!) !== '6/แรม 13') problems.push(`วันไม่ตรงพงศาวดาร (${days.map(lunar).join(', ')})`);
+  let caught = 0;
+  for (let i = 0; i < 60; i++) for (const pick of ['princes', 'doors']) {
+    const { c, h } = at(33001 + i, days[0]!);
+    if (today(c).join() !== 'princes2301.night') { problems.push(`คืนสวรรคตได้ ${today(c).join() || 'ไม่มีเรื่อง'}`); continue; }
+    chooseOption(c, prepareEvent(c, 'princes2301.night', { actor: h.id }), pick);
+    c.state.meta.day += days[1]! - days[0]!;
+    const want = pick === 'princes' ? 'princes2301.hunted' : 'princes2301.news';
+    if (today(c).join() !== want) problems.push(`เลือก ${pick} แล้วได้ ${today(c).join() || 'ไม่มีเรื่อง'} แทน ${want}`);
+    if (pick === 'princes') {
+      const wounds = Object.keys(c.state.wounds).length;
+      chooseOption(c, prepareEvent(c, 'princes2301.hunted', { actor: h.id }), 'wait');
+      if (Object.keys(c.state.wounds).length > wounds) caught++;
+    }
+  }
+  if (caught < 12 || caught > 42) problems.push(`อยู่เฉยถูกลงโทษ ${caught}/60 ไม่ใกล้ 45%`);
+  // กรมใหม่: ไม่มีวิชาเลือกไม่ได้ มีวิชาแล้วไต่ถึงขั้นสูงสุดได้ และชื่อบรรดาศักดิ์ครบ
+  const tops: string[] = [];
+  for (const [opt, dept, skill] of [['treasury', 'royal_treasury', 'stewardship'], ['physicians', 'royal_physicians', 'medicine']] as const) {
+    const { c, h } = at(33100, 10);
+    h.office = { postId: 'page', sinceDay: c.state.meta.day, favor: 0 };
+    h.skills[skill] = 0;
+    if (prepareEvent(c, 'career.assign_department', { actor: h.id }).options.some((o) => o.id === opt)) problems.push(`${dept} เลือกได้ทั้งที่ไม่มีวิชา`);
+    h.skills[skill] = 40;
+    const p = prepareEvent(c, 'career.assign_department', { actor: h.id });
+    if (!p.options.some((o) => o.id === opt)) { problems.push(`${dept} มีวิชาแล้วยังเลือกไม่ได้`); continue; }
+    chooseOption(c, p, opt);
+    const posts = content.offices.departments.find((d) => d.id === dept)!.posts;
+    const titles = [h.social.title];
+    for (let r = 1; r < posts.length - 1; r++) { chooseOption(c, prepareEvent(c, 'career.promotion', { actor: h.id }), 'accept'); titles.push(h.social.title); }
+    if (h.office?.deptId !== dept || h.office.postId !== posts[posts.length - 1]!.id || titles.some((t) => t?.includes('{'))) problems.push(`${dept} ไต่ไม่ถึงขั้นสูงสุด (${titles.join(' → ')})`);
+    tops.push(titles.join(' → '));
+  }
+  check('เจ้าสามกรม 2301 และกรมใหม่', [...new Set(problems)]);
+  if (failed === before) console.log(`  ✓ วันตรงจันทรคติ · เข้าข้างเจ้าสามกรมถูกตามตัว (อยู่เฉยถูกโบย ${caught}/60) คนอื่นได้แค่ข่าว · ${tops.join(' · ')}`);
+}
+
+// [5l9] เรื่องงานของหญิง (event women.*): หญิงเจอในการเล่นจริง ชายไม่เจอ และทุกตัวเลือกเลือกแล้วจบได้
+{
+  const before = failed;
+  console.log('เรื่องงานของหญิง:');
+  const problems: string[] = [];
+  const ids = Object.keys(content.events).filter((id) => id.startsWith('women.'));
+  const seen = { m: new Map<string, number>(), f: new Map<string, number>() };
+  for (const sex of ['m', 'f'] as const) for (let i = 0; i < 12; i++) {
+    const c = makeCtx(emptyState(34000 + i), content);
+    const h = bootstrapScenario(c);
+    c.state.meta.day = yearStart(c, 2330) + 5;
+    h.sex = sex;
+    h.birthDay = c.state.meta.day - yearsToDays(24);
+    h.social.wealth = 100;
+    for (let d = 0; d < 365 * 15 && isAlive(h); d++) for (const s of advanceDay(c)) if (s.type === 'event') {
+      if (s.prepared.def.id.startsWith('women.')) seen[sex].set(s.prepared.def.id, (seen[sex].get(s.prepared.def.id) ?? 0) + 1);
+      const open = s.prepared.options.filter((x) => !s.prepared.locked.has(x.id));
+      if (open.length) chooseOption(c, s.prepared, open[(i + d) % open.length]!.id);
+    }
+  }
+  if (seen.m.size) problems.push(`ชายได้เรื่องของหญิง: ${[...seen.m.keys()].join(', ')}`);
+  for (const id of ids) if (!seen.f.has(id)) problems.push(`หญิง 12 ชีวิตไม่เคยเจอ ${id}`);
+  for (const id of ids) for (const o of content.events[id]!.options) {
+    const c = makeCtx(emptyState(34100), content);
+    const h = bootstrapScenario(c);
+    h.sex = 'f';
+    h.social.wealth = 100;
+    const p = prepareEvent(c, id, { actor: h.id });
+    if (!p.options.some((x) => x.id === o.id)) problems.push(`${id}/${o.id} มีเงินพอแต่เลือกไม่ได้`);
+    else chooseOption(c, p, o.id);
+  }
+  check('เรื่องงานของหญิง', problems);
+  if (failed === before) console.log(`  ✓ 12 ชีวิต × 15 ปี: ${ids.map((id) => `${id.slice(6)} ${seen.f.get(id)}`).join(' · ')} · ชายไม่เจอ`);
 }
 
 // [5n] PLAN 3b ลูกไข้หนัก (docs/design-sick-child.md): ลูกของผู้เล่นในเรือนที่ทอยตายด้วยไข้ ส่วนหนึ่งกลายเป็น event ให้เลือกรักษา

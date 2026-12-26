@@ -90,3 +90,15 @@ test('เซฟ schema 2 (เรือนไม่มีที่ตั้ง) �
   assert.equal(emptyState(1).meta.schemaVersion, CURRENT_SCHEMA); // factory.ts ต้องขึ้นเลขตาม
   await deleteSlot('old');
 });
+
+test('เซฟ schema 4 ที่จบเรื่อง 2400 เดินต่อได้ถึงสิ้นปี 2484 · ที่กดเล่นต่อไกลกว่านั้นคงปีเดิม', async () => {
+  for (const [had, want] of [[2400, 2485], [undefined, 2485], [2600, 2600]] as const) {
+    const s = stateWith('ก');
+    s.meta.schemaVersion = 4;
+    if (had === undefined) delete s.meta.endYear;
+    else s.meta.endYear = had;
+    await saveState('old4', { state: s, pending: [] }, info);
+    assert.equal((await loadState('old4'))!.state.meta.endYear, want);
+  }
+  await deleteSlot('old4');
+});
