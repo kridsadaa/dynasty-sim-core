@@ -56,7 +56,7 @@
   "historyEvents": [
     { "year": 2311, "day": 120, "event": "thonburi.rice_dole", "minAge": 14 },
     { "year": 2325, "day": 90, "event": "thonburi.succession_side", "minAge": 18 },
-    { "year": 2362, "day": 300, "event": "plague.news", "minAge": 16 },
+    { "year": 2363, "day": 123, "event": "plague.news", "minAge": 16 },
     { "year": 2391, "day": 300, "event": "plague.news", "minAge": 16 },
     { "year": 2308, "day": 40, "event": "war.news_tenasserim", "minAge": 12 },
     { "year": 2308, "day": 140, "event": "war.west_falls", "minAge": 12 },
@@ -124,7 +124,7 @@
       "shock": { "wealthLoss": [0.0, 0.1], "deathRisk": 0.06, "everyone": true } },
     { "tag": "history:famine_after_fall", "year": 2312, "kind": "famine",
       "shock": { "wealthLoss": [0.0, 0.0], "deathRisk": 0.04, "everyone": true } },
-    { "tag": "history:cholera_2363", "year": 2363, "kind": "plague",
+    { "tag": "history:cholera_2363", "year": 2363, "day": 120, "kind": "plague", "spread": { "from": "phetchaburi" },
       "shock": { "wealthLoss": [0.0, 0.0], "deathRisk": 0.2, "deathRiskBySex": { "m": 0.13, "f": 0.27 }, "everyone": true } },
     { "tag": "history:cholera_2365", "year": 2365, "kind": "plague",
       "shock": { "wealthLoss": [0.0, 0.0], "deathRisk": 0.02, "everyone": true } },

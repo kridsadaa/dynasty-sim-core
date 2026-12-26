@@ -408,6 +408,8 @@ export interface Household {
   headId: CharacterId;
   memberIds: CharacterId[];
   dynastyId: DynastyId | null;
+  /** เมืองที่เรือนตั้งอยู่ (places.json) — เรือนใหม่อยู่เมืองเดียวกับเรือนเดิมของหัวเรือน */
+  placeId: PlaceId;
   rules: HouseholdRule[];
   /** บ่าวไพร่ (systems/servants.ts) — loyalty 0..1 ใจของทาสต่อนาย · เซฟเก่าไม่มี = ยังไม่มีใคร */
   retainers?: { that: number; phrai: number; loyalty: Unit };
@@ -593,6 +595,52 @@ export interface PartSelector {
   side?: 'dominant' | 'nondominant' | 'any';
 }
 
+export interface EpidemicState {
+  tag: TagId;
+  /** สัดส่วนของเมือง: i = ป่วยอยู่, r = หายหรือตายแล้ว */
+  places: Record<PlaceId, { i: Unit; r: Unit; arrivedDay?: Day; over?: boolean }>;
+  /** คนในเรือนที่ผู้เล่นเตรียมรับโรคไว้ซึ่งตายไปแล้ว */
+  houseLost?: number;
+  /** ความใกล้ของญาติที่ใกล้ที่สุดซึ่งจัดงานศพไปแล้วในรอบนี้ (0 = ใกล้สุด) — ญาติที่ไกลกว่าไม่ขึ้นงานศพซ้ำ */
+  mournedRank?: number;
+}
+
+/** id ของเมืองใน places.json */
+export type PlaceId = string;
+
+/** เมือง/ตำบลบนแผนที่ (docs/design-travel.md) */
+export interface PlaceDef {
+  id: PlaceId;
+  name: string;
+  /** ชื่อที่เปลี่ยนไปตั้งแต่ปี from เรียงตามปี */
+  laterNames?: Array<{ from: number; name: string }>;
+  /** หัวเมือง / ตำบลริมน้ำ / ด่าน — ความเป็นเมืองหลวงดูจาก capitals */
+  kind: 'town' | 'riverside' | 'checkpoint';
+  /** ขนาดประชากร 1–5 ตอนไม่ได้เป็นเมืองหลวง (ตัวเลขของเกม) */
+  population: number;
+  loreRefs: string[];
+}
+
+export interface RouteDef {
+  a: PlaceId;
+  b: PlaceId;
+  kind: 'river' | 'canal' | 'sea' | 'land';
+  /** วันเดินทางหน้าน้ำ/หน้าแล้ง */
+  days: { flood: number; dry: number };
+  /** ระยะวันมาจากหลักฐานหรือเป็นตัวเลขของเกม */
+  basis: 'lore' | 'game';
+  note?: string;
+  /** โอกาสต่อเที่ยว 0..1 (ตัวเลขของเกม) */
+  risk: { robbery: number; drowning: number };
+  loreRefs: string[];
+}
+
+/** เมืองหลวงตามลำดับเวลา — since = tag ใน history ที่ทำให้ย้าย (ไม่มี = ตั้งแต่ต้น) */
+export interface CapitalDef {
+  place: PlaceId;
+  since?: TagId;
+}
+
 /** ยุคของเกม — ขอบยุคเป็นการแบ่งของเกม ตรงกับเหตุการณ์ใน history (docs/design-eras.md) */
 export interface EraDef {
   id: string;
@@ -601,7 +649,8 @@ export interface EraDef {
   from: number;
   /** ปีแรกของยุคถัดไป (ไม่รวม) */
   to: number;
-  capital: 'ayutthaya' | 'thonburi' | 'bangkok';
+  /** เมืองหลวงหลักของยุค (สำหรับผู้เขียนเนื้อหา) — เมืองหลวง ณ วันใดวันหนึ่งให้ถาม capitalAt() ใน systems/places.ts */
+  capital: PlaceId;
   /** ธีมการเล่นของยุค (สำหรับผู้เขียนเนื้อหา ไม่แสดงต่อผู้เล่น) */
   theme?: string;
   loreRefs?: string[];
@@ -1066,6 +1115,8 @@ export interface HistoricalEvent {
   day?: number;
   /** กี่ปีที่ป้าย "สภาวะบ้านเมือง" ค้างบน UI นับจาก year (ไม่ระบุ = 1 ปี) — ไม่มีผลต่อ shock */
   lasts?: number;
+  /** โรคที่ลามจากเมืองนี้ไปตามแผนที่ (systems/epidemic.ts) เริ่มวันที่ day — แทนการลงพร้อมกันทั้งแผ่นดิน; ใช้แค่ความเสี่ยงตายของ shock (ไม่ใช้ wealthLoss) */
+  spread?: { from: PlaceId };
   shock: {
     /** สัดส่วนทรัพย์ที่ไม่ได้ซ่อนซึ่งสูญเสีย */
     wealthLoss: [Unit, Unit];
@@ -1117,7 +1168,22 @@ export interface Balance {
     aweFromHarshness: Unit;
   };
   /** ตัวคูณโอกาสตายจากโรคระบาดของคนในเรือนผู้เล่น ตามที่เตรียมตัว (ของเกม ไม่ใช่ข้อมูลประวัติศาสตร์) */
-  plague: { deathMult: Record<'flee' | 'home' | 'merit', Unit> };
+  plague: {
+    deathMult: Record<'flee' | 'home' | 'merit', Unit>;
+    /** โรคที่ลามตามแผนที่ (systems/epidemic.ts) — ทุกค่าเป็นของเกม ปรับให้ถึงกรุงราว 15 วันหลังเริ่ม */
+    spread: {
+      /** คนป่วยหนึ่งคนแพร่ต่อกี่คนในเมืองที่ยังไม่มีใครเคยเป็น */
+      r0: number;
+      infectiousDays: number;
+      /** แรงลามข้ามเมืองต่อวัน (คูณขนาดเมืองต้นทาง หารด้วยวันเดินทาง) */
+      coupling: number;
+      /** สัดส่วนคนป่วยในเมืองแรกวันที่เริ่ม */
+      seed: Unit;
+      /** ติดไปเท่านี้ของเมืองแล้วถือว่า "โรคลง" (ขึ้นข่าว) / คนป่วยเหลือน้อยกว่านี้ถือว่าซา */
+      arrivalShare: Unit;
+      overShare: Unit;
+    };
+  };
   wound: {
     infection: Record<WoundKind, Unit>;
     scarChance: Record<WoundKind, Unit>;
@@ -1520,6 +1586,10 @@ export interface ContentDB {
   history: HistoricalEvent[];
   /** ยุคของเกม เรียงตามปี ต่อกันไม่มีช่อง (rules.json › eras) — ใช้กับหลอดยุคและเงื่อนไข 'era' */
   eras: EraDef[];
+  /** แผนที่ (places.json) */
+  places: Record<PlaceId, PlaceDef>;
+  routes: RouteDef[];
+  capitals: CapitalDef[];
   /** สถาบัน/กฎหมายที่มีอยู่เฉพาะบางช่วง (rules.json › institutions) — ถามผ่าน institutionActive() ใน systems/eras.ts */
   institutions: Record<InstitutionId, InstitutionDef>;
   /** event ที่ส่งให้ผู้เล่นในวันที่กำหนดของปีประวัติศาสตร์ (ต่างจาก history ที่เป็น shock) */
@@ -1567,6 +1637,10 @@ export interface GameState {
     childIllness?: CharacterId;
     feuds?: Array<{ actorId: CharacterId; dueDay: number }>;
     plague?: { year: number; kind: 'flee' | 'home' | 'merit'; householdId: Character['householdId'] };
+    /** โรคที่กำลังลามตามแผนที่ (systems/epidemic.ts) — ไม่มี = ไม่มีโรคระบาดอยู่ */
+    epidemic?: EpidemicState;
+    /** โรคที่เซฟเก่าผ่านไปแล้วแบบลงทั้งแผ่นดิน — ไม่ให้เกิดซ้ำแบบลามตามแผนที่ */
+    pastEpidemic?: TagId;
     war?: { prep: number; stance?: 'stay' | 'leave'; dir?: 'east' | 'forest' | 'camp'; party?: CharacterId[]; taksin?: boolean };
     /** ศึกหลัง 2310 ที่เกณฑ์คนในเรือนผู้เล่น คีย์ตามศึก (nine_armies, tha_din_daeng) — docs/design-war-2328.md; เซฟเก่าไม่มี */
     campaigns?: Record<string, CampaignState>;

@@ -9,6 +9,7 @@ import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor 
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeRank, officeStatus, officeTier } from '../systems/career';
 import { warBadges } from '../systems/war';
 import { whereabouts } from '../systems/whereabouts';
+import { placeName } from '../systems/places';
 import { activeFiction, isFictionYear } from '../systems/fiction';
 import { livingWives } from '../systems/wives';
 import { estateHeirs, heirCandidates, PARENTAGE_TH, RELATION_TH } from '../systems/handover';
@@ -179,10 +180,12 @@ function characterRoles(ctx: Ctx, ch: Character, node?: FamilyNode): string[] {
 /** เหตุการณ์ประวัติศาสตร์ที่ยังมีผลอยู่ในปีนี้ → ป้ายค้างบน UI (ปีที่เกิด ถึง year + lasts) */
 export function eraConditions(ctx: Ctx): StatusBadge[] {
   const now = yearOf(ctx, ctx.state.meta.day);
+  const doy = dayOfYear(ctx, ctx.state.meta.day);
   const seen = new Set<string>();
   const out: StatusBadge[] = [];
   for (const ev of [...ctx.content.history, ...activeFiction(ctx, now)]) {
-    if (now < ev.year || now >= ev.year + (ev.lasts ?? 1) || seen.has(ev.tag)) continue;
+    // เหตุการณ์กลางปี (ผลัดแผ่นดิน 2325, ไข้ป่วง 2363) ขึ้นป้ายเมื่อถึงวัน ไม่บอกล่วงหน้าตั้งแต่ต้นปี
+    if (now < ev.year || (now === ev.year && doy < (ev.day ?? 0)) || now >= ev.year + (ev.lasts ?? 1) || seen.has(ev.tag)) continue;
     seen.add(ev.tag);
     out.push({ label: ctx.tags.label(ev.tag), tone: ev.kind === 'succession' ? 'warn' : ev.kind === 'boon' ? 'good' : 'bad' });
   }
@@ -1142,6 +1145,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   const crowded = members > cap;
   const landPlots = landOf(ctx, hh);
   const lines = [
+    `ตั้งอยู่ที่${placeName(ctx, hh.placeId)}`,
     `คนในเรือน ${members}/${cap} คน${crowded ? ' (เรือนคับแคบ คนในเรือนอึดอัดใจ)' : ''} — ค่ากินอยู่ปีละ ${money(m.upkeep)} ตำลึง`,
   ];
   if (landPlots > 0) {

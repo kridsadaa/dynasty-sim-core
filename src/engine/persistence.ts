@@ -1,4 +1,4 @@
-import { DAYS_PER_YEAR } from '../core/calendar';
+import { DAYS_PER_YEAR, yearStartDay } from '../core/calendar';
 import type { GameState } from '../core/types';
 import type { PendingEventSnapshot } from '../systems/events';
 import type { SaveSlotInfo } from './protocol';
@@ -18,7 +18,7 @@ import type { SaveSlotInfo } from './protocol';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 2;
+export const CURRENT_SCHEMA = 3;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -30,6 +30,14 @@ const TABLES: TableName[] = [
 const migrations: Record<number, (s: GameState) => void> = {
   // ปี 360 วัน → วันจริงตามปฏิทิน (core/calendar.ts): ทุกฟิลด์ที่เป็นวันยืดตามสัดส่วน ปีที่ n ยังตรงกับปีที่ n
   1: (s) => scaleDays(s, DAYS_PER_YEAR / 360),
+  // เรือนมีที่ตั้ง (systems/places.ts): เรือนเดิมทุกเรือนอยู่เมืองหลวงของวันที่เซฟ — วันที่ตรึงไว้ตามเนื้อหาตอนเปลี่ยน schema
+  2: (s) => {
+    const since = (year: number, day: number) => s.meta.day >= yearStartDay(2280, year) + day;
+    const placeId = since(2325, 120) ? 'bangkok' : since(2310, 0) ? 'thonburi' : 'ayutthaya';
+    for (const hh of Object.values(s.households)) hh.placeId = placeId;
+    // ไข้ป่วง 2363 เดิมลงวันที่ 1 ม.ค. ตอนนี้ลามตั้งแต่ปลายเดือนเมษายน — เซฟที่อยู่กลางปี 2363 ผ่านมาแล้ว ต้องไม่โดนซ้ำ
+    if (since(2363, 0) && !since(2364, 0)) s.meta.pastEpidemic = 'history:cholera_2363';
+  },
 };
 
 /** ชื่อฟิลด์ที่เก็บ Day ใน GameState (ดู core/types.ts) */

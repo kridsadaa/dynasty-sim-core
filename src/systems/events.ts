@@ -1,3 +1,4 @@
+import { comingPlagueYear } from './epidemic';
 import { ageOf, must, newId, yearOf, type Ctx, isAlive } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type {
@@ -448,7 +449,7 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       }
       case 'plague':
-        ctx.state.meta.plague = { year: yearOf(ctx, ctx.state.meta.day) + 1, kind: e.kind, householdId: ch.householdId ?? null };
+        ctx.state.meta.plague = { year: comingPlagueYear(ctx), kind: e.kind, householdId: ch.householdId ?? null };
         break;
       case 'feud': {
         const day = ctx.state.meta.day;

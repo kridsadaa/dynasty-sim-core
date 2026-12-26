@@ -21,6 +21,7 @@ export function historyEventsToday(ctx: Ctx): PreparedEvent[] {
   const out: PreparedEvent[] = [];
   for (const s of ctx.content.historyEvents) {
     if (!s.event || s.year !== year || s.day !== day || ageOf(ctx, player) < (s.minAge ?? 0)) continue;
+    if (s.event === 'plague.news' && (S.meta.plague || (S.meta.pastEpidemic !== undefined && yearOf(ctx, S.meta.day) === ctx.content.history.find((h) => h.tag === S.meta.pastEpidemic)?.year))) continue; // เซฟเก่าที่ได้ข่าวหรือผ่านโรคนี้ไปแล้ว
     const def = ctx.content.events[s.event];
     if (!def || !allowedAt(def, whereabouts(ctx, player))) continue; // เช่น เณรอยู่วัดไม่ได้ไปงานสมโภช
     // role son/kin = ญาติชายในเรือนที่ส่งไปทัพแทนได้ (systems/campaign.ts) — ไม่มีคนก็ไม่ผูก

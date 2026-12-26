@@ -625,11 +625,15 @@ export function plagueDeathMult(ctx: Ctx, c: Character, year: number): number {
   return ctx.content.balance.plague.deathMult[p.kind];
 }
 
-const PLAGUE_PREP_TH = { flee: 'หนีไปอยู่ไกลจากกรุง', home: 'ปิดเรืออยู่กับบ้าน', merit: 'ทำบุญสะเดาะเคราะห์' } as const;
+const PLAGUE_PREP_TH = { flee: 'หนีไปอยู่ไกลจากกรุง', home: 'ปิดเรือนอยู่กับบ้าน', merit: 'ทำบุญสะเดาะเคราะห์' } as const;
 
-/** เหตุการณ์ประวัติศาสตร์ที่ลงวันนี้ (วันของปี) */
+/** สรุปให้ผู้เล่นเห็นว่าการเตรียมรับโรคระบาดได้ผลแค่ไหน */
+export const plaguePrepSummary = (kind: keyof typeof PLAGUE_PREP_TH, lost: number): string =>
+  lost ? `เรือนที่${PLAGUE_PREP_TH[kind]} — ไข้ป่วงใหญ่พรากคนในเรือนไป ${lost} คน` : `เรือนที่${PLAGUE_PREP_TH[kind]} — คนในเรือนรอดพ้นไข้ป่วงใหญ่ทุกคน`;
+
+/** เหตุการณ์ประวัติศาสตร์ที่ลงวันนี้ (วันของปี) — ไม่รวมโรคที่ลามตามแผนที่ (epidemic.ts) */
 export function historyOn(ctx: Ctx, year: number, day: number) {
-  return ctx.content.history.filter((h) => h.year === year && (h.day ?? 0) === day);
+  return ctx.content.history.filter((h) => !h.spread && h.year === year && (h.day ?? 0) === day);
 }
 
 export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[] {
@@ -690,7 +694,7 @@ export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[]
     // ผู้เล่นเตรียมรับโรคระบาดไว้ → สรุปผลให้เห็นว่าที่เลือกไปได้ผลแค่ไหน (ใช้ครั้งเดียว)
     const prep = ctx.state.meta.plague;
     if (ev.kind === 'plague' && prep && prep.year === ev.year) {
-      out.push(plagueHouseLost ? `เรือนที่${PLAGUE_PREP_TH[prep.kind]} — ไข้ป่วงใหญ่พรากคนในเรือนไป ${plagueHouseLost} คน` : `เรือนที่${PLAGUE_PREP_TH[prep.kind]} — คนในเรือนรอดพ้นไข้ป่วงใหญ่ทุกคน`);
+      out.push(plaguePrepSummary(prep.kind, plagueHouseLost));
       delete ctx.state.meta.plague;
     }
     // กรุงแตก: ผู้รอดตายอาจถูกกวาดต้อนไปพม่า — หายจากเกม (ไม่มีข้อมูลรายคน ตัวเลขของเกม)

@@ -172,10 +172,14 @@ for (const img of manifest.images) {
   }
 }
 
-// ---------- loreRefs ของชั้นยุค (rules.json › eras/institutions) และของ event ----------
+// ---------- loreRefs ของชั้นยุค (rules.json › eras/institutions) แผนที่ (places.json) และของ event ----------
 {
   const rules = readJson<{ eras?: Array<{ id: string; loreRefs?: string[] }>; institutions?: Record<string, { loreRefs?: string[] }> }>('public', 'content', 'rules.json');
+  const map = readJson<{ places: Array<{ id: string; loreRefs?: string[] }>; routes: Array<{ a: string; b: string; loreRefs?: string[] }> }>('public', 'content', 'places.json');
+  const spots = [...map.places.map((p) => ({ at: `places.json › ${p.id}`, loreRefs: p.loreRefs })), ...map.routes.map((r) => ({ at: `places.json › ${r.a}–${r.b}`, loreRefs: r.loreRefs }))];
+  for (const s of spots) if (!s.loreRefs?.length) errors.push(`${s.at}: ต้องมี loreRefs`);
   const refs: Array<[string, string[] | undefined]> = [
+    ...spots.map((s): [string, string[] | undefined] => [s.at, s.loreRefs]),
     ...(rules.eras ?? []).map((e): [string, string[] | undefined] => [`rules.json › eras › ${e.id}`, e.loreRefs]),
     ...Object.entries(rules.institutions ?? {}).filter(([k]) => !k.startsWith('_')).map(([k, v]): [string, string[] | undefined] => [`rules.json › institutions › ${k}`, v.loreRefs]),
     ...Object.values(readJson<Record<string, { id: string; loreRefs?: string[] }>>('public', 'content', 'events.json')).map((d): [string, string[] | undefined] => [`events.json › ${d.id}`, d.loreRefs]),

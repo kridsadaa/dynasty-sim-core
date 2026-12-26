@@ -1,0 +1,37 @@
+{
+  "_comment": "แผนที่เมือง–สายน้ำ (docs/design-travel.md, PLAN 4b ขั้น 1). ชื่อเมืองและแนวเส้นทางมีที่มาใน lore ตาม loreRefs; population (1–5), risk และ days ที่ basis = 'game' เป็นตัวเลขของเกม ไม่ใช่ข้อมูลประวัติศาสตร์. หลักฐานระยะวันไม่แยกฤดู: ค่าหน้าแล้งที่ช้ากว่าเป็นของเกมทุกเส้น. หลักฐานทางคลองตะวันตกมีแค่ช่วง 2350–2400 เกมใช้ย้อนถึง 2288",
+  "places": [
+    { "id": "ayutthaya", "name": "กรุงศรีอยุธยา", "laterNames": [{ "from": 2310, "name": "กรุงเก่า" }], "kind": "town", "population": 4, "loreRefs": ["place.chao_phraya_corridor", "event.fall_of_ayutthaya_2310"] },
+    { "id": "samkhok", "name": "สามโคก", "kind": "riverside", "population": 2, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "id": "pakkret", "name": "ปากเกร็ด", "kind": "riverside", "population": 2, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "id": "nonthaburi", "name": "นนทบุรี", "kind": "town", "population": 2, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "id": "thonburi", "name": "ธนบุรี", "kind": "town", "population": 3, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "id": "bangkok", "name": "บางกอก", "laterNames": [{ "from": 2325, "name": "กรุงเทพฯ" }], "kind": "riverside", "population": 2, "loreRefs": ["place.chao_phraya_corridor", "event.bangkok_founding_2325"] },
+    { "id": "paklat", "name": "ปากลัด", "kind": "checkpoint", "population": 3, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "id": "paknam", "name": "ปากน้ำ", "kind": "checkpoint", "population": 3, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "id": "sakhonburi", "name": "สาครบุรี", "kind": "town", "population": 2, "loreRefs": ["place.western_canal_route"] },
+    { "id": "nakhonchaisi", "name": "นครไชยศรี", "kind": "town", "population": 3, "loreRefs": ["place.western_canal_route"] },
+    { "id": "maeklong", "name": "แม่กลอง", "kind": "town", "population": 3, "loreRefs": ["place.western_canal_route"] },
+    { "id": "phetchaburi", "name": "เพชรบุรี", "kind": "town", "population": 3, "loreRefs": ["place.western_canal_route"] }
+  ],
+  "routes": [
+    { "a": "ayutthaya", "b": "samkhok", "kind": "river", "days": { "flood": 0.75, "dry": 0.85 }, "basis": "lore", "note": "แบ่งจากอยุธยา–ปากน้ำราว 2 วัน", "risk": { "robbery": 0.02, "drowning": 0.01 }, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "a": "samkhok", "b": "pakkret", "kind": "river", "days": { "flood": 0.2, "dry": 0.25 }, "basis": "lore", "note": "แบ่งจากอยุธยา–ปากน้ำราว 2 วัน", "risk": { "robbery": 0.01, "drowning": 0.01 }, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "a": "pakkret", "b": "nonthaburi", "kind": "river", "days": { "flood": 0.1, "dry": 0.1 }, "basis": "lore", "note": "แบ่งจากอยุธยา–ปากน้ำราว 2 วัน", "risk": { "robbery": 0.01, "drowning": 0.005 }, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "a": "nonthaburi", "b": "bangkok", "kind": "river", "days": { "flood": 0.15, "dry": 0.15 }, "basis": "lore", "note": "แบ่งจากอยุธยา–ปากน้ำราว 2 วัน", "risk": { "robbery": 0.01, "drowning": 0.005 }, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "a": "nonthaburi", "b": "thonburi", "kind": "river", "days": { "flood": 0.15, "dry": 0.15 }, "basis": "lore", "note": "แบ่งจากอยุธยา–ปากน้ำราว 2 วัน", "risk": { "robbery": 0.01, "drowning": 0.005 }, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "a": "thonburi", "b": "bangkok", "kind": "river", "days": { "flood": 0.05, "dry": 0.05 }, "basis": "game", "note": "ข้ามฟากแม่น้ำ", "risk": { "robbery": 0, "drowning": 0.002 }, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "a": "bangkok", "b": "paklat", "kind": "river", "days": { "flood": 0.35, "dry": 0.35 }, "basis": "lore", "note": "แบ่งจากอยุธยา–ปากน้ำราว 2 วัน", "risk": { "robbery": 0.01, "drowning": 0.01 }, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "a": "paklat", "b": "paknam", "kind": "river", "days": { "flood": 0.35, "dry": 0.35 }, "basis": "lore", "note": "แบ่งจากอยุธยา–ปากน้ำราว 2 วัน", "risk": { "robbery": 0.01, "drowning": 0.02 }, "loreRefs": ["place.chao_phraya_corridor"] },
+    { "a": "thonburi", "b": "sakhonburi", "kind": "canal", "days": { "flood": 0.75, "dry": 1 }, "basis": "lore", "note": "หลักฐานราวครึ่งวันถึง 1 วัน", "risk": { "robbery": 0.02, "drowning": 0.005 }, "loreRefs": ["place.western_canal_route", "place.chao_phraya_flood_season"] },
+    { "a": "sakhonburi", "b": "nakhonchaisi", "kind": "river", "days": { "flood": 0.5, "dry": 0.6 }, "basis": "game", "note": "หลักฐานบอกว่าอยู่บนลำน้ำเดียวกัน แต่ไม่บอกเวลา", "risk": { "robbery": 0.02, "drowning": 0.01 }, "loreRefs": ["place.western_canal_route"] },
+    { "a": "sakhonburi", "b": "maeklong", "kind": "canal", "days": { "flood": 1, "dry": 1.25 }, "basis": "lore", "note": "คลองสุนัขหอน ราว 1 วันรวมรอน้ำ", "risk": { "robbery": 0.03, "drowning": 0.005 }, "loreRefs": ["place.western_canal_route", "place.chao_phraya_flood_season"] },
+    { "a": "maeklong", "b": "phetchaburi", "kind": "sea", "days": { "flood": 0.5, "dry": 0.5 }, "basis": "lore", "note": "ข้ามอ่าวตื้นแล้วขึ้นแม่น้ำเพชรบุรี ราวครึ่งวัน", "risk": { "robbery": 0.01, "drowning": 0.03 }, "loreRefs": ["place.western_canal_route"] },
+    { "a": "phetchaburi", "b": "paknam", "kind": "sea", "days": { "flood": 1.5, "dry": 1.5 }, "basis": "game", "note": "ทางทะเลเลียบอ่าว: ไข้ป่วง 2363 มาจากหัวเมืองฝ่ายตะวันตกแล้วเข้าทางปากน้ำ แต่หลักฐานไม่บอกจุดออกและเวลา", "risk": { "robbery": 0.02, "drowning": 0.05 }, "loreRefs": ["event.cholera_2363"] }
+  ],
+  "capitals": [
+    { "place": "ayutthaya" },
+    { "place": "thonburi", "since": "history:fall_of_ayutthaya" },
+    { "place": "bangkok", "since": "history:thonburi_succession" }
+  ]
+}

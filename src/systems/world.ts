@@ -24,6 +24,8 @@ import { arrangedMatchEvent, awayLabor, tickIntents } from './intent';
 import { withArmy } from './campaign';
 import { allowedAt, whereabouts } from './whereabouts';
 import { bargeToday } from './barge';
+import { epidemicToday } from './epidemic';
+import { followCapital } from './places';
 import { junkToday } from './junk';
 import { settleNpcSinsot, tickMarriage } from './marriage';
 import { householdYearTick } from './socialLearning';
@@ -181,12 +183,26 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
 
   // เหตุการณ์ประวัติศาสตร์ที่ลงกลางปี (HistoricalEvent.day) — ของ 1 ม.ค. อยู่ในรอบรายปีด้านล่าง
   const doy = dayOfYear(ctx, S.meta.day);
+  /** เมืองหลวงย้ายวันนี้ → เรือนย้ายตาม (หลัง shock ก่อนมีเรือนใหม่ของวันนี้) */
+  const moveHouses = () => {
+    for (const line of followCapital(ctx)) out.push({ type: 'log', kind: 'household', line });
+  };
   if (doy !== 0 && historyOn(ctx, year, doy).length) {
     const events = historyOn(ctx, year, doy);
     for (const line of applyHistoricalShocks(ctx, year, doy)) {
       const ev = events.find((e) => line === historyHeadline(ctx, e));
       out.push({ type: 'log', kind: 'history', line, ...(ev ? { art: [ev.tag, `historykind:${ev.kind}`] } : {}) });
     }
+    moveHouses();
+    settleDeathsToday();
+  }
+
+  // โรคระบาดที่ลามตามแผนที่ (epidemic.ts) — คนตายได้ทุกวันระหว่างที่โรคอยู่ในเมือง
+  const spreading = epidemicToday(ctx);
+  if (spreading.length) {
+    for (const l of spreading) out.push({ type: 'log', kind: 'history', ...l });
+    const mourning = atHome && S.meta.epidemic ? kinDeathEvent(ctx, S.meta.epidemic) : null;
+    if (mourning) out.push({ type: 'event', prepared: mourning });
     settleDeathsToday();
   }
 
@@ -198,6 +214,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
       const ev = events.find((e) => line === historyHeadline(ctx, e));
       out.push({ type: 'log', kind: 'history', line, ...(ev ? { art: [ev.tag, `historykind:${ev.kind}`] } : {}) });
     }
+    moveHouses();
     // ตายในปีที่ผ่านมา (เด็ก ไข้ทรพิษ ป่วย ชรา) — ก่อนการเกิด/แต่งงาน/พบคนใหม่ของปีนี้ ไม่ให้ event ผูกกับคนที่จะตาย
     for (const line of mortalityYearTick(ctx)) out.push({ type: 'log', kind: 'death', line });
     kinYearTick(ctx);

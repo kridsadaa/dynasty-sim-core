@@ -11,7 +11,7 @@ import { inflictWound, selectPart, tickWounds } from './systems/body';
 import { inoculationEvent, mortalityYearTick } from './systems/mortality';
 import { feudEvent } from './systems/feud';
 import { chooseOption, prepareEvent, prepareFollowUp, requirementsMet, type PreparedEvent } from './systems/events';
-import { emptyState, marry, spawnCharacter } from './systems/factory';
+import { createHousehold, emptyState, marry, spawnCharacter } from './systems/factory';
 import { applyHistoricalShocks, estateHeirs, heirCandidates, markDead, performHandover, settleDeath } from './systems/handover';
 import { CAPTIVE_TAG } from './systems/war';
 import { atWar, campaignBindings, resolveCampaign, SUBSTITUTE_DEATH, SUBSTITUTE_FLOOR, substituteDeathChance } from './systems/campaign';
@@ -37,6 +37,8 @@ import { activeFiction, drawFictionEvents, isFictionYear } from './systems/ficti
 import { eraAt, institutionActive } from './systems/eras';
 import { historyEventsToday } from './systems/historyEvents';
 import { junkToday } from './systems/junk';
+import { capitalAt, followCapital } from './systems/places';
+import { epidemicToday } from './systems/epidemic';
 import { END_YEAR } from './systems/scenario';
 
 const load = (f: string) => JSON.parse(readFileSync(join(process.cwd(), 'public', 'content', f), 'utf8'));
@@ -51,6 +53,7 @@ const content: ContentDB = buildContentDB({
   offices: load('offices.json'),
   chores: load('chores.json'),
   balance: load('balance.json'),
+  places: load('places.json'),
 });
 const SEEDS = Number(process.argv[2] ?? 5);
 const INVEST = process.argv[3] === 'invest';
@@ -202,6 +205,18 @@ const checkWhereabouts = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
   }
 };
 
+// ที่ตั้งเรือน (places.ts): ขั้น 1 ทุกเรือนอยู่เมืองหลวงของวันนั้น และผู้เล่นเห็นบรรทัดย้ายเรือนสองครั้ง — สรุปผลใน [5h4s]
+const strayHomes = new Set<string>();
+const homeMoves: Record<string, number> = {};
+const checkHomes = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
+  const cap = capitalAt(ctx);
+  for (const h of Object.values(ctx.state.households)) if (h.placeId !== cap) strayHomes.add(`พ.ศ. ${yearOf(ctx, ctx.state.meta.day)} ${h.id} อยู่ ${h.placeId}`);
+  for (const s of signals) if (s.type === 'log' && s.line.startsWith('เมืองหลวงย้ายแล้ว')) {
+    const k = `${yearOf(ctx, ctx.state.meta.day)}/${dayOfYear(ctx, ctx.state.meta.day)} ${s.line}`;
+    homeMoves[k] = (homeMoves[k] ?? 0) + 1;
+  }
+};
+
 // [1] รันโลก
 for (let seed = 1; seed <= SEEDS; seed++) {
   const ctx = makeCtx(emptyState(seed), content);
@@ -241,6 +256,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
     }
     const signals = advanceDay(ctx);
     checkWhereabouts(ctx, signals);
+    checkHomes(ctx, signals);
     // event ที่ส่งถึงผู้เล่นต้องอ้างถึงตัวละครที่ยังอยู่ในโลก — ไม่งั้นข้อความขึ้นชื่อ role ดิบ (เช่น "แต่งกับspouse")
     for (const sig of signals) {
       if (sig.type !== 'event') continue;
@@ -1992,6 +2008,45 @@ if (LONG) {
   if (failed === before) console.log(`  ✓ ${start.pins.length} หมุด · ที่ยังไม่ถึงไม่บอกชื่อ · นับวันที่ shock ลง · บรรทัดใต้หลอดปี 2330: ${mid.note}`);
 }
 
+// [5h4s] แผนที่และที่ตั้งเรือน (docs/design-travel.md ขั้น 1): เมืองหลวงตามวัน, เรือนย้ายตาม, เรือนต่างเมืองไม่ถูกย้าย, ระยะทางตรง lore
+{
+  const before = failed;
+  console.log('แผนที่และที่ตั้งเรือน:');
+  const problems: string[] = [...strayHomes].slice(0, 3);
+  const c = makeCtx(emptyState(1), content);
+  bootstrapScenario(c);
+  for (const [year, day, want] of [[2288, 0, 'ayutthaya'], [2309, 364, 'ayutthaya'], [2310, 0, 'thonburi'], [2325, 119, 'thonburi'], [2325, 120, 'bangkok'], [2400, 0, 'bangkok']] as const) {
+    const got = capitalAt(c, yearStart(c, year) + day);
+    if (got !== want) problems.push(`เมืองหลวง ${year} วันที่ ${day} = ${got} ควรเป็น ${want}`);
+  }
+  for (const e of content.eras) if (capitalAt(c, yearStart(c, e.to) - 1) !== e.capital && e.id !== 'burmese_war') problems.push(`ยุค ${e.id}: capital ไม่ตรงกับ capitals ปลายยุค`);
+  // เรือนที่อยู่เมืองอื่นไม่ถูกย้ายตามเมืองหลวง
+  const S = c.state;
+  const mine = S.households[S.characters[S.meta.playerCharacterId]!.householdId!]!;
+  const far = createHousehold(c, spawnCharacter(c, { name: 'คนไกล', sex: 'm', birthYear: 2260, estate: 'phrai_luang' }));
+  far.placeId = 'phetchaburi';
+  S.meta.day = yearStart(c, 2310);
+  const lines = followCapital(c);
+  if (mine.placeId !== 'thonburi' || far.placeId !== 'phetchaburi') problems.push(`ย้ายผิด: เรือนผู้เล่น ${mine.placeId} เรือนไกล ${far.placeId}`);
+  if (lines.length !== 1 || !lines[0]!.includes('จากกรุงศรีอยุธยาไปตั้งที่ธนบุรี')) problems.push(`บรรทัดย้ายเรือน: ${lines.join(' | ')}`);
+  // ระยะรวมตามหลักฐาน: อยุธยา–ปากน้ำราว 2 วัน, กรุงเทพฯ–เพชรบุรีราว 2.5–3 วัน (ยอมคลาดเล็กน้อย)
+  const span = (stops: string[], season: 'flood' | 'dry') => stops.slice(1).reduce((n, b, i) => {
+    const r = content.routes.find((x) => (x.a === stops[i] && x.b === b) || (x.b === stops[i] && x.a === b));
+    if (!r) problems.push(`ไม่มีเส้นทาง ${stops[i]}–${b}`);
+    return n + (r?.days[season] ?? 0);
+  }, 0);
+  for (const season of ['flood', 'dry'] as const) {
+    const main = span(['ayutthaya', 'samkhok', 'pakkret', 'nonthaburi', 'bangkok', 'paklat', 'paknam'], season);
+    const west = span(['bangkok', 'thonburi', 'sakhonburi', 'maeklong', 'phetchaburi'], season);
+    if (main < 1.7 || main > 2.3) problems.push(`อยุธยา–ปากน้ำ ${season} ${main.toFixed(2)} วัน`);
+    if (west < 2.2 || west > 3.1) problems.push(`กรุงเทพฯ–เพชรบุรี ${season} ${west.toFixed(2)} วัน`);
+  }
+  const moves = Object.entries(homeMoves);
+  if (!LONG && (moves.length !== 2 || !moves.some(([k]) => k.startsWith('2310/0 ')) || !moves.some(([k]) => k.startsWith('2325/120 ')))) problems.push(`บันทึกย้ายเรือนในการรันโลก: ${moves.map(([k, n]) => `${k} ×${n}`).join(' | ')}`);
+  check('แผนที่และที่ตั้งเรือน', problems);
+  if (failed === before) console.log(`  ✓ ${Object.keys(content.places).length} เมือง ${content.routes.length} เส้นทาง · ${moves.map(([k, n]) => `${k} ×${n}`).join(' · ')}`);
+}
+
 // [5h4r] เนื้อหายุครอบ 3 (design-eras.md หัวข้อ 8): ก่อกำแพงพระนคร 2326 (ขุนนาง/ไพร่คนละ event), สมโภชพระนคร 2328,
 //  ลงหุ้นสำเภา (ผลมาต้นปีถัดไป ตามอัตราใน balance.junk), ปลูกฝีวัวตั้งแต่ 2383
 {
@@ -2695,7 +2750,7 @@ if (LONG) {
   // เหตุการณ์บ้านเมือง (โรคระบาด) ทำให้หนักใจ
   rested();
   hero.stress = 0;
-  applyHistoricalShocks(ctx, 2363);
+  applyHistoricalShocks(ctx, 2392);
   if (isAlive(hero) && hero.stress <= 0) problems.push('โรคระบาดผ่านไปแต่ผู้เล่นไม่หนักใจเลย');
   check('ความหนักใจของผู้เล่น', problems);
   if (failed === before) console.log('  ✓ ปกติใจเบา · เมียไม่รักทำให้หนักใจ · คนที่รักตายหนักกว่า · โรคระบาดทำให้หนักใจ');
@@ -2806,7 +2861,7 @@ if (LONG) {
   const raw = (extra: Record<string, GameEventDef>) => buildContentDB({
     names: load('names.json'), tags: load('tags.json'), anatomy: load('anatomy.json'), traitKinds: load('traitKinds.json'),
     events: { ...load('events.json'), ...extra }, rules: load('rules.json'), intents: load('intents.json'),
-    offices: load('offices.json'), chores: load('chores.json'), balance: load('balance.json'),
+    offices: load('offices.json'), chores: load('chores.json'), balance: load('balance.json'), places: load('places.json'),
   });
   const rejects = (label: string, ev: GameEventDef) => {
     try { raw({ [ev.id]: ev }); problems.push(`ตรวจเนื้อหาไม่ปฏิเสธ: ${label}`); } catch { /* ถูกต้อง */ }
@@ -2934,14 +2989,117 @@ if (LONG) {
   if (failed === before) console.log(`  ✓ จมน้ำ/ปราบโจรมี kill chance · แผลเน่าตาย ไม่รักษา ${untreated}/300 รักษาดี ${treated}/300 NPC 0 · event แผลอักเสบครั้งเดียว · ความหนักใจสูงตายมากขึ้น (${calm}→${tense}/3000)`);
 }
 
+/** ฉากทดสอบเริ่มปี 2288 แล้วกระโดดมาปี 2363 — ย้ายเรือนไปเมืองหลวงของปีนั้นเอง (ในเกมจริงย้ายตาม 2310/2325) */
+function followToBangkok(c: Ctx): void {
+  for (const hh of Object.values(c.state.households)) hh.placeId = 'bangkok';
+}
+/** เดินเฉพาะโรคระบาดวันต่อวันจนจบ */
+function runEpidemic(c: Ctx, each?: (lines: string[], day: number) => void): void {
+  for (let d = 0; d < 400 && (d === 0 || c.state.meta.epidemic); d++) {
+    const lines = epidemicToday(c).map((l) => l.line);
+    each?.(lines, c.state.meta.day);
+    c.state.meta.day++;
+  }
+}
+
+// [5l2] ไข้ป่วง 2363 ลามตามแผนที่ (docs/design-travel.md ขั้น 2): ถึงกรุงราว 15 วันผ่านปากน้ำ, อยู่ในเดือน 7, ยอดตายเท่าแบบลงพร้อมกันทั้งแผ่นดิน,
+//  เมืองที่โรคยังไม่ถึงไม่มีใครตาย, เซฟกลางคันเล่นต่อได้ผลเดิม, เซฟเก่าที่ผ่านแบบเดิมแล้วไม่โดนซ้ำ
+{
+  const before = failed;
+  console.log('ไข้ป่วง 2363 ลามตามแผนที่:');
+  const problems: string[] = [];
+  const setup = (seed: number, db = content) => {
+    const c = makeCtx(emptyState(seed), db);
+    bootstrapScenario(c);
+    c.state.meta.day = yearStart(c, 2363) + 120;
+    followToBangkok(c);
+    return c;
+  };
+  // เส้นเวลา
+  const c0 = setup(1);
+  const start = c0.state.meta.day;
+  const arrive: Record<string, number> = {};
+  const news: string[] = [];
+  const homeCurve: Array<[number, number]> = [];
+  runEpidemic(c0, (lines, day) => {
+    news.push(...lines.filter((l) => l.includes('ไข้ป่วง') && !l.includes('เสียชีวิต')));
+    for (const [id, p] of Object.entries(c0.state.meta.epidemic?.places ?? {})) if (p.arrivedDay !== undefined) arrive[id] ??= day - start;
+    const b = c0.state.meta.epidemic?.places.bangkok;
+    if (b) homeCurve.push([day, b.i + b.r]);
+  });
+  const bkk = arrive.bangkok ?? NaN;
+  if (!(bkk >= 12 && bkk <= 18)) problems.push(`ถึงกรุงเทพฯ วันที่ ${bkk} หลังเริ่ม (ควรราว 15)`);
+  if (Object.keys(arrive).length !== Object.keys(content.places).length) problems.push(`โรคไปไม่ครบทุกเมือง: ${Object.keys(arrive).join(' ')}`);
+  if (!(arrive.phetchaburi! < arrive.paknam! && arrive.paknam! < bkk && arrive.paklat! < bkk && bkk < arrive.ayutthaya!)) problems.push(`ลำดับเมืองผิด ${JSON.stringify(arrive)}`);
+  if (arrive.sakhonburi! + 1 < arrive.paklat!) problems.push('โรคเข้ากรุงทางคลองตะวันตกก่อนทางปากน้ำ (พงศาวดารว่าเข้าทางปากน้ำ)');
+  const total = homeCurve[homeCurve.length - 1]![1];
+  const dayAt = (q: number) => homeCurve.find(([, v]) => v >= q * total)![0];
+  const [d10, d90] = [dayAt(0.1), dayAt(0.9)];
+  for (const d of [d10, d90]) if (lunarOf(c0, d).month !== 7) problems.push(`ช่วงที่ตายมากไม่อยู่ในเดือน 7 (${formatLunar(lunarOf(c0, d))})`);
+  if (d90 - d10 > 15) problems.push(`โรคในกรุงแรงอยู่ ${d90 - d10} วัน นานกว่า 15 วัน`);
+  if (!news[0]?.includes('เพชรบุรี') || news.filter((l) => l.includes('ถึงกรุงเทพฯ')).length !== 1 || !news.some((l) => l.includes('ซาลง'))) problems.push(`ข่าว: ${news.join(' | ')}`);
+
+  // ยอดตายเทียบแบบเดิม (ถอด spread ออก = ลงพร้อมกันทั้งแผ่นดิน)
+  const oldContent: ContentDB = { ...content, history: content.history.map(({ spread: _s, ...h }) => h) };
+  const rate = (db: ContentDB, run: (c: Ctx) => void, n: number) => {
+    const sum = { m: [0, 0], f: [0, 0] };
+    for (let i = 0; i < n; i++) {
+      const c = setup(9000 + i, db);
+      const people: Character[] = Object.values(c.state.characters).filter((x) => x.deathDay === null);
+      run(c);
+      for (const x of people) { sum[x.sex][1]!++; if (x.deathDay !== null) sum[x.sex][0]!++; }
+    }
+    return { m: sum.m[0]! / sum.m[1]!, f: sum.f[0]! / sum.f[1]!, all: (sum.m[0]! + sum.f[0]!) / (sum.m[1]! + sum.f[1]!), n: sum.m[1]! + sum.f[1]! };
+  };
+  const spreadRate = rate(content, (c) => runEpidemic(c), 500);
+  const shockRate = rate(oldContent, (c) => applyHistoricalShocks(c, 2363, 120), 500);
+  const target = content.history.find((h) => h.spread)!.shock.deathRiskBySex!;
+  for (const s of ['m', 'f'] as const) {
+    if (Math.abs(spreadRate[s] - target[s]) > 0.03 || Math.abs(shockRate[s] - target[s]) > 0.03) problems.push(`ยอดตาย ${s}: ลาม ${spreadRate[s].toFixed(3)} เดิม ${shockRate[s].toFixed(3)} เป้า ${target[s]}`);
+  }
+
+  // คนอยู่อยุธยา (โรคถึงช้า) ยังไม่มีใครตายตอนที่กรุงเทพฯ ตายไปแล้ว — กรุงเทพฯ ก็ไม่มีใครตายก่อนโรคลง
+  let early = 0, farEarly = 0;
+  for (let i = 0; i < 150; i++) {
+    const c = setup(12000 + i);
+    if (i % 2) for (const hh of Object.values(c.state.households)) hh.placeId = 'ayutthaya';
+    const mine = Object.values(c.state.characters).filter((x) => x.householdId);
+    for (let d = 0; d < (i % 2 ? 24 : bkk - 2); d++) { epidemicToday(c); c.state.meta.day++; }
+    const dead = mine.filter((x) => !isAlive(x)).length;
+    if (i % 2) farEarly += dead; else early += dead;
+  }
+  if (early > 2 || farEarly > 2) problems.push(`ตายก่อนโรคถึง: กรุงเทพฯ ${early} อยุธยา ${farEarly}`);
+
+  // เซฟกลางการระบาด → เล่นต่อได้ผลเดิม
+  const a = setup(77);
+  for (let d = 0; d < 20; d++) { epidemicToday(a); a.state.meta.day++; }
+  commitRng(a);
+  const b = makeCtx(JSON.parse(JSON.stringify(a.state)), content);
+  runEpidemic(a); runEpidemic(b);
+  const deadIds = (c: Ctx) => Object.values(c.state.characters).filter((x) => !isAlive(x)).map((x) => `${x.id}@${x.deathDay}`).join();
+  if (deadIds(a) !== deadIds(b)) problems.push('เซฟกลางการระบาดแล้วเล่นต่อได้ผลต่างกัน');
+
+  // เซฟเก่ากลางปี 2363 ผ่านโรคแบบเดิมแล้ว → ไม่เกิดซ้ำ
+  const old = setup(5);
+  old.state.meta.pastEpidemic = 'history:cholera_2363';
+  if (epidemicToday(old).length || old.state.meta.epidemic) problems.push('เซฟเก่าโดนไข้ป่วง 2363 ซ้ำ');
+  // ป้ายสภาวะบ้านเมืองไม่บอกล่วงหน้าตั้งแต่ต้นปี
+  const badge = (day: number) => { const c = setup(6); c.state.meta.day = yearStart(c, 2363) + day; return eraConditions(c).length; };
+  if (badge(60) !== 0 || badge(121) !== 1) problems.push('ป้ายไข้ป่วงขึ้นผิดวัน');
+
+  check('ไข้ป่วง 2363 ลามตามแผนที่', problems.slice(0, 5));
+  if (failed === before) console.log(`  ✓ เพชรบุรี → ปากน้ำ ${arrive.paknam} → ปากลัด ${arrive.paklat} → กรุงเทพฯ ${bkk} → อยุธยา ${arrive.ayutthaya} วัน · แรงในกรุง ${formatLunar(lunarOf(c0, d10))} ถึง ${formatLunar(lunarOf(c0, d90))} · ตาย ${(spreadRate.all * 100).toFixed(1)}% (แบบเดิม ${(shockRate.all * 100).toFixed(1)}%, n=${spreadRate.n})`);
+}
+
 // [5l] ชั้น 2b: เตรียมรับโรคระบาด (ไข้ป่วงใหญ่ 2363/2392) — ข่าวปีก่อน ผู้เล่นเลือกหนี/ปิดเรือน/ทำบุญ ผลต่อคนในเรือนเท่านั้น
 {
   const before = failed;
   console.log('เตรียมรับโรคระบาด:');
   const problems: string[] = [];
-  for (const y of [2362, 2391]) {
+  for (const y of [2363, 2391]) {
     if (!content.historyEvents.some((s) => s.year === y && s.event === 'plague.news')) problems.push(`ไม่มีข่าวโรคระบาดตามตาราง ${y}`);
   }
+  // ไข้ป่วง 2363 ลามตามแผนที่: เดินเฉพาะโรคตั้งแต่วันได้ข่าว (วันที่ 123) จนจบ
   const trial = (kind: string | null, n: number) => {
     let members = 0;
     let dead = 0;
@@ -2949,11 +3107,14 @@ if (LONG) {
     for (let i = 0; i < n; i++) {
       const c = makeCtx(emptyState(6000 + i), content);
       const h = bootstrapScenario(c);
-      c.state.meta.day = yearStart(c, 2362) + 300;
+      c.state.meta.day = yearStart(c, 2363) + 120;
+      followToBangkok(c);
+      epidemicToday(c);
+      c.state.meta.day += 3;
       if (kind) chooseOption(c, prepareEvent(c, 'plague.news', { actor: h.id }), kind);
       const house = Object.values(c.state.characters).filter((x) => isAlive(x) && x.householdId && x.householdId === h.householdId);
       const others = Object.values(c.state.characters).filter((x) => isAlive(x) && !house.includes(x));
-      applyHistoricalShocks(c, 2363);
+      runEpidemic(c);
       members += house.length;
       dead += house.filter((x) => !isAlive(x)).length;
       outsiders += others.filter((x) => !isAlive(x)).length;
@@ -2975,7 +3136,7 @@ if (LONG) {
     if (Math.abs(t.outsiders / 250 - base) > base * 0.25) problems.push(`คนนอกเรือนตายต่างกันเมื่อ${label} (${(t.outsiders / 250).toFixed(1)} vs ${base.toFixed(1)})`);
   }
   check('เตรียมรับโรคระบาด', problems.slice(0, 4));
-  if (failed === before) console.log(`  ✓ คนในเรือนตาย: ไม่เตรียม ${(none.rate * 100).toFixed(0)}% · หนี ${(flee.rate * 100).toFixed(0)}% · ปิดเรือน ${(home.rate * 100).toFixed(0)}% · ทำบุญ ${(merit.rate * 100).toFixed(0)}% · คนนอกเรือนไม่ได้อานิสงส์ · ข่าว 2362/2391 อยู่ในตาราง`);
+  if (failed === before) console.log(`  ✓ คนในเรือนตาย: ไม่เตรียม ${(none.rate * 100).toFixed(0)}% · หนี ${(flee.rate * 100).toFixed(0)}% · ปิดเรือน ${(home.rate * 100).toFixed(0)}% · ทำบุญ ${(merit.rate * 100).toFixed(0)}% · คนนอกเรือนไม่ได้อานิสงส์ · ข่าว 2363/2391 อยู่ในตาราง`);
 }
 
 // [5n] PLAN 3b ลูกไข้หนัก (docs/design-sick-child.md): ลูกของผู้เล่นในเรือนที่ทอยตายด้วยไข้ ส่วนหนึ่งกลายเป็น event ให้เลือกรักษา

@@ -1,5 +1,5 @@
 import { isAlive, type Ctx } from '../core/ctx';
-import type { Character, FamilyNode, TagId } from '../core/types';
+import type { Character, EpidemicState, FamilyNode, TagId } from '../core/types';
 import { prepareEvent, type PreparedEvent } from './events';
 import { CAPTIVE_TAG } from './war';
 
@@ -38,8 +38,8 @@ function kinTie(ctx: Ctx, me: Character, dead: Character): { tie: TagId; rank: n
   return undefined;
 }
 
-/** เรียกหลังทุกอย่างที่ฆ่าคนได้ในวันนั้น — คืน event ของญาติที่ใกล้ที่สุดที่ตายวันนี้ */
-export function kinDeathEvent(ctx: Ctx): PreparedEvent | null {
+/** เรียกหลังทุกอย่างที่ฆ่าคนได้ในวันนั้น — คืน event ของญาติที่ใกล้ที่สุดที่ตายวันนี้ (ระหว่างโรคระบาดหลายวัน: เฉพาะคนที่ใกล้กว่าคนที่จัดงานศพไปแล้ว) */
+export function kinDeathEvent(ctx: Ctx, epidemic?: EpidemicState): PreparedEvent | null {
   const S = ctx.state;
   const me = S.characters[S.meta.playerCharacterId];
   if (!isAlive(me)) return null;
@@ -51,7 +51,8 @@ export function kinDeathEvent(ctx: Ctx): PreparedEvent | null {
       return k ? [{ c, ...k }] : [];
     })
     .sort((a, b) => a.rank - b.rank)[0];
-  if (!closest) return null;
+  if (!closest || closest.rank >= (epidemic?.mournedRank ?? Infinity)) return null;
+  if (epidemic) epidemic.mournedRank = closest.rank;
   const bad = isBadDeath(ctx, closest.c.deathCause);
   return prepareEvent(ctx, bad ? 'family.death_bad' : 'family.death', { actor: me.id, deceased: closest.c.id }, {
     tie: closest.tie, ...(bad && closest.c.deathCause ? { cause: closest.c.deathCause } : {}),

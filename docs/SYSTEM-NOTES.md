@@ -41,6 +41,8 @@
 | `legend.ts` `traits.ts` `trauma.ts` `socialLearning.ts` `will.ts` `opinion.ts` `body.ts` | ตำนานที่บิดเบือน; ปมในใจ; บาดแผลทางใจ; ซึมซับนิสัยจากคนรอบตัว; นิสัยกับการยอม/ต้าน; ความรู้สึก −100..100; ร่างกาย/แผล |
 | `prune.ts` `factory.ts` `scenario.ts` | ยุบคนตาย/ญาติห่างไกล; สร้างตัวละครและครอบครัว; ฉากเริ่มปี 2288 |
 | `whereabouts.ts` | `whereabouts(ctx, ch)` — ตัวละครอยู่เรือน/วัด/ทัพ และ event เกิดที่ไหนได้ (`trigger.at`) — รายละเอียดในหัวข้อ "ศึกหลังเสียกรุง" ด้านล่าง |
+| `places.ts` | แผนที่ (`places.json`) และที่ตั้งเรือน `Household.placeId`: `capitalAt()` เมืองหลวง ณ วันนั้น, `placeName()` ชื่อตามปี, `followCapital()` เรือนย้ายตามเมืองหลวง 2310/2325 (ไม่ใช้ rng) — [design-travel.md](design-travel.md) หัวข้อ 9 |
+| `epidemic.ts` | โรคที่ลามตามแผนที่ (`meta.epidemic`) — ไข้ป่วง 2363 เท่านั้น, เปิดด้วย `spread` ใน `rules.json › history`; ไข้ป่วง 2365/2392 ยังเป็น shock ใน `handover.ts` — [design-travel.md](design-travel.md) หัวข้อ 10 |
 | `barge.ts` | ขบวนเรือหลวงเดือน 12 (`meta.barge`) — ดูหัวข้อ "ขบวนเรือหลวงเดือน 12" ด้านล่าง และ [design-barge-procession.md](design-barge-procession.md) |
 | `junk.ts` | ลงหุ้นสำเภา ร.2–3 (2352–2398): event `trade.junk_offer` ผลมาปีถัดไปเป็นหน้าต่าง `trade.junk_result` (ไม่อยู่เรือน = บรรทัดในบันทึก) เก็บใน `meta.junk` ตัวเลขใน `balance.junk` — ดู [design-eras.md](design-eras.md) หัวข้อ 8 |
 
@@ -81,7 +83,7 @@
 | [design-choice-risk.md](design-choice-risk.md), [design-tradeoffs.md](design-tradeoffs.md) | ความเสี่ยงที่ผูกกับตัวเลือก; ข้อแลกเปลี่ยนได้อย่างเสียอย่างใน event |
 | [design-official-punishment.md](design-official-punishment.md), [design-rank-portraits.md](design-rank-portraits.md) | โทษขุนนางและการขออภัยโทษ; ภาพตัวละครตามขั้นยศ |
 | [design-sick-child.md](design-sick-child.md), [design-barge-procession.md](design-barge-procession.md) | ลูกไข้หนัก; ขบวนเรือหลวงเดือน 12 |
-| [design-travel.md](design-travel.md) | ร่าง: เมือง สายน้ำ การเดินทาง (PLAN 4b ยังไม่ได้ทำ) |
+| [design-travel.md](design-travel.md) | เมือง สายน้ำ การเดินทาง (PLAN 4b — ทำถึงขั้น 2: ที่ตั้งเรือน โรคลามตามแผนที่) |
 
 ### วิธีต่อยอดที่ใช้บ่อย
 - **เพิ่ม event:** `events.json` + ข้อความใน `text.th.json`; event เฉพาะปี/ยุคใช้เงื่อนไข `year`/`era` (ดูข้อด้านล่าง) · เช็กด้วย `sim:check`

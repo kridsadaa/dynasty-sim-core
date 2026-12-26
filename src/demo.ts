@@ -29,6 +29,7 @@ const content: ContentDB = buildContentDB({
   offices: load('offices.json'),
   chores: load('chores.json'),
   balance: load('balance.json'),
+  places: load('places.json'),
 });
 const B = content.balance;
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`.padStart(6);

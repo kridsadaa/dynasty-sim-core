@@ -3,11 +3,12 @@ import { dayOfYear, isAlive, must, newId, yearOf, yearsBetween, yearStart, type 
 import type {
   Character, Day, Dynasty, DynastyId, Estate, FamilyNode, GameState, Household, HouseholdId, Parentage, Personality,
 } from '../core/types';
+import { capitalAt } from './places';
 
 export function emptyState(seed: number): GameState {
   return {
     meta: {
-      schemaVersion: 2, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
+      schemaVersion: 3, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
       seed, rngState: seed, day: 0, nextSerial: 1,
       playerCharacterId: '' as Character['id'], playerDynastyId: '' as DynastyId,
     },
@@ -300,7 +301,10 @@ export function createDynasty(ctx: Ctx, name: string, founder: Character, factio
 }
 
 export function createHousehold(ctx: Ctx, head: Character): Household {
-  const hh: Household = { id: newId(ctx, 'hh'), headId: head.id, memberIds: [], dynastyId: head.dynastyId, rules: [] };
+  const from = head.householdId ? ctx.state.households[head.householdId] : undefined;
+  const hh: Household = {
+    id: newId(ctx, 'hh'), headId: head.id, memberIds: [], dynastyId: head.dynastyId, placeId: from?.placeId ?? capitalAt(ctx), rules: [],
+  };
   ctx.state.households[hh.id] = hh;
   joinHousehold(ctx, head, hh);
   return hh;

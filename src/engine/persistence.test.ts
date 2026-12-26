@@ -4,9 +4,10 @@ import { IDBFactory } from 'fake-indexeddb';
 import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Character, GameState } from '../core/types';
+import { yearStartDay } from '../core/calendar';
+import type { Character, GameState, Household } from '../core/types';
 import { emptyState } from '../systems/factory';
-import { deleteSlot, listSlots, loadState, saveState } from './persistence';
+import { CURRENT_SCHEMA, deleteSlot, listSlots, loadState, saveState } from './persistence';
 
 const info = { year: 2290, playerName: 'ทดสอบ', dynastyName: 'ตระกูลทดสอบ' };
 
@@ -71,4 +72,21 @@ test('เซฟจาก schema ที่ใหม่กว่าเกม → �
   await saveState('future', { state: s, pending: [] }, info);
   await assert.rejects(loadState('future'), /เวอร์ชันใหม่กว่า/);
   await deleteSlot('future');
+});
+
+test('เซฟ schema 2 (เรือนไม่มีที่ตั้ง) → ทุกเรือนอยู่เมืองหลวงของวันที่เซฟ', async () => {
+  for (const [year, day, want] of [[2290, 0, 'ayutthaya'], [2309, 364, 'ayutthaya'], [2310, 0, 'thonburi'], [2325, 119, 'thonburi'], [2325, 120, 'bangkok'], [2362, 364, 'bangkok'], [2363, 30, 'bangkok'], [2399, 0, 'bangkok']] as const) {
+    const s = stateWith('ก');
+    s.meta.schemaVersion = 2;
+    s.meta.day = yearStartDay(2280, year) + day;
+    for (const id of ['hh_1', 'hh_2']) s.households[id as Household['id']] = { id, memberIds: [], rules: [] } as unknown as Household;
+    await saveState('old', { state: s, pending: [] }, info);
+    const got = (await loadState('old'))!.state;
+    assert.equal(got.meta.schemaVersion, CURRENT_SCHEMA);
+    assert.equal(got.meta.day, s.meta.day);
+    assert.equal(got.meta.pastEpidemic, year === 2363 ? 'history:cholera_2363' : undefined);
+    assert.deepEqual(Object.values(got.households).map((h) => h.placeId), [want, want], `${year}/${day}`);
+  }
+  assert.equal(emptyState(1).meta.schemaVersion, CURRENT_SCHEMA); // factory.ts ต้องขึ้นเลขตาม
+  await deleteSlot('old');
 });

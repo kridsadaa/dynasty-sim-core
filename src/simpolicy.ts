@@ -20,7 +20,7 @@ const load = (f: string) => JSON.parse(readFileSync(join(process.cwd(), 'public'
 const content: ContentDB = buildContentDB({
   names: load('names.json'), tags: load('tags.json'), anatomy: load('anatomy.json'), traitKinds: load('traitKinds.json'),
   events: load('events.json'), rules: load('rules.json'), intents: load('intents.json'), offices: load('offices.json'),
-  chores: load('chores.json'), balance: load('balance.json'),
+  chores: load('chores.json'), balance: load('balance.json'), places: load('places.json'),
 });
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const STRICT = process.argv.includes('--strict');

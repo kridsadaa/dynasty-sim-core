@@ -1,4 +1,4 @@
-import type { ContentDB, Effect, TagDef, TagId } from './core/types';
+import type { ContentDB, Effect, PlaceDef, TagDef, TagId } from './core/types';
 
 /** ประกอบ ContentDB จากไฟล์ JSON ดิบ — บนเว็บใช้ fetch, ใน Node ใช้ fs; logic ไม่ต้องรู้ */
 export function buildContentDB(raw: {
@@ -12,6 +12,7 @@ export function buildContentDB(raw: {
   offices: ContentDB['offices'];
   chores: ContentDB['chores'];
   balance: ContentDB['balance'];
+  places: Pick<ContentDB, 'routes' | 'capitals'> & { places: PlaceDef[] };
 }): ContentDB {
   const tags = Object.fromEntries(raw.tags.map((t) => [t.id, t])) as ContentDB['tags'];
   const known = (where: string, tag: string) => {
@@ -54,6 +55,7 @@ export function buildContentDB(raw: {
       if (!raw.events[id]) throw new Error(`intent ${def.id}: unknown event ${id}`);
     }
   }
+  const places = buildPlaces(raw.places, raw.rules);
   return {
     names: raw.names,
     tags,
@@ -65,6 +67,9 @@ export function buildContentDB(raw: {
     claimTemplates: raw.rules.claimTemplates,
     history: raw.rules.history,
     eras: raw.rules.eras,
+    places,
+    routes: raw.places.routes,
+    capitals: raw.places.capitals,
     institutions: raw.rules.institutions,
     historyEvents: raw.rules.historyEvents ?? [],
     ...(raw.rules.fiction ? { fiction: raw.rules.fiction } : {}),
@@ -74,4 +79,35 @@ export function buildContentDB(raw: {
     chores: raw.chores,
     balance: raw.balance,
   };
+}
+
+/** แผนที่ผิด (เส้นทางชี้เมืองที่ไม่มี เมืองไปไม่ถึง เมืองหลวงผูกกับเหตุการณ์ที่ไม่มี) → หยุดตั้งแต่โหลด ไม่ใช่กลางเกม */
+function buildPlaces(raw: Pick<ContentDB, 'routes' | 'capitals'> & { places: PlaceDef[] }, rules: Pick<ContentDB, 'eras' | 'history'>): ContentDB['places'] {
+  const places = Object.fromEntries(raw.places.map((p) => [p.id, p]));
+  if (Object.keys(places).length !== raw.places.length) throw new Error('places: id ซ้ำ');
+  const known = (where: string, id: string) => {
+    if (!places[id]) throw new Error(`${where}: unknown place ${id}`);
+  };
+  for (const r of raw.routes) {
+    const at = `route ${r.a}–${r.b}`;
+    known(at, r.a);
+    known(at, r.b);
+    if (r.a === r.b || !(r.days.flood > 0) || !(r.days.dry > 0)) throw new Error(`${at}: ปลายทางซ้ำหรือจำนวนวันไม่ถูก`);
+  }
+  for (const e of rules.eras) known(`era ${e.id}`, e.capital);
+  for (const h of rules.history) if (h.spread) known(`history ${h.tag} spread`, h.spread.from);
+  if (!raw.capitals.length || raw.capitals[0]!.since) throw new Error('capitals: ตัวแรกต้องเป็นเมืองหลวงตั้งแต่ต้น (ไม่มี since)');
+  for (const c of raw.capitals) known('capitals', c.place);
+  for (const c of raw.capitals.slice(1)) {
+    if (!rules.history.some((h) => h.tag === c.since)) throw new Error(`capital ${c.place}: ไม่มีเหตุการณ์ ${c.since} ใน history`);
+  }
+  // ทุกเมืองต้องเดินทางถึงกันได้
+  const reached = new Set([raw.capitals[0]!.place]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const r of raw.routes) if (reached.has(r.a) !== reached.has(r.b)) { reached.add(r.a).add(r.b); grew = true; }
+  }
+  const cut = raw.places.filter((p) => !reached.has(p.id));
+  if (cut.length) throw new Error(`places: ไปไม่ถึง ${cut.map((p) => p.id).join(', ')}`);
+  return places;
 }
