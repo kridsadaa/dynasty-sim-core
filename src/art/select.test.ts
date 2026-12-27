@@ -1,3 +1,4 @@
+import { HOUSE_TIERS } from '../systems/servants';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -94,6 +95,21 @@ test('คลังภาพจริง: ทุกเพศ วัย ชนช�
   assert.equal(pickArt(real, 'portrait', portraitArtTags({ sex: 'f', age: 30, estate: 'noble' }))?.id, 'portrait.f.adult.noble', 'หญิงขุนนางยังไม่มีผัวก็มีภาพ');
 });
 
+test('ตั้งแต่ พ.ศ. 2454 ผู้ใหญ่และคนชราทุกคนได้ภาพที่แต่งกายตามยุค ก่อนหน้านั้นไม่ได้', () => {
+  const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
+  const late = (spec: Parameters<typeof portraitArtTags>[0]) => pickArt(real, 'portrait', portraitArtTags(spec))?.id ?? '-';
+  for (const estate of ['noble', 'merchant', 'phrai_som', 'royal']) for (const sex of ['m', 'f'] as const) for (const age of [18, 35, 65]) for (const roles of [[], ['principal_wife'], ['household_head'], ['official', 'official_patrol']]) {
+    if (roles.includes('official') && (sex === 'f' || estate !== 'noble')) continue;
+    const spec = { sex, age, estate, roles, topknotCut: true, ...(roles.includes('official') ? { rank: 'head' as const } : {}) };
+    assert.match(late({ ...spec, year: 2460 }), /_late$/, JSON.stringify(spec));
+    assert.doesNotMatch(late({ ...spec, year: 2453 }), /_late$/, JSON.stringify(spec));
+  }
+  assert.equal(late({ sex: 'm', age: 45, estate: 'noble', roles: ['official', 'official_patrol'], rank: 'mid', year: 2460 }), 'portrait.m.adult.official_late');
+  assert.equal(late({ sex: 'm', age: 45, estate: 'noble', roles: [], year: 2460 }), 'portrait.m.adult.noble_late');
+  assert.equal(late({ sex: 'm', age: 40, estate: 'monk', roles: ['monk'], year: 2460 }), 'portrait.m.youth.monk');
+  assert.equal(late({ sex: 'm', age: 8, estate: 'noble', year: 2460 }), 'portrait.m.child.noble');
+});
+
 test('ขุนนางทุกกรม × ทุกขั้นยศได้ภาพขั้นนั้นของกรมตัวเอง (assets.spec.json, docs/design-rank-portraits.md)', () => {
   const spec = JSON.parse(readFileSync('art/assets.spec.json', 'utf8')) as { images: Array<{ id: string; style: ArtImage['style']; tags: string[] }> };
   const all: ArtManifest = { styleVersion: 'spec', images: spec.images.map((i) => img(i.id, i.style, i.tags)) };
@@ -118,8 +134,13 @@ const PORTRAIT_TAGS = new Set([
   'age:child', 'age:youth', 'age:adult', 'age:elder',
   'role:page', 'role:official', 'role:official_patrol', 'role:official_palace', 'role:official_scholar',
   'role:monk', 'role:novice', 'role:principal_wife', 'role:minor_wife', 'role:household_head', 'role:pregnant',
-  'rank:page', 'rank:low', 'rank:mid', 'rank:high', 'rank:head',
+  'dress:late', 'rank:page', 'rank:low', 'rank:mid', 'rank:high', 'rank:head',
 ]);
+
+test('เรือนทุกขั้นมีภาพของขั้นนั้น', () => {
+  const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
+  for (const t of HOUSE_TIERS) assert.deepEqual(pickArt(real, 'reality', [`house:${t.tier}`])?.tags, [`house:${t.tier}`]);
+});
 
 test('ทุกภาพใน assets.spec.json มี tag ที่มีอยู่จริงใน tags.json หรือเป็น event/หมวด/ตัวละครที่มีจริง', () => {
   const spec = JSON.parse(readFileSync('art/assets.spec.json', 'utf8')) as { images: Array<{ id: string; tags: string[] }> };
@@ -133,7 +154,7 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
   for (const n of nodes) assert.ok(spec.images.some((i) => i.tags.includes(n)), `${n} ยังไม่มีภาพ`);
   for (const i of spec.images) {
     for (const t of i.tags) {
-      const ok = t === 'legend:any' || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
+      const ok = t === 'legend:any' || /^house:[1-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
         || (t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
       assert.ok(ok, `${i.id}: tag ${t} ไม่มีอยู่จริง`);
     }

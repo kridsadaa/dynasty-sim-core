@@ -59,6 +59,28 @@ export function officeIncome(ctx: Ctx, sakdina: number, mult = 1): number {
   return institutionActive(ctx, 'sakdinaIncome') || institutionActive(ctx, 'salary') ? Math.round(sakdina * ctx.content.balance.career.incomePerSakdina * mult) : 0;
 }
 
+/**
+ * ออกจากราชการเพราะชรา (lore: social.pension_act_rs120)
+ *  ก่อนมีกฎหมาย: รับราชการจนตลอดชีวิต — ผู้เล่นขอพักได้เมื่ออายุ 60 (ตัวเลือกของเกม) ไม่มีบำนาญ
+ *  ตั้งแต่กฎหมายใช้: ออกเมื่ออายุ 55 ต่อได้คราวละ 5 ปี ไม่เกินสองคราว
+ */
+export const retireAge = (ctx: Ctx, ch: Character): number => ch.serviceUntilAge ?? ctx.content.balance.career.retire.age;
+/** อายุสูงสุดที่ต่อราชการได้ในปีนี้ */
+export function serviceMaxAge(ctx: Ctx): number {
+  const R = ctx.content.balance.career.retire;
+  return yearOf(ctx, ctx.state.meta.day) >= R.laterMax.from ? R.laterMax.age : R.maxAge;
+}
+export const mustRetire = (ctx: Ctx, ch: Character): boolean =>
+  !!ch.office && institutionActive(ctx, 'pension') && ageOf(ctx, ch) >= retireAge(ctx, ch);
+
+/** เบี้ยบำนาญต่อปีถ้าออกวันนี้: รายได้ตามตำแหน่ง × ปีที่รับราชการ ÷ 60 */
+export function pensionFor(ctx: Ctx, ch: Character): number {
+  const post = postOf(ctx, ch);
+  if (!post || !institutionActive(ctx, 'pension')) return 0;
+  const served = ch.serviceYears ?? Math.floor((ctx.state.meta.day - ch.office!.sinceDay) / DAYS_PER_YEAR);
+  return Math.round(officeIncome(ctx, post.sakdina) * Math.min(1, served / ctx.content.balance.career.retire.pensionDivisor));
+}
+
 export const incomeWord = (ctx: Ctx): string => (institutionActive(ctx, 'salary') ? 'เงินเดือนทั้งปี' : 'ของกำนัลและผลประโยชน์ตามตำแหน่ง');
 
 /** แรงงานที่หายจากเรือนเพราะเข้าเวรในวัง */
@@ -265,6 +287,19 @@ export function applyCareer(ctx: Ctx, ch: Character, action: CareerAction, deptI
       ch.disgrace = { year: yearOf(ctx, ctx.state.meta.day), ...(ch.office.deptId ? { deptId: ch.office.deptId } : {}) };
       return [...(fine > 0 ? [`${ch.name}ถูกริบทรัพย์ ${fine} ตำลึง`] : []), ...applyCareer(ctx, ch, 'dismiss'), ...blamePatron(ctx, ch), ...blameFriend(ctx, ch)];
     }
+    case 'retire': {
+      if (!ch.office) return [];
+      const pension = pensionFor(ctx, ch);
+      ch.retired = { year: yearOf(ctx, ctx.state.meta.day), pension };
+      delete ch.office; // ยศและศักดินาคงเดิม
+      return [`${ch.name}ออกจากราชการเพราะชรา${ch.social.title ? ` ยังเรียกกันว่า${ch.social.title}ตามเดิม` : ''}${pension ? ` ได้เบี้ยบำนาญปีละ ${pension} ตำลึง` : ''}`];
+    }
+    case 'extend': {
+      if (!ch.office) return [];
+      const R = C.retire;
+      ch.serviceUntilAge = Math.min(serviceMaxAge(ctx), Math.max(retireAge(ctx, ch), ageOf(ctx, ch)) + R.extendYears);
+      return [`${ch.name}ได้รับราชการต่อถึงอายุ ${ch.serviceUntilAge}`];
+    }
     case 'resign':
     case 'dismiss': {
       if (!ch.office) return [];
@@ -308,7 +343,19 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
   const events: CareerEventRequest[] = [];
   const player = S.characters[S.meta.playerCharacterId];
   // ตำแหน่งราชการเป็นของตัวบุคคล ไม่ตกทอด — คนที่ไม่ใช่ผู้เล่นแล้ว (รุ่นก่อน) ไม่ต้องเดินระบบ
+  // คนอื่นที่ยังมีตำแหน่งค้างอยู่ออกตามเกณฑ์อายุเงียบ ๆ (ผัวของผู้เล่นมีข่าวบอกใน homelife.ts)
+  if (institutionActive(ctx, 'pension')) {
+    const mateId = player && livingSpouse(ctx, player)?.id;
+    for (const c of Object.values(S.characters)) if (c.office && isAlive(c) && c.id !== player?.id && c.id !== mateId && mustRetire(ctx, c)) applyCareer(ctx, c, 'retire');
+  }
   if (!isAlive(player)) return { lines, events };
+  if (player.retired) {
+    if (player.retired.pension) {
+      player.social.wealth += player.retired.pension;
+      lines.push(`ได้เบี้ยบำนาญ ${player.retired.pension} ตำลึง`);
+    }
+    return { lines, events };
+  }
   // รับราชการในแผ่นดินใด → ตระกูลถูกนับเป็นฝ่ายนั้น (lore: event.thonburi_succession_2325)
   const year = yearOf(ctx, S.meta.day);
   const era = player.office && C.factionByEra.find((e) => year >= e.from && year <= e.to);
@@ -376,6 +423,7 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
     player.office.favor = Math.min(1, player.office.favor + 0.03);
   }
   const years = Math.floor((S.meta.day - player.office.sinceDay) / DAYS_PER_YEAR);
+  player.serviceYears = (player.serviceYears ?? years) + 1;
   const minYears = Math.max(1, post.minYears - (courtLvl >= 3 ? 1 : 0));
   // ฝากตัวกับขุนนางผู้ใหญ่ไว้ (adult.court_feast → pledge): ผู้ใหญ่ยังอยู่และยังเอ็นดู → ช่วยพูดให้ทุกปี
   //  (lore: social.protection_patronage — ฝากตัวกับผู้มีอำนาจแลกการคุ้มครอง; ตัวเลขเป็นของเกม)
@@ -406,6 +454,21 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
     else lines.push(...applyCareer(ctx, player, 'dismiss'));
     return { lines, events };
   }
+  // ถึงวัยออกจากราชการ — ไม่อยู่เรือนให้รอปีหน้า
+  if (!away && favor > C.punishAt && post.rank > 0) {
+    const age = ageOf(ctx, player);
+    const asked = player.marks?.['career:rest_asked'];
+    if (mustRetire(ctx, player)) {
+      events.push({ event: age >= serviceMaxAge(ctx) ? 'career.retire_final' : 'career.retire', bindings: bind });
+      return { lines, events };
+    }
+    if (!institutionActive(ctx, 'pension') && age >= C.retire.restAge && (asked === undefined || S.meta.day - asked >= C.retire.restEvery * DAYS_PER_YEAR)) {
+      player.marks = { ...player.marks, 'career:rest_asked': S.meta.day };
+      events.push({ event: 'career.old_age', bindings: bind });
+      player.office.favor *= C.favorDecay;
+      return { lines, events };
+    }
+  }
   // ต้องโทษระหว่างไปทัพ → รอชำระความปีหน้าหลังกลับมา (ไม่นับความผิด และความไม่โปรดปรานไม่จางไประหว่างรอ)
   if (away && favor <= C.punishAt) return { lines, events };
   if (favor <= C.punishAt) {
@@ -433,6 +496,7 @@ export function pardonBindings(ctx: Ctx, player: Character): Record<string, Char
 
 /** ข้อความในแผงตัวละคร */
 export function officeStatus(ctx: Ctx, ch: Character): string | null {
+  if (ch.retired) return `ออกจากราชการแล้ว${ch.social.title ? ` · ${ch.social.title}` : ''}${ch.retired.pension ? ` · เบี้ยบำนาญปีละ ${ch.retired.pension} ตำลึง` : ''}`;
   const post = postOf(ctx, ch);
   if (!post || !ch.office) return null;
   const years = Math.floor((ctx.state.meta.day - ch.office.sinceDay) / DAYS_PER_YEAR);
@@ -460,6 +524,11 @@ export function careerHint(ctx: Ctx, ch: Character, action: CareerAction, deptId
     return back ? `ถ้าโปรด: กลับเข้า${back.label.th}ขั้นแรก` : 'ถ้าโปรด: กลับเข้าถวายตัวเป็นมหาดเล็ก';
   }
   if (action === 'absolve') return 'ถ้าโปรด: พ้นโทษ แต่ยังไม่ได้ตำแหน่ง ต้องรอโอกาสฝากตัวเข้ากรมเอง';
+  if (action === 'retire') {
+    const pension = pensionFor(ctx, ch);
+    return `คงยศเดิม · ${pension ? `เบี้ยบำนาญปีละ ${pension} ตำลึง` : 'ไม่มีรายได้จากราชการอีก'} · กลับเข้ารับราชการไม่ได้`;
+  }
+  if (action === 'extend') return `ถ้าได้ต่อ: รับราชการถึงอายุ ${Math.min(serviceMaxAge(ctx), Math.max(retireAge(ctx, ch), ageOf(ctx, ch)) + C.retire.extendYears)}`;
   if (action === 'enter') {
     const first = postAt(dept, 0);
     return first ? `ศักดินา ${first.sakdina} · เข้าเวรในวัง ไม่ได้อยู่ช่วยงานบ้านราว ${Math.round(C.dutyLabor * 100)}%` : undefined;

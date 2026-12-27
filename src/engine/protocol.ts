@@ -245,6 +245,8 @@ export interface EventView {
 /** เรือนที่ผู้เล่นอยู่: ขนาดเรือน ความจุ ที่นา บ่าวไพร่ รายรับรายจ่ายต่อเดือน และการจัดการ */
 export interface HouseholdView {
   title: string;
+  /** ขั้นของเรือน 1–4 — ใช้เลือกภาพ `house:<ขั้น>` */
+  tier: number;
   tierName: string;
   tierDesc: string;
   members: number;

@@ -1095,8 +1095,7 @@
       "file": "art/scene.war_siege.webp",
       "style": "reality",
       "tags": [
-        "event:war.siege_begins",
-        "event:city2326.wall"
+        "event:war.siege_begins"
       ],
       "alt": "ชาวกรุงตั้งรับการล้อมบนกำแพงเมืองฉาบปูน ผู้หญิงและเด็กขนดินและน้ำขึ้นเนินดินด้านในกำแพง",
       "width": 1024,
@@ -2822,6 +2821,284 @@
       "alt": "รู้ทางป่าทางน้ำ",
       "width": 320,
       "height": 320
+    },
+    {
+      "id": "portrait.f.adult.commoner_late",
+      "file": "art/portrait.f.adult.commoner_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "หญิงชาวบ้านผมสั้นแค่หู สวมเสื้อฝ้ายแขนสั้น",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.noble_late",
+      "file": "art/portrait.f.adult.noble_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant"
+      ],
+      "alt": "หญิงมีฐานะผมบ็อบเป็นลอน สวมเสื้อลูกไม้ สร้อยยาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.elder.commoner_late",
+      "file": "art/portrait.f.elder.commoner_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "หญิงชราชาวบ้านผมสั้นสีเทา สวมเสื้อขาวแขนยาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.elder.noble_late",
+      "file": "art/portrait.f.elder.noble_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant"
+      ],
+      "alt": "หญิงชรามีฐานะ สวมเสื้อลูกไม้ขาวแขนยาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.commoner_late",
+      "file": "art/portrait.m.adult.commoner_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "ชายชาวบ้านสวมเสื้อผ้าฝ้ายแขนสั้น คาดผ้าขาวม้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.noble_late",
+      "file": "art/portrait.m.adult.noble_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant"
+      ],
+      "alt": "ชายมีฐานะสวมเสื้อเชิ้ตขาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.commoner_late",
+      "file": "art/portrait.m.elder.commoner_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "ชายชราชาวบ้านพาดผ้าขาวม้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.noble_late",
+      "file": "art/portrait.m.elder.noble_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant"
+      ],
+      "alt": "ชายชรามีฐานะ หนวดขาว สวมเสื้อขาวคอตั้ง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_late",
+      "file": "art/portrait.m.adult.official_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official"
+      ],
+      "alt": "ข้าราชการสวมเสื้อขาวคอตั้งห้ากระดุม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_late",
+      "file": "art/portrait.m.elder.official_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official"
+      ],
+      "alt": "ข้าราชการสูงวัยสวมแว่นกลม เสื้อขาวคอตั้ง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.youth_late",
+      "file": "art/portrait.f.youth_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "หญิงสาวผมสั้นแค่หู สวมเสื้อขาวแขนสั้น",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth_late",
+      "file": "art/portrait.m.youth_late.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "ชายหนุ่มสวมเสื้อขาวติดกระดุมถึงคอ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.retire_file",
+      "file": "art/scene.retire_file.webp",
+      "style": "reality",
+      "tags": [
+        "event:career.retire"
+      ],
+      "alt": "ข้าราชการผมหงอกอ่านแฟ้มเรื่องของตัวเอง เสมียนยืนรอ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.retire_keys",
+      "file": "art/scene.retire_keys.webp",
+      "style": "reality",
+      "tags": [
+        "event:career.retire_final"
+      ],
+      "alt": "ข้าราชการชราส่งพวงกุญแจให้คนรับงานแทนหน้าตู้เอกสาร",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.old_age_steps",
+      "file": "art/scene.old_age_steps.webp",
+      "style": "reality",
+      "tags": [
+        "event:career.old_age"
+      ],
+      "alt": "ขุนนางชราพักกลางบันไดกรม คนหนุ่มหันมาไหว้",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.city_wall_2326",
+      "file": "art/scene.city_wall_2326.webp",
+      "style": "reality",
+      "tags": [
+        "event:city2326.wall"
+      ],
+      "alt": "คนงานก่อกำแพงพระนคร ชายชราถืออิฐไหม้ก้อนหนึ่ง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.house_tier1",
+      "file": "art/scene.house_tier1.webp",
+      "style": "reality",
+      "tags": [
+        "house:1"
+      ],
+      "alt": "เรือนไม้หลังเดียวริมน้ำ มีเรือนครัวแยก",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.house_tier2",
+      "file": "art/scene.house_tier2.webp",
+      "style": "reality",
+      "tags": [
+        "house:2"
+      ],
+      "alt": "เรือนไม้มีชานยาว เรือนนอนเล็กเพิ่มอีกหลัง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.house_tier3",
+      "file": "art/scene.house_tier3.webp",
+      "style": "reality",
+      "tags": [
+        "house:3"
+      ],
+      "alt": "เรือนหมู่หลังคากระเบื้องสี่หลังรอบชานเดียวกัน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.house_tier4",
+      "file": "art/scene.house_tier4.webp",
+      "style": "reality",
+      "tags": [
+        "house:4"
+      ],
+      "alt": "เรือนหมู่ใหญ่มีหอกลาง เรือนบ่าว และรั้วไผ่รอบ",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

@@ -132,6 +132,7 @@
     "entryChance": 0.5,
     "dutyLabor": 0.3,
     "incomePerSakdina": 0.04,
+    "retire": { "age": 55, "extendYears": 5, "maxAge": 65, "laterMax": { "from": 2472, "age": 60 }, "pensionDivisor": 60, "restAge": 60, "restEvery": 5, "extendFavor": 0.2 },
     "favorDecay": 0.85,
     "promoteAt": 0.4,
     "punishAt": -0.45,

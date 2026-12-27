@@ -1301,8 +1301,7 @@
       "id": "scene.war_siege",
       "style": "reality",
       "tags": [
-        "event:war.siege_begins",
-        "event:city2326.wall"
+        "event:war.siege_begins"
       ],
       "alt": "ชาวกรุงตั้งรับการล้อมบนกำแพงเมืองฉาบปูน ผู้หญิงและเด็กขนดินและน้ำขึ้นเนินดินด้านในกำแพง",
       "subject": "Inside the walled city of Ayutthaya on an overcast day during the long siege of 1766–67, seen from a distance so that the wall dominates and the people are small. The city wall is about eight metres high, its brick faced with weathered off-white lime plaster, stained and cracked, with patches of brick showing where the plaster has fallen; along the top runs a plain plastered parapet with simple battlements. Against the inner face of the wall a broad sloping bank of packed earth rises from the ground up to the top of the wall, and on its flat top sits one old iron cannon on a wooden carriage. Men of the city stand along the wall top behind the parapet holding spears and bows; up the earthen slope women and boys climb upward toward the defenders carrying baskets of earth on their heads and clay water jars; a bare-chested officer standing on the earthen bank points and calls out an order. Beyond the wall thin columns of grey smoke rise into the sky. The wall is a plain city rampart: no European castle crenellations, no square stone towers, no drawbridge, no gatehouse, no brick-built ramp or staircase, no bare red brick wall.",
@@ -3122,6 +3121,309 @@
       "alt": "รู้ทางป่าทางน้ำ",
       "subject": "Small square picture, one panel of a four-panel sheet: a man crouches on a forest path reading footprints.",
       "loreRefs": []
+    },
+    {
+      "id": "portrait.f.adult.commoner_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "หญิงชาวบ้านผมสั้นแค่หู สวมเสื้อฝ้ายแขนสั้น",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village woman in her thirties, straight hair cut at the ears, plain short-sleeved blouse, tube skirt.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant"
+      ],
+      "alt": "หญิงมีฐานะผมบ็อบเป็นลอน สวมเสื้อลูกไม้ สร้อยยาว",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok woman, short wavy bobbed hair, loose pale blouse, long necklace.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "หญิงชราชาวบ้านผมสั้นสีเทา สวมเสื้อขาวแขนยาว",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandmother, cropped grey hair, plain long-sleeved white blouse.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant"
+      ],
+      "alt": "หญิงชรามีฐานะ สวมเสื้อลูกไม้ขาวแขนยาว",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandmother, cropped grey hair, white lace-trimmed blouse.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "ชายชาวบ้านสวมเสื้อผ้าฝ้ายแขนสั้น คาดผ้าขาวม้า",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village man in his thirties, faded collarless short-sleeved cotton shirt, checked cloth at the waist.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant"
+      ],
+      "alt": "ชายมีฐานะสวมเสื้อเชิ้ตขาว",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok man in his thirties, white long-sleeved buttoned shirt.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "ชายชราชาวบ้านพาดผ้าขาวม้า",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandfather, faded indigo cotton shirt, checked cloth over one shoulder.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant"
+      ],
+      "alt": "ชายชรามีฐานะ หนวดขาว สวมเสื้อขาวคอตั้ง",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandfather, small white moustache, white high-collared jacket.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.official_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official"
+      ],
+      "alt": "ข้าราชการสวมเสื้อขาวคอตั้งห้ากระดุม",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a government official in his forties, white high-collared five-button jacket, no insignia.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.official_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official"
+      ],
+      "alt": "ข้าราชการสูงวัยสวมแว่นกลม เสื้อขาวคอตั้ง",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a grey-haired official with round spectacles, white high-collared jacket, no insignia.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.youth_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "หญิงสาวผมสั้นแค่หู สวมเสื้อขาวแขนสั้น",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young woman of twenty, short straight hair, white short-sleeved blouse, indigo tube skirt.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.youth_late",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that"
+      ],
+      "alt": "ชายหนุ่มสวมเสื้อขาวติดกระดุมถึงคอ",
+      "subject": "Waist-up portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young man of twenty, plain white cotton shirt buttoned to the neck.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "scene.retire_file",
+      "style": "reality",
+      "tags": [
+        "event:career.retire"
+      ],
+      "alt": "ข้าราชการผมหงอกอ่านแฟ้มเรื่องของตัวเอง เสมียนยืนรอ",
+      "subject": "One panel of a four-panel sheet: a grey-haired official reads a paper file at his desk, a young clerk waits.",
+      "loreRefs": [
+        "social.pension_act_rs120",
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "scene.retire_keys",
+      "style": "reality",
+      "tags": [
+        "event:career.retire_final"
+      ],
+      "alt": "ข้าราชการชราส่งพวงกุญแจให้คนรับงานแทนหน้าตู้เอกสาร",
+      "subject": "One panel of a four-panel sheet: a white-haired official hands a ring of keys to a younger official before a document cabinet.",
+      "loreRefs": [
+        "social.pension_act_rs120",
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "scene.old_age_steps",
+      "style": "reality",
+      "tags": [
+        "event:career.old_age"
+      ],
+      "alt": "ขุนนางชราพักกลางบันไดกรม คนหนุ่มหันมาไหว้",
+      "subject": "One panel of a four-panel sheet: an old official rests halfway up the steps of a timber hall, two young men turn back to greet him.",
+      "loreRefs": [
+        "social.retirement_options"
+      ]
+    },
+    {
+      "id": "scene.city_wall_2326",
+      "style": "reality",
+      "tags": [
+        "event:city2326.wall"
+      ],
+      "alt": "คนงานก่อกำแพงพระนคร ชายชราถืออิฐไหม้ก้อนหนึ่ง",
+      "subject": "One panel of a four-panel sheet: workmen lay bricks in a long new city wall, one older workman holds a blackened brick.",
+      "loreRefs": [
+        "event.bangkok_construction_2326"
+      ]
+    },
+    {
+      "id": "scene.house_tier1",
+      "style": "reality",
+      "tags": [
+        "house:1"
+      ],
+      "alt": "เรือนไม้หลังเดียวริมน้ำ มีเรือนครัวแยก",
+      "subject": "One panel of a four-panel sheet: one small thatched wooden stilt house with a separate kitchen hut and a small platform.",
+      "loreRefs": [
+        "material.house_cluster_central",
+        "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "scene.house_tier2",
+      "style": "reality",
+      "tags": [
+        "house:2"
+      ],
+      "alt": "เรือนไม้มีชานยาว เรือนนอนเล็กเพิ่มอีกหลัง",
+      "subject": "One panel of a four-panel sheet: the same house with a long terrace, a second sleeping house and a bigger kitchen.",
+      "loreRefs": [
+        "material.house_cluster_central",
+        "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "scene.house_tier3",
+      "style": "reality",
+      "tags": [
+        "house:3"
+      ],
+      "alt": "เรือนหมู่หลังคากระเบื้องสี่หลังรอบชานเดียวกัน",
+      "subject": "One panel of a four-panel sheet: four tiled houses around one shared terrace with a tree growing through it.",
+      "loreRefs": [
+        "material.house_cluster_central"
+      ]
+    },
+    {
+      "id": "scene.house_tier4",
+      "style": "reality",
+      "tags": [
+        "house:4"
+      ],
+      "alt": "เรือนหมู่ใหญ่มีหอกลาง เรือนบ่าว และรั้วไผ่รอบ",
+      "subject": "One panel of a four-panel sheet: a large tiled compound around a broad terrace with a sitting hall, servant huts and a bamboo fence.",
+      "loreRefs": [
+        "material.house_cluster_central",
+        "material.houses_1680s"
+      ]
     }
   ]
 }

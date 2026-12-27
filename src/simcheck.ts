@@ -1,6 +1,6 @@
 // npm run sim:check — รันโลกจริง (advanceDay) หลาย seed แล้วตรวจ invariant ของ state
 // exit code ≠ 0 เมื่อมีข้อใดผิด → ใช้เป็น regression test ได้โดยไม่ต้องมี test framework
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildContentDB } from './content';
 import { epochJd, formatLunar, formatPortuguese, gregorianToJd, lunarFromJd, solarDate, yearsToDays } from './core/calendar';
@@ -48,6 +48,7 @@ import { surnameYearTick, takeSurname } from './systems/surname';
 import { junkToday } from './systems/junk';
 import { capitalAt, followCapital, moveForOffice, placeOf } from './systems/places';
 import { findTrips } from './systems/travel';
+import { inBaht, moneyWords } from './engine/money';
 import { epidemicToday } from './systems/epidemic';
 import { END_YEAR } from './systems/scenario';
 
@@ -225,7 +226,10 @@ const checkWhereabouts = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
 const strayHomes = new Set<string>();
 const awayHomes = new Set<string>();
 const homeMoves: Record<string, number> = {};
+/** ผู้มีตำแหน่งที่แก่เกินเพดานหลังมีกฎหมายเบี้ยบำนาญ (เผื่อปีที่รออยู่นอกเรือน) */
+const overAge = new Set<string>();
 const checkHomes = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
+  if (dayOfYear(ctx, ctx.state.meta.day) === 200 && yearOf(ctx, ctx.state.meta.day) >= 2447) for (const c of Object.values(ctx.state.characters)) if (c.office && isAlive(c) && ageOf(ctx, c) > content.balance.career.retire.maxAge + 1) overAge.add(`seed ${ctx.state.meta.seed} ${c.name} อายุ ${ageOf(ctx, c)}`);
   const cap = capitalAt(ctx);
   for (const h of Object.values(ctx.state.households)) if (h.placeId !== cap) {
     awayHomes.add(`${ctx.state.meta.seed}/${h.id}`);
@@ -323,7 +327,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
     if (dayOfYear(ctx, S.meta.day) === 0 && isAlive(me)) {
       bal.stress[0]! += me.stress;
       bal.stress[1]!++;
-      if (yearOf(ctx, S.meta.day) >= OFFICE_FROM_YEAR) {
+      if (yearOf(ctx, S.meta.day) >= OFFICE_FROM_YEAR && !me.retired) { // ปีหลังออกจากราชการเพราะชราไม่นับ
         bal.senior[0]! += (officeRank(ctx, me) ?? 0) >= 2 ? 1 : 0;
         bal.senior[1]!++;
         bal.office[0]! += me.office ? 1 : 0;
@@ -1085,6 +1089,86 @@ if (LONG) {
   hero.sex = 'm';
   check('เพื่อนบ้านขุนนางกับราชการ', problems);
   if (failed === before) console.log(`  ✓ ฝากตัวเข้ากรม ${Math.round(alone.rate * 100)}% → ${Math.round(helped.rate * 100)}% ต่อปี · พูดให้ทุกปี · คู่ขัดไม่นับ · ต้องโทษแล้วเพื่อนห่างเหิน · คำใบ้เฉพาะคนบ้านขุนนาง`);
+}
+
+// [5h2e] ออกจากราชการเพราะชรา: ก่อนมีกฎหมายอยู่ได้จนตาย (ขอพักได้) · ตั้งแต่ 2445 ออกที่ 55 ต่อได้ตามเพดาน · คงยศ ได้บำนาญ ไม่กลับเข้ามาอีก
+{
+  const before = failed;
+  console.log('ออกจากราชการเพราะชรา:');
+  const problems: string[] = [];
+  const at = (year: number, age: number) => {
+    const ctx = makeCtx(emptyState(61), content);
+    const hero = bootstrapScenario(ctx);
+    hero.sex = 'm'; hero.social.estate = 'noble'; delete hero.disgrace; delete hero.office;
+    ctx.state.meta.day = yearStart(ctx, year) + 20;
+    hero.birthDay = ctx.state.meta.day - yearsToDays(age) - 30;
+    applyCareer(ctx, hero, 'enter_dept', 'patrol');
+    hero.serviceYears = 30;
+    return { ctx, hero, ask: () => careerYearTick(ctx).events.map((e) => e.event).find((e) => /retire|old_age/.test(e)) };
+  };
+  const pick = (g: ReturnType<typeof at>, id: string, option: string) => {
+    const p = prepareEvent(g.ctx, id, { actor: g.hero.id });
+    p.locked.clear();
+    chooseOption(g.ctx, p, option);
+  };
+  if (at(2350, 59).ask()) problems.push('อายุ 59 ก่อนมีกฎหมายถูกถามเรื่องพักแล้ว');
+  const old = at(2350, 72);
+  if (old.ask() !== 'career.old_age') problems.push('ขุนนางชราก่อนมีกฎหมายไม่มีทางขอพัก');
+  if (old.ask()) problems.push('ถามเรื่องพักซ้ำทุกปี');
+  if (!old.hero.office) problems.push('ก่อนมีกฎหมายถูกให้ออกเอง (แหล่งว่ารับราชการจนตลอดชีวิต)');
+  const title = old.hero.social.title;
+  pick(old, 'career.old_age', 'rest');
+  if (old.hero.office || old.hero.social.title !== title || old.hero.retired?.pension !== 0) problems.push('ขอพักก่อนมีกฎหมายแล้วไม่ออก เสียยศ หรือได้บำนาญ');
+  if (at(2446, 54).ask()) problems.push('อายุ 54 ถูกให้ออกแล้ว');
+  const law = at(2446, 55);
+  if (law.ask() !== 'career.retire') problems.push('อายุครบ 55 หลังมีกฎหมายไม่ถูกถามเรื่องออก');
+  applyCareer(law.ctx, law.hero, 'extend');
+  if (law.hero.serviceUntilAge !== 60 || law.ask()) problems.push('ต่ออายุราชการแล้วยังถูกถามอีก หรือไม่ได้ 5 ปี');
+  if (at(2446, 65).ask() !== 'career.retire_final') problems.push('อายุ 65 ยังขอต่อได้อีก');
+  if (at(2475, 60).ask() !== 'career.retire_final') problems.push('ตั้งแต่ 2472 อายุ 60 ยังขอต่อได้อีก');
+  pick(law, 'career.retire', 'retire');
+  const pension = law.hero.retired?.pension ?? 0;
+  if (!pension) problems.push('ออกตามเกณฑ์แล้วไม่ได้เบี้ยบำนาญ');
+  const had = law.hero.social.wealth;
+  const next = careerYearTick(law.ctx);
+  if (law.hero.social.wealth - had !== pension || next.events.length) problems.push('ปีถัดมาไม่ได้เบี้ยบำนาญตามจำนวน หรือถูกชวนกลับเข้ารับราชการ');
+  if (!officeStatus(law.ctx, law.hero)?.includes('เบี้ยบำนาญ')) problems.push('แผงตัวละครไม่บอกว่าออกจากราชการแล้ว');
+  // คนอื่นที่มีตำแหน่งค้างอยู่ก็ออกตามเกณฑ์
+  const other = at(2446, 40);
+  const uncle = spawnLocal(other.ctx, other.hero, { sex: 'm', age: 70, distance: 'near' });
+  applyCareer(other.ctx, uncle, 'enter_dept', 'patrol');
+  careerYearTick(other.ctx);
+  if (uncle.office) problems.push('คนอื่นอายุ 70 ยังมีตำแหน่งหลังมีกฎหมาย');
+  check('ออกจากราชการเพราะชรา', problems);
+  if (failed === before) console.log(`  ✓ ก่อน 2445 อยู่จนตายหรือขอพัก · หลังจากนั้นออกที่ 55 ต่อได้ถึง 65 (ตั้งแต่ 2472 ถึง 60) · คงยศ บำนาญปีละ ${pension} ตำลึงเมื่อรับราชการ 30 ปี`);
+}
+
+// [5h2f] หน่วยเงินที่แสดง: ตั้งแต่ 2441 ไม่มีคำว่าตำลึงบนจอ — ทุกข้อความต้องมีตัวเลขติดหน้าคำว่าตำลึง จึงแปลงได้ (engine/money.ts)
+{
+  const before = failed;
+  console.log('หน่วยเงิน:');
+  const problems: string[] = [];
+  for (const [from, to] of [['5 ตำลึง', '20 บาท'], ['2.5 ตำลึง', '10 บาท'], ['0.3 ตำลึง', '1.2 บาท'], ['1,000 ตำลึง', '4,000 บาท'], ['3–5 ตำลึง', '12–20 บาท'], ['ต้นตำลึงริมรั้ว', 'ต้นตำลึงริมรั้ว']] as const) {
+    if (inBaht(from) !== to) problems.push(`${from} → ${inBaht(from)} (ควรเป็น ${to})`);
+  }
+  const src = { a: ['จ่าย 2 ตำลึง'], n: 3, same: { x: 'ไม่มีเงิน' } };
+  const out = moneyWords(src);
+  if (out.a[0] !== 'จ่าย 8 บาท' || src.a[0] !== 'จ่าย 2 ตำลึง' || out.same !== src.same) problems.push('แปลงข้อความใน view ผิด หรือไปแก้ค่าเดิม');
+  const texts = load('text.th.json') as Record<string, string>;
+  for (const [k, v] of Object.entries(texts)) if (inBaht(v.replace(/\{\w+\}/g, '1')).includes('ตำลึง')) problems.push(`${k} มีคำว่าตำลึงที่ไม่มีตัวเลขนำหน้า`);
+  for (const a of ACHIEVEMENTS) if (inBaht(a.desc).includes('ตำลึง')) problems.push(`ความสำเร็จ ${a.id} แปลงหน่วยเงินไม่ได้`);
+  // ข้อความที่ประกอบในโค้ด: ต้องเป็น "${...} ตำลึง" หรือ "4 ตำลึง"
+  const files = [...readdirSync('src/systems').map((f) => `src/systems/${f}`), 'src/engine/views.ts', 'src/main.ts'];
+  for (const f of files) {
+    readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+      const code = line.replace(/\/\/.*$|\/\*.*?\*\//g, '');
+      if (/(?<![\d}] ?)ตำลึง/.test(code)) problems.push(`${f}:${i + 1} คำว่าตำลึงไม่มีตัวเลขนำหน้า`);
+      if (f === 'src/main.ts' && code.includes('ตำลึง') && !code.includes('coin(')) problems.push(`${f}:${i + 1} ข้อความเงินไม่ผ่าน coin()`);
+    });
+  }
+  check('หน่วยเงิน', problems);
+  if (failed === before) console.log('  ✓ ตั้งแต่ 2441 แสดงเป็นบาททุกข้อความ (1 ตำลึง = 4 บาท) ค่าในเซฟคงเดิม');
 }
 
 // [5h2d] ขอพระราชทานอภัยโทษ: ติดความผิดแล้วผู้เล่นเดินเรื่องเอง (ผู้ใหญ่ที่ฝากตัว / เพื่อนบ้านขุนนาง / ไถ่โทษ) ไม่มีการอภัยโทษอัตโนมัติ
@@ -2176,6 +2260,8 @@ if (LONG) {
 {
   const before = failed;
   console.log('แผนที่และที่ตั้งเรือน:');
+check('มีตำแหน่งเกินอายุราชการ', [...overAge]);
+console.log(`  · ออกจากราชการเพราะชรา: ถูกถามเรื่องพักก่อนมีกฎหมาย ${seenEvents['career.old_age'] ?? 0} · ครบเกณฑ์อายุ ${(seenEvents['career.retire'] ?? 0) + (seenEvents['career.retire_final'] ?? 0)}`);
   const problems: string[] = [...strayHomes].slice(0, 3);
   const c = makeCtx(emptyState(1), content);
   bootstrapScenario(c);
@@ -4114,6 +4200,21 @@ function runEpidemic(c: Ctx, each?: (lines: string[], day: number) => void): voi
     const k = spawnLocal(c, h, { sex: 'm', age: 40, distance: 'near' });
     chooseOption(c, prepareEvent(c, 'dark.blackmail', { actor: h.id, knower: k.id }), 'pay');
     if (hasSecret(h)) problems.push('จ่ายเงินปิดปากแล้วความลับยังอยู่');
+    // ความสำเร็จ: เก็บความลับ 20 ปี / ยอมรับเอง / บัญชีเล่มเดียว — ไม่ให้แต้มกับเรื่องที่ทำร้ายคน
+    const earned = (marks: Record<string, number>) => {
+      const g = mk(81, 2400); g.c.state.meta.playerCharacterId = g.h.id; g.h.marks = marks;
+      return newAchievements(g.c).map((x) => x.id).filter((x) => x.startsWith('dark_')).join();
+    };
+    const now = yearStart(c, 2400);
+    if (earned({ 'dark:secret': now - 21 * 365, 'dark:did:ledger': 1 }) !== 'dark_kept') problems.push('เก็บความลับ 20 ปีแล้วไม่ได้ความสำเร็จ');
+    if (earned({ 'dark:secret': now - 5 * 365 })) problems.push('เก็บความลับ 5 ปีได้ความสำเร็จแล้ว');
+    if (earned({ 'dark:secret': now - 21 * 365, 'dark:quiet': now - 100 })) problems.push('ความลับที่ปิดเรื่องไปแล้วยังได้ความสำเร็จ');
+    for (const did of ['field', 'forge']) if (earned({ 'dark:secret': now - 21 * 365, [`dark:did:${did}`]: 1 })) problems.push(`ให้ความสำเร็จกับเรื่องที่ทำร้ายคน (${did})`);
+    h.marks = { 'dark:secret': now - 100 };
+    chooseOption(c, prepareEvent(c, 'dark.blackmail', { actor: h.id, knower: k.id }), 'confess');
+    if (h.marks['dark:confessed'] === undefined) problems.push('ยอมรับเองแล้วไม่ถูกจด');
+    chooseOption(c, prepareEvent(c, 'dark.ledger', { actor: h.id }), 'honest');
+    if (h.marks['dark:honest'] === undefined) problems.push('ทำบัญชีตรงแล้วไม่ถูกจด');
   }
   // เรื่องชู้: เฉพาะผู้ใหญ่สองฝ่าย และหญิงมีผัว
   {

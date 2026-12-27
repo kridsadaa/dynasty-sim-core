@@ -263,6 +263,12 @@ export interface Character {
   disgrace?: { year: number; deptId?: string; /** ติดเพราะพ่อหนีศึก (campaign forfeit) ไม่เคยถูกถอดเอง — พ้นโทษแล้วยังไม่มีตำแหน่ง */ kin?: true };
   /** ต้องโทษในราชการมาแล้วกี่ครั้ง (รวมภาคทัณฑ์) — ครั้งแรกตอนหนุ่มได้ภาคทัณฑ์ ค่าปรับเพิ่มทีละเท่า ครั้งที่ removeAtOffence ถูกถอด (career.ts) */
   offences?: number;
+  /** รับราชการมาแล้วกี่ปี (นับทุกตำแหน่ง) — ใช้คิดเบี้ยบำนาญ */
+  serviceYears?: number;
+  /** ได้ต่ออายุราชการถึงอายุนี้ (พ.ร.บ. เบี้ยบำนาญ ร.ศ. 120 ต่อคราวละ 5 ปี) */
+  serviceUntilAge?: number;
+  /** ออกจากราชการเพราะชรา: คงยศเดิม ไม่กลับเข้ารับราชการอีก · pension = เบี้ยบำนาญต่อปี (ตำลึง, 0 = ไม่มี) */
+  retired?: { year: number; pension: number };
   formerOffice?: { postId: string; deptId?: string; name?: string; title: string | null };
   /** ปีที่บวชเรียน (อย่างน้อยหนึ่งพรรษาแล้วลาสิกขา) — ไม่มี = ยังไม่บวช */
   ordainedYear?: number;
@@ -686,7 +692,7 @@ export interface EraDef {
   loreRefs?: string[];
 }
 
-export type InstitutionId = 'slavery' | 'corvee' | 'conscription' | 'sakdinaIncome' | 'salary' | 'minorWives' | 'surnames' | 'inoculation' | 'royalBargeProcession';
+export type InstitutionId = 'slavery' | 'corvee' | 'conscription' | 'sakdinaIncome' | 'salary' | 'minorWives' | 'surnames' | 'inoculation' | 'royalBargeProcession' | 'pension';
 /** มีผลตั้งแต่ปี from ถึงปี until (รวมทั้งสองข้าง) — ไม่มี = ไม่จำกัดด้านนั้น */
 export interface InstitutionDef {
   from?: number;
@@ -747,7 +753,7 @@ export type Condition =
   | { type: 'era'; in: string[] };
 
 /** pardon = ได้พระราชทานอภัยโทษ กลับเข้ากรมเดิม · absolve = ไถ่โทษพ้นความผิด แต่ยังไม่ได้ตำแหน่ง (ดู career.ts) */
-export type CareerAction = 'enter' | 'assign' | 'enter_dept' | 'promote' | 'demote' | 'dismiss' | 'resign' | 'remove' | 'restore' | 'decline' | 'pardon' | 'absolve';
+export type CareerAction = 'enter' | 'assign' | 'enter_dept' | 'promote' | 'demote' | 'dismiss' | 'resign' | 'remove' | 'restore' | 'decline' | 'pardon' | 'absolve' | 'retire' | 'extend';
 
 export type Effect =
   /** ตระกูลของ role ถูกนับเป็นฝ่ายนี้ (Dynasty.faction) — ใช้กับ shock.purgeFactions เช่น เลือกข้างตอนผลัดแผ่นดิน 2325 */
@@ -1584,6 +1590,8 @@ export interface Balance {
     /** บวชแล้วอ่านออกเขียนได้อย่างน้อยเท่านี้ (literacy) */
     literacy: number; lifeAge: number; lifeChance: Unit; lifeEveryYears: number; lifeKinAge: number; lifeKinChance: Unit };
   career: {
+    /** ออกจากราชการเพราะชรา: อายุและการต่ออายุมาจากกฎหมาย (lore social.pension_act_rs120) ที่เหลือเป็นของเกม */
+    retire: { age: number; extendYears: number; maxAge: number; /** เพดานตั้งแต่ปี from (พ.ร.บ. 2471) */ laterMax: { from: number; age: number }; pensionDivisor: number; restAge: number; restEvery: number; extendFavor: number };
     /** ลูกขุนนางชายถวายตัวเป็นมหาดเล็กได้ช่วงอายุนี้ */
     entryAge: [number, number];
     /** ผู้ใหญ่ที่ยังไม่มีตำแหน่งฝากตัวเข้ากรมโดยตรงได้ในช่วงอายุนี้ ปีละ lateEntryChance */

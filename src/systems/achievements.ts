@@ -2,6 +2,7 @@ import { isMonk } from './monk';
 import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character } from '../core/types';
 import { deptOf, officeTier, postOf } from './career';
+import { hasSecret, SECRET } from './dark';
 import { livingWives } from './wives';
 
 // ============================================================================
@@ -44,6 +45,10 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'legacy_top', name: 'มรดกสุดสาย', desc: 'ปลดมรดกตระกูลสายใดสายหนึ่งครบ 4 ขั้น', test: (c) => Object.values(dynOf(c)?.legacies ?? {}).some((l) => (l ?? 0) >= 4) },
   { id: 'era_end', name: 'ผ่าน พ.ศ. 2400', desc: 'พาตระกูลมาถึง พ.ศ. 2400', test: (c, m) => isAlive(m) && year(c) >= 2400 },
   { id: 'free_house', name: 'เรือนที่ไม่มีทาส', desc: 'ปล่อยทาสทั้งเรือนเป็นไทเอง', test: (_c, m) => m.marks?.freed_household !== undefined },
+  // ทางสายมืด: ให้รางวัลกับการแบกรับ การยอมรับ และการไม่โกง — ไม่นับเรื่องที่ทำร้ายคน (ฆ่าอริ ปลอมหนังสือใส่ร้าย)
+  { id: 'dark_kept', name: 'เรื่องที่ไม่มีใครรู้', desc: 'เก็บความลับของตัวเองไว้ได้ 20 ปี', secret: true, test: (c, m) => isAlive(m) && hasSecret(m) && m.marks?.['dark:did:field'] === undefined && m.marks?.['dark:did:forge'] === undefined && c.state.meta.day - m.marks![SECRET]! >= 20 * 365 },
+  { id: 'dark_confessed', name: 'พูดออกไปเอง', desc: 'ยอมรับเรื่องที่ปิดไว้ ก่อนที่คนอื่นจะเล่า', secret: true, test: (_c, m) => m.marks?.['dark:confessed'] !== undefined },
+  { id: 'dark_one_ledger', name: 'บัญชีเล่มเดียว', desc: 'จดบัญชีหลวงตามของที่มีจริง ทั้งที่มีทางเก็บส่วนต่าง', secret: true, test: (_c, m) => m.marks?.['dark:honest'] !== undefined },
   { id: 'era_end_2453', name: 'สิ้นรัชกาลที่ 5', desc: 'พาตระกูลมาถึงสิ้นรัชกาลที่ 5', test: (c, m) => isAlive(m) && year(c) >= 2454 },
   { id: 'era_end_2484', name: 'ถึง พ.ศ. 2484', desc: 'พาตระกูลมาถึงสิ้นปี 2484', test: (c, m) => isAlive(m) && year(c) >= 2485 },
   { id: 'era_end_2489', name: 'จบเรื่อง พ.ศ. 2489', desc: 'พาตระกูลมาถึงปลายเรื่อง', test: (c, m) => isAlive(m) && year(c) >= 2490 },
@@ -70,7 +75,7 @@ export function lifeEpithet(ctx: Ctx, ch: Character): string {
   const top = Object.entries(ch.skills).sort((a, b) => b[1] - a[1])[0];
   const by: Record<string, string> = { combat: 'นักมวย', speech: 'คนเจรจาเก่ง', stewardship: ch.sex === 'f' ? 'แม่เรือนมือหนึ่ง' : 'พ่อเรือนมือหนึ่ง', literacy: 'คนรู้หนังสือ', medicine: 'คนรู้ยา', cooking: 'คนครัวฝีมือดี', goldsmith: 'ช่างทอง', trade: 'คนค้าขาย' };
   const who = officeTier(ctx, ch) === 'head' ? 'เจ้ากรม'
-    : ch.office && (postOf(ctx, ch)?.rank ?? 0) > 0 ? 'ขุนนาง'
+    : ch.retired || (ch.office && (postOf(ctx, ch)?.rank ?? 0) > 0) ? 'ขุนนาง'
     : isMonk(ch) ? 'พระ'
     : age < 15 ? 'เด็กที่ไปก่อนวัย'
     : ch.social.wealth >= 500 ? 'เศรษฐี'

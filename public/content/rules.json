@@ -167,7 +167,8 @@
     "minorWives": { "until": 2478, "untilDay": 273, "note": "บรรพ 5 ใช้ 1 ต.ค. 2478 จดทะเบียนสมรสได้ทีละคน — การสมรสที่มีอยู่ก่อนไม่กระทบ (มาตรา 4)", "loreRefs": ["social.marriage_registration_2478"] },
     "surnames": { "from": 2456, "note": "ประกาศและรับจดตั้งแต่ 2456 แต่ใช้บังคับ 1 เม.ย. 2458", "loreRefs": ["naming.surname_act_2456"] },
     "royalBargeProcession": { "gaps": [[2308, 2324], [2411, 2411], [2453, 9999]], "note": "ขบวนเรือหลวงต้นเดือน 12 — งดช่วงศึกพม่า เสียกรุง ธนบุรี (ไม่มีหลักฐานช่วงนี้ ผู้ใช้ตัดสิน 2026-11-08) และปลายปีที่เพิ่งสิ้นรัชกาล 2411, 2453 (เกมเลือกเอง ไม่มีหลักฐาน) · งดตั้งแต่ 2454 เพราะไม่พบว่าจัดประจำปี: แหล่งรองว่าจัดเป็นครั้งคราว (กฐินราว 2473 ฉลองพระนคร เม.ย. 2475) แล้วว่างเว้นถึง 2500", "loreRefs": ["ritual.royal_balons_1680s", "ritual.kathin_water_procession_rama4", "ritual.barge_procession_lapse_2475", "event.barge_procession_options"] },
-    "inoculation": { "from": 2382, "note": "2381–82 หมอหลวงเรียนปลูกฝี", "loreRefs": ["health.smallpox_endemic"] }
+    "inoculation": { "from": 2382, "note": "2381–82 หมอหลวงเรียนปลูกฝี", "loreRefs": ["health.smallpox_endemic"] },
+    "pension": { "from": 2445, "note": "พ.ร.บ. เบี้ยบำนาญ ร.ศ. 120 ลงราชกิจจาฯ 15 ธ.ค. ร.ศ. 120 (2444) — เกมใช้ตั้งแต่ปีถัดไป", "loreRefs": ["social.pension_act_rs120"] }
   },
   "history": [
     { "tag": "history:burmese_invasion", "year": 2308, "kind": "war", "lasts": 3,

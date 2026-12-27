@@ -293,7 +293,7 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
     craftSkills: choreSkills(ctx, ch),
     portraitTags: portraitArtTags({
       sex: ch.sex, age, topknotCut: ch.topknotCutYear !== undefined,
-      estate: ch.social.estate, roles: characterRoles(ctx, ch, node), rank: officeTier(ctx, ch),
+      estate: ch.social.estate, roles: characterRoles(ctx, ch, node), rank: officeTier(ctx, ch), year: yearOf(ctx, ch.deathDay ?? ctx.state.meta.day),
     }),
   };
 }
@@ -914,7 +914,7 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
       facts, sections, links,
       portraitTags: portraitArtTags({
         sex: node.sex, age: prunedAge, topknotCut: prunedAge >= 13,
-        estate: sm?.estate ?? 'noble', roles: prunedRoles,
+        estate: sm?.estate ?? 'noble', roles: prunedRoles, ...(deathYear ? { year: deathYear } : {}),
       }),
     };
   }
@@ -986,7 +986,7 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
     ...(isAlive(ch) && ch.id !== S.meta.playerCharacterId ? { characterId: ch.id } : {}),
     portraitTags: portraitArtTags({
       sex: ch.sex, age: charAge, topknotCut: ch.topknotCutYear !== undefined,
-      estate: ch.social.estate, roles: characterRoles(ctx, ch, node), rank: officeTier(ctx, ch),
+      estate: ch.social.estate, roles: characterRoles(ctx, ch, node), rank: officeTier(ctx, ch), year: yearOf(ctx, ch.deathDay ?? ctx.state.meta.day),
     }),
   };
 }
@@ -1279,7 +1279,7 @@ export function matchView(ctx: Ctx, mode: MatchView['mode'], people: Character[]
       return {
         id: c.id, nodeId: c.familyNodeId, name: c.name, age: ageOf(ctx, c),
         detail,
-        portraitTags: portraitArtTags({ sex: c.sex, age: ageOf(ctx, c), topknotCut: true, estate: c.social.estate, roles: [] }),
+        portraitTags: portraitArtTags({ sex: c.sex, age: ageOf(ctx, c), topknotCut: true, estate: c.social.estate, roles: [], year: yearOf(ctx, ctx.state.meta.day) }),
       };
     }),
   };
@@ -1309,7 +1309,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   }
   if (r?.that) {
     const taskName = SLAVE_TASK_TH[hh.slaveTask ?? 'farm'].label;
-    lines.push(`ทาส ${r.that} คน (${loyaltyText(r.loyalty)} · หน้าที่: ${taskName}) — ค่าเลี้ยงดูปีละ ${money(m.slaveCost)} · ทำเงินได้ปีละ ${money(m.slaveYield)} ตำลึง`);
+    lines.push(`ทาส ${r.that} คน (${loyaltyText(r.loyalty)} · หน้าที่: ${taskName}) — ค่าเลี้ยงดูปีละ ${money(m.slaveCost)} ตำลึง · ทำเงินได้ปีละ ${money(m.slaveYield)} ตำลึง`);
   }
   if (r?.phrai) lines.push(`ไพร่ในสังกัด ${r.phrai} คน — ของกำนัลปีละ ${money(m.phraiGifts)} ตำลึง`);
   const net = m.slaveYield + m.phraiGifts + m.landYield - m.upkeep - m.slaveCost;
@@ -1327,6 +1327,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
 
   return {
     title: head && head.id !== ch.id ? `เรือนของ${head.name}` : 'เรือนของเรา',
+    tier: tierDef.tier,
     tierName: tierDef.name,
     tierDesc: tierDef.desc,
     members,

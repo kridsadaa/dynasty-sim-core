@@ -415,5 +415,6 @@
     "rationale": "ให้ผู้เล่นเห็นการไต่ยศบนภาพตัวเอง (docs/design-rank-portraits.md; ผู้ใช้ตัดสิน 2026-11-07: 11 ภาพ ขั้นยศ × กรม และใช้ลำดับนี้)",
     "citations": [],
     "verified": false
-  }
+  },
+{"id": "attire.late_siam_1911_1946", "domain": "attire", "title": "การแต่งกายช่วง พ.ศ. 2454–2489: เสื้อ ผ้าซิ่น ผมสั้น และเสื้อราชปะแตนของข้าราชการ", "period": [2454, 2489], "claim": {"womenRama6": "นุ่งผ้าถุงหรือซิ่นในชีวิตประจำวัน แขนเสื้อสั้นลง ไม่นิยมห่มสไบ", "womenRama7": "ซิ่นสั้นลงถึงใต้เข่า ตัดผมบ็อบ", "officials": "เสื้อขาวคอตั้งกระดุมห้าเม็ดกับโจงกระเบน ถุงน่องยาว", "notFound": "ไม่พบแหล่งที่แยกการแต่งกายของชาวบ้านและของชายชาวบ้านเป็นรายปี"}, "summary": "ใช้เป็นโจทย์ภาพตัวละครช่วงปลายเรื่อง — ชุดชาวบ้านเป็นการอนุมาน", "status": "inferred", "projection": "เสื้อผ้าชายชาวบ้านและคนชราเกมเลือกให้เรียบที่สุด", "citations": [{"sourceId": "src.thaipbs_women_dress", "locator": "หัวข้อสมัยรัชกาลที่ 6 และ 7"}, {"sourceId": "src.wikipedia_raj_pattern", "locator": "บทนำและหัวข้อ Jacket", "quote": "a white jacket with five buttons, a chong kraben"}], "verified": false}
 ]

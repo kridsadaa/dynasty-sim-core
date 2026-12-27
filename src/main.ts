@@ -3,6 +3,7 @@ import type {
   AchievementView, CharacterView, Command, LivelihoodView, ChoiceResult, ChronicleCard, ClockState, DeathNotice, DynastyView, HouseholdView, InteractionView, MatchView, EndingView, EventView, InspectView, IntentPlanView, KnownPersonView, LogKind, SaveSlotInfo,
   SkillsView, SkillTrackView, StatusBadge, TreeView,
 } from './engine/protocol';
+import { inBaht, usesBaht } from './engine/money';
 import { drawCard, saveCard, shareCard } from './card';
 import { pickArt, type ArtManifest, type ArtStyle } from './art/select';
 import { canPromptInstall, initPwa, installOffered, isIOS, promptInstall } from './pwa';
@@ -442,6 +443,7 @@ function renderHouse(h: HouseholdView | undefined) {
     return;
   }
   box.replaceChildren(el('h2', `${h.title} — ${h.tierName}`));
+  box.append(...artFigure('reality', [`house:${h.tier}`]));
   box.append(el('div', h.tierDesc, 'muted'));
   if (h.crowded) {
     box.append(...statusPills([{ label: `เรือนคับแคบ (${h.members}/${h.capacity} คน)`, tone: 'bad' }]));
@@ -463,7 +465,7 @@ function renderHouse(h: HouseholdView | undefined) {
   const actRow = el('div', undefined, 'care');
   if (h.expand) {
     const exp = h.expand;
-    const b = button(`ปลูกขยายเป็น${exp.nextName} (จุ ${exp.nextCapacity} คน · ${exp.cost} ตำลึง)`, async () => {
+    const b = button(coin(`ปลูกขยายเป็น${exp.nextName} (จุ ${exp.nextCapacity} คน · ${exp.cost} ตำลึง)`), async () => {
       try {
         const r = await engine.request({ type: 'expandHouse' });
         write(r.line, 'household');
@@ -479,7 +481,7 @@ function renderHouse(h: HouseholdView | undefined) {
   }
   if (h.buyLand) {
     const bl = h.buyLand;
-    const b = button(`ซื้อที่นาและสวนเพิ่ม (${bl.cost} ตำลึง · ได้ผลผลิตปีละ ~4 ตำลึง)`, async () => {
+    const b = button(coin(`ซื้อที่นาและสวนเพิ่ม (${bl.cost} ตำลึง · ได้ผลผลิตปีละ ~4 ตำลึง)`), async () => {
       try {
         const r = await engine.request({ type: 'buyLand' });
         write(r.line, 'household');
@@ -500,7 +502,7 @@ function renderHouse(h: HouseholdView | undefined) {
   const servantRow = el('div', undefined, 'care');
   if (h.slaveActions) {
     const sa = h.slaveActions;
-    const buyBtn = button(`ไถ่ทาสเข้าเรือนเพิ่ม (${sa.buyCost} ตำลึง)`, async () => {
+    const buyBtn = button(coin(`ไถ่ทาสเข้าเรือนเพิ่ม (${sa.buyCost} ตำลึง)`), async () => {
       try {
         const r = await engine.request({ type: 'buySlave' });
         write(r.line, 'household');
@@ -572,6 +574,9 @@ function renderHouse(h: HouseholdView | undefined) {
 }
 
 let latestSkills: SkillsView | null = null;
+/** หน่วยเงินของข้อความที่หน้าจอประกอบเอง — ข้อความจาก worker แปลงมาแล้ว (engine/money.ts) */
+let bahtUi = false;
+const coin = (text: string) => (bahtUi ? inBaht(text) : text);
 let latestDynasty: DynastyView | null = null;
 
 /** ขั้นหนึ่งในผังราก (วิชาหรือมรดกตระกูล) */
@@ -762,7 +767,7 @@ function skillPanel(s: SkillsView): HTMLElement[] {
     el('h2', 'วิชาและความชำนาญ'),
     el('div', !s.canFocus
       ? 'ยังตั้งใจฝึกวิชาไม่ได้ (ต้องอายุ 12 ปีขึ้นไปและไม่ได้อยู่ในสมณเพศ)'
-      : `ฝึกได้ทีละสาย ค่าครูเดือนละ ${s.monthlyCost} ตำลึง`, 'muted'),
+      : coin(`ฝึกได้ทีละสาย ค่าครูเดือนละ ${s.monthlyCost} ตำลึง`), 'muted'),
     tabs, train, card, tree,
     el('div', 'กรอบสี่เหลี่ยม = ทางแยก เลือกได้ทางเดียว · ＋ = ต้องได้วิชาจากสายอื่นด้วย', 'muted skill-key'),
   ];
@@ -852,6 +857,7 @@ function renderSkillsAndLegacies() {
 
 function renderPlayer(v: CharacterView) {
   $('tabBtnPlayer').textContent = `ตัวละคร (${v.name})`;
+  bahtUi = usesBaht(v.year);
   const box = $('player');
   box.replaceChildren(el('h2', 'ตัวละคร'), ...artFigure('portrait', v.portraitTags));
   const who = el('div');
@@ -859,7 +865,7 @@ function renderPlayer(v: CharacterView) {
   box.append(who, ...statusPills(v.statuses));
   box.append(eraBarEl(v.eraBar, v.year, v.eraPins, v.eraNote));
   if (v.conditions.length) box.append(el('div', 'บ้านเมืองตอนนี้', 'muted'), ...statusPills(v.conditions));
-  box.append(el('div', `ชนชั้น: ${v.estate} · ${v.purse > v.wealth ? `เงินใช้ในเรือน ${v.purse} ตำลึง (ของตัวเอง ${v.wealth})` : `ทรัพย์ ${v.wealth} ตำลึง`}`));
+  box.append(el('div', coin(`ชนชั้น: ${v.estate} · ${v.purse > v.wealth ? `เงินใช้ในเรือน ${v.purse} ตำลึง (ของตัวเอง ${v.wealth} ตำลึง)` : `ทรัพย์ ${v.wealth} ตำลึง`}`)));
   if (v.office) box.append(el('h2', 'ราชการ'), el('div', v.office, 'lifestyle'));
   if (v.household) {
     const h = v.household;

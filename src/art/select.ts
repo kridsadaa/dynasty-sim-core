@@ -22,7 +22,8 @@ export interface ArtManifest {
 
 /** tag ที่บอกว่าภาพสร้างมาเพื่อ event หรือ role นั้นโดยตรง มีน้ำหนักกว่า tag ฉาก/ฐานะ/หมวด */
 const weightOf = (tag: string) =>
-  tag === 'role:pregnant' ? 8
+  tag === 'dress:late' ? 20 // ช่วง 2454 เป็นต้นไป การแต่งกายตามยุคสำคัญกว่าบทบาทย่อย (เมียเอก ขั้นยศ)
+    : tag === 'role:pregnant' ? 8
     : tag.startsWith('role:') ? 6
       : tag.startsWith('rank:') ? 5
       : tag.startsWith('event:') || tag.startsWith('age:') ? 4
@@ -67,6 +68,7 @@ function hashSeed(s: string): number {
  * (ขุนนางไม่มีตำแหน่งไม่ได้ภาพมหาดเล็ก) — ไม่มีภาพที่ตรงก็ไม่แสดง ดีกว่าแสดงภาพผิดคน
  */
 function portraitFits(img: ArtImage, want: ReadonlySet<string>): boolean {
+  if (img.tags.includes('dress:late') && !want.has('dress:late')) return false;
   const estates = img.tags.filter((t) => t.startsWith('estate:'));
   if (estates.length && !estates.some((t) => want.has(t))) return false;
   const roles = img.tags.filter((t) => t.startsWith('role:'));
@@ -89,7 +91,11 @@ export interface PortraitSpec {
   roles?: readonly string[];
   /** ขั้นยศของคนมีตำแหน่ง (career.officeTier) — ไม่ระบุ = ไม่มีตำแหน่ง */
   rank?: OfficeTier;
+  /** ปีที่เห็นคนนี้ (คนตาย = ปีที่ตาย) — ตั้งแต่ 2454 ใช้ภาพที่แต่งกายตามยุค (lore: attire.late_siam_1911_1946) */
+  year?: number;
 }
+
+export const LATE_DRESS_FROM = 2454;
 
 /** tag ภาพตัวละคร: เพศ + ช่วงวัย + ชนชั้น + บทบาท (มหาดเล็ก/ขุนนางแต่ละกรม/พระ/เมียเอก/เมียน้อย/เจ้าเรือน) */
 export function portraitArtTags(p: PortraitSpec): string[] {
@@ -97,5 +103,7 @@ export function portraitArtTags(p: PortraitSpec): string[] {
   const ageTag = p.age < 13 && !p.topknotCut ? 'age:child' : p.age < 25 && !p.roles?.includes('official') ? 'age:youth' : p.age < 50 ? 'age:adult' : 'age:elder';
   // ยังไม่มีภาพเจ้านาย — ใช้ภาพขุนนางซึ่งแต่งกายใกล้ที่สุด
   const estate = p.estate === 'royal' ? 'noble' : p.estate;
-  return [`sex:${p.sex}`, ageTag, `estate:${estate}`, ...(p.roles ?? []).map((r) => `role:${r}`), ...(p.rank ? [`rank:${p.rank}`] : [])];
+  // พระเณรนุ่งห่มเหมือนเดิมทุกยุค และเด็กยังใช้ภาพชุดเดิม
+  const late = (p.year ?? 0) >= LATE_DRESS_FROM && ageTag !== 'age:child' && !p.roles?.some((r) => r === 'monk' || r === 'novice');
+  return [...(late ? ['dress:late'] : []), `sex:${p.sex}`, ageTag, `estate:${estate}`, ...(p.roles ?? []).map((r) => `role:${r}`), ...(p.rank ? [`rank:${p.rank}`] : [])];
 }

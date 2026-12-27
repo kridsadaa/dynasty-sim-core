@@ -15,6 +15,7 @@ import { bootstrapScenario, END_YEAR, START_YEAR } from '../systems/scenario';
 import { describeTrait } from '../systems/traits';
 import { advanceDay } from '../systems/world';
 import { settlePlayerDeath } from './death';
+import { bahtNow, moneyWords } from './money';
 import { deleteSlot, listSlots, loadState, saveState } from './persistence';
 import type { ClockState, Command, EndReason, LogLine, Push, ReplyData, Request, WorkerMessage } from './protocol';
 import { abandonIntent, startIntent } from '../systems/intent';
@@ -30,7 +31,8 @@ import {
 // ทุกอย่างรันในเบราว์เซอร์ผู้เล่น → hosting เป็นแค่ static files บน CDN
 // ============================================================================
 
-const post = (m: WorkerMessage) => self.postMessage(m);
+/** ทุกข้อความออกจากที่นี่ที่เดียว — ตั้งแต่ พ.ศ. 2441 เงินแสดงเป็นบาท (money.ts) */
+const post = (m: WorkerMessage) => self.postMessage(ctx && bahtNow(ctx) ? moneyWords(m) : m);
 const push = (p: Push) => post({ kind: 'push', push: p });
 
 let content: ContentDB | null = null;

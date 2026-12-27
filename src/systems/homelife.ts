@@ -1,7 +1,7 @@
 import { DAYS_PER_YEAR } from '../core/calendar';
 import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character, CharacterId, Item } from '../core/types';
-import { canServe, careerSkill, deptOf, incomeWord, officeIncome, officeRank, postOf } from './career';
+import { applyCareer, canServe, careerSkill, deptOf, incomeWord, mustRetire, officeIncome, officeRank, postOf, serviceMaxAge } from './career';
 import { prepareEvent, type PreparedEvent } from './events';
 import { livingChildren, livingParents, livingSpouse } from './factory';
 import { livingSiblings } from './handover';
@@ -33,6 +33,19 @@ export function husbandYearTick(ctx: Ctx): { lines: string[]; event: PreparedEve
   const C = ctx.content.balance.career;
   const H = ctx.content.balance.homelife;
   const ask = (id: string) => prepareEvent(ctx, id, { actor: me.id, spouse: him.id });
+  if (him.retired) {
+    if (him.retired.pension) {
+      him.social.wealth += him.retired.pension;
+      lines.push(`${him.name}ได้เบี้ยบำนาญ ${him.retired.pension} ตำลึง`);
+    }
+    return { lines, event: null };
+  }
+  if (mustRetire(ctx, him)) {
+    // ผัวเป็นคนตัดสินใจเอง: ยังเป็นที่โปรดปรานและยังไม่ถึงเพดานอายุก็ได้ต่อ (เกณฑ์ความโปรดปรานเป็นของเกม)
+    const more = him.office!.favor >= C.retire.extendFavor && ageOf(ctx, him) < serviceMaxAge(ctx);
+    lines.push(...applyCareer(ctx, him, more ? 'extend' : 'retire'));
+    if (!more) return { lines, event: null };
+  }
   if (!him.office) {
     const age = ageOf(ctx, him);
     const free = !him.disgrace && !him.formerOffice && age >= C.lateEntryAge[0] && age <= C.lateEntryAge[1];
@@ -45,6 +58,7 @@ export function husbandYearTick(ctx: Ctx): { lines: string[]; event: PreparedEve
     him.social.wealth += income;
     lines.push(`${him.name}ได้${incomeWord(ctx)} ${income} ตำลึง`);
   }
+  him.serviceYears = (him.serviceYears ?? Math.floor((ctx.state.meta.day - him.office.sinceDay) / DAYS_PER_YEAR)) + 1;
   him.office.favor = Math.min(1, him.office.favor + ctx.rng.range(0, H.husbandFavor) + careerSkill(ctx, him).favor);
   const favor = him.office.favor;
   const years = Math.floor((ctx.state.meta.day - him.office.sinceDay) / DAYS_PER_YEAR);
