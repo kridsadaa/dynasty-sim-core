@@ -8,9 +8,11 @@ import { drawCard, saveCard, shareCard } from './card';
 import { pickArt, type ArtManifest, type ArtStyle } from './art/select';
 import { canPromptInstall, initPwa, installOffered, isIOS, promptInstall } from './pwa';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releaseNotes, thaiDate, type ChangelogEntry } from './release';
+import { $, button, el, errorText, prefs } from './ui/dom';
+import { narrationRow } from './ui/event';
 import { icon, type IconId } from './ui/icons';
 import { changeOf, changeText, remember, settle, type VitalsMemory } from './ui/vitals';
-import { loadNarration, narrationFor, playNarration, stopNarration } from './narration';
+import { loadNarration, stopNarration } from './narration';
 
 // UI บาง ๆ: ไม่มี game logic, ไม่มี state ของเกม — ทุกอย่างถามจาก Worker
 
@@ -29,40 +31,6 @@ function artFigure(style: ArtStyle, tags: readonly string[] | undefined, seed?: 
   fig.append(img);
   return [fig];
 }
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const el = (tag: string, text?: string, cls?: string) => {
-  const e = document.createElement(tag);
-  if (text !== undefined) e.textContent = text; // textContent เสมอ: content มาจาก JSON ที่ modder แก้ได้
-  if (cls) e.className = cls;
-  return e;
-};
-const button = (text: string, onclick: () => void, cls?: string) => {
-  const b = el('button', text, cls) as HTMLButtonElement;
-  b.type = 'button';
-  b.onclick = onclick;
-  return b;
-};
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-/** localStorage อาจโยน (private mode / ปิด storage) — เป็นแค่ความสะดวก ไม่ใช่ state ของเกม */
-const prefs = {
-  get<T>(key: string, fallback: T): T {
-    try {
-      const raw = localStorage.getItem(`dynasty-sim:${key}`);
-      return raw === null ? fallback : (JSON.parse(raw) as T);
-    } catch {
-      return fallback;
-    }
-  },
-  set(key: string, value: unknown): void {
-    try {
-      localStorage.setItem(`dynasty-sim:${key}`, JSON.stringify(value));
-    } catch {
-      /* ไม่เป็นไร */
-    }
-  },
-};
-
 const log = $('log');
 const status = $('status');
 let lastYear = 0;
@@ -1655,34 +1623,6 @@ function showResult(r: ChoiceResult) {
   parts.push(ok);
   openModal(...parts);
   queueMicrotask(() => ok.focus());
-}
-
-/** ปุ่มฟังเสียงเล่า + ตัวเลือกให้เล่าเองทุกครั้ง — แสดงเฉพาะ event ที่มีเสียง */
-function narrationRow(ev: EventView): HTMLElement[] {
-  const file = narrationFor(ev.artTags, ev.text);
-  if (!file) return [];
-  const row = el('div', undefined, 'narration');
-  let playing = false;
-  const btn = button('', () => (playing ? stop() : void start()));
-  const show = () => {
-    btn.textContent = playing ? '⏹ หยุดเสียง' : '🔊 ฟังเรื่องเล่า';
-    btn.setAttribute('aria-pressed', String(playing));
-  };
-  const stop = () => { stopNarration(); playing = false; show(); };
-  const start = async () => {
-    playing = true; show();
-    if (!(await playNarration(file, () => { playing = false; show(); }))) { playing = false; show(); }
-  };
-  show();
-  const auto = el('input') as HTMLInputElement;
-  auto.type = 'checkbox';
-  auto.checked = prefs.get('narrationAuto', false);
-  auto.onchange = () => { prefs.set('narrationAuto', auto.checked); if (auto.checked && !playing) void start(); };
-  const label = el('label');
-  label.append(auto, document.createTextNode(' เล่าให้ฟังเองทุกครั้ง'));
-  row.append(btn, label);
-  if (auto.checked) void start();
-  return [row];
 }
 
 function renderEvent(ev: EventView) {
