@@ -31,8 +31,11 @@ export function opinion(ctx: Ctx, from: CharacterId, to: CharacterId): number {
   return Math.round(Math.max(-100, Math.min(100, v)));
 }
 
-/** "ชอบพอ +35" — ใช้ทั้งหน้าดูตัวละครและหน้าผลของตัวเลือก */
+export function opinionWord(v: number): string {
+  return v >= 60 ? 'รักใคร่' : v >= 25 ? 'ชอบพอ' : v > -25 ? 'เฉยๆ' : v > -60 ? 'ไม่ชอบหน้า' : 'เกลียดชัง';
+}
+
+/** "ชอบพอ +35" — หน้าดูตัวละคร */
 export function opinionLabel(v: number): string {
-  const word = v >= 60 ? 'รักใคร่' : v >= 25 ? 'ชอบพอ' : v > -25 ? 'เฉยๆ' : v > -60 ? 'ไม่ชอบหน้า' : 'เกลียดชัง';
-  return `${word} ${v > 0 ? '+' : ''}${v}`;
+  return `${opinionWord(v)} ${v > 0 ? '+' : ''}${v}`;
 }

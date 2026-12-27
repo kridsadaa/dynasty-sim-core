@@ -136,8 +136,9 @@ export function localOrigin(ctx: Ctx, ch: Character): string {
   return `${who}บ้าน${tradeOf(ctx, ch)?.label.th ?? ''}`;
 }
 
-/** ปีละครั้ง — คืน log ของผู้เล่น; keep = คนที่ event ค้างของผู้เล่นอ้างถึงอยู่ ห้ามลบ (เช่น คู่ที่ผู้ใหญ่มาทาบทามให้ลูก) */
+/** ปีละครั้ง — คืน log ของผู้เล่น; keep = คนที่ event ค้างของผู้เล่นอ้างถึงอยู่ ห้ามลบและห้ามออกเรือนไปกับคนอื่นก่อน (เช่น คู่ที่ผู้ใหญ่มาทาบทามให้ลูก) */
 export function meetPeople(ctx: Ctx, keep: Iterable<CharacterId> = []): string[] {
+  const awaited = new Set(keep);
   const S = ctx.state;
   const L = ctx.content.balance.locals;
   const W = ctx.content.balance.world;
@@ -145,7 +146,7 @@ export function meetPeople(ctx: Ctx, keep: Iterable<CharacterId> = []): string[]
   if (!isAlive(player)) return [];
   const out: string[] = [];
   // คนที่กำลังเกี้ยว/หมั้นอยู่ ห้ามห่างหายหรือถูกลบ
-  const intentTargets = new Set([...Object.values(S.intents).map((i) => i.targetId), ...keep]);
+  const intentTargets = new Set([...Object.values(S.intents).map((i) => i.targetId), ...awaited]);
   if (player.betrothal) intentTargets.add(player.betrothal.toId);
   if (player.eloped) intentTargets.add(player.eloped.withId);
 
@@ -157,7 +158,7 @@ export function meetPeople(ctx: Ctx, keep: Iterable<CharacterId> = []): string[]
   const known = knownLocals(ctx, player);
   // ออกเรือนไปนอกฉาก — คนที่กำลังถูกเกี้ยวอยู่ก็อาจถูกคนอื่นชิงไป (tickIntents แจ้งเอง)
   for (const ch of known) {
-    if (!isSingle(ctx, ch) || !marriesThisYear(ctx, ch.sex, ageOf(ctx, ch))) continue;
+    if (!isSingle(ctx, ch) || !marriesThisYear(ctx, ch.sex, ageOf(ctx, ch)) || awaited.has(ch.id)) continue;
     ch.local!.wed = true;
     if (familiarity(ctx, player.id, ch.id) >= 0.3 && !intentTargets.has(ch.id)) out.push(`${ch.name}ออกเรือนไปแล้ว`);
   }

@@ -44,7 +44,7 @@ let sessionLock: Promise<void> | null = null;
 const CONTENT_FILES = ['tags', 'anatomy', 'traitKinds', 'events', 'rules', 'intents', 'offices', 'chores', 'balance', 'names', 'places', 'text.th'] as const;
 
 const contentReady = (async () => {
-  const base = `${import.meta.env.BASE_URL}content/`;
+  const base = `${import.meta.env?.BASE_URL ?? ''}content/`; // ไม่มี env ตอนรันใน node (worker.test.ts)
   const [tags, anatomy, traitKinds, events, rules, intents, offices, chores, balance, names, places, th] = await Promise.all(
     CONTENT_FILES.map((f) => fetch(`${base}${f}.json`).then((r) => {
       if (!r.ok) throw new Error(`โหลด content ${f} ไม่ได้ (${r.status})`);
@@ -135,15 +135,17 @@ function endOf(c: Ctx): EndReason | null {
 /** ตัวละครผู้เล่นที่แจ้งการตายไปแล้ว — กันแจ้งซ้ำตอน resume (ตายตามวัยในลูปเวลาแจ้งไปแล้วตอน step) */
 let deathNotifiedFor: string | null = null;
 
-function settleDeathNow(c: Ctx): void {
-  if (!awaitingHeir(c) || endReason) return;
-  if (deathNotifiedFor === c.state.meta.playerCharacterId) return;
+/** คืน true เมื่อเพิ่งแจ้งการตาย — เวลาต้องรอจนผู้เล่นปิดหน้าแจ้ง (UI ส่ง resume) แม้มีผู้สืบคนเดียวและส่งต่อไปแล้ว */
+function settleDeathNow(c: Ctx): boolean {
+  if (!awaitingHeir(c) || endReason) return false;
+  if (deathNotifiedFor === c.state.meta.playerCharacterId) return false;
   deathNotifiedFor = c.state.meta.playerCharacterId;
   if (settlePlayerDeath(c, [], push) === 'extinct') {
     playing = false;
     endReason = 'extinct';
   }
   pushClock();
+  return true;
 }
 
 /** ความสำเร็จที่เพิ่งปลด — ตรวจเดือนละครั้งและหลังตัดสินใจ */
@@ -355,9 +357,9 @@ async function handle(cmd: Command): Promise<unknown> {
       // (DB เปิดค้างไว้แล้วจาก autosave ตอนหยุดเพื่อ event จึงไม่มี choose อื่นแทรกระหว่างเซฟ)
       await save('autosave');
       announceAchievements(c);
-      if (!result) settleDeathNow(c); // ไม่มีหน้าผลให้อ่าน → แจ้งการตายทันที
+      const died = !result.stop && settleDeathNow(c); // ไม่มีหน้าผลให้อ่าน → แจ้งการตายทันที
       // หยุดเพราะ event → ตัดสินใจครบแล้วเดินต่อเอง (มีหน้าผล → รอผู้เล่นปิดก่อน แล้ว UI ส่ง resume)
-      if (!result && !pending.size && !awaitingHeir(c) && resumeAfterEvent) play();
+      if (!result.stop && !died && !pending.size && !awaitingHeir(c) && resumeAfterEvent) play();
       return { lines, result } satisfies ReplyData['choose'];
     }
     case 'setResume':
@@ -365,8 +367,8 @@ async function handle(cmd: Command): Promise<unknown> {
       return clockState();
     case 'resume': {
       const c = need();
-      settleDeathNow(c); // ผู้เล่นตายเพราะผลของตัวเลือกเสี่ยง — อ่านหน้าผลแล้วจึงแจ้งการตาย
-      if (!pending.size && !awaitingHeir(c) && resumeAfterEvent) play();
+      const died = settleDeathNow(c); // ผู้เล่นตายเพราะผลของตัวเลือกเสี่ยง — อ่านหน้าผลแล้วจึงแจ้งการตาย
+      if (!died && !pending.size && !awaitingHeir(c) && resumeAfterEvent) play();
       return clockState();
     }
     case 'viewPlayer':

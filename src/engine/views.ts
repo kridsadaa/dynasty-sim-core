@@ -1,3 +1,4 @@
+import { inBaht } from './money';
 import { DAYS_PER_YEAR, formatLunar, formatSolar } from '../core/calendar';
 import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, type Ctx } from '../core/ctx';
 import type { CapabilityId, Character, FamilyNode, Item, Parentage, Personality, Trait, Wound, WoundStage } from '../core/types';
@@ -19,12 +20,12 @@ import { husbandInOffice } from '../systems/homelife';
 import { ACHIEVEMENTS, lifeEpithet } from '../systems/achievements';
 import { estateHeirs, heirCandidates, PARENTAGE_TH, RELATION_TH } from '../systems/handover';
 import { choreSkills } from '../systems/chores';
-import { funds, marriageHint, marriageStatus, purse } from '../systems/marriage';
+import { funds, marriageHint, marriageStatus, npcSinsot, purse } from '../systems/marriage';
 import { renderLegend } from '../systems/legend';
 import { eventArtTags, portraitArtTags } from '../art/select';
 import { describeTrait } from '../systems/traits';
 import { riskChance } from '../systems/will';
-import { opinion, opinionLabel } from '../systems/opinion';
+import { opinion, opinionLabel, opinionWord } from '../systems/opinion';
 import {
   canManage, CARE_TH, expandHouseCost, HOUSE_TIERS, houseCapacity, householdMonth, houseMembersCount,
   houseTierOf, landCap, landCost, landOf, loyaltyText, servantsText, slaveCapacity, SLAVE_TASK_TH,
@@ -38,6 +39,8 @@ import type {
   HouseholdView,
   MatchView,
   ChoiceResult,
+  EventCast,
+  EventEffect,
   CharacterView, DeathNotice, DynastyView, EndingView, EndReason, EventView, InspectView, IntentPlanView, IntentStatusView, KnownPersonView,
   EraPin, EraSegment, OddsFactorView, SkillsView, StatusBadge, TreeView, VitalRow,
 } from './protocol';
@@ -655,129 +658,185 @@ function nameInput(ctx: Ctx, p: PreparedEvent): { default: string; label: string
   return { default: kid.name, label: `ชื่อ${kid.sex === 'm' ? 'เด็กชาย' : 'เด็กหญิง'}` };
 }
 
+type Effects = PreparedEvent['options'][number]['effects'];
+
+const fx = (icon: EventEffect['icon'], text: string, tone: EventEffect['tone'] = 'info', chance?: number): EventEffect =>
+  ({ icon, text, tone, ...(chance === undefined ? {} : { chance: Math.round(chance * 100) }) });
+/** ผลที่ตกกับตัวผู้เล่นเอง → ชี้ไปที่แถวสภาพที่เกี่ยว */
+const onSelf = (row: VitalRow['id'], e: EventEffect): EventEffect => ({ ...e, row });
+const goodIf = (up: boolean) => (up ? 'good' : 'bad');
+
+/** ข้อความเดียวกับชิ้นผล ใช้ตรวจในเทสต์และเป็นคำใบ้บรรทัดเดียว */
+export const effectText = (e: EventEffect): string =>
+  `${e.text}${e.chance === undefined ? '' : ` (ราว ${e.chance}%)`}${e.fail?.length ? ` — ถ้าพลาด: ${e.fail.map(effectText).join(' · ')}` : ''}`;
+const once = (list: EventEffect[]) => list.filter((e, i) => list.findIndex((x) => effectText(x) === effectText(e)) === i);
+
+/** คำใบ้ที่เขียนไว้เป็นประโยค (งานแต่ง ราชการ การเดินทาง) → แยกเป็นชิ้นตาม " · " */
+function written(icon: EventEffect['icon'], hint: string): EventEffect[] {
+  return hint.split(' · ').filter(Boolean).map((part) => {
+    const risky = /^(.*) \(ราว (\d+)%\)$/.exec(part);
+    if (risky) return fx('risk', risky[1]!, 'warn', Number(risky[2]) / 100);
+    if (/^(เสีย|จ่าย|ริบทรัพย์|คืนขันหมาก|ขันหมาก|สินสอด|ค่าปรับ|เบี้ยบำนาญ)/.test(part)) return onSelf('money', fx('money', part));
+    const bad = /^(ถูกถอด|ลดเป็น|ความผิดครั้ง|กลับเข้ารับราชการไม่ได้|ไม่มีรายได้|บารมีตระกูล −|พ่อแม่ทั้งสองฝ่ายโกรธ)/.test(part);
+    const f = fx(/^บารมีตระกูล/.test(part) ? 'legacy' : icon, part, bad ? 'bad' : /^(บารมีตระกูล \+|เป็น)/.test(part) ? 'good' : 'info');
+    return f.icon === 'office' ? onSelf('office', f) : f;
+  });
+}
+
 /**
  * ผลคร่าวๆ ที่ตัวละครเดาได้ก่อนเลือก
  *  ราชการ: เงิน ความโปรดปราน บุญบาป — ไม่บอกตัวเลขความโปรดปราน (เดาใจนายได้แค่คร่าวๆ)
- *  เรื่องในบ้าน: ใจต่อผู้ใหญ่ ความหนักใจ บุญบาป หน้าตาของตระกูล — ราคาอยู่ในข้อความตัวเลือกแล้ว จึงไม่บอกเงินซ้ำ
+ *  เรื่องในบ้าน: ใจต่อผู้ใหญ่ ความหนักใจ บุญบาป หน้าตาของตระกูล — priced: ข้อความตัวเลือกบอกราคาแล้ว จึงไม่บอกเงินซ้ำ
  */
-function effectHint(
-  ctx: Ctx, p: PreparedEvent, effects: PreparedEvent['options'][number]['effects'], vars: Record<string, string>, text: TextTable,
-): string | undefined {
-  const skills = skillHints(ctx, effects, vars, text);
+function effectList(ctx: Ctx, p: PreparedEvent, effects: Effects, vars: Record<string, string>, text: TextTable, priced: boolean, tellsGain: boolean): EventEffect[] {
+  const skills = skillEffects(ctx, effects, vars, text);
   if (!p.def.id.startsWith('career.') && !p.def.id.startsWith('husband.')) {
-    // เงินที่ได้/เสียไม่อยู่ในข้อความตัวเลือก → บอกในคำใบ้ (หมายเกณฑ์ war2328/2330/2336/2376 บอกราคาในข้อความแล้ว จึงไม่รวม)
-    const showCost = ['festival.', 'intent.', 'war.', 'war2336.march', 'riot2391.'].some((prefix) => p.def.id.startsWith(prefix));
-    const base = everydayHint(effects, vars, showCost, !!p.actor.office);
+    // ของกำนัลตามศักดินา → เป็นจำนวนเงินจริง
+    effects = effects.map((e) => (e.op === 'wealth' && e.role === 'actor' && e.perSakdina
+      ? { ...e, delta: Math.round((e.delta ?? 0) + e.perSakdina * p.actor.social.sakdina), perSakdina: undefined } : e));
+    const duty = ['festival.', 'intent.', 'war.', 'war2336.march', 'riot2391.'].some((prefix) => p.def.id.startsWith(prefix));
     // ทางมืดและงานหาเงินยามสงคราม: ราคาอยู่ในข้อความแล้ว แต่ 'ได้เท่าไร' ยังไม่ได้บอก
-    const gain = /^(dark\.|cloth2486|flood2485)/.test(p.def.id) ? darkHint(effects, vars) : undefined;
-    return [...skills, gain, base].filter(Boolean).join(' · ') || undefined; // วิชาก่อน — เป็นผลหลักของตัวเลือกฝึก
+    const dark = /^(dark\.|scheme\.|cloth2486|flood2485)/.test(p.def.id) ? darkEffects(effects, vars) : [];
+    const gain = effects.flatMap((e) => (e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) > 0 && !tellsGain
+      ? [onSelf('money', fx('money', `${priced ? 'ได้กำไร' : 'ได้เงิน'} ${+e.delta!.toFixed(1)} ตำลึง`, 'good'))] : []));
+    return [...skills, ...gain, ...dark, ...everydayEffects(effects, vars, duty || !priced, !!p.actor.office, duty)]; // วิชาก่อน — เป็นผลหลักของตัวเลือกฝึก
   }
-  const parts: string[] = [];
+  const out: EventEffect[] = [];
   for (const e of effects) {
     if (e.op === 'followUp') {
-      parts.push('อาจมีคนรู้');
+      out.push(fx('secret', 'อาจมีคนรู้', 'warn'));
       continue;
     }
     const ch = ctx.state.characters[p.instance.bindings[e.role] ?? ('' as Character['id'])];
     if (e.op === 'wealth' && ch) {
       const d = Math.round((e.delta ?? 0) + (e.perSakdina ?? 0) * ch.social.sakdina * (e.perOffence ? offenceMultiple(ch) : 1));
-      if (e.perOffence && ch.offences) parts.push(`ความผิดครั้งที่ ${ch.offences}`);
-      if (d) parts.push(`${ch === p.actor ? '' : ch.name}${d > 0 ? 'ได้' : 'เสีย'} ${Math.abs(d)} ตำลึง`);
+      if (e.perOffence && ch.offences) out.push(fx('chain', `ความผิดครั้งที่ ${ch.offences}`, 'bad'));
+      if (d && !(priced && d < 0 && ch === p.actor)) {
+        const f = fx('money', `${ch === p.actor ? '' : ch.name}${d > 0 ? 'ได้' : 'เสีย'} ${Math.abs(d)} ตำลึง`, goodIf(d > 0));
+        out.push(ch === p.actor ? onSelf('money', f) : f);
+      }
     }
-    if (e.op === 'favor' && Math.abs(e.delta) >= 0.05) parts.push(e.delta > 0 ? 'เป็นที่พอใจ' : 'ถูกมองไม่ดี');
-    if (e.op === 'merit' && e.delta) parts.push(e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป');
-    if (e.op === 'freeSlaves') parts.push('ทาสทั้งเรือนเป็นไทวันนี้');
-    if (e.op === 'campaign' && e.action === 'forfeit') parts.push('ถูกริบเงินครึ่งหนึ่งกับบ่าว ลูกชายเข้ารับราชการไม่ได้');
-    if (e.op === 'draft') parts.push('เป็นทหารประจำการ 2 ปี ไม่ได้อยู่เรือน');
-    if (e.op === 'surname') parts.push('ใช้ทั้งตระกูล เปลี่ยนภายหลังไม่ได้');
+    if (e.op === 'favor' && Math.abs(e.delta) >= 0.05) {
+      const f = fx('office', e.delta > 0 ? 'เป็นที่พอใจ' : 'ถูกมองไม่ดี', goodIf(e.delta > 0));
+      out.push(ch === p.actor ? onSelf('office', f) : f);
+    }
+    if (e.op === 'merit' && e.delta) out.push(fx('merit', e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป', goodIf(e.delta > 0)));
+    out.push(...bigEffects(e));
   }
-  parts.push(...skills);
-  return parts.length ? parts.join(' · ') : undefined;
+  return [...out, ...skills, ...feelings(effects, vars)];
+}
+
+/** เรื่องใหญ่ที่บอกเหมือนกันทั้งในราชการและในบ้าน */
+function bigEffects(e: Effects[number]): EventEffect[] {
+  if (e.op === 'freeSlaves') return [fx('chain', 'ทาสทั้งเรือนเป็นไทวันนี้')];
+  if (e.op === 'campaign' && e.action === 'forfeit') return [fx('chain', 'ถูกริบเงินครึ่งหนึ่งกับบ่าว ลูกชายเข้ารับราชการไม่ได้', 'bad')];
+  if (e.op === 'draft') return [fx('war', 'เป็นทหารประจำการ 2 ปี ไม่ได้อยู่เรือน', 'warn')];
+  if (e.op === 'surname') return [fx('letter', 'ใช้ทั้งตระกูล เปลี่ยนภายหลังไม่ได้')];
+  return [];
+}
+
+/** ใจ ความสัมพันธ์ และแผลของตัวเลือกที่คำใบ้หลักพูดแต่เรื่องงานหรือราคา (ราชการ งานแต่ง ฯลฯ) — ไม่อย่างนั้นผู้เล่นจะไม่รู้ว่ามี */
+function feelings(effects: Effects, vars: Record<string, string>): EventEffect[] {
+  return everydayEffects(effects.filter((e) => ['stress', 'relation', 'bond', 'prestige', 'wound', 'ill'].includes(e.op)), vars);
+}
+
+/** ใจของคนอื่น: หนักใจ และผูกพันกับผู้เล่นมากขึ้นหรือน้อยลง — บอกเฉพาะคนที่เรื่องหรือตัวเลือกเอ่ยชื่อแล้ว (said = ข้อความก่อนเติมชื่อ) */
+function othersFeel(effects: Effects, vars: Record<string, string>, said: string): EventEffect[] {
+  return effects.flatMap((e) => (e.op === 'stress' && !['actor', 'target'].includes(e.role) && Math.abs(e.delta ?? 0) >= 0.05 && said.includes(`{${e.role}}`)
+    ? [fx('mind', `${vars[e.role] ?? e.role}${e.delta! > 0 ? 'หนักใจ' : 'สบายใจขึ้น'}`, goodIf(e.delta! < 0))]
+    : e.op === 'bond' && e.role !== 'actor' && e.toward === 'actor' && e.affection && said.includes(`{${e.role}}`)
+    ? [fx('talk', `${vars[e.role] ?? e.role}${e.affection > 0 ? 'ผูกพันกับเรามากขึ้น' : 'น้อยใจเรา'}`, goodIf(e.affection > 0))] : []));
 }
 
 /**
  * ได้ฝึกวิชา: "ได้ฝึกเพลงมวยและเพลงอาวุธ" / "{child}ได้ฝึกงานบุญ" — ไม่บอกตัวเลข (ตัวละครรู้แค่ว่าได้ฝึก)
  * วิชาที่ไม่มีชื่อให้ผู้เล่นอ่าน (เช่น stoicism) ไม่บอก
  */
-function skillHints(ctx: Ctx, effects: PreparedEvent['options'][number]['effects'], vars: Record<string, string>, text: TextTable): string[] {
-  const out: string[] = [];
+function skillEffects(ctx: Ctx, effects: Effects, vars: Record<string, string>, text: TextTable): EventEffect[] {
+  const out: EventEffect[] = [];
   for (const e of effects) {
     if ((e.op !== 'skill' || e.delta <= 0) && e.op !== 'teach') continue;
     const label = ctx.content.chores.skillLabels[e.skill] ?? text[`skill.${e.skill}`];
-    if (!label) continue;
-    out.push(`${e.role === 'actor' ? '' : (vars[e.role] ?? e.role)}ได้ฝึก${label}`);
+    if (label) out.push(fx('skill', `${e.role === 'actor' ? '' : (vars[e.role] ?? e.role)}ได้ฝึก${label}`, 'good'));
   }
-  return [...new Set(out)];
+  return once(out);
 }
 
 /** สิ่งที่ผู้เล่นควรรู้ก่อนเลือกทางมืด: เงินที่ได้ คนที่อาจตาย และความลับที่ติดตัว */
-function darkHint(effects: PreparedEvent['options'][number]['effects'], vars: Record<string, string>): string | undefined {
-  const parts: string[] = [];
+function darkEffects(effects: Effects, vars: Record<string, string>): EventEffect[] {
+  const out: EventEffect[] = [];
   for (const e of effects) {
-    if (e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) > 0) parts.push(`ได้เงิน ${e.delta} ตำลึง`);
-    if (e.op === 'kill' && e.role !== 'actor') parts.push(`${vars[e.role] ?? e.role}${e.chance === undefined ? 'ตาย' : `อาจตาย (ราว ${Math.round(e.chance * 100)}%)`}`);
-    if (e.op === 'mark' && e.key === 'dark:secret') parts.push('มีความลับติดตัว วันหลังอาจถูกขู่');
-    if (e.op === 'feud') parts.push('อาจมีคนตามล้างแค้น');
+    if (e.op === 'kill' && e.role !== 'actor') out.push(fx('death', `${vars[e.role] ?? e.role}${e.chance === undefined ? 'ตาย' : 'อาจตาย'}`, 'bad', e.chance));
+    if (e.op === 'mark' && e.key === 'dark:secret') out.push(fx('secret', 'มีความลับติดตัว วันหลังอาจถูกขู่', 'warn'));
+    if (e.op === 'feud') out.push(fx('risk', 'อาจมีคนตามล้างแค้น', 'warn'));
   }
-  return parts.length ? parts.join(' · ') : undefined;
+  return out;
 }
 
-/** showCost: บอกเงินที่เสียด้วย (งานบุญ/ผูกมิตร ราคาไม่อยู่ในข้อความตัวเลือก) */
-function everydayHint(effects: PreparedEvent['options'][number]['effects'], vars: Record<string, string>, showCost = false, hasOffice = true): string | undefined {
-  const parts: string[] = [];
+/** showCost: บอกเงินที่เสียด้วย (ข้อความตัวเลือกไม่ได้บอกราคา) · duty: เสียความโปรดปรานเพราะทิ้งราชการไปทำเรื่องนี้ */
+function everydayEffects(effects: Effects, vars: Record<string, string>, showCost = false, hasOffice = true, duty = false): EventEffect[] {
+  const out: EventEffect[] = [];
+  const say = (icon: EventEffect['icon'], text: string, tone?: EventEffect['tone'], chance?: number) => out.push(fx(icon, text, tone, chance));
+  const self = (row: VitalRow['id'], icon: EventEffect['icon'], text: string, tone?: EventEffect['tone'], chance?: number) => out.push(onSelf(row, fx(icon, text, tone, chance)));
   for (const e of effects) {
-    if (showCost && e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) < 0) parts.push(`เสียเงิน ${+Math.abs(e.delta!).toFixed(1)} ตำลึง`);
-    if (showCost && e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) > 0) parts.push(`ได้เงิน ${+e.delta!.toFixed(1)} ตำลึง`);
+    if (showCost && e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) < 0) self('money', 'money', `เสียเงิน ${+Math.abs(e.delta!).toFixed(1)} ตำลึง`, 'bad');
     if (e.op === 'bond' && e.role === 'actor') {
       const to = vars[e.toward] ?? e.toward;
-      if (e.affection) parts.push(e.affection > 0 ? `สนิทกับ${to}ขึ้น` : `ห่างเหิน${to}`);
-      if (e.awe && e.awe > 0) parts.push(`เกรง${to}ขึ้น`);
+      if (e.affection) say('talk', e.affection > 0 ? `สนิทกับ${to}ขึ้น` : `ห่างเหิน${to}`, goodIf(e.affection > 0));
+      if (e.awe && e.awe > 0) say('talk', `เกรง${to}ขึ้น`);
     }
-    if (e.op === 'wound' && e.role === 'actor') parts.push(e.severity[1] >= 0.3 ? 'เจ็บหนัก' : 'เจ็บตัว');
-    if (e.op === 'ill' && e.role === 'actor') parts.push('ล้มป่วย');
-    if (e.op === 'kill' && e.role === 'actor' && e.cause === 'situation:execution') parts.push(`ถูกประหาร${e.chance === undefined ? '' : ` (ราว ${Math.round(e.chance * 100)}%)`}`);
-    if (e.op === 'stress' && e.role === 'target' && (e.delta ?? 0) > 0) parts.push(`${vars[e.role] ?? e.role}หนักใจ`);
-    if (e.op === 'goal') parts.push(e.action === 'push' ? 'มีหวังมากขึ้น' : e.action === 'drop' ? 'เลิกเป้าหมายนี้' : 'รู้ผลอีกครั้งปีหน้า');
+    if (e.op === 'wound' && e.role === 'actor') self('body', 'wound', e.severity[1] >= 0.3 ? 'เจ็บหนัก' : 'เจ็บตัว', 'bad');
+    if (e.op === 'ill' && e.role === 'actor') self('body', 'ill', 'ล้มป่วย', 'bad');
+    if (e.op === 'kill' && e.role === 'actor' && e.cause === 'situation:execution') self('body', 'death', 'ถูกประหาร', 'bad', e.chance);
+    if (e.op === 'stress' && e.role === 'target' && (e.delta ?? 0) > 0) say('mind', `${vars[e.role] ?? e.role}หนักใจ`, 'bad');
+    if (e.op === 'intent') {
+      if (e.end) self('aim', 'aim', 'เลิกเรื่องที่ตั้งใจไว้', 'info');
+      if (e.progress) self('aim', 'aim', e.progress > 0 ? 'เรื่องที่ตั้งใจคืบหน้า' : 'เรื่องที่ตั้งใจถอยหลัง', goodIf(e.progress > 0));
+      if (e.odds) self('aim', 'aim', e.odds > 0 ? 'มีหวังสำเร็จมากขึ้น' : 'มีหวังสำเร็จน้อยลง', goodIf(e.odds > 0));
+    }
+    if (e.op === 'goal') self('aim', 'aim', e.action === 'push' ? 'มีหวังมากขึ้น' : e.action === 'drop' ? 'เลิกเป้าหมายนี้' : 'รู้ผลอีกครั้งปีหน้า', e.action === 'push' ? 'good' : 'info');
     // คนอื่นรู้สึกต่อเรา: "{rival}ไม่พอใจ" / "{patron}เอ็นดู"
     if (e.op === 'relation' && e.role !== 'actor' && e.toward === 'actor' && e.delta) {
       const who = vars[e.role] ?? e.role;
-      if (e.kind === 'grudge' || e.kind === 'rival') parts.push(e.delta > 0 ? `${who}ไม่พอใจ` : `${who}หายเคือง`);
-      else if (e.kind === 'friend' || e.kind === 'gratitude' || e.kind === 'affection') parts.push(e.delta > 0 ? `${who}เอ็นดู` : `${who}ห่างเหิน`);
+      if (e.kind === 'grudge' || e.kind === 'rival') say('talk', e.delta > 0 ? `${who}ไม่พอใจ` : `${who}หายเคือง`, goodIf(e.delta < 0));
+      else if (e.kind === 'friend' || e.kind === 'gratitude' || e.kind === 'affection') say('talk', e.delta > 0 ? `${who}เอ็นดู` : `${who}ห่างเหิน`, goodIf(e.delta > 0));
     }
     if (e.op === 'relation' && e.role === 'actor' && (e.kind === 'grudge' || e.kind === 'rival')) {
-      parts.push(`ไม่ชอบหน้า${vars[e.toward] ?? e.toward}`);
+      if ((e.delta ?? 0) < 0) say('talk', `หายเคือง${vars[e.toward] ?? e.toward}`, 'good');
+      else say('talk', `ไม่ชอบหน้า${vars[e.toward] ?? e.toward}`, 'bad');
       continue;
     }
     if (e.op === 'relation' && e.role === 'actor' && e.kind === 'patron') {
       // ความผูกพันกับผู้ใหญ่ลดลง (เช่น ทูลขออภัยโทษแล้วไม่โปรด) — ไม่ใช่ได้เป็นคนของท่าน
-      parts.push((e.delta ?? 0) < 0 ? `${vars[e.toward] ?? e.toward}ไม่ค่อยอยากช่วยเหมือนก่อน` : `เป็นคนของ${vars[e.toward] ?? e.toward}`);
+      const down = (e.delta ?? 0) < 0;
+      say('talk', down ? `${vars[e.toward] ?? e.toward}ไม่ค่อยอยากช่วยเหมือนก่อน` : `เป็นคนของ${vars[e.toward] ?? e.toward}`, goodIf(!down));
       continue;
     }
     if (e.op === 'relation' && e.role === 'actor') {
       const to = vars[e.toward] ?? e.toward;
       const up = Math.max(e.atLeast ?? 0, e.delta ?? 0);
-      if ((e.delta ?? 0) < 0) parts.push(`ห่างเหิน${to}`);
-      else if (up >= 0.3 || (e.delta ?? 0) >= 0.1) parts.push(`สนิทกับ${to}ขึ้น`);
-      else if (up > 0) parts.push(`รู้จัก${to}`);
+      if ((e.delta ?? 0) < 0) say('talk', `ห่างเหิน${to}`, 'bad');
+      else if (up >= 0.3 || (e.delta ?? 0) >= 0.1) say('talk', `สนิทกับ${to}ขึ้น`, 'good');
+      else if (up > 0) say('talk', `รู้จัก${to}`, 'good');
     }
-    if (e.op === 'stress' && e.role === 'actor' && e.delta) parts.push(e.delta > 0 ? 'หนักใจขึ้น' : 'สบายใจขึ้น');
-    if (e.op === 'merit' && e.delta) parts.push(e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป');
-    if (e.op === 'adopt') parts.push('มีลูกบุญธรรมเป็นผู้สืบตระกูล');
-    if (e.op === 'freeSlaves') parts.push('ทาสทั้งเรือนเป็นไทวันนี้');
-    if (e.op === 'career' && e.action === 'dismiss') parts.push('พ้นจากราชการ');
-    if (e.op === 'campaign' && e.action === 'forfeit') parts.push('ถูกริบเงินครึ่งหนึ่งกับบ่าว ลูกชายเข้ารับราชการไม่ได้');
-    if (e.op === 'draft') parts.push('เป็นทหารประจำการ 2 ปี ไม่ได้อยู่เรือน');
-    if (e.op === 'surname') parts.push('ใช้ทั้งตระกูล เปลี่ยนภายหลังไม่ได้');
-    if (e.op === 'war' && e.action === 'prep' && e.delta > 0) parts.push('รับมือศึกได้ดีขึ้น');
-    if (e.op === 'war' && e.action === 'bury') parts.push('ฝังเงินทองไว้ (ใช้ไม่ได้จนกว่าศึกจะผ่าน)');
-    if (e.op === 'war' && e.action === 'stay') parts.push('อยู่ในกรุง');
-    if (e.op === 'war' && e.action === 'taksin') parts.push('ออกจากกรุงไปกับพระยาตาก');
-    if (e.op === 'war' && e.action === 'leave') parts.push(`${e.dir === 'east' ? 'ไปทางตะวันออก' : e.dir === 'camp' ? 'ยอมแพ้ที่ค่ายพม่า (รอดชีวิตง่ายแต่มักถูกกวาดต้อน)' : 'เข้าป่าทางตะวันตก'} · ${e.party === 'all' ? 'ทั้งเรือน' : e.party === 'nuclear' ? 'คนใกล้ชิด' : 'คนเดียว'}`);
+    if (e.op === 'stress' && e.role === 'actor' && e.delta) self('mind', 'mind', e.delta > 0 ? 'หนักใจขึ้น' : 'สบายใจขึ้น', goodIf(e.delta < 0));
+    if (e.op === 'merit' && e.delta) say('merit', e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป', goodIf(e.delta > 0));
+    if (e.op === 'adopt') say('baby', 'มีลูกบุญธรรมเป็นผู้สืบตระกูล', 'good');
+    if (e.op === 'career' && e.action === 'dismiss') self('office', 'office', 'พ้นจากราชการ', 'bad');
+    out.push(...bigEffects(e));
+    if (e.op === 'war' && e.action === 'prep' && e.delta > 0) say('war', 'รับมือศึกได้ดีขึ้น', 'good');
+    if (e.op === 'war' && e.action === 'bury') say('money', 'ฝังเงินทองไว้ (ใช้ไม่ได้จนกว่าศึกจะผ่าน)');
+    if (e.op === 'war' && e.action === 'stay') say('city', 'อยู่ในกรุง');
+    if (e.op === 'war' && e.action === 'taksin') say('boat', 'ออกจากกรุงไปกับพระยาตาก');
+    if (e.op === 'war' && e.action === 'leave') {
+      say('boat', e.dir === 'east' ? 'ไปทางตะวันออก' : e.dir === 'camp' ? 'ยอมแพ้ที่ค่ายพม่า (รอดชีวิตง่ายแต่มักถูกกวาดต้อน)' : 'เข้าป่าทางตะวันตก');
+      say('people', e.party === 'all' ? 'ทั้งเรือน' : e.party === 'nuclear' ? 'คนใกล้ชิด' : 'คนเดียว');
+    }
     // ความโปรดปราน (เฉพาะคนมีตำแหน่ง ไม่บอกตัวเลข — แบบเดียวกับ event ราชการ): งานบุญ/ศึกที่เสียความโปรดปรานคือทิ้งราชการ
-    if (hasOffice && e.op === 'favor' && Math.abs(e.delta) >= 0.05) parts.push(e.delta > 0 ? 'เป็นที่พอใจ' : showCost ? 'ถูกมองว่าทิ้งราชการ' : 'ถูกมองไม่ดี');
-    if (e.op === 'prestige' && e.delta) parts.push(e.delta > 0 ? 'ตระกูลได้หน้า' : 'ตระกูลเสียหน้า');
+    if (hasOffice && e.op === 'favor' && Math.abs(e.delta) >= 0.05) self('office', 'office', e.delta > 0 ? 'เป็นที่พอใจ' : duty ? 'ถูกมองว่าทิ้งราชการ' : 'ถูกมองไม่ดี', goodIf(e.delta > 0));
+    if (e.op === 'prestige' && e.delta) say('legacy', e.delta > 0 ? 'ตระกูลได้หน้า' : 'ตระกูลเสียหน้า', goodIf(e.delta > 0));
   }
-  return parts.length ? [...new Set(parts)].join(' · ') : undefined;
+  return once(out);
 }
 
 /**
@@ -790,12 +849,12 @@ function ageKey(ctx: Ctx, p: PreparedEvent, key: string, text: TextTable): strin
 }
 
 /** ตัวเลือกเสี่ยง: "อาจถูกจับได้ (ราว 40%)" แล้วตามด้วยผลถ้าพลาด */
-function riskHint(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][number], text: TextTable, vars: Record<string, string>): string | undefined {
-  if (!o.risk) return undefined;
+function riskEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][number], text: TextTable, vars: Record<string, string>, said: string): EventEffect[] {
+  if (!o.risk) return [];
   const who = (role: string) => ctx.state.characters[p.instance.bindings[role] ?? ('' as Character['id'])];
-  const chance = Math.round(riskChance(ctx, p.actor, o.risk, who) * 20) * 5; // ปัดทีละ 5% — เดาได้แค่คร่าวๆ
-  const ifFail = o.params?.harm ?? everydayHint(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars);
-  return `${fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params })} (ราว ${chance}%)${ifFail ? ` — ถ้าพลาด: ${ifFail}` : ''}`;
+  const chance = Math.round(riskChance(ctx, p.actor, o.risk, who) * 20) / 20; // ปัดทีละ 5% — เดาได้แค่คร่าวๆ
+  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true), ...othersFeel(o.risk.fail.effects, vars, said)];
+  return [{ ...fx('risk', fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params }), 'warn', chance), ...(fail.length ? { fail } : {}) }];
 }
 
 /** ชื่อคนในแต่ละ role (พ่อแม่ของ actor เรียกแบบลูก) และตัวแปรของ event — ใช้เติมข้อความ event และบรรทัดผลของตัวเลือก */
@@ -845,18 +904,74 @@ export function outcomeLine(ctx: Ctx, p: PreparedEvent, textKey: string, text: T
 }
 
 /** ตัวเลือกที่เป็นขั้นตอนแต่งงาน → บอกราคาและโอกาสไว้ก่อนเลือก */
-function optionHint(ctx: Ctx, p: PreparedEvent, effects: PreparedEvent['options'][number]['effects']): string | undefined {
+function stepEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventEffect[] | undefined {
   for (const e of effects) {
     if (e.op === 'career' && e.action !== 'restore' && e.action !== 'decline') {
       const ch = ctx.state.characters[p.instance.bindings[e.role] ?? ('' as Character['id'])];
-      if (ch) return careerHint(ctx, ch, e.action, e.dept);
+      const hint = ch && careerHint(ctx, ch, e.action, e.dept);
+      if (ch) return hint ? written('office', hint) : undefined;
     }
     if (e.op !== 'marriage') continue;
     const actor = ctx.state.characters[p.instance.bindings[e.role] ?? ('' as Character['id'])];
     const other = ctx.state.characters[p.instance.bindings[e.with] ?? ('' as Character['id'])];
-    if (actor && other) return marriageHint(ctx, e.step, actor, other);
+    if (actor && other) return written('marry', marriageHint(ctx, e.step, actor, other) ?? '');
   }
   return undefined;
+}
+
+/** ข้อความตัวเลือกบอกราคาไว้แล้วหรือยัง: มีจำนวนเงินที่ตัวแปลงหน่วยรู้จัก */
+const hasPrice = (template: string) => {
+  const s = template.replace(/\{\w+\}/g, '1');
+  return inBaht(s) !== s;
+};
+
+/** ทุกอย่างที่บอกได้ก่อนเลือก เรียงตามที่แสดง ความเสี่ยงอยู่ท้าย */
+function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][number], text: TextTable, vars: Record<string, string>, story: string): EventEffect[] {
+  const own = text[ageKey(ctx, p, o.textKey, text)] ?? o.textKey;
+  const said = `${story} ${own}`;
+  const told = o.hintKey ? written(o.hintKey.startsWith('travel.') ? 'boat' : 'choice', fill(text[o.hintKey] ?? o.hintKey, { ...vars, ...o.params })) : stepEffects(ctx, p, o.effects);
+  const priced = hasPrice(own);
+  // คำใบ้หลักพูดเรื่องงาน งานแต่ง หรือเป้าหมายไปแล้ว → ที่เหลือที่เกิดแน่ (แผล เงิน บุญ วิชา ใจ) ต้องบอกต่อท้ายให้ครบ
+  const moneyTold = !!told?.some((e) => /เงิน|ทุน|ค่าค้ำ/.test(e.text));
+  const left = told?.length ? o.effects.filter((e) => !['career', 'marriage', 'goal', 'followUp'].includes(e.op) && !(e.op === 'wealth' && (priced || moneyTold))) : o.effects;
+  const match = o.effects.find((e) => e.op === 'marry');
+  const [child, partner] = match?.op === 'marry' ? [match.role, match.with].map((r) => ctx.state.characters[p.instance.bindings[r] ?? ('' as Character['id'])]) : [];
+  const sinsot = child && partner ? npcSinsot(ctx, child, partner) : 0;
+  const sure = once([...(told ?? []), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
+    ...(o.hintKey ? [] : othersFeel(o.effects, vars, said))]);
+  // จ่ายเท่ากันทั้งสำเร็จและพลาด → บอกครั้งเดียว ไม่ให้อ่านเหมือนจ่ายสองรอบ
+  const paid = new Set(sure.filter((e) => e.icon === 'money').map((e) => e.text));
+  const risk = riskEffects(ctx, p, o, text, vars, said).map((e) => ({ ...e, ...(e.fail ? { fail: e.fail.filter((f) => !paid.has(f.text)) } : {}) }));
+  return [...sure, ...risk];
+}
+
+/** ความเกี่ยวข้องกับผู้เล่น: ญาติเรียกตามญาติ คนนอกเรียกตามที่ผู้เล่นรู้อยู่แล้ว */
+function tieWord(ctx: Ctx, me: Character, c: Character, tie: string | undefined): string {
+  const mine = (kind: Parameters<typeof relationStrength>[3]) => relationStrength(ctx, me.id, c.id, kind);
+  return tie ?? (me.betrothal?.toId === c.id ? 'คู่หมั้น' : mine('patron') >= 0.3 ? 'ผู้ใหญ่ที่นับถือ'
+    : mine('grudge') >= 0.3 || mine('rival') >= 0.3 ? 'ไม่ถูกกัน' : mine('friend') >= 0.5 ? 'เพื่อนสนิท' : c.local ? 'คนรู้จัก' : estateLabel(ctx, c.social.estate));
+}
+
+/** คนที่ข้อความเอ่ยชื่อแล้วเท่านั้น — คนที่ข้อความไม่บอกชื่อ (เช่นคนร้าย) ห้ามโผล่ */
+function castOf(ctx: Ctx, p: PreparedEvent, template: string): EventCast[] {
+  const me = p.actor;
+  const kin = kinTies(ctx, me);
+  const late = p.instance.vars['tie'];
+  const mine = ctx.state.familyNodes[me.familyNodeId];
+  const seen = new Set<string>();
+  return Object.entries(p.instance.bindings).flatMap(([role, id]) => {
+    const c = ctx.state.characters[id];
+    if (!c || c === me || seen.has(c.id) || !template.includes(`{${role}}`)) return [];
+    seen.add(c.id);
+    const node = ctx.state.familyNodes[c.familyNodeId];
+    return [{
+      nodeId: c.familyNodeId, name: c.name, tie: tieWord(ctx, me, c, kin.get(c) ?? (c.familyNodeId === mine?.fatherId ? 'พ่อ' : c.familyNodeId === mine?.motherId ? 'แม่' : undefined) ?? (role === 'deceased' && late ? ctx.tags.label(late) : undefined)),
+      portraitTags: portraitArtTags({
+        sex: c.sex, age: ageOf(ctx, c), topknotCut: c.topknotCutYear !== undefined || !!c.local, estate: c.social.estate,
+        roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c), year: yearOf(ctx, c.deathDay ?? ctx.state.meta.day),
+      }),
+    }];
+  }).slice(0, 3);
 }
 
 export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventView {
@@ -869,10 +984,13 @@ export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventVie
     const reason = fill(text[`will.reason.${r.reasonKey}`] ?? r.reasonKey, { who: r.role ? vars[r.role] ?? r.role : '' });
     return fill(text[p.locked.get(id) === 'will' ? 'will.lock' : 'will.strain'] ?? '{reason}', { reason });
   };
+  const template = text[variantKey(ctx, p, text)] ?? p.def.textKey;
+  const effects = new Map(p.options.map((o) => [o, optionEffects(ctx, p, o, text, vars, template)]));
   return {
     instanceId: p.instance.id,
     title: text[`${p.def.textKey}.title`] ?? p.def.id,
-    text: fill(text[variantKey(ctx, p, text)] ?? p.def.textKey, vars),
+    text: fill(template, vars),
+    cast: castOf(ctx, p, template),
     options: p.options.map((o) => ({
       id: o.id,
       text: fill(text[ageKey(ctx, p, o.textKey, text)] ?? o.textKey, { ...vars, ...o.params }),
@@ -880,8 +998,8 @@ export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventVie
       injected: !!o.injectedBy,
       note: willNote(o.id),
       nameInput: o.input === 'name' ? nameInput(ctx, p) : undefined,
-      hint: [o.hintKey ? fill(text[o.hintKey] ?? o.hintKey, { ...vars, ...o.params }) : optionHint(ctx, p, o.effects) ?? effectHint(ctx, p, o.effects, vars, text), riskHint(ctx, p, o, text, vars)]
-        .filter(Boolean).join(' · ') || undefined,
+      hint: effects.get(o)!.map(effectText).join(' · ') || undefined,
+      effects: effects.get(o)!,
     })),
     triggered: [...new Set(p.hits.map((h) => describeTrait(ctx, h.trait)))],
     artTags: eventArtTags(p.def.id, ctx.tags.expand(p.instance.resolvedTags)),
@@ -1177,8 +1295,10 @@ export function heirChoiceView(ctx: Ctx): EventView | null {
         text: `${ch.name} — ${tieTo(ctx, dead, ch)} อายุ ${age} ปี${age < 15 ? ' (ยังเด็ก)' : ''}`,
         locked: false,
         injected: false,
-        hint: [i === 0 ? 'ตามธรรมเนียม' : '', share && totalW ? `ได้มรดกราว ${pct(share.weight / totalW)}%` : 'ไม่ได้ส่วนมรดก']
-          .filter(Boolean).join(' · '),
+        effects: [
+          ...(i === 0 ? [fx('key', 'ตามธรรมเนียม')] : []),
+          fx('money', share && totalW ? `ได้มรดกราว ${pct(share.weight / totalW)}%` : 'ไม่ได้ส่วนมรดก'),
+        ],
       };
     }),
     triggered: [],
@@ -1327,7 +1447,7 @@ export function endingView(ctx: Ctx, reason: EndReason, startYear: number): Endi
 }
 
 // ---------------------------------------------------------------------------
-// หน้าผลของตัวเลือก: เก็บค่าก่อนเลือก แล้วเทียบหลังเลือก → "บุญ +0.5 · ความหนักใจ −8" และความรู้สึกของคนใน event
+// ผลของตัวเลือก: เก็บค่าก่อนเลือก แล้วเทียบหลังเลือก → "บุญ +0.5 · ความหนักใจ −8" และความรู้สึกของคนใน event
 // ---------------------------------------------------------------------------
 
 /** ความรู้สึกเปลี่ยนอย่างน้อยเท่านี้จึงเด้งหน้าผล (ไม่มีตัวเลือกเสี่ยง) */
@@ -1366,9 +1486,29 @@ export function choiceSnapshot(ctx: Ctx, p: PreparedEvent, payers?: Array<Charac
   return { stats, opinions, payers: who };
 }
 
+const HOW_MUCH = (v: number, some: number, much: number) => (v < some ? 'เล็กน้อย' : v >= much ? 'มาก' : '');
+/** สิ่งที่เปลี่ยนเป็นคำ — ตัวเลขมีเฉพาะเงิน ซึ่งผู้เล่นเห็นอยู่แล้ว */
+function changeWord(key: string, label: string, shown: number): string {
+  const up = shown > 0;
+  const n = Math.abs(shown);
+  switch (key) {
+    case 'merit': return up ? 'ได้บุญ' : 'เป็นบาป';
+    case 'stress': return `${up ? 'หนักใจขึ้น' : 'สบายใจขึ้น'}${HOW_MUCH(n, 5, 15)}`;
+    case 'wealth': return `${up ? 'ได้' : 'เสีย'}เงิน ${+n.toFixed(1)} ตำลึง`;
+    case 'favor': return `เจ้ากรม${up ? 'พอใจขึ้น' : 'พอใจน้อยลง'}${HOW_MUCH(n, 5, 15)}`;
+    case 'prestige': return up ? 'ตระกูลได้หน้า' : 'ตระกูลเสียหน้า';
+    default: return up ? `ได้ฝึก${label}` : `${label}ถดถอย`;
+  }
+}
+const feelingWord = (before: number, after: number) => {
+  const [a, b] = [opinionWord(before), opinionWord(after)];
+  return a !== b ? `${a} → ${b}` : `${after > before ? 'ดีขึ้น' : 'แย่ลง'} (ยัง${b})`;
+};
+
+/** ผลของทุกตัวเลือก · stop = เข้าเกณฑ์ขึ้นหน้าผลและหยุดเวลารอ ถ้าไม่เข้าเกณฑ์ หน้าจอสรุปที่มุมแล้วเดินต่อ */
 export function choiceResult(
   ctx: Ctx, p: PreparedEvent, before: ChoiceSnapshot, report: EventReport, text: TextTable,
-): ChoiceResult | undefined {
+): ChoiceResult {
   const vars = eventVars(ctx, p);
   const after = choiceSnapshot(ctx, p, before.payers);
   const changes: ChoiceResult['changes'] = [];
@@ -1378,15 +1518,16 @@ export function choiceResult(
       ?? [ctx.content.chores.skillLabels[k.slice(6)] ?? t(text, 'skill', k.slice(6)), 1, 0, true];
     const shown = d * scale;
     if (Math.abs(shown) < (digits ? 0.05 : 0.5)) continue;
-    changes.push({ label, delta: `${shown > 0 ? '+' : '−'}${Math.abs(shown).toFixed(digits)}`, good: (shown > 0) === up });
+    const amount = `${shown > 0 ? '+' : '−'}${Math.abs(shown).toFixed(digits)}`;
+    changes.push({ key: k, label, word: changeWord(k, label, shown), delta: k === 'wealth' ? `${amount} ตำลึง` : amount, good: (shown > 0) === up });
   }
-  const relations: ChoiceResult['relations'] = [];
+  const relations: Array<ChoiceResult['relations'][number] & { role: string }> = [];
   for (const [key, v] of Object.entries(after.opinions)) {
     const prev = before.opinions[key] ?? 0;
     if (v === prev) continue;
     const [role, dir] = key.split('|');
     const name = vars[role!] ?? role!;
-    relations.push({ who: dir === 'in' ? `${name}รู้สึกต่อ${p.actor.name}` : `${p.actor.name}รู้สึกต่อ${name}`, before: prev, after: v });
+    relations.push({ role: role!, word: feelingWord(prev, v), who: dir === 'in' ? `${name}รู้สึกต่อ${p.actor.name}` : `${p.actor.name}รู้สึกต่อ${name}`, before: prev, after: v });
   }
   const outcome = report.outcome?.textKey
     ? { text: fill(text[ageKey(ctx, p, report.outcome.textKey, text)] ?? report.outcome.textKey, vars), failed: report.outcome.failed }
@@ -1395,12 +1536,15 @@ export function choiceResult(
   // ตัวเลือกเสี่ยงที่สำเร็จแต่เปลี่ยนแค่ความหนักใจ/บุญเล็กน้อย (ขอไปเล่นแล้วแม่ยอม) ไม่ต้องเด้ง — พลาดเด้งเสมอ
   const shifted = relations.some((r) => Math.abs(r.after - r.before) >= RESULT_MIN_SHIFT);
   const weighty = changes.some((c) => c.label !== STAT_LABEL.stress![0] && c.label !== STAT_LABEL.merit![0]);
-  if (!shifted && !(outcome && (outcome.failed || weighty))) return undefined;
+  const stop = shifted || !!(outcome && (outcome.failed || weighty));
   const opt = p.options.find((o) => o.id === report.optionId);
+  // ครั้งที่ไม่ขึ้นหน้าผลเมื่อก่อนไม่บอกอะไรเลย → บอกความรู้สึกเฉพาะคนที่ข้อความเอ่ยชื่อแล้ว ไม่เฉลยคนที่เรื่องยังปิดไว้
+  const told = [text[variantKey(ctx, p, text)], opt && text[ageKey(ctx, p, opt.textKey, text)], report.outcome?.textKey && text[ageKey(ctx, p, report.outcome.textKey, text)]].join(' ');
   return {
     title: text[`${p.def.textKey}.title`] ?? p.def.id,
     did: opt ? fill(text[ageKey(ctx, p, opt.textKey, text)] ?? opt.textKey, { ...vars, ...opt.params }) : report.optionId,
-    outcome, changes, relations,
+    outcome, changes, stop,
+    relations: relations.filter((r) => stop || told.includes(`{${r.role}}`)).map(({ role: _role, ...r }) => r),
   };
 }
 

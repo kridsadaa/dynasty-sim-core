@@ -1,0 +1,107 @@
+// worker ตัวจริงใน node: หลังเลือกแล้วเวลาเดินต่อ/หยุดรอ และการแจ้งตายมาถูกจังหวะ ทั้งครั้งที่ขึ้นหน้าผลและไม่ขึ้น
+import 'fake-indexeddb/auto';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, test } from 'node:test';
+import { buildContentDB } from '../content';
+import { makeCtx } from '../core/ctx';
+import { prepareEvent, snapshotEvent, type PreparedEvent } from '../systems/events';
+import { emptyState } from '../systems/factory';
+import { bootstrapScenario } from '../systems/scenario';
+import { saveState } from './persistence';
+import type { ClockState, Command, Push, ReplyData, WorkerMessage } from './protocol';
+
+const load = (f: string) => JSON.parse(readFileSync(`public/content/${f}`, 'utf8'));
+const pushes: Push[] = [];
+const waiting = new Map<number, (m: { ok: boolean; data?: unknown; error?: string }) => void>();
+const scope = globalThis as unknown as { self: { postMessage: (m: WorkerMessage) => void; onmessage: ((e: { data: unknown }) => void) | null } };
+scope.self = {
+  postMessage: (m) => (m.kind === 'push' ? void pushes.push(m.push) : waiting.get(m.reply.id)?.(m.reply as { ok: boolean })),
+  onmessage: null,
+};
+globalThis.fetch = (async (url: string) => ({ ok: true, json: async () => load(String(url).replace('content/', '')) })) as unknown as typeof fetch;
+
+let nextId = 1;
+async function send<T extends keyof ReplyData>(cmd: Extract<Command, { type: T }>): Promise<ReplyData[T]> {
+  const id = nextId++;
+  const r = await new Promise<{ ok: boolean; data?: unknown; error?: string }>((done) => {
+    waiting.set(id, done);
+    scope.self.onmessage!({ data: { id, cmd } });
+  });
+  if (!r.ok) throw new Error(r.error);
+  return r.data as ReplyData[T];
+}
+
+const content = buildContentDB({
+  names: load('names.json'), tags: load('tags.json'), anatomy: load('anatomy.json'), traitKinds: load('traitKinds.json'),
+  events: load('events.json'), rules: load('rules.json'), intents: load('intents.json'), offices: load('offices.json'),
+  chores: load('chores.json'), balance: load('balance.json'), places: load('places.json'),
+});
+
+type Opt = PreparedEvent['options'][number];
+/** เซฟที่มีเรื่องรออยู่หนึ่งเรื่อง ตัวเลือกเดียว แล้วโหลดเข้า worker โดยเปิด "เดินต่อหลังเลือก" ไว้ */
+async function waitingOn(effects: unknown[], risk?: unknown): Promise<string> {
+  await import('./engine.worker');
+  const ctx = makeCtx(emptyState(7919), content);
+  const me = bootstrapScenario(ctx);
+  const p = prepareEvent(ctx, 'festival.temple_fair', { actor: me.id });
+  const option = { ...p.options[0]!, id: 'go', effects, risk } as unknown as Opt;
+  const snap = { ...snapshotEvent(p), options: [option], locked: [], resist: [], extraEffects: [] } as unknown as ReturnType<typeof snapshotEvent>;
+  await saveState('t', { state: ctx.state, pending: [snap] }, { year: 2288, playerName: 'ก', dynastyName: 'ก' });
+  await send({ type: 'load', slot: 't' });
+  await send({ type: 'setResume', on: true });
+  pushes.length = 0;
+  return p.instance.id;
+}
+const died = () => pushes.filter((p) => p.type === 'playerDied').length;
+const running = () => pushes.flatMap((p) => (p.type === 'clock' ? [p.clock] : [])).at(-1)?.playing ?? false;
+const KILL = { op: 'kill', role: 'actor', cause: 'situation:drowning', allowKin: true };
+const FAIL = (effects: unknown[]) => ({ base: 5, hintKey: 'risk.box_lose', fail: { textKey: 'outcome.box.lose', effects } });
+after(() => send({ type: 'pause' }));
+
+test('ไม่ขึ้นหน้าผล: ได้ผลกลับมาและเวลาเดินต่อเองทันที', async () => {
+  const id = await waitingOn([{ op: 'merit', role: 'actor', delta: 1 }]);
+  const r = await send({ type: 'choose', instanceId: id, optionId: 'go' });
+  assert.equal(r.result!.stop, false);
+  assert.deepEqual(r.result!.changes.map((c) => [c.key, c.word]), [['merit', 'ได้บุญ']]);
+  assert.equal(running(), true);
+  assert.equal(((await send({ type: 'pause' })) as ClockState).playing, false);
+});
+
+test('ไม่ขึ้นหน้าผล แต่สั่งหยุดหลังเลือกไว้: เวลาไม่เดิน', async () => {
+  const id = await waitingOn([{ op: 'merit', role: 'actor', delta: 1 }]);
+  await send({ type: 'setResume', on: false });
+  await send({ type: 'choose', instanceId: id, optionId: 'go' });
+  assert.equal(running(), false);
+});
+
+test('ขึ้นหน้าผล: เวลารอจนส่ง resume', async () => {
+  const id = await waitingOn([], FAIL([{ op: 'stress', role: 'actor', delta: 0.03 }]));
+  const r = await send({ type: 'choose', instanceId: id, optionId: 'go' });
+  assert.equal(r.result!.stop, true);
+  assert.equal(running(), false);
+  assert.equal(((await send({ type: 'resume' })) as ClockState).playing, true);
+  await send({ type: 'pause' });
+});
+
+test('ตายจากตัวเลือกที่ขึ้นหน้าผล: แจ้งการตายครั้งเดียว หลัง resume', async () => {
+  const id = await waitingOn([], FAIL([KILL]));
+  const r = await send({ type: 'choose', instanceId: id, optionId: 'go' });
+  assert.equal(r.result!.stop, true);
+  assert.equal(died(), 0, 'ต้องอ่านหน้าผลก่อน');
+  await send({ type: 'resume' });
+  assert.equal(died(), 1);
+  assert.equal(running(), false, 'หน้าแจ้งการตายยังเปิดอยู่ เวลาต้องรอ');
+  await send({ type: 'resume' });
+  assert.equal(died(), 1);
+  assert.equal(running(), true, 'ปิดหน้าแจ้งแล้ว ทายาทคนเดียวเล่นต่อเลย');
+  await send({ type: 'pause' });
+});
+
+test('ตายจากตัวเลือกที่ไม่ขึ้นหน้าผล: แจ้งการตายทันทีและเวลาไม่เดิน', async () => {
+  const id = await waitingOn([KILL]);
+  const r = await send({ type: 'choose', instanceId: id, optionId: 'go' });
+  assert.equal(r.result!.stop, false);
+  assert.equal(died(), 1);
+  assert.equal(running(), false);
+});

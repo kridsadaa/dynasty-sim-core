@@ -71,6 +71,7 @@
 | `src/main.ts` | UI ฝั่ง main thread (modal, log, แผงตัวละคร); ไม่ถือ state |
 | `src/ui/icons.ts` | ไอคอนเส้น 59 แบบ (`icon(id)`) สีตามข้อความ — รูปแบบใน design-ui-overhaul.md ข้อ 5.2 |
 | `src/ui/vitals.ts` | เครื่องหมาย "เพิ่งเปลี่ยน": เทียบคำของแถวสภาพกับตอนตัดสินใจครั้งก่อน แถวที่ไม่มี `rank` ไม่ขึ้นเครื่องหมาย · ตัวแถวคำนวณใน `vitalRows` (`views.ts`) ห้ามใช้ `constitution`/`fecundity` และห้ามส่งตัวเลขความโปรดปราน |
+| `src/ui/event.ts` | หน้าต่างเหตุการณ์ หน้าผล และสรุปมุมจอ (สร้างหน้าจออย่างเดียว) · ผลก่อนเลือกมาจาก `optionEffects` ใน `views.ts` ที่เดียว `hint` คือข้อความเดียวกันต่อเป็นบรรทัด · `choiceResult` ส่งกลับทุกครั้ง `stop` = ขึ้นหน้าผลและรอ `resume` · การเปิดปิด โฟกัส และปุ่มลัดอยู่ใน `main.ts` (`openScene`) |
 | `src/pwa.ts`, `public/sw.js`, `public/manifest.webmanifest` | ติดตั้งเป็นแอป (PWA): จับ `beforeinstallprompt`, ลงทะเบียน SW เฉพาะ build จริง (`sw.js?v=<รุ่น>` รุ่นเปลี่ยนล้างแคชเก่า; assets แคชก่อน ที่เหลือเน็ตก่อน); หน้าต่างแนะนำ + ปุ่มในหน้าเกี่ยวกับอยู่ท้าย `main.ts` (pref `installNever`, `pwaInstalled`); ไอคอนใน `public/icons/` |
 
 ### เนื้อหาและเครื่องมือ

@@ -121,17 +121,20 @@ export interface MatchView {
 }
 
 /**
- * หน้าผลของตัวเลือก — เด้งขึ้นเมื่อตัวเลือกเสี่ยงสำเร็จ/พลาด หรือความรู้สึกของใครเปลี่ยน
- * (เวลายังหยุดอยู่จนผู้เล่นปิดหน้านี้ แล้วส่ง resume)
+ * ผลของตัวเลือก — ส่งกลับทุกครั้งที่เลือก (ยกเว้นตอนเลือกผู้สืบตระกูล)
+ * stop: ตัวเลือกเสี่ยงสำเร็จ/พลาด หรือความรู้สึกของใครเปลี่ยนมากพอ → ขึ้นหน้าผล เวลาหยุดอยู่จนผู้เล่นปิดหน้านี้แล้วส่ง resume
+ * ไม่ stop: worker เดินต่อเอง หน้าจอสรุปสั้นๆ ที่มุม
  */
 export interface ChoiceResult {
   title: string;
   did: string;
+  stop: boolean;
   outcome?: { text: string; failed: boolean };
   /** "บุญ +0.5" — good บอกสีว่าดีหรือร้ายสำหรับผู้เล่น */
-  changes: Array<{ label: string; delta: string; good: boolean }>;
+  /** key: merit stress wealth favor prestige หรือ skill:<id> · word: เล่าเป็นคำ (ตัวเลขมีเฉพาะเงิน) */
+  changes: Array<{ key: string; label: string; word: string; delta: string; good: boolean }>;
   /** ความรู้สึก −100..100 ก่อนและหลัง */
-  relations: Array<{ who: string; before: number; after: number }>;
+  relations: Array<{ who: string; word: string; before: number; after: number }>;
 }
 
 /** playing = เวลากำลังเดิน; ended = เกมจบ เล่นต่อไม่ได้ (endReason บอกว่าจบเพราะอะไร) */
@@ -225,6 +228,23 @@ export interface LogLine {
   artTags?: string[];
 }
 
+/** ผลหนึ่งชิ้นที่บอกก่อนเลือก */
+export interface EventEffect {
+  icon: 'merit' | 'mind' | 'money' | 'office' | 'talk' | 'wound' | 'ill' | 'death' | 'skill' | 'legacy' | 'war' | 'boat' | 'people' | 'city'
+    | 'secret' | 'risk' | 'chain' | 'letter' | 'baby' | 'aim' | 'marry' | 'choice' | 'key';
+  text: string;
+  tone: 'good' | 'bad' | 'warn' | 'info';
+  /** โอกาสเกิด (%) ที่ปัดแล้ว — ชิ้นที่มีช่องนี้แสดงเป็นบรรทัดความเสี่ยงของตัวเอง */
+  chance?: number;
+  /** ถ้าพลาดจะเจออะไร */
+  fail?: EventEffect[];
+  /** แถวสภาพของผู้เล่นที่อาจเปลี่ยน */
+  row?: VitalRow['id'];
+}
+
+/** คนในเรื่อง — เฉพาะคนที่ข้อความเอ่ยชื่อแล้ว */
+export interface EventCast { nodeId: string; name: string; tie: string; portraitTags: string[] }
+
 export interface EventView {
   instanceId: string;
   title: string;
@@ -235,8 +255,11 @@ export interface EventView {
     id: string; text: string; locked: boolean; injected: boolean; note?: string;
     nameInput?: { default: string; label: string };
     /** ราคา/โอกาสของตัวเลือก (สินสอด ผู้ใหญ่จะยอมไหม) — คนละเรื่องกับ note ที่เป็นเรื่องในใจ */
+    effects?: EventEffect[];
+    /** effects เป็นบรรทัดเดียว */
     hint?: string;
   }>;
+  cast?: EventCast[];
   triggered: string[]; // ปมที่ถูกกระตุ้น (สำหรับ UI แสดง "ใจสั่น...")
   /** tag สำหรับเลือกภาพฉากจากคลังภาพ (src/art/select.ts) — ไม่มี = ไม่แสดงภาพ */
   artTags?: string[];

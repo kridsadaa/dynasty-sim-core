@@ -9,7 +9,7 @@ import { pickArt, type ArtManifest, type ArtStyle } from './art/select';
 import { canPromptInstall, initPwa, installOffered, isIOS, promptInstall } from './pwa';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releaseNotes, thaiDate, type ChangelogEntry } from './release';
 import { $, button, el, errorText, prefs } from './ui/dom';
-import { narrationRow } from './ui/event';
+import { changePieces, eventWindow, GUARD_MS, nameWindow, optionForKey, resultWindow, speedKey, summaryToast, type EventHost } from './ui/event';
 import { icon, type IconId } from './ui/icons';
 import { changeOf, changeText, remember, settle, type VitalsMemory } from './ui/vitals';
 import { loadNarration, stopNarration } from './narration';
@@ -322,13 +322,23 @@ function write(text: string, kind: LogKind | 'system', cls?: string, artTags?: r
 // ---------------- นาฬิกา: เวลาเดินเองใน worker, UI แค่สั่งเดิน/หยุด/ปรับความเร็ว ----------------
 const modalOpen = () => !$('backdrop').hidden;
 
+/** "หยุดหลังเลือก" บนหัวหน้าต่างเหตุการณ์ — คำสั่งเดียวกับปุ่มเดินเวลาตอนมีหน้าต่างเปิด */
+const holdBtn = button('', () => void togglePlay(), 'hold');
+
 function renderClock() {
+  holdBtn.replaceChildren(icon(clock.resumeAfter ? 'play' : 'pause'), el('span', 'หยุดหลังเลือก'), el('small', clock.resumeAfter ? 'ปิด' : 'เปิด'));
+  holdBtn.setAttribute('aria-pressed', String(!clock.resumeAfter));
+  holdBtn.title = clock.resumeAfter ? 'ปิดหน้าต่างแล้วเวลาเดินต่อ (กด Space เพื่อสลับ)' : 'ปิดหน้าต่างแล้วเวลาหยุดรอ (กด Space เพื่อสลับ)';
   const play = $<HTMLButtonElement>('play');
   // มีหน้าต่าง event: เวลาหยุดรออยู่แล้ว ปุ่มนี้สั่งว่าตัดสินใจเสร็จแล้วจะให้เดินต่อเองหรือหยุดค้างไว้
   const waiting = modalOpen() && !clock.playing;
   const running = clock.playing || (waiting && clock.resumeAfter);
-  play.textContent = running ? (waiting ? '⏸ หยุดหลังเลือก' : '⏸ หยุด') : '▶ เดิน';
-  play.classList.toggle('playing', running);
+  // ระหว่างมีหน้าต่าง ปุ่มนี้คือสวิตช์เดียวกับ "หยุดหลังเลือก" บนหัวหน้าต่าง สีและคำจึงต้องไปทางเดียวกัน
+  const inScene = waiting && ('ev' in scene || 'next' in scene);
+  play.textContent = inScene ? '⏸ หยุดหลังเลือก' : running ? (waiting ? '⏸ หยุดหลังเลือก' : '⏸ หยุด') : '▶ เดิน';
+  play.classList.toggle('playing', inScene ? !clock.resumeAfter : running);
+  if (inScene) play.setAttribute('aria-pressed', String(!clock.resumeAfter));
+  else play.removeAttribute('aria-pressed');
   play.disabled = !hasGame || clock.ended;
   $<HTMLButtonElement>('slower').disabled = !hasGame || clock.speed <= 1;
   $<HTMLButtonElement>('faster').disabled = !hasGame || clock.speed >= clock.maxSpeed;
@@ -826,6 +836,19 @@ function renderSkillsAndLegacies() {
 }
 
 /** วาดส่วนหนึ่งของแผงใหม่โดยไม่ทำให้ปุ่มที่ผู้เล่นโฟกัสอยู่หลุด (เวลาเดินแล้วแผงวาดใหม่ทุก 0.7 วินาที) */
+/** จำที่โฟกัสไว้ก่อนเปิดหน้าต่าง: ปุ่มเดิมถูกวาดใหม่ระหว่างนั้น → หาปุ่มชื่อเดิมของคนเดิมในแผงเดิม */
+function holdPlace(at: Element | null): (() => void) | null {
+  if (!(at instanceof HTMLElement) || at === document.body) return null;
+  const box = at.closest<HTMLElement>('[id]');
+  const owner = (b: HTMLElement) => b.closest<HTMLElement>('[data-key]')?.dataset.key;
+  const [text, key] = [at.textContent, owner(at)];
+  return () => {
+    const same = at.isConnected ? at : [...(box?.querySelectorAll<HTMLElement>('button, summary, [tabindex]') ?? [])].find((b) => b.textContent === text && owner(b) === key);
+    same?.focus({ preventScroll: true });
+    if (!same || document.activeElement !== same) $('play').focus({ preventScroll: true }); // ปุ่มเดิมไม่อยู่แล้ว
+  };
+}
+
 function keepFocus(box: HTMLElement, draw: () => void) {
   const at = document.activeElement;
   const held = at instanceof HTMLElement && at !== box && box.contains(at) ? at : null;
@@ -929,6 +952,7 @@ function renderVitals(v: CharacterView) {
   while (vitalList.children.length < v.vitals.length) vitalList.append(el('li'));
   v.vitals.forEach((r, i) => {
     const li = vitalList.children[i] as HTMLElement;
+    li.dataset.vit = r.id;
     const extra = r.id === 'aim' ? [v.intent, v.livelihood?.goal, canPickGoal(v)] : null;
     drawIfChanged(li, [r, changeOf(vitalsMemory!, r.id), extra], () => vitalRow(li, r, v));
   });
@@ -1535,15 +1559,31 @@ $('saveForm').onsubmit = async (e) => {
 
 // ---------------- modal: event ทุกอันและหน้าตั้งชื่อ ----------------
 const modal = $('event');
+/** โฟกัสที่ต้องคืนเมื่อปิดหน้าต่าง */
+let giveBack: (() => void) | null = null;
 const openModal = (...children: Node[]) => {
+  if (!modalOpen()) giveBack = holdPlace(document.activeElement);
+  scene = {};
+  modal.className = '';
   modal.replaceChildren(...children);
+  const title = modal.querySelector<HTMLElement>('h2');
+  if (title) {
+    title.id = 'eventTitle';
+    title.tabIndex = -1;
+  }
   $('backdrop').hidden = false;
   renderClock();
+  // ฟอร์มและหน้าที่มีปุ่มหลักย้ายโฟกัสต่อเอง (queueMicrotask หลังเปิด)
+  title?.focus({ preventScroll: true });
 };
 const closeModal = () => {
+  const was = modalOpen();
+  scene = {};
   modal.replaceChildren();
   $('backdrop').hidden = true;
   renderClock();
+  if (was) giveBack?.();
+  giveBack = null;
   queueMicrotask(maybeSuggestInstall); // หน้าต่างแนะนำติดตั้งรอจนไม่มีหน้าต่างอื่นค้าง
 };
 
@@ -1553,6 +1593,8 @@ function nameForm(label: string, value: string, submitText: string, onSubmit: (n
   const input = el('input') as HTMLInputElement;
   Object.assign(input, { value, required: true, maxLength: 20, pattern: '[฀-๿]+', title: 'อักษรไทย ไม่มีช่องว่าง' });
   input.setAttribute('aria-label', label);
+  input.oninvalid = () => input.setCustomValidity(input.value ? 'ชื่อต้องเป็นอักษรไทย ไม่มีช่องว่าง' : 'พิมพ์ชื่อก่อน');
+  input.oninput = () => input.setCustomValidity('');
   const ok = el('button', submitText) as HTMLButtonElement;
   const cancel = button('ย้อนกลับ', onCancel);
   const row = el('div', undefined, 'row');
@@ -1566,81 +1608,109 @@ function nameForm(label: string, value: string, submitText: string, onSubmit: (n
   return form;
 }
 
+/** เรื่องที่เปิดให้เลือกอยู่ (กดเลขได้) และปุ่มไปต่อของหน้าผล (กด Enter ได้) */
+let scene: { ev?: EventView; next?: () => void } = {};
+let openedAt = 0;
+let choosing = false;
+const guarded = () => choosing || performance.now() - openedAt < GUARD_MS;
+modal.addEventListener('click', (e) => {
+  if (!('ev' in scene || 'next' in scene) || !guarded()) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+
+function openScene(next: typeof scene, ...children: Node[]) {
+  // จอแคบ: สรุปของครั้งก่อนอยู่ทับตัวเลือก และไม่ควรโผล่กลับมาหลังตัดสินใจเรื่องใหม่แล้ว
+  if (window.innerWidth <= 1100) for (const t of document.querySelectorAll('.toast.sum')) t.remove();
+  openModal(...children);
+  scene = next;
+  modal.classList.add('scene');
+  renderClock();
+  openedAt = performance.now();
+  modal.scrollTop = 0;
+}
+
 async function choose(ev: EventView, o: EventView['options'][number], name?: string) {
+  if (choosing) return;
+  choosing = true;
   stopNarration();
+  hintVitals([]);
   vitalsMemory = settle(vitalsMemory); // เครื่องหมาย "เพิ่งเปลี่ยน" ค้างไว้ถึงการตัดสินใจครั้งถัดไป
-  modal.replaceChildren(el('p', '…'));
   try {
     const r = await engine.request({ type: 'choose', instanceId: ev.instanceId, optionId: o.id, name });
-    // ผู้เล่นตายเพราะผลของตัวเลือก (ไม่มีหน้าผล) → หน้าแจ้งการตายเปิดอยู่แล้ว อย่าปิดทับ
-    if (!deathNoticeOpen) closeModal();
     write(`→ ${o.text}`, 'choice');
     for (const l of r.lines) write(l, 'choice');
+    const changed = r.result ? changePieces(r.result) : [];
+    if (changed.length) write(`เปลี่ยนไป: ${changed.map((c) => c.text).join(' · ')}`, 'choice');
+    if (r.result?.stop && !deathNoticeOpen) {
+      showResult(r.result); // ขึ้นแทนที่ในหน้าต่างเดิม เวลาหยุดรอจนกดไปต่อ
+      await refresh();
+      return;
+    }
+    // ผู้เล่นตายเพราะผลของตัวเลือก (ไม่มีหน้าผล) → หน้าแจ้งการตายเปิดอยู่แล้ว อย่าปิดทับ
+    if (!deathNoticeOpen) closeModal();
+    if (r.result) showSummary(r.result);
     await refresh();
-    if (deathNoticeOpen) return;
-    if (r.result) return showResult(r.result); // เวลาหยุดรอจนกดรับทราบ
-    await showPending(); // event ต่อเนื่อง (ถ้ามี) — ไม่มีแล้ว worker เดินเวลาต่อเอง
+    if (!deathNoticeOpen) await showPending(); // event ต่อเนื่อง (ถ้ามี) — ไม่มีแล้ว worker เดินเวลาต่อเอง
   } catch (e) {
     // event ยังค้างอยู่ใน worker → แสดงใหม่ให้เลือกอีกครั้ง แทนที่จะปล่อยให้ปุ่มค้าง
     await showPending();
     modal.append(el('p', errorText(e), 'error'));
+  } finally {
+    choosing = false;
   }
 }
 
-/** หน้าผลของตัวเลือก: สำเร็จ/พลาด ค่าที่เปลี่ยน และความรู้สึกของคนใน event (−100..100) */
 function showResult(r: ChoiceResult) {
-  const parts: Node[] = [el('h2', r.title), el('p', `→ ${r.did}`, 'muted')];
-  if (r.outcome) parts.push(el('p', r.outcome.text, r.outcome.failed ? 'outcome bad' : 'outcome good'));
-  if (r.changes.length) {
-    const ul = el('ul', undefined, 'changes');
-    for (const c of r.changes) {
-      const li = el('li', `${c.label} `);
-      li.append(el('b', c.delta, c.good ? 'up' : 'down'));
-      ul.append(li);
-    }
-    parts.push(ul);
-  }
-  for (const rel of r.relations) {
-    const row = el('div', undefined, 'rel');
-    const d = rel.after - rel.before;
-    row.append(el('span', rel.who), el('b', `${rel.before > 0 ? '+' : ''}${rel.before} → ${rel.after > 0 ? '+' : ''}${rel.after}`, d >= 0 ? 'up' : 'down'));
-    const bar = el('div', undefined, 'opbar');
-    const fill = el('i');
-    // แถบ −100..100: กลางคือ 0
-    fill.style.left = `${50 + Math.min(0, rel.after) / 2}%`;
-    fill.style.width = `${Math.abs(rel.after) / 2}%`;
-    fill.className = rel.after >= 0 ? 'pos' : 'neg';
-    bar.append(fill);
-    row.append(bar);
-    parts.push(row);
-  }
-  const ok = button('รับทราบ', async () => {
+  const next = async () => {
     closeModal();
     await engine.request({ type: 'resume' }).catch(() => {});
     await showPending();
-  });
-  ok.classList.add('opt');
-  parts.push(ok);
-  openModal(...parts);
-  queueMicrotask(() => ok.focus());
+  };
+  openScene({ next: () => void next() }, ...resultWindow(r, holdBtn, () => void next()));
+}
+
+/** สรุปที่มุมจอราว 5 วินาที — มีได้ทีละอัน */
+function showSummary(r: ChoiceResult) {
+  for (const old of document.querySelectorAll('.toast.sum')) old.remove();
+  const t = summaryToast(r);
+  t.addEventListener('animationend', () => t.remove());
+  $('toasts').append(t);
+}
+
+function hintVitals(rows: readonly string[]) {
+  for (const li of vitalList.children as HTMLCollectionOf<HTMLElement>) li.classList.toggle('hint', rows.includes(li.dataset.vit ?? ''));
+}
+
+/** หน้าคนวงกลมเล็ก ไม่มีภาพใช้ไอคอน */
+function faceOf(tags: readonly string[]): HTMLElement {
+  const box = el('span', undefined, 'face');
+  const a = tags.includes('age:baby') ? null : pickArt(artManifest, 'portrait', tags);
+  if (a) {
+    const img = el('img') as HTMLImageElement;
+    Object.assign(img, { src: a.file, alt: '', decoding: 'async' });
+    box.append(img);
+  } else box.append(icon('me'));
+  return box;
 }
 
 function renderEvent(ev: EventView) {
-  const head = [el('h2', ev.title), ...artFigure('reality', ev.artTags, ev.instanceId), el('p', ev.text), ...narrationRow(ev)];
-  if (ev.triggered.length) head.push(el('p', `ใจสั่นขึ้นมา… (${ev.triggered.join(', ')})`, 'triggered'));
-  const buttons = ev.options.map((o) => {
-    const b = el('button', o.locked ? `🔒 ${o.text}` : o.text, `opt${o.injected ? ' injected' : ''}${o.note && !o.locked ? ' strained' : ''}`) as HTMLButtonElement;
-    if (o.hint) b.append(el('span', o.hint, 'note hint'));
-    if (o.note) b.append(el('span', o.note, 'note'));
-    b.disabled = o.locked;
-    const input = o.nameInput;
-    b.onclick = input
-      ? () => openModal(...head, nameForm(input.label, input.default, 'ตั้งชื่อ', (name) => choose(ev, o, name), () => renderEvent(ev)))
-      : () => choose(ev, o);
-    return b;
-  });
-  openModal(...head, ...buttons); // worker หยุดเวลาไว้แล้ว — ต้องตัดสินใจก่อนจึงเดินต่อ
+  const host: EventHost = {
+    hold: holdBtn,
+    art: (tags, seed) => artFigure('reality', tags, seed),
+    face: faceOf,
+    hint: hintVitals,
+    pick: (o) => {
+      const input = o.nameInput;
+      if (!input) return void choose(ev, o);
+      openScene({ next: undefined }, ...nameWindow(ev, host, nameForm(input.label, input.default, 'ตั้งชื่อ', (name) => void choose(ev, o, name), () => renderEvent(ev))));
+    },
+  };
+  hintVitals([]);
+  openScene({ ev }, ...eventWindow(ev, host)); // worker หยุดเวลาไว้แล้ว — ต้องตัดสินใจก่อนจึงเดินต่อ
+  pickOption = host.pick;
 }
+let pickOption: EventHost['pick'] = () => {};
 
 // ---------------- หน้าแจ้งการตายของผู้เล่น ----------------
 let deathNoticeOpen = false;
@@ -1897,17 +1967,46 @@ $('new').onclick = async () => {
 $('play').onclick = togglePlay;
 $('slower').onclick = () => changeSpeed(-1);
 $('faster').onclick = () => changeSpeed(1);
-// คีย์ลัด: Space เดิน/หยุด, + / − ปรับความเร็ว — ไม่ทำงานตอนพิมพ์หรือมีหน้าต่างเปิดอยู่
+// Tab วนอยู่ในหน้าต่างที่เปิดอยู่
 document.addEventListener('keydown', (e) => {
-  if (!hasGame || e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'Tab' || !modalOpen()) return;
+  const all = [...modal.querySelectorAll<HTMLElement>('button, input, select, a[href], summary, [tabindex="0"]')].filter((b) => !(b as HTMLButtonElement).disabled && b.offsetParent);
+  if (!all.length) return e.preventDefault();
+  const at = document.activeElement;
+  const inside = at instanceof HTMLElement && modal.contains(at);
+  const edge = e.shiftKey ? !inside || at === all[0] || !all.includes(at) : !inside || at === all.at(-1);
+  if (!edge) return;
+  e.preventDefault();
+  all.at(e.shiftKey ? -1 : 0)!.focus();
+});
+// คีย์ลัด: Space เดิน/หยุด, + / − ปรับความเร็ว · ในหน้าต่างเหตุการณ์ 1–9 เลือก Enter ไปต่อ — ไม่ทำงานตอนพิมพ์
+document.addEventListener('keydown', (e) => {
+  if (!hasGame || (e.target instanceof HTMLInputElement && e.target.type !== 'checkbox') || e.ctrlKey || e.metaKey || e.altKey) return;
   // Space ใช้ได้แม้มีหน้าต่าง event (สั่งหยุดค้างหลังเลือก) — แต่ถ้าโฟกัสอยู่ที่ปุ่มในหน้าต่าง ให้ปุ่มทำงานตามปกติ
-  if (e.code === 'Space' && modalOpen() && e.target instanceof HTMLButtonElement && $('event').contains(e.target)) return;
-  if (modalOpen() && e.code !== 'Space') return;
+  if (e.code === 'Space' && modalOpen() && e.target instanceof Element && $('event').contains(e.target) && e.target.closest('button, summary, a, input')) return;
+  if (modalOpen()) {
+    const inScene = 'ev' in scene || 'next' in scene;
+    if (inScene && guarded()) {
+      if (e.code === 'Space') e.preventDefault();
+      return;
+    }
+    // แป้นตัวเลขตอนปิด NumLock คือ Home/End/ลูกศร ไม่ใช่เลข
+    const digit = !e.shiftKey && (!e.code.startsWith('Numpad') || /^\d$/.test(e.key));
+    const o = scene.ev && !e.repeat && digit ? optionForKey(scene.ev, e.code) : null;
+    if (o) {
+      e.preventDefault();
+      return pickOption(o);
+    }
+    if (scene.next && e.key === 'Enter' && !e.repeat && !(e.target instanceof Element && e.target.closest('button'))) {
+      e.preventDefault();
+      return scene.next();
+    }
+    if (e.code !== 'Space' && !inScene) return;
+  }
   if (e.code === 'Space') {
     e.preventDefault();
     void togglePlay();
-  } else if (e.key === '+' || e.key === '=') void changeSpeed(1);
-  else if (e.key === '-' || e.key === '_') void changeSpeed(-1);
+  } else if (speedKey(e.key, e.code)) void changeSpeed(speedKey(e.key, e.code));
 });
 
 // ---------------- เรตและข้อควรทราบก่อนเล่น ----------------

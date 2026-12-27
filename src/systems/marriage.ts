@@ -470,6 +470,12 @@ function brideHint(ctx: Ctx, step: MarriageStep, actor: Character, other: Charac
   }
 }
 
+/** ยอดที่ settleNpcSinsot จะเก็บจริง: ฝ่ายชายจ่ายได้ไม่เกินเงินของคนเดียวที่มีมากที่สุดในเรือน (ดู pay) */
+export function npcSinsot(ctx: Ctx, member: Character, spouse: Character): number {
+  const amount = sinsotFor(ctx, member, spouse);
+  return Math.round(member.sex === 'm' ? Math.min(amount, Math.max(0, ...funds(ctx, member).map((c) => c.social.wealth))) : amount);
+}
+
 /** สินสอดของ NPC ในตระกูลที่แต่งงานแบบย่อ (marryOut): ลูกชายจ่ายออก ลูกสาวได้เข้าเรือนพ่อแม่ — คืนยอด */
 export function settleNpcSinsot(ctx: Ctx, member: Character, spouse: Character): number {
   const amount = sinsotFor(ctx, member, spouse);
