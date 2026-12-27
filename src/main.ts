@@ -1,13 +1,15 @@
 import { EngineClient, requestPersistentStorage } from './engine/client';
 import type {
   AchievementView, CharacterView, Command, LivelihoodView, ChoiceResult, ChronicleCard, ClockState, DeathNotice, DynastyView, HouseholdView, InteractionView, MatchView, EndingView, EventView, InspectView, IntentPlanView, KnownPersonView, LogKind, SaveSlotInfo,
-  SkillsView, SkillTrackView, StatusBadge, TreeView,
+  SkillsView, SkillTrackView, StatusBadge, TreeView, VitalRow,
 } from './engine/protocol';
 import { inBaht, usesBaht } from './engine/money';
 import { drawCard, saveCard, shareCard } from './card';
 import { pickArt, type ArtManifest, type ArtStyle } from './art/select';
 import { canPromptInstall, initPwa, installOffered, isIOS, promptInstall } from './pwa';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releaseNotes, thaiDate, type ChangelogEntry } from './release';
+import { icon, type IconId } from './ui/icons';
+import { changeOf, changeText, remember, settle, type VitalsMemory } from './ui/vitals';
 import { loadNarration, narrationFor, playNarration, stopNarration } from './narration';
 
 // UI บาง ๆ: ไม่มี game logic, ไม่มี state ของเกม — ทุกอย่างถามจาก Worker
@@ -855,17 +857,150 @@ function renderSkillsAndLegacies() {
   }
 }
 
+/** วาดส่วนหนึ่งของแผงใหม่โดยไม่ทำให้ปุ่มที่ผู้เล่นโฟกัสอยู่หลุด (เวลาเดินแล้วแผงวาดใหม่ทุก 0.7 วินาที) */
+function keepFocus(box: HTMLElement, draw: () => void) {
+  const at = document.activeElement;
+  const held = at instanceof HTMLElement && at !== box && box.contains(at) ? at : null;
+  const same = () => [...box.querySelectorAll<HTMLElement>('button, summary, input, select, [tabindex]')];
+  // ปุ่มชื่อซ้ำกันได้ (⋯ ของแต่ละคน) → ต้องเป็นของคนเดิมด้วย
+  const owner = (b: HTMLElement) => b.closest<HTMLElement>('[data-key]')?.dataset.key;
+  const alike = (b: HTMLElement) => b.textContent === held!.textContent && owner(b) === ownerKey;
+  const ownerKey = held ? owner(held) : undefined;
+  const nth = held ? same().filter(alike).indexOf(held) : -1;
+  const index = held ? same().indexOf(held) : -1;
+  draw();
+  if (!held || box.contains(document.activeElement)) return;
+  // ปุ่มที่ชื่อเดิม ไม่มีแล้วค่อยใช้ตำแหน่งเดิม
+  const now = same();
+  // ของคนที่ไม่อยู่ในรายการแล้ว → กลับไปปุ่มแรก ไม่ข้ามไปปุ่มของคนอื่น
+  (now.filter(alike)[nth] ?? (ownerKey ? now[0] : now[index] ?? now.at(-1)))?.focus({ preventScroll: true });
+}
+
+/** วาดเฉพาะเมื่อข้อมูลของส่วนนั้นเปลี่ยน */
+const drawnKeys = new WeakMap<HTMLElement, string>();
+function drawIfChanged(box: HTMLElement, data: unknown, draw: () => void) {
+  const key = JSON.stringify([data, bahtUi, !!artManifest]);
+  if (drawnKeys.get(box) === key) return;
+  drawnKeys.set(box, key);
+  keepFocus(box, draw);
+}
+
+// ---------------- หกแถวสภาพ ----------------
+let vitalsMemory: VitalsMemory | null = null;
+const vitalList = el('ul', undefined, 'vitals');
+vitalList.setAttribute('aria-label', 'สภาพของตัวละครตอนนี้');
+const VITAL_ICON: Record<VitalRow['id'], IconId> = { body: 'body', mind: 'mind', money: 'money', office: 'office', family: 'family', aim: 'aim' };
+
+/** แถวราชการของคนที่ไม่ได้รับราชการ บอกเรื่องอื่นแทน จึงไม่ใช้รูปลอมพอก */
+const OFFICE_ROW_ICON: Partial<Record<string, IconId>> = { ผู้ใหญ่ที่ดูแล: 'house', อาชีพ: 'scale', ฐานะ: 'me' };
+
+function vitalRow(li: HTMLElement, r: VitalRow, v: CharacterView) {
+  const change = vitalsMemory && changeOf(vitalsMemory, r.id);
+  li.className = `${r.tone}${change ? ' changed' : ''}`;
+  const head = el('div', undefined, 'v-head');
+  head.append(el('span', r.label, 'k'), ' ', el('span', r.word, 'v'));
+  li.replaceChildren(icon(OFFICE_ROW_ICON[r.label] ?? VITAL_ICON[r.id]), head);
+  if (r.pips) {
+    const pips = el('span', undefined, 'pips');
+    pips.setAttribute('aria-hidden', 'true'); // คำบอกระดับอยู่ข้างๆ แล้ว
+    for (let i = 0; i < r.pips[1]; i++) pips.append(el('i', undefined, i < r.pips[0] ? 'on' : ''));
+    li.append(pips);
+  }
+  if (change) {
+    const line = el('div', undefined, `chg ${change.dir}`);
+    line.append(icon(change.dir), el('span', changeText(change)));
+    li.append(line);
+  }
+  if (r.detail) li.append(el('div', r.detail, 'd'));
+  if (r.id === 'aim') li.append(...aimControls(v));
+}
+
+const canPickGoal = (v: CharacterView) => !!v.livelihood?.goals.some((g) => !g.problem);
+
+let oddsOpen = false;
+/** แถบคืบหน้าและปุ่มของแถว "กำลังตั้งใจ" */
+function aimControls(v: CharacterView): HTMLElement[] {
+  const progress = v.intent?.progress ?? v.livelihood?.goal?.progress;
+  const out: HTMLElement[] = [];
+  if (progress !== undefined) {
+    const bar = el('progress') as HTMLProgressElement;
+    Object.assign(bar, { max: 100, value: progress });
+    bar.setAttribute('aria-label', `คืบหน้า ${progress}%`);
+    out.push(bar);
+  }
+  const acts = el('div', undefined, 'acts');
+  if (v.intent) {
+    const quit = button('เลิกความตั้งใจนี้', async () => {
+      const r = await engine.request({ type: 'abandonIntent' });
+      for (const l of r.lines) write(l, 'choice');
+      await refresh();
+    }, 'small');
+    if (v.intent.factors.length) {
+      const why = el('details') as HTMLDetailsElement;
+      why.open = oddsOpen;
+      why.ontoggle = () => (oddsOpen = why.open);
+      const ul = el('ul');
+      for (const f of v.intent.factors) ul.append(el('li', `${f.value > 0 ? '+' : ''}${f.value}% ${f.label}`));
+      why.append(el('summary', 'โอกาสนี้มาจากอะไร'), ul);
+      out.push(why);
+    }
+    acts.append(quit);
+  }
+  if (v.livelihood?.goal) acts.append(button('ดูเป้าหมาย', () => showTab('house'), 'small'));
+  else if (!v.intent) {
+    if (canPickGoal(v)) acts.append(button('เลือกเป้าหมาย', () => showTab('house'), 'small'));
+    acts.append(button('ดูคนที่รู้จัก', () => showTab('known'), 'small'));
+  }
+  out.push(acts);
+  return out;
+}
+
+function renderVitals(v: CharacterView) {
+  vitalsMemory = remember(vitalsMemory, v.nodeId, v.vitals);
+  vitalList.hidden = !v.vitals.length;
+  while (vitalList.children.length < v.vitals.length) vitalList.append(el('li'));
+  v.vitals.forEach((r, i) => {
+    const li = vitalList.children[i] as HTMLElement;
+    const extra = r.id === 'aim' ? [v.intent, v.livelihood?.goal, canPickGoal(v)] : null;
+    drawIfChanged(li, [r, changeOf(vitalsMemory!, r.id), extra], () => vitalRow(li, r, v));
+  });
+}
+
+const playerHead = el('div');
+const playerRest = el('div');
+
 function renderPlayer(v: CharacterView) {
   $('tabBtnPlayer').textContent = `ตัวละคร (${v.name})`;
   bahtUi = usesBaht(v.year);
-  const box = $('player');
-  box.replaceChildren(el('h2', 'ตัวละคร'), ...artFigure('portrait', v.portraitTags));
-  const who = el('div');
-  who.append(button(`${v.title ? v.title + ' ' : ''}${v.name}`, () => void inspect(v.nodeId), 'who'), ` อายุ ${v.age} ปี (พ.ศ. ${v.year})`);
-  box.append(who, ...statusPills(v.statuses));
+  const panel = $('player');
+  if (!panel.contains(vitalList)) panel.replaceChildren(playerHead, vitalList, playerRest);
+  // ป้ายที่มีแถวสภาพบอกแล้วไม่ต้องขึ้นซ้ำ
+  const pills = v.statuses.filter((s) => !s.row);
+  drawIfChanged(playerHead, [v.portraitTags, v.title, v.name, v.nodeId, v.age, v.year, v.estate, !v.vitals.length], () => {
+    const who = el('div');
+    who.append(button(`${v.title ? v.title + ' ' : ''}${v.name}`, () => void inspect(v.nodeId), 'who'), ` อายุ ${v.age} ปี (พ.ศ. ${v.year}) · ${v.estate}`);
+    playerHead.replaceChildren(el('h2', 'ตัวละคร'), ...artFigure('portrait', v.portraitTags), who, ...(v.vitals.length ? [] : [el('div', 'สิ้นชีวิตแล้ว', 'lifestyle')]));
+  });
+  renderVitals(v);
+  keepFocus($('house'), () => {
+    renderHouse(v.household);
+    if (v.livelihood) $('house').append(livelihoodBox(v.livelihood));
+  });
+  latestSkills = v.skills;
+  latestWho = { id: v.nodeId, year: v.year };
+  renderSkillsAndLegacies();
+  playerNodeId = v.nodeId;
+  // ค่าที่ขยับทุกวันแต่ส่วนล่างไม่ได้แสดง ไม่ต้องทำให้วาดใหม่
+  const { vitals: _v, solar: _s, lunar: _l, purse: _p, wealth: _w, intent: _i, livelihood: _j, statuses: _t, ...shown } = v;
+  drawIfChanged(playerRest, [shown, pills], () => renderPlayerRest(v, pills));
+}
+
+/** ส่วนล่างของแผง: บ้านเมือง ราชการ เรือน วิชา ปม แผล คู่ครอง */
+function renderPlayerRest(v: CharacterView, pills: StatusBadge[]) {
+  const box = playerRest;
+  box.replaceChildren(...statusPills(pills));
   box.append(eraBarEl(v.eraBar, v.year, v.eraPins, v.eraNote));
   if (v.conditions.length) box.append(el('div', 'บ้านเมืองตอนนี้', 'muted'), ...statusPills(v.conditions));
-  box.append(el('div', coin(`ชนชั้น: ${v.estate} · ${v.purse > v.wealth ? `เงินใช้ในเรือน ${v.purse} ตำลึง (ของตัวเอง ${v.wealth} ตำลึง)` : `ทรัพย์ ${v.wealth} ตำลึง`}`)));
   if (v.office) box.append(el('h2', 'ราชการ'), el('div', v.office, 'lifestyle'));
   if (v.household) {
     const h = v.household;
@@ -874,13 +1009,7 @@ function renderPlayer(v: CharacterView) {
     head.append(el('h2', h.title), button('จัดการเรือน', () => showTab('house'), 'small'));
     box.append(head);
     if (h.lines[0]) box.append(el('div', h.lines[0], 'lifestyle'));
-    if (h.lines[h.lines.length - 1] && h.lines.length > 1) box.append(el('div', h.lines[h.lines.length - 1]!, 'muted'));
   }
-  renderHouse(v.household);
-  if (v.livelihood) $('house').append(livelihoodBox(v.livelihood));
-  latestSkills = v.skills;
-  latestWho = { id: v.nodeId, year: v.year };
-  renderSkillsAndLegacies();
   const sHead = el('div', undefined, 'panelhead');
   sHead.style.marginTop = '8px';
   const perkReady = v.skills.tracks.some((t) => t.canUnlock);
@@ -901,25 +1030,6 @@ function renderPlayer(v: CharacterView) {
   list('ความสามารถทางกาย', Object.entries(v.capabilities).filter(([, x]) => x < 1).map(([k, x]) => `${k}: ${Math.round(x * 100)}%`));
   box.append(el('h2', 'วิถีชีวิต'), el('div', v.lifestyle, 'lifestyle'));
   for (const line of v.marriage) box.append(el('div', line, 'intent'));
-  if (v.intent) {
-    const i = v.intent;
-    const card = el('div', undefined, 'intent');
-    const head = el('div', undefined, 'row');
-    const quit = button('เลิก', async () => {
-      const r = await engine.request({ type: 'abandonIntent' });
-      for (const l of r.lines) write(l, 'choice');
-      await refresh();
-    });
-    quit.title = 'เลิกความตั้งใจนี้';
-    head.append(el('strong', `ตั้งใจ${i.title}`), quit);
-    const bar = el('progress') as HTMLProgressElement;
-    Object.assign(bar, { max: 100, value: i.progress });
-    bar.setAttribute('aria-label', `คืบหน้า ${i.progress}%`);
-    card.append(head, el('div', i.approach, 'muted'), bar, el('div', `อีกราว ${i.monthsLeft} เดือน · โอกาสสำเร็จ ${i.odds}%`));
-    card.title = i.factors.map((f) => `${f.value > 0 ? '+' : ''}${f.value}% ${f.label}`).join('\n');
-    box.append(card);
-  }
-  playerNodeId = v.nodeId;
 }
 
 // ---------------- คนที่รู้จัก (แท็บแยก): คนในเรือน / ญาติต่างเรือน / คนนอกบ้าน พร้อมป้ายสถานะ ----------------
@@ -928,6 +1038,7 @@ let otherKinOpen = true;
 
 function personRow(p: KnownPersonView): HTMLElement {
   const row = el('div', undefined, `person${p.focus ? ' focus' : ''}`);
+  row.dataset.key = p.id;
   const who = el('div');
   who.append(button(p.name, () => void inspect(p.nodeId), 'who'), document.createTextNode(` ${p.age} ปี · `), el('span', p.tie, 'tie'));
   const more = button('⋯', () => void openActions(p.id), 'more');
@@ -937,6 +1048,8 @@ function personRow(p: KnownPersonView): HTMLElement {
   row.append(who, ...statusPills(p.statuses), el('div', p.detail, 'muted'));
   return row;
 }
+
+const showKnown = (people: KnownPersonView[]) => drawIfChanged($('known'), people, () => renderKnown(people));
 
 function renderKnown(people: KnownPersonView[]) {
   $('tabBtnKnown').textContent = people.length ? `คนที่รู้จัก (${people.length})` : 'คนที่รู้จัก';
@@ -1175,8 +1288,9 @@ function renderDynasty(v: DynastyView) {
 
 async function refresh() {
   renderPlayer(await engine.request({ type: 'viewPlayer' }));
-  renderKnown(await engine.request({ type: 'viewKnown' }));
-  renderDynasty(await engine.request({ type: 'viewDynasty' }));
+  showKnown(await engine.request({ type: 'viewKnown' }));
+  const dynasty = await engine.request({ type: 'viewDynasty' });
+  keepFocus($('dynasty'), () => renderDynasty(dynasty));
   // ผังสร้างใหม่ทั้งก้อน — ทำตอนเวลาหยุด ไม่ทำทุก tick ระหว่างเดิน (ไม่งั้นเลื่อน/กดในผังไม่ได้)
   if (tab === 'tree' && !clock.playing) await refreshTree();
   if (inspecting) await inspect(inspecting, false);
@@ -1189,7 +1303,8 @@ const collapsed = new Set<string>();
 
 async function refreshTree() {
   try {
-    renderTree(await engine.request({ type: 'viewTree' }));
+    const v = await engine.request({ type: 'viewTree' });
+    keepFocus($('tree'), () => renderTree(v));
   } catch (e) {
     $('tree').replaceChildren(el('p', errorText(e), 'muted'));
   }
@@ -1292,7 +1407,8 @@ async function inspect(nodeId: string, reveal = true) {
   inspecting = nodeId;
   for (const b of document.querySelectorAll<HTMLElement>('#tree .person')) b.classList.toggle('selected', b.dataset.node === nodeId);
   try {
-    renderInspect(await engine.request({ type: 'viewCharacter', nodeId }), reveal);
+    const v = await engine.request({ type: 'viewCharacter', nodeId });
+    if (inspecting === nodeId) keepFocus($('inspect'), () => renderInspect(v, reveal));
   } catch (e) {
     // คนนี้ถูกยุบออกจากผังไปแล้ว (prune) — ปิดหน้าแล้วบอกเหตุ
     closeInspect();
@@ -1484,6 +1600,7 @@ function nameForm(label: string, value: string, submitText: string, onSubmit: (n
 
 async function choose(ev: EventView, o: EventView['options'][number], name?: string) {
   stopNarration();
+  vitalsMemory = settle(vitalsMemory); // เครื่องหมาย "เพิ่งเปลี่ยน" ค้างไว้ถึงการตัดสินใจครั้งถัดไป
   modal.replaceChildren(el('p', '…'));
   try {
     const r = await engine.request({ type: 'choose', instanceId: ev.instanceId, optionId: o.id, name });
@@ -1804,10 +1921,11 @@ async function start(from: 'new' | string, heroName?: string) {
     endingShown = false;
     deathNoticeOpen = false;
     collapsed.clear();
+    vitalsMemory = null;
     startYear(v.year);
     write(from === 'new' ? `เริ่มชีวิตใหม่ในฐานะ${v.name}` : `โหลดเซฟ "${from}": ${v.name}`, 'system');
     renderPlayer(v);
-    renderKnown(await engine.request({ type: 'viewKnown' }));
+    showKnown(await engine.request({ type: 'viewKnown' }));
     renderDynasty(await engine.request({ type: 'viewDynasty' }));
     renderDates(v.solar, v.lunar);
     hasGame = true;

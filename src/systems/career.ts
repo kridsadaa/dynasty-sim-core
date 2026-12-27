@@ -494,16 +494,27 @@ export function pardonBindings(ctx: Ctx, player: Character): Record<string, Char
   return { actor: player.id, ...(patron ? { patron: patron.to } : {}), ...(friend ? { friend: friend.id } : {}) };
 }
 
+/** ความโปรดปรานเป็นคำ — ผู้เล่นเห็นแค่คำกับลำดับของคำ ไม่เห็นตัวเลข */
+export function officeMood(favor: number): { word: string; rank: 1 | 2 | 3 } {
+  return favor >= 0.3 ? { word: 'เป็นที่โปรดปราน', rank: 3 } : favor <= -0.3 ? { word: 'กำลังถูกเพ่งเล็ง', rank: 1 } : { word: 'ทรงตัว', rank: 2 };
+}
+
+/** "ขุนศรี กรมเมือง" — ยศหรือตำแหน่ง และที่สังกัดเมื่อชื่อยศยังไม่บอก */
+export function officeName(ctx: Ctx, ch: Character): string | null {
+  const post = postOf(ctx, ch);
+  if (!post || !ch.office) return null;
+  const dept = deptOf(ctx, ch).label.th;
+  const where = post.rank === 0 ? 'ในวัง' : (ch.social.title ?? post.label.th).includes(dept) ? '' : dept;
+  return [ch.social.title ?? post.label.th, where].filter(Boolean).join(' ');
+}
+
 /** ข้อความในแผงตัวละคร */
 export function officeStatus(ctx: Ctx, ch: Character): string | null {
   if (ch.retired) return `ออกจากราชการแล้ว${ch.social.title ? ` · ${ch.social.title}` : ''}${ch.retired.pension ? ` · เบี้ยบำนาญปีละ ${ch.retired.pension} ตำลึง` : ''}`;
   const post = postOf(ctx, ch);
   if (!post || !ch.office) return null;
   const years = Math.floor((ctx.state.meta.day - ch.office.sinceDay) / DAYS_PER_YEAR);
-  const f = ch.office.favor;
-  const mood = f >= 0.3 ? 'เป็นที่โปรดปราน' : f <= -0.3 ? 'กำลังถูกเพ่งเล็ง' : 'ทรงตัว';
-  const dept = deptOf(ctx, ch).label.th;
-  const where = post.rank === 0 ? 'ในวัง' : (ch.social.title ?? post.label.th).includes(dept) ? '' : dept;
+  const mood = officeMood(ch.office.favor).word;
   const skill = careerSkill(ctx, ch);
   const help = skill.tier > 0
     ? `วิชา${skill.track.name} ขั้น ${skill.tier} ช่วยให้เป็นที่โปรดปรานขึ้น ${+(skill.favor * 100).toFixed(1)}% ต่อปี`
@@ -511,7 +522,7 @@ export function officeStatus(ctx: Ctx, ch: Character): string | null {
   const record = ch.offences ? ` · เคยต้องโทษ ${ch.offences} ครั้ง` : '';
   const friend = nobleFriend(ctx, ch);
   const friendHelp = friend ? ` · ${friend.name}เพื่อนจากบ้านขุนนางช่วยพูดให้ ${+(ctx.content.balance.career.friendFavor * 100).toFixed(1)}% ต่อปี` : '';
-  return `${[ch.social.title ?? post.label.th, where].filter(Boolean).join(' ')} · ศักดินา ${post.sakdina} · อยู่ในตำแหน่ง ${years} ปี · ${mood}${record} · ${help}${friendHelp}`;
+  return `${officeName(ctx, ch)} · ศักดินา ${post.sakdina} · อยู่ในตำแหน่ง ${years} ปี · ${mood}${record} · ${help}${friendHelp}`;
 }
 
 /** ข้อความใต้ตัวเลือก event ราชการ — ราคา/ผลที่ตามมาให้เห็นก่อนเลือก */

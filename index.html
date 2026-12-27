@@ -265,6 +265,35 @@
       #speed { letter-spacing: 2px; color: var(--accent); font-size: 12px; }
       .muted { color: var(--muted); font-size: 13px; }
       .lifestyle { font-size: 14px; margin-top: 4px; }
+      /* ไอคอนเส้น (src/ui/icons.ts) และหกแถวสภาพ (src/ui/vitals.ts) */
+      .ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .ic .w { fill: currentColor; fill-opacity: .22; stroke: none; }
+      .vitals { list-style: none; margin: 8px 0 10px; padding: 0; border-top: 1px solid var(--line); }
+      .vitals > li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 0 8px; align-items: center; margin: 0; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+      .vitals > li > .ic { color: var(--accent); }
+      .vitals .v-head { grid-column: 2; line-height: 1.5; }
+      .vitals .k { font-size: 14px; color: var(--muted); margin-right: 8px; }
+      .vitals .v { font-weight: 600; }
+      .vitals .bad .v { color: var(--accent); }
+      .vitals .good .v { color: var(--good); }
+      .vitals .d, .vitals .chg, .vitals progress, .vitals details, .vitals .acts { grid-column: 2 / -1; }
+      .vitals .d { font-size: 14px; line-height: 1.45; color: var(--muted); }
+      .vitals .acts { display: flex; flex-wrap: wrap; gap: 0 8px; }
+      .vitals progress { width: 100%; height: 8px; margin: 4px 0 0; accent-color: var(--accent); }
+      .vitals .chg { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+      .vitals .chg .ic { width: 18px; height: 18px; }
+      .vitals .chg.up { color: var(--good); }
+      .vitals .chg.down { color: var(--accent); }
+      .vitals .changed { background: var(--sel); }
+      .vitals .changed .d, .vitals .changed .k { color: var(--fg); }
+      .vitals .changed .chg.up, .vitals .good.changed .v { color: color-mix(in srgb, var(--good) 65%, var(--fg)); }
+      .vitals summary { font-size: 14px; color: var(--muted); cursor: pointer; }
+      .vitals[hidden] { display: none; }
+      .pips { display: inline-flex; gap: 5px; padding: 0 3px; }
+      .pips i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--muted); }
+      .pips i.on { background: var(--muted); }
+      .vitals .good .pips i.on { background: var(--good); border-color: var(--good); }
+      .vitals .bad .pips i.on { background: var(--accent); border-color: var(--accent); }
       .intent { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 6px; font-size: 14px; }
       .intent progress, #house progress { width: 100%; height: 8px; accent-color: var(--accent); }
       .intent .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }

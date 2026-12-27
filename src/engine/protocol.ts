@@ -252,6 +252,8 @@ export interface HouseholdView {
   members: number;
   capacity: number;
   crowded: boolean;
+  /** รายได้ของเรือนต่อปีเป็นคำ "เรือนนี้ได้ปีละ 2.3 ตำลึง" (ไม่นับรายได้จากราชการ) */
+  net: string;
   landPlots: number;
   lines: string[];
   canManage: boolean;
@@ -317,6 +319,27 @@ export interface SkillsView {
 export interface StatusBadge {
   label: string;
   tone: 'bad' | 'warn' | 'good' | 'info';
+  /** เรื่องนี้มีในแถวสภาพ (vitals) แล้ว — แผงตัวละครไม่ต้องขึ้นป้ายซ้ำ */
+  row?: 'body' | 'mind' | 'office';
+}
+
+/**
+ * แถวสภาพของตัวละครผู้เล่น — คำนวณตอนส่ง ไม่เก็บในเซฟ
+ * ค่าที่ซ่อนอยู่ (พื้นฐานร่างกาย ความสามารถมีลูก ตัวเลขความโปรดปราน) ห้ามมีผลหรือโผล่ที่นี่
+ */
+export interface VitalRow {
+  id: 'body' | 'mind' | 'money' | 'office' | 'family' | 'aim';
+  /** ชื่อแถว — เปลี่ยนตามวัย เช่น ราชการ / อาชีพ / ผู้ใหญ่ที่ดูแล */
+  label: string;
+  word: string;
+  detail: string;
+  tone: 'bad' | 'warn' | 'good' | 'info';
+  /** ลำดับไว้เทียบว่าดีขึ้นหรือแย่ลง (มาก = ดี) — แถวที่ไม่มีค่านี้ไม่ขึ้นเครื่องหมาย "เพิ่งเปลี่ยน" */
+  rank?: number;
+  /** จุดบอกระดับ [ได้, เต็ม] — จำนวนเต็มเท่ากับจำนวนคำของแถวนั้น จึงไม่บอกละเอียดกว่าคำ */
+  pips?: [number, number];
+  /** แถวครอบครัว: ญาติที่ยังอยู่ในเรือน — มีคนตายหรือย้ายออกเมื่อไร ห้ามบอกว่าดีขึ้น */
+  here?: string[];
 }
 
 export interface EraSegment {
@@ -358,6 +381,8 @@ export interface CharacterView {
   /** ผู้เล่นวัยทำงานเท่านั้น */
   livelihood?: LivelihoodView;
   skills: SkillsView;
+  /** หกแถวสภาพ เรียงตามที่แสดง — ว่างเมื่อสิ้นชีวิตแล้ว */
+  vitals: VitalRow[];
   statuses: StatusBadge[];
   /** สภาวะบ้านเมืองที่กำลังดำเนินอยู่ (ศึก ข้าวยาก โรคระบาด) — คำนวณจากปีปัจจุบัน ไม่เก็บใน state */
   conditions: StatusBadge[];

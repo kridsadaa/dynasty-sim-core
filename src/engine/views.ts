@@ -1,12 +1,12 @@
-import { formatLunar, formatSolar } from '../core/calendar';
+import { DAYS_PER_YEAR, formatLunar, formatSolar } from '../core/calendar';
 import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, type Ctx } from '../core/ctx';
-import type { CapabilityId, Character, FamilyNode, Item, Parentage, Personality, Trait } from '../core/types';
+import type { CapabilityId, Character, FamilyNode, Item, Parentage, Personality, Trait, Wound, WoundStage } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
 import { capability } from '../systems/body';
 import type { EventReport, PreparedEvent } from '../systems/events';
 import { displayName, livingChildren, livingParents, livingSpouse, singleLabel } from '../systems/factory';
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
-import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeRank, officeStatus, officeTier } from '../systems/career';
+import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier } from '../systems/career';
 import { warBadges } from '../systems/war';
 import { whereabouts } from '../systems/whereabouts';
 import { draftReleaseYear, isDrafted } from '../systems/draft';
@@ -39,7 +39,7 @@ import type {
   MatchView,
   ChoiceResult,
   CharacterView, DeathNotice, DynastyView, EndingView, EndReason, EventView, InspectView, IntentPlanView, IntentStatusView, KnownPersonView,
-  EraPin, EraSegment, OddsFactorView, SkillsView, StatusBadge, TreeView,
+  EraPin, EraSegment, OddsFactorView, SkillsView, StatusBadge, TreeView, VitalRow,
 } from './protocol';
 
 // แปลง state → view model (plain data) ก่อนส่งข้ามเธรด
@@ -90,7 +90,7 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
   const partLabel = partLabelOf(ctx, ch.anatomyId);
   const year = yearOf(ctx, S.meta.day);
 
-  if (ch.illYear === year) out.push({ label: 'ป่วยหนัก', tone: 'bad' });
+  if (ch.illYear === year) out.push({ label: 'ป่วยหนัก', tone: 'bad', row: 'body' });
   if ((ch.closeCalls ?? 0) > 0) out.push({ label: `รอดตายมาแล้ว ${ch.closeCalls} ครั้ง`, tone: 'info' });
   for (const wid of ch.woundIds) {
     const w = S.wounds[wid];
@@ -98,11 +98,11 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
     const part = partLabel(w.partDefId);
     const stage = t(text, 'wound.stage', w.stage);
     if (w.stage === 'infected' || w.stage === 'festering') {
-      out.push({ label: `แผล${stage}ที่${part}`, tone: 'bad' });
+      out.push({ label: `${stage}ที่${part}`, tone: 'bad', row: 'body' });
     } else if (w.severity >= 0.45) {
-      out.push({ label: `แผลลึกที่${part} (${stage})`, tone: 'bad' });
+      out.push({ label: `แผลลึกที่${part} (${stage})`, tone: 'bad', row: 'body' });
     } else {
-      out.push({ label: `แผลที่${part} (${stage})`, tone: 'warn' });
+      out.push({ label: `แผลที่${part} (${stage})`, tone: 'warn', row: 'body' });
     }
   }
   for (const pid of ch.bodyPartIds) {
@@ -111,13 +111,13 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
   }
   if (ch.pregnancy) {
     const months = Math.max(1, Math.round((ch.pregnancy.dueDay - S.meta.day) / 30));
-    out.push({ label: `ตั้งครรภ์ (${months} เดือนคลอด)`, tone: 'good' });
+    out.push({ label: `ตั้งครรภ์ (${months} เดือนคลอด)`, tone: 'good', row: 'body' });
   }
-  if (ch.stress >= 0.7) out.push({ label: 'ใจหนักมาก', tone: 'bad' });
-  else if (ch.stress >= 0.45) out.push({ label: 'ใจหนัก', tone: 'warn' });
+  if (ch.stress >= 0.7) out.push({ label: 'ใจหนักมาก', tone: 'bad', row: 'mind' });
+  else if (ch.stress >= 0.45) out.push({ label: 'ใจหนัก', tone: 'warn', row: 'mind' });
   if (ageOf(ctx, ch) < 12 && ch.hardToRaise) out.push({ label: 'เด็กเลี้ยงยาก', tone: 'warn' });
   else if ((ch.constitution ?? 0) <= -0.8) out.push({ label: 'ขี้โรค', tone: 'warn' });
-  if (ch.office) out.push({ label: ch.social.title ? `ราชการ (${ch.social.title})` : 'รับราชการ', tone: 'info' });
+  if (ch.office) out.push({ label: ch.social.title ? `ราชการ (${ch.social.title})` : 'รับราชการ', tone: 'info', row: 'office' });
   if (ch.disgrace) out.push({ label: ch.disgrace.kin ? 'ติดโทษของคนรุ่นก่อน เข้ารับราชการไม่ได้' : 'ต้องโทษ เข้ารับราชการไม่ได้', tone: 'bad' });
   if (ch.service) out.push({ label: 'ช่วยงานบ้านพ่อตา', tone: 'info' });
   if (ch.focus) {
@@ -264,6 +264,9 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
   const ch = must(ctx.state.characters[ctx.state.meta.playerCharacterId], 'player');
   const age = ageOf(ctx, ch);
   const node = ctx.state.familyNodes[ch.familyNodeId];
+  const life = lifestyleView(ctx, ch, text);
+  const household = householdView(ctx, ch);
+  const livelihood = livelihoodView(ctx, ch);
   return {
     name: ch.name,
     nodeId: ch.familyNodeId,
@@ -275,6 +278,7 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
     title: ch.social.title,
     wealth: Math.round(ch.social.wealth),
     purse: Math.round(purse(ctx, ch)),
+    vitals: vitalRows(ctx, ch, text, { life, household, livelihood }),
     statuses: statusBadges(ctx, ch, text),
     conditions: [...eraConditions(ctx), ...warBadges(ctx)],
     eraBar: eraBar(ctx),
@@ -284,11 +288,11 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
     wounds: woundLines(ctx, ch, text),
     // คีย์เป็นคำไทยเพราะ UI แสดงคีย์ตรงๆ
     capabilities: Object.fromEntries(CAPS.map((c) => [t(text, 'capability', c), Math.round(capability(ctx, ch, c) * 100) / 100])),
-    ...lifestyleView(ctx, ch, text),
+    ...life,
     marriage: marriageStatus(ctx, ch),
     office: officeStatus(ctx, ch) ?? husbandOffice(ctx, ch),
-    household: householdView(ctx, ch),
-    livelihood: livelihoodView(ctx, ch),
+    household,
+    livelihood,
     skills: skillsView(ctx, ch),
     craftSkills: choreSkills(ctx, ch),
     portraitTags: portraitArtTags({
@@ -296,6 +300,145 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
       estate: ch.social.estate, roles: characterRoles(ctx, ch, node), rank: officeTier(ctx, ch), year: yearOf(ctx, ch.deathDay ?? ctx.state.meta.day),
     }),
   };
+}
+
+// ---------------- หกแถวสภาพ (docs/design-ui-overhaul.md ข้อ 3.1) ----------------
+
+/** แผลหนักสุดก่อน — ตัวเลขใช้เรียงและเทียบดีขึ้น/แย่ลงเท่านั้น */
+const WOUND_RANK: Record<WoundStage, number> = { festering: 1, infected: 2, bleeding: 3, open: 4, healing: 5 };
+const BODY_WELL = 6;
+
+const woundsOf = (ctx: Ctx, ch: Character) =>
+  ch.woundIds.flatMap((id) => ctx.state.wounds[id] ?? []).sort((a, b) => WOUND_RANK[a.stage] - WOUND_RANK[b.stage] || b.severity - a.severity);
+const seriousWound = (w: Wound) => w.stage === 'infected' || w.stage === 'festering' || w.severity >= 0.45;
+const illNow = (ctx: Ctx, ch: Character) => ch.illYear === yearOf(ctx, ctx.state.meta.day);
+
+function bodyRow(ctx: Ctx, ch: Character, text: TextTable): VitalRow {
+  const wounds = woundsOf(ctx, ch);
+  const worst = wounds[0];
+  const ill = illNow(ctx, ch);
+  // ใช้ป้ายที่ผู้เล่นเห็นอยู่แล้ว (แผลที่ไหน ตั้งครรภ์กี่เดือน) เป็นรายละเอียด
+  const notes = statusBadges(ctx, ch, text).filter((s) => s.row === 'body' && s.label !== 'ป่วยหนัก').map((s) => s.label);
+  const base = { id: 'body', label: 'กาย' } as const;
+  if (ill) return { ...base, word: 'ป่วยหนัก', detail: notes.join(' · ') || 'ปีนี้ล้มป่วย', tone: 'bad', rank: 0, pips: [1, 3] };
+  if (worst) {
+    return {
+      ...base, word: `มีแผล (${t(text, 'wound.stage', worst.stage)})`, detail: notes.join(' · '),
+      tone: wounds.some(seriousWound) ? 'bad' : 'warn', rank: WOUND_RANK[worst.stage], pips: [2, 3],
+    };
+  }
+  return { ...base, word: 'แข็งแรงดี', detail: notes.join(' · ') || 'ไม่มีแผล ไม่ป่วย', tone: 'good', rank: BODY_WELL, pips: [3, 3] };
+}
+
+function mindRow(ctx: Ctx, ch: Character): VitalRow {
+  const s = ch.stress;
+  // 0.45 กับ 0.7 เป็นเกณฑ์เดียวกับป้ายสถานะ · 0.2 ใช้แสดงผลอย่างเดียว
+  const [word, rank, tone] = s >= 0.7 ? (['ใจหนักมาก', 1, 'bad'] as const) : s >= 0.45 ? (['ใจหนัก', 2, 'warn'] as const)
+    : s >= 0.2 ? (['มีเรื่องในใจ', 3, 'info'] as const) : (['สบายใจ', 4, 'good'] as const);
+  const knots = ch.traitIds.flatMap((id) => ctx.state.traits[id] ?? []).filter((x) => !x.latent).sort((a, b) => b.intensity - a.intensity)
+    .map((x) => describeTrait(ctx, x).replace(/ \(.*\)$/, ''));
+  return {
+    id: 'mind', label: 'ใจ', word, tone, rank, pips: [rank, 4],
+    detail: knots.length ? `${knots.slice(0, 2).join(' · ')}${knots.length > 2 ? ` และอีก ${knots.length - 2} เรื่อง` : ''}` : rank <= 3 ? 'มีเรื่องกวนใจสะสม แต่ยังไม่เป็นปมฝังใจ' : 'ยังไม่มีเรื่องฝังใจ',
+  };
+}
+
+function moneyRow(ctx: Ctx, ch: Character, child: boolean, household: HouseholdView | undefined): VitalRow {
+  const own = Math.round(ch.social.wealth);
+  const all = Math.round(purse(ctx, ch));
+  const headId = ch.householdId ? ctx.state.households[ch.householdId]?.headId : undefined;
+  const kept = child && headId !== undefined && headId !== ch.id;
+  return {
+    id: 'money', label: child ? 'เงินของเรือน' : 'เงินใช้ได้', word: `${all} ตำลึง`, tone: all < 0 ? 'bad' : 'info',
+    detail: [kept ? 'ผู้ใหญ่เป็นคนดูแล' : all > own ? `ของตัวเอง ${own} ตำลึง` : null, household ? `${household.net} (ไม่รวมราชการและอาชีพ)` : null].filter(Boolean).join(' · ') || 'ไม่ได้สังกัดเรือน',
+  };
+}
+
+function officeRow(ctx: Ctx, ch: Character, child: boolean, ties: Map<Character, string>): VitalRow {
+  if (ch.office) {
+    const mood = officeMood(ch.office.favor);
+    const years = Math.floor((ctx.state.meta.day - ch.office.sinceDay) / DAYS_PER_YEAR);
+    return {
+      id: 'office', label: 'ราชการ', word: mood.word, rank: mood.rank, pips: [mood.rank, 3],
+      tone: mood.rank === 3 ? 'good' : mood.rank === 1 ? 'bad' : 'info',
+      detail: `${officeName(ctx, ch) ?? 'รับราชการ'} · ${years > 0 ? `อยู่ในตำแหน่ง ${years} ปี` : 'เพิ่งได้ตำแหน่ง'}`,
+    };
+  }
+  if (ch.social.estate === 'monk') return { id: 'office', label: 'ฐานะ', word: 'บวชอยู่', detail: 'อยู่วัด ไม่ได้ทำอาชีพ', tone: 'info' };
+  if (child) {
+    const near = [...ties].filter(([c]) => c.householdId && c.householdId === ch.householdId && ageOf(ctx, c) >= ctx.content.balance.life.adultAge);
+    const parents = near.filter(([c]) => livingParents(ctx, ch).includes(c));
+    const carers = parents.length ? parents : near.slice(0, 2);
+    const headId = ch.householdId ? ctx.state.households[ch.householdId]?.headId : undefined;
+    const head = headId ? ctx.state.characters[headId] : undefined;
+    return {
+      id: 'office', label: 'ผู้ใหญ่ที่ดูแล', word: carers.map(([, tie]) => tie).join(' ') || 'ไม่มีผู้ใหญ่ในเรือน', tone: carers.length ? 'info' : 'warn',
+      detail: [carers.length === 1 && carers[0]![0] === head ? null : carers.map(([c]) => c.name).join(' '), head && isAlive(head) ? `${head.id === ch.id ? 'เราเป็นหัวเรือนเอง' : `${head.name}เป็นหัวเรือน`}` : null].filter(Boolean).join(' · '),
+    };
+  }
+  const work = occupationOf(ctx, ch);
+  const income = work ? `ปีนี้ได้ราว ${money(yearlyIncome(ctx, ch, work))} ตำลึง` : null;
+  if (ch.retired) {
+    return {
+      id: 'office', label: 'ราชการ', word: 'ออกจากราชการแล้ว', tone: 'info',
+      detail: [ch.social.title, ch.retired.pension ? `เบี้ยบำนาญปีละ ${ch.retired.pension} ตำลึง` : null, work ? `ทำงานเป็น${work.label.th}` : null].filter(Boolean).join(' · ') || 'พักอยู่กับเรือน',
+    };
+  }
+  return { id: 'office', label: 'อาชีพ', word: work?.label.th ?? 'ยังไม่มีอาชีพ', detail: income ?? 'เลือกได้ในหน้าเรือน', tone: 'info' };
+}
+
+/** เรื่องที่ต้องดูแลและมีวันจบ — ขี้โรคกับเด็กเลี้ยงยากติดตัวไปนาน จึงไม่นับ */
+function careNeed(ctx: Ctx, c: Character): { why: string; bad: boolean } | null {
+  if (illNow(ctx, c)) return { why: 'ป่วยหนัก', bad: true };
+  const w = woundsOf(ctx, c).find(seriousWound);
+  if (w) return { why: w.stage === 'festering' ? 'แผลเน่า' : w.stage === 'infected' ? 'แผลกำเริบ' : 'แผลลึก', bad: true };
+  if (c.stress >= 0.7) return { why: 'ใจหนักมาก', bad: true };
+  return c.pregnancy ? { why: 'ตั้งครรภ์', bad: false } : null;
+}
+
+function familyRow(ctx: Ctx, ch: Character, ties: Map<Character, string>): VitalRow {
+  const needs = [...ties].flatMap(([c, tie]) => {
+    const need = careNeed(ctx, c);
+    return need ? [{ ...need, tie, home: !!c.householdId && c.householdId === ch.householdId }] : [];
+  });
+  const home = needs.filter((n) => n.home);
+  const away = needs.filter((n) => !n.home);
+  const say = (list: typeof needs) => `${list.slice(0, 3).map((n) => `${n.tie}${n.why}`).join(' · ')}${list.length > 3 ? ` และอีก ${list.length - 3} คน` : ''}`;
+  const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
+  const inHouse = hh ? houseMembersCount(ctx, hh) : 0;
+  const bad = home.filter((n) => n.bad).length;
+  const here = [...ties.keys()].filter((c) => c.householdId && c.householdId === ch.householdId).map((c) => c.id);
+  const kinHome = here.length > 0;
+  return {
+    id: 'family', label: 'ครอบครัว',
+    word: home.length ? `ต้องดูแล ${home.length} คน` : kinHome ? 'สบายดีทุกคน' : 'ไม่มีญาติในเรือน',
+    tone: bad ? 'bad' : home.length ? 'warn' : kinHome ? 'good' : 'info',
+    // ตั้งครรภ์ไม่ใช่เรื่องแย่ลง จึงนับเฉพาะคนเจ็บป่วย
+    rank: -bad,
+    here,
+    detail: [home.length ? say(home) : null, away.length ? `ต่างเรือน: ${say(away)}` : null, inHouse ? `ในเรือน ${inHouse} คน` : null].filter(Boolean).join(' · ') || (ties.size ? 'ญาติอยู่คนละเรือน' : 'ไม่มีญาติเหลืออยู่'),
+  };
+}
+
+function aimRow(life: { lifestyle: string; intent: IntentStatusView | null }, goal: LivelihoodView['goal'] | undefined): VitalRow {
+  const base = { id: 'aim', label: 'กำลังตั้งใจ', tone: 'info' } as const;
+  const long = goal ? `${goal.title} (รู้ผล${goal.yearsLeft} · โอกาสสำเร็จราว ${goal.odds}%)` : null;
+  if (life.intent) {
+    const i = life.intent;
+    return { ...base, word: i.title, detail: [`${i.approach} · อีกราว ${i.monthsLeft} เดือน · โอกาสสำเร็จ ${i.odds}%`, long && `เป้าหมายชีวิต: ${long}`].filter(Boolean).join(' · ') };
+  }
+  if (goal) return { ...base, word: goal.title, detail: `รู้ผล${goal.yearsLeft} · โอกาสสำเร็จราว ${goal.odds}%` };
+  return { ...base, word: 'ยังไม่มี', detail: `ตอนนี้${life.lifestyle}` };
+}
+
+function vitalRows(ctx: Ctx, ch: Character, text: TextTable, v: { life: ReturnType<typeof lifestyleView>; household: HouseholdView | undefined; livelihood: LivelihoodView | undefined }): VitalRow[] {
+  if (!isAlive(ch)) return [];
+  const child = ageOf(ctx, ch) < ctx.content.balance.livelihood.minAge;
+  const ties = kinTies(ctx, ch);
+  return [
+    bodyRow(ctx, ch, text), mindRow(ctx, ch), moneyRow(ctx, ch, child, v.household),
+    officeRow(ctx, ch, child, ties), familyRow(ctx, ch, ties), aimRow(v.life, v.livelihood?.goal),
+  ];
 }
 
 // ---------------- คนที่รู้จัก / ความตั้งใจ ----------------
@@ -1313,7 +1456,8 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   }
   if (r?.phrai) lines.push(`ไพร่ในสังกัด ${r.phrai} คน — ของกำนัลปีละ ${money(m.phraiGifts)} ตำลึง`);
   const net = m.slaveYield + m.phraiGifts + m.landYield - m.upkeep - m.slaveCost;
-  lines.push(`รวมเรือนนี้ ${net >= 0 ? 'ได้' : 'เสีย'}ปีละ ${money(Math.abs(net))} ตำลึง หักและรับทุกเดือน (ไม่นับรายได้จากราชการ)`);
+  const netText = `เรือนนี้${net >= 0 ? 'ได้' : 'เสีย'}ปีละ ${money(Math.abs(net))} ตำลึง`;
+  lines.push(`รวม${netText} หักและรับทุกเดือน (ไม่นับรายได้จากราชการ)`);
   const C = ctx.content.balance.servants.care;
   const note = (id: keyof typeof C) => id === 'stingy' ? 'ประหยัด แต่ทาสทำงานไม่เต็มมือ ป่วยตายและหนีง่าย ชาวบ้านติฉิน'
     : id === 'generous' ? 'จ่ายมาก ทาสรักนาย ทำงานดี อยู่ยาว ได้บุญ' : 'เลี้ยงดูพอสมควร';
@@ -1333,6 +1477,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
     members,
     capacity: cap,
     crowded,
+    net: netText,
     landPlots,
     lines,
     canManage: manage,

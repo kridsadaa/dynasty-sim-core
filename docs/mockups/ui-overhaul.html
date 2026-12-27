@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ตัวอย่างหน้าจอใหม่ — หนึ่งตระกูล</title>
+<link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" />
+<style>
+/* ===== สี: กระดาษกับรัก (สว่าง) / รักดำกับทอง (มืด) ===== */
+:root {
+  --bg: #ece2cd; --panel: #fbf5e8; --sunk: #f1e7d2; --line: #d3c3a4; --line-strong: #8f7c5e;
+  --fg: #2b2118; --muted: #5f503e; --accent: #8a2f14; --good: #2c6231; --gold: #7a5310;
+  --lac: #5e1a12; --lac-fg: #f6e3b4; --lac-sub: #e9c987; --shadow: 0 18px 50px rgb(43 20 8 / .35); color-scheme: light; --glow: #ecdcb8;
+  --frame-window: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' width='120' height='120'%3E%3Cdefs%3E%3Cg id='c' fill='none' stroke='%23b0833a' stroke-width='2'%3E%3Cpath d='M3 40V15h6V9h6V3h25M8 40V20h6v-6h6V8h20' stroke-linejoin='miter'/%3E%3Cpath d='M19 19c9-2 16 1 17 7 .6 4-4 6.500-7 4.500-2.400-1.700-1.500-5 1.200-5M19 19c-2 9 1 16 7 17 4 .6 6.500-4 4.500-7-1.700-2.400-5-1.500-5 1.200' stroke-width='1.800'/%3E%3Cpath d='M19 19l7 3-1 3-3 1z' fill='%23b0833a' stroke='none'/%3E%3C/g%3E%3Cg id='e' fill='%23b0833a'%3E%3Cpath d='M40 2h40v2H40zM40 7h40v2H40z'/%3E%3Cpath d='M60 1l5 4.500-5 4.500-5-4.500z'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23c'/%3E%3Cuse href='%23c' transform='rotate(90 60 60)'/%3E%3Cuse href='%23c' transform='rotate(180 60 60)'/%3E%3Cuse href='%23c' transform='rotate(270 60 60)'/%3E%3Cuse href='%23e'/%3E%3Cuse href='%23e' transform='rotate(90 60 60)'/%3E%3Cuse href='%23e' transform='rotate(180 60 60)'/%3E%3Cuse href='%23e' transform='rotate(270 60 60)'/%3E%3C/svg%3E");
+  --frame-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' width='48' height='48'%3E%3Cg fill='none' stroke='%23b0833a' stroke-width='1.300'%3E%3Cpath d='M9.500 2.500h29v4h4v4h3v27h-3v4h-4v4h-29v-4h-4v-4h-3v-27h3v-4h4z'/%3E%3C/g%3E%3C/svg%3E");
+  --petals: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='10'%3E%3Cpath d='M0 0c1 5 5 8 9 10 4-2 8-5 9-10z' fill='%23b0833a'/%3E%3Cpath d='M4 0c.6 3 2.800 5 5 6.200C11.200 5 13.400 3 14 0z' fill='%235e1a12'/%3E%3C/svg%3E");
+  --flower: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23b0833a'%3E%3Cpath d='M12 1c3 3 3 6 0 9-3-3-3-6 0-9zM12 23c3-3 3-6 0-9-3 3-3 6 0 9zM1 12c3 3 6 3 9 0-3-3-6-3-9 0zM23 12c-3 3-6 3-9 0 3-3 6-3 9 0z'/%3E%3Cpath d='M5 5l4 1-3 3zM19 5l-4 1 3 3zM5 19l4-1-3-3zM19 19l-4-1 3-3z'/%3E%3Ccircle cx='12' cy='12' r='1.600'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="dark"] {
+  --bg: #15100d; --panel: #211813; --sunk: #2b201a; --line: #46362a; --line-strong: #927b5f;
+  --fg: #efe4d2; --muted: #b9a88e; --accent: #ee9a6b; --good: #a3d192; --gold: #dcb566;
+  --shadow: 0 18px 50px rgb(0 0 0 / .7); color-scheme: dark; --glow: #43321f;
+}
+* { box-sizing: border-box; scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 "Sarabun", "Noto Sans Thai", "Leelawadee UI", Thonburi, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+h1, h2, h3, p, ul { margin: 0; } ul { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ic { width: 1.5em; height: 1.5em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+path.w, circle.w { fill: currentColor; fill-opacity: .22; stroke: none; }
+path.s, circle.s { fill: currentColor; stroke: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--muted); } .small { font-size: 14px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--panel); white-space: nowrap; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.pri { background: var(--lac); border-color: var(--lac); color: var(--lac-fg); font-weight: 600; }
+.btn.pri:hover { color: #fff; }
+
+/* แถบเลือกตัวอย่าง (ไม่ใช่ส่วนหนึ่งของเกม) */
+.demo { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 12px; background: #1f2a33; color: #e8eef2; font-size: 13px; }
+.demo label { display: inline-flex; align-items: center; gap: 6px; }
+.demo select, .demo button { background: #33434f; color: #fff; border: 1px solid #6d8496; border-radius: 4px; padding: 2px 8px; min-height: 28px; font-size: 13px; }
+.demo span { margin-right: auto; }
+.framed .demo { display: none; }
+
+/* ===== โครงหน้าจอ ===== */
+.app { flex: 1; min-height: 0; display: grid; gap: 12px; padding: 0 12px 12px 0; grid-template: auto minmax(0, 1fr) / 88px 312px minmax(0, 1fr); grid-template-areas: "top top top" "rail me main"; position: relative; }
+.top { grid-area: top; margin-right: -12px; display: flex; align-items: center; gap: 8px 18px; padding: 8px 16px 16px; background: var(--lac); color: var(--lac-fg); position: relative; z-index: 6; }
+.top::after { content: ""; position: absolute; inset: auto 0 0; height: 10px; background: var(--petals) repeat-x left bottom; }
+.top h1 { font-size: 20px; line-height: 1.5; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.top h1::before { content: ""; width: 26px; height: 26px; background: var(--flower) center/contain no-repeat; }
+.top .cond { display: flex; gap: 8px; margin-left: auto; min-height: 44px; padding: 2px 12px; font-size: 15px; line-height: 1.4; color: var(--lac-fg); align-items: center; text-align: left; background: rgb(0 0 0 / .22); border: 1px solid #b0833a; border-radius: 4px; order: 3; } .top .clock { order: 4; } .cond span { white-space: nowrap; } .cond b { display: block; } .cond small { display: block; font-size: 13px; color: var(--lac-sub); } .top .cond.bad { background: #f6e3b4; color: var(--lac); } .top .cond.bad small { color: #6d3a1c; } .top .cond:hover { border-color: #fff; }
+.date { line-height: 1.4; white-space: nowrap; } .date b { font-size: 16px; } .date span { font-size: 13px; color: var(--lac-sub); display: block; }
+.clock { display: flex; align-items: center; gap: 6px; }
+.clock button { min-height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; background: rgb(0 0 0 / .22); border: 1px solid #b0833a; color: var(--lac-fg); border-radius: 4px; }
+.clock button:hover { background: rgb(0 0 0 / .42); }
+.clock .go { min-width: 148px; font-weight: 600; white-space: nowrap; }
+.hold[aria-pressed="true"] { background: #f6e3b4 !important; color: var(--lac) !important; }
+.win header .hold { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap; background: rgb(0 0 0 / .22); border: 1px solid #b0833a; border-radius: 4px; color: var(--lac-fg); font-size: 15px; } .win header .hold .ic { width: 20px; height: 20px; }
+.callout { box-shadow: 0 0 0 3px var(--lac), 0 0 0 6px #f6e3b4; }
+.speed { display: inline-flex; gap: 3px; } .speed i { width: 7px; height: 16px; border: 1px solid #d9a94f; } .speed i.on { background: #d9a94f; }
+
+.rail { grid-area: rail; display: flex; flex-direction: column; gap: 2px; padding: 0 0 0 6px; overflow-y: auto; }
+.nav { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px 5px; background: none; border: 0; border-left: 4px solid transparent; font-size: 13px; line-height: 1.5; color: var(--muted); position: relative; width: 100%; }
+.nav .ic { width: 26px; height: 26px; }
+.nav:hover { color: var(--accent); }
+.nav[aria-current="page"] { color: var(--accent); border-left-color: #b0833a; background: var(--panel); font-weight: 600; }
+.nav .dot { position: absolute; top: 3px; right: 14px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--panel); font-size: 12px; line-height: 18px; text-align: center; font-weight: 700; padding: 0 4px; }
+
+.panel { background: var(--panel); border: 12px solid transparent; border-image: var(--frame-panel) 16 / 12px stretch; background-clip: border-box; padding: 4px 6px; }
+.panel > h2, .ttl { font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--gold); display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.panel > h2 .btn { margin-left: auto; font-weight: 400; font-size: 14px; min-height: 30px; padding: 0 8px; }
+
+/* ===== คอลัมน์ตัวเรา ===== */
+.me { grid-area: me; overflow-y: auto; min-height: 0; }
+.who { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; align-items: center; }
+.who b { font-size: 18px; line-height: 1.45; display: block; }
+.face { --s: 48px; display: block; width: var(--s); height: var(--s); border-radius: 50%; border: 2px solid #b0833a; background-color: var(--sunk); background-repeat: no-repeat; flex: none; position: relative; }
+.face.infant { display: grid; place-items: center; color: var(--gold); background: var(--sunk); }
+.face.infant .ic { width: 60%; height: 60%; }
+.who .face { --s: 92px; box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px #b0833a; }
+.bigart { display: none; margin: 0 0 10px; }
+.bigart img, .art img { display: block; width: 100%; height: auto; }
+.vit { margin-top: 10px; border-top: 1px solid var(--line); }
+.vit li { display: grid; grid-template-columns: 30px 1fr auto; gap: 0 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); position: relative; }
+.vit .ic { width: 26px; height: 26px; color: var(--gold); }
+.vit .k { font-size: 14px; line-height: 1.5; color: var(--muted); margin-right: 8px; }
+.vit .v { line-height: 1.5; font-weight: 600; } .vit .d { font-size: 14px; line-height: 1.45; color: var(--muted); grid-column: 2 / -1; }
+.pips { display: inline-flex; gap: 3px; } .pips i { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--line-strong); margin: 0 1px; }
+.pips i.on { background: var(--gold); border-color: var(--gold); }
+.bad .pips i.on { background: var(--accent); border-color: var(--accent); } .bad .v { color: var(--accent); }
+.good .v { color: var(--good); }
+.vit li.hint { background: var(--sunk); box-shadow: inset 4px 0 0 #b0833a; }
+.vit .chg { grid-column: 2 / -1; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; }
+.chg.up, .up { color: var(--good); } .chg.down, .down { color: var(--accent); }
+.vit li.new { animation: glow 2.4s ease-out; } @keyframes glow { 0%, 30% { background: var(--glow); } }
+.bar { height: 8px; background: var(--sunk); border: 1px solid var(--line-strong); grid-column: 2 / -1; margin: 3px 0; } .bar i { display: block; height: 100%; background: var(--gold); }
+.kin { display: flex; gap: 6px; flex-wrap: wrap; grid-column: 2 / -1; padding: 4px 0 2px; }
+.kin .face { --s: 34px; } .kin .warn { border-color: var(--accent); }
+.extra, .tall { display: none; } .tall .art img { aspect-ratio: 5 / 2; object-fit: cover; object-position: center 70%; } .extra .ttl { margin-top: 12px; } .medals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 14px; line-height: 1.5; } .medals .medal { margin: 0 auto 4px; }
+.mark { position: absolute; right: -5px; bottom: -5px; width: 19px; height: 19px; border-radius: 50%; background: var(--accent); color: var(--panel); display: grid; place-items: center; } .mark .ic { width: 14px !important; height: 14px !important; color: inherit !important; stroke-width: 2.2; }
+
+/* ===== กลางจอ ===== */
+.main { grid-area: main; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.views { flex: 1; min-height: 0; display: grid; gap: 12px; }
+.view { min-height: 0; min-width: 0; display: none; flex-direction: column; }
+.app[data-view="log"] .view[data-v="log"], .app[data-view="people"] .view[data-v="people"], .app[data-view="kit"] .view[data-v="kit"], .app[data-view="other"] .view[data-v="other"], .app[data-view="era"] .view[data-v="era"], .app[data-view="menu"] .view[data-v="menu"], .app[data-view="me"] .view[data-v="me"] { display: flex; }
+.scroll { overflow-y: auto; min-height: 0; flex: 1; padding-right: 6px; }
+.side { grid-area: side; display: none; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; }
+.todo-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.todo-strip .btn { font-size: 14px; } .todo-strip b { color: var(--gold); display: inline-flex; gap: 6px; align-items: center; font-size: 15px; }
+.todo li { border-top: 1px solid var(--line); } .todo li:first-of-type { border-top: 0; }
+.todo button { display: grid; grid-template-columns: 30px 1fr 20px; gap: 0 10px; text-align: left; width: 100%; padding: 8px 4px; border: 0; background: none; align-items: center; }
+.todo button:hover { background: var(--sunk); } .todo .ic { color: var(--gold); width: 26px; height: 26px; } .todo .go { width: 18px; height: 18px; color: var(--muted); }
+.todo b { display: block; line-height: 1.5; } .todo span { font-size: 14px; line-height: 1.5; color: var(--muted); display: block; }
+
+/* บันทึก */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.filters button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; font-size: 14px; padding: 2px 10px; background: none; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); }
+.filters button[aria-pressed="true"] { background: var(--sunk); color: var(--fg); border-color: var(--gold); box-shadow: inset 0 -3px 0 #b0833a; }
+.filters .ic { width: 20px; height: 20px; }
+.yr { max-width: 860px; margin: 0 auto 20px; }
+.yr > h3 { display: flex; align-items: center; gap: 12px; font-size: 18px; line-height: 1.5; color: var(--gold); position: sticky; top: 0; background: var(--panel); z-index: 1; padding: 2px 0; }
+.yr > h3::before, .yr > h3::after { content: ""; height: 1px; background: #b0833a; flex: 0 0 18px; } .yr > h3::after { flex: 1; order: 2; }
+.yr > h3 i { order: 3; width: 18px; height: 18px; background: var(--flower) center/contain no-repeat; }
+.yr > h3 small { font-weight: 400; font-size: 14px; color: var(--muted); }
+.ent { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 12px; padding: 6px 4px; }
+.ent > .ic { width: 24px; height: 24px; color: var(--gold); margin-top: 1px; }
+.ent.sad > .ic { color: var(--accent); }
+.ent p { max-width: 68ch; }
+.ask { background: var(--sunk); border-left: 4px solid #b0833a; padding: 8px 14px 10px; margin: 6px 0; }
+.ask .q { font-weight: 600; } .ask .a { display: flex; gap: 8px; align-items: baseline; } .ask .a .ic { width: 18px; height: 18px; color: var(--gold); align-self: center; }
+.ask .r { margin-top: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; line-height: 1.5; color: var(--muted); } .chip .ic { width: 20px; height: 20px; }
+.chip.up { color: var(--good); } .chip.down { color: var(--accent); }
+details.fold summary { cursor: pointer; color: var(--muted); } details.fold ul { padding: 4px 0 0; font-size: 15px; color: var(--muted); }
+
+/* คนที่รู้จัก */
+.grp { margin-bottom: 16px; } .grp > h3 { font-size: 16px; line-height: 1.5; color: var(--gold); display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 10px; }
+.card { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 0 12px; padding: 10px; background: var(--sunk); border: 1px solid var(--line); align-content: start; }
+.card .face { --s: 68px; grid-row: span 2; } .card .warn { border-color: var(--accent); }
+.card b { font-size: 17px; line-height: 1.45; } .card .tie { color: var(--accent); font-weight: 600; }
+.card .st { font-size: 14px; line-height: 1.5; display: flex; flex-wrap: wrap; gap: 0 12px; }
+.card .st span { display: inline-flex; gap: 4px; align-items: center; } .card .st .ic { width: 18px; height: 18px; }
+.card .act { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 8px; } .card .act .btn { font-size: 14px; min-height: 36px; padding: 0 10px; } .card .act .btn:first-child { flex: 1; justify-content: center; }
+
+/* ===== หน้าต่างเหตุการณ์ ===== */
+.shade { position: absolute; z-index: 5; inset: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: rgb(20 10 4 / .55); display: grid; place-items: center; padding: 12px; grid-area: 2 / 3 / 3 / -1; margin: 0; }
+.win { position: relative; width: min(1040px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--panel); border: 30px solid transparent; border-image: var(--frame-window) 40 / 30px round; background-clip: border-box; box-shadow: var(--shadow); }
+.win header { background: var(--lac); color: var(--lac-fg); padding: 8px 16px 18px; position: relative; display: flex; align-items: center; gap: 12px; }
+.win header::after { content: ""; position: absolute; inset: auto 0 0; height: 10px; background: var(--petals) repeat-x center bottom; }
+.win header h2 { font-size: 22px; line-height: 1.5; } .win header .ic { width: 30px; height: 30px; }
+.winbody { overflow-y: auto; min-height: 0; padding: 14px 10px 4px 2px; display: grid; gap: 4px 22px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+.art { margin: 0; border: 1px solid #b0833a; padding: 4px; }
+.cast { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 14px; line-height: 1.45; } .cast div { display: flex; gap: 8px; align-items: center; } .cast .face { --s: 48px; } .cast span span { color: var(--muted); display: block; }
+.story { font-size: 17px; line-height: 1.75; margin-bottom: 10px; }
+.opt { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 12px; width: 100%; text-align: left; padding: 9px 12px; margin-top: 8px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--sunk); }
+.opt:hover:not(:disabled), .opt:focus-visible { border-color: var(--accent); box-shadow: inset 4px 0 0 #b0833a; }
+.opt kbd { font: inherit; font-weight: 700; width: 28px; height: 28px; line-height: 26px; text-align: center; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--panel); color: var(--gold); }
+.opt b { font-size: 17px; line-height: 1.55; } .opt .chips, .opt .risk { grid-column: 2; }
+.risk { font-size: 14px; line-height: 1.5; display: flex; gap: 6px; margin-top: 3px; } .risk .ic { width: 20px; height: 20px; color: var(--accent); }
+.opt:disabled { opacity: 1; cursor: not-allowed; border-style: dashed; background: none; color: var(--muted); }
+.res { grid-column: 1 / -1; max-width: 760px; margin: 0 auto; width: 100%; }
+.outcome { border-left: 5px solid var(--good); background: var(--sunk); padding: 10px 16px; font-size: 17px; line-height: 1.75; margin: 8px 0 12px; } .outcome b { display: flex; align-items: center; gap: 6px; color: var(--good); } .outcome.bad { border-color: var(--accent); } .outcome.bad b { color: var(--accent); }
+.delta { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 7px 4px; border-top: 1px solid var(--line); } .delta .ic { width: 26px; height: 26px; color: var(--gold); } .delta .up, .delta .down { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; } .delta .up .ic, .delta .down .ic { color: inherit; width: 20px; height: 20px; }
+.winfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; } .winfoot .btn.pri { margin-left: auto; min-height: 44px; padding: 0 26px; }
+.winfoot label { font-size: 14px; display: inline-flex; gap: 8px; align-items: center; min-height: 40px; } input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* ไอคอนและลวดลาย */
+.kit { display: grid; gap: 22px; max-width: 1180px; margin: 0 auto; } .kit h3 { color: var(--gold); font-size: 17px; line-height: 1.5; margin-bottom: 6px; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; } .icons div { display: grid; grid-template-columns: 40px 24px 20px; gap: 2px 8px; align-items: center; background: var(--sunk); padding: 8px 10px; font-size: 14px; line-height: 1.5; }
+.icons span { grid-column: 1 / -1; } .icons code { grid-column: 1 / -1; font-size: 12px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; } .cmp > div { background: var(--sunk); padding: 12px; } .cmp .rowx { display: flex; align-items: center; gap: 16px; min-height: 84px; }
+.medal { border-radius: 50%; border: 2px solid #b0833a; display: block; object-fit: cover; }
+.demo-frame { min-height: 110px; display: grid; place-items: center; text-align: center; padding: 6px; }
+.divider { height: 20px; background: var(--flower) center/20px no-repeat, linear-gradient(90deg, transparent, #b0833a 20% calc(50% - 18px), transparent calc(50% - 18px) calc(50% + 18px), #b0833a calc(50% + 18px) 80%, transparent) center/100% 1px no-repeat; }
+
+.todo li { display: flex; align-items: center; gap: 4px; } .todo li > button:first-child { flex: 1; } .todo .later { display: inline-flex; width: auto; padding: 4px 10px; border: 1px solid var(--line-strong); font-size: 14px; background: var(--panel); white-space: nowrap; } .pair { display: inline-flex; } .pair .btn + .btn { border-left: 0; margin-left: -1px; border-left: 1px dashed var(--line-strong); }
+.condrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .condrow .ic { color: var(--gold); width: 26px; height: 26px; } .condrow.bad, .condrow.bad .ic { color: var(--accent); }
+.era { display: flex; align-items: stretch; gap: 6px; } .era > .btn { padding: 0 4px; } .era > .btn .ic { width: 20px; height: 20px; } .era-view { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; } .era-strip { width: calc(12 * max(136px, 44%)); }
+.era-segs { display: grid; grid-template-columns: repeat(12, 1fr); border: 1px solid var(--line-strong); } .era-segs div { position: relative; padding: 4px 8px; border-right: 1px solid var(--line-strong); background: var(--sunk); font-size: 14px; line-height: 1.5; min-width: 0; white-space: nowrap; } .era-segs b, .era-segs span { display: block; position: sticky; left: 8px; width: max-content; } .era-segs span { font-size: 13px; color: var(--muted); } .era-segs i { position: absolute; inset: auto auto 0 0; height: 4px; background: var(--gold); } .era-segs .now { background: var(--glow); } .era-segs .future b { color: var(--muted); font-weight: 400; }
+.era-pins { display: block; position: relative; width: 100%; height: 44px; border: 0; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 50% / 100% 1px no-repeat; } .era-pins i { position: absolute; top: 15px; width: 13px; height: 13px; margin-left: -6px; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--panel); } .era-pins .bad { background: var(--accent); border-color: var(--accent); } .era-pins .warn { background: var(--gold); border-color: var(--gold); } .era-pins .cur { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--accent); } .era-pins .on { transform: scale(1.5); outline: 2px solid var(--fg); }
+.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; max-width: 1100px; } .menu button { display: flex; gap: 12px; align-items: center; min-height: 60px; padding: 8px 12px; text-align: left; background: var(--sunk); border: 1px solid var(--line); position: relative; } .menu button:hover { border-color: var(--accent); } .menu .ic { width: 28px; height: 28px; color: var(--gold); } .menu span span { display: block; line-height: 1.5; } .menu .dot { margin-left: auto; min-width: 22px; border-radius: 11px; text-align: center; background: var(--accent); color: var(--panel); font-size: 13px; font-weight: 700; }
+.faces { display: flex; flex-wrap: wrap; gap: 14px 22px; padding: 10px 4px; } .faces div { display: grid; justify-items: center; line-height: 1.5; } .faces .face { --s: 72px; }
+.voice { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-bottom: 6px; font-size: 14px; } .voice label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.view[data-v="start"] { grid-area: 1 / 1 / -1 / -1; overflow-y: auto; margin: 0 -12px -12px 0; padding: 16px; background: linear-gradient(rgb(30 14 6 / .5), rgb(30 14 6 / .5)), url(/art/scene.house_tier1.webp) center/cover; }
+.app[data-view="start"] > * { display: none; } .app[data-view="start"] > .view[data-v="start"] { display: flex; } .app[data-view="start"] > .toast:not([hidden]) { display: block; }
+.startbox { margin: auto; width: min(560px, 100%); background: var(--panel); border: 30px solid transparent; border-image: var(--frame-window) 40 / 30px round; background-clip: border-box; box-shadow: var(--shadow); text-align: center; } .startbox h2 { font-size: 34px; line-height: 1.5; color: var(--accent); } .lead { font-size: 17px; margin: 8px auto 16px; max-width: 42ch; text-wrap: balance; }
+.big { width: 100%; min-height: 60px; justify-content: center; font-size: 19px; font-weight: 600; } .big small { display: block; font-size: 14px; font-weight: 400; line-height: 1.5; white-space: normal; } .btn.big > .ic { width: 28px; height: 28px; } .or { color: var(--muted); margin: 8px; }
+.newgame { text-align: left; } .newgame div { display: flex; gap: 8px; margin: 4px 0; } .newgame input { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-size: 18px; padding: 4px 12px; background: var(--sunk); color: var(--fg); border: 1px solid var(--line-strong); border-radius: 4px; } .newgame p { margin-bottom: 12px; } .links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; } .links .btn { font-size: 14px; min-height: 44px; }
+.toast { position: absolute; right: 24px; bottom: 24px; z-index: 8; max-width: 340px; background: var(--panel); box-shadow: var(--shadow); border-left: 5px solid #b0833a; padding: 10px 16px; }
+.coach { position: relative; margin-bottom: 8px; background: var(--sunk); border: 1px dashed var(--gold); padding: 8px 12px; display: flex; gap: 10px; align-items: center; font-size: 15px; } .coach .ic { color: var(--gold); } .coach .btn { margin-left: auto; font-size: 14px; white-space: nowrap; }
+
+/* ===== แถบล่างและแถบสภาพ (มือถือ) ===== */
+.dock, .strip { display: none; }
+.clock[inert] { opacity: .55; }
+
+@media (min-width: 820px) { .top .clock .btn, .todo-strip .btn { min-height: 38px; } @media (pointer: coarse) { .top .clock .btn, .todo-strip .btn { min-height: 44px; } } } .memore, .app .view[data-v="me"] { display: none; } @media (min-width: 820px) and (max-width: 1599px) { .memore { display: flex; width: 100%; min-height: 44px; margin-top: 8px; justify-content: center; } .app[data-view="me"] .view[data-v="me"] { display: flex; } } .mefull { max-width: 760px; margin: 0 auto; } @media (min-width: 1600px) { .app[data-view="me"] .view[data-v="log"] { display: flex; } }
+@media (min-width: 1600px) {
+  .app { grid-template-columns: 96px 356px minmax(0, 1fr) 380px; grid-template-areas: "top top top top" "rail me main side"; }
+  .side { display: flex; } .main .todo-strip { display: none; }
+}
+@media (min-width: 1600px) and (min-height: 940px) { .bigart { display: block; } .who { grid-template-columns: 1fr; } .who .face { display: none; } .extra, .tall { display: block; } }
+@media (min-width: 2300px) {
+  .app { grid-template-columns: 104px 400px minmax(0, 1fr) 440px; }
+  .app:is([data-view="log"], [data-view="people"]) .views { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .app:is([data-view="log"], [data-view="people"]) .view:is([data-v="log"], [data-v="people"]) { display: flex; }
+}
+@media (max-width: 1099px) { .app { grid-template-columns: 72px 272px minmax(0, 1fr); gap: 10px; } .top { gap: 8px 12px; } .who { grid-template-columns: 72px 1fr; } .who .face { --s: 72px; } .winbody { grid-template-columns: 1fr; } .winbody .art img { aspect-ratio: 4 / 1; object-fit: cover; object-position: center 35%; } .winbody .cast { margin-top: 6px; } .top .clock .go { min-width: 0; } .top .clock { gap: 4px; } .top h1 { font-size: 17px; } }
+@media (max-width: 819px) {
+  body { font-size: 16px; }
+  .demo { padding: 3px 8px; gap: 4px 8px; } .demo span { display: none; } .demo label { font-size: 12px; } .demo select { max-width: 128px; }
+  .app { display: flex; flex-direction: column; gap: 0; padding: 0; }
+  .top { margin: 0; padding: 4px 12px 14px; gap: 10px; } .top h1, .top .clock, .rail, .me { display: none; } .top .cond { order: 0; margin: 0; padding: 0 10px; font-size: 14px; }
+  .top .date { margin-left: auto; text-align: right; line-height: 1.35; } .date b { font-size: 14px; } .date span { font-size: 12px; }
+  .strip { display: grid; grid-template-columns: 44px repeat(5, minmax(0, 1fr)); gap: 0; background: var(--panel); border: 0; border-bottom: 1px solid #b0833a; padding: 4px 6px; width: 100%; align-items: center; text-align: center; }
+  .strip .face { --s: 42px; } .strip div { font-size: 13px; line-height: 1.45; display: flex; flex-direction: column; align-items: center; white-space: nowrap; } .strip .ic { width: 22px; height: 22px; color: var(--gold); } .strip span .ic { width: 15px; height: 15px; color: inherit; vertical-align: -2px; stroke-width: 2.6; } .strip .bad, .strip .bad .ic { color: var(--accent); font-weight: 600; }
+  .main { flex: 1; padding: 8px 8px 0; gap: 8px; } .panel { border-width: 8px; border-image-width: 8px; padding: 2px 4px; }
+  .todo-strip { flex-wrap: nowrap; overflow-x: auto; flex: none; padding: 2px; scrollbar-width: none; } .todo-strip > * { flex: none; } .todo-strip .btn { min-height: 44px; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; flex: none; } .filters button { flex: none; min-height: 44px; } summary { min-height: 44px; align-content: center; } .panel > h2 .btn { min-height: 44px; } .era > .btn { min-width: 44px; justify-content: center; }
+  .app[data-view="me"] .me { display: block; flex: 1; margin: 8px 8px 0; } .app[data-view="me"] .main { display: none; }
+  .cards { grid-template-columns: 1fr; } .card .act .btn, .btn, .panel > h2 .btn { min-height: 44px; } .coach { flex-wrap: wrap; } .coach span { flex: 1 1 200px; } .coach .btn { width: 100%; justify-content: center; } .faces { justify-content: center; gap: 12px; } .faces div { width: 92px; }
+  .view[data-v="start"] { flex: 1; margin: 0; padding: 8px; } .startbox { border-width: 18px; border-image-width: 18px; } .startbox h2 { font-size: 28px; }
+  .win header .hold { padding: 0 8px; font-size: 14px; }
+  .dock { display: block; flex: none; background: var(--panel); border-top: 1px solid #b0833a; position: relative; z-index: 6; }
+  .dock .clock { background: var(--lac); padding: 5px 10px; justify-content: space-between; } .dock .clock .go { flex: 1; max-width: 190px; } .dock .clock button { min-height: 44px; min-width: 48px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .tabs .nav { border-left: 0; border-top: 3px solid transparent; min-height: 56px; padding: 4px 0; } .tabs .nav[aria-current="page"] { border-top-color: #b0833a; background: var(--sunk); } .tabs .dot { right: 8%; }
+  .shade { inset: var(--head, 110px) 0 0; padding: 6px; place-items: end center; } .app.busy .dock { display: none; }
+  .win { border-width: 16px; border-image-width: 16px; } .win header { padding: 5px 10px 14px; } .win header h2 { font-size: 19px; } 
+  .winbody { padding: 8px 9px 0 0; } .winbody .art { max-width: none; } .winbody .art img { aspect-ratio: 5 / 2; object-fit: cover; object-position: center 35%; } .story { font-size: 16px; line-height: 1.7; } .opt { padding: 9px 8px; gap: 0 8px; } .opt b { font-size: 16px; } .cast .face { --s: 40px; }
+  .winfoot .btn.pri { width: 100%; justify-content: center; } .toast { left: 10px; right: 10px; bottom: 130px; max-width: none; }
+  .yr > h3 { font-size: 17px; } .yr > h3 small { font-size: 13px; }
+}
+.phone { flex: 1; min-height: 0; overflow: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: start; gap: 40px; padding: 24px; background: var(--bg); } .phone figure { margin: 0; } .phone figcaption { text-align: center; padding-bottom: 14px; } .phone iframe { width: 375px; height: 812px; border: 0; outline: 10px solid #111; border-radius: 4px; background: var(--panel); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .vit li.new { outline: 2px solid var(--gold); } }
+@media (min-width: 1100px) and (max-height: 860px) { .winbody { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); padding-top: 8px; } .win header { padding-top: 4px; } .story { font-size: 16px; line-height: 1.65; margin-bottom: 4px; } .opt { padding: 5px 12px; margin-top: 6px; } .opt b { font-size: 16px; } }
+.side .art img { aspect-ratio: 3 / 1; object-fit: cover; object-position: center 40%; } .side .tall .art img { aspect-ratio: 6 / 1; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sprite"></defs></svg>
+
+<div class="demo">
+  <span>ตัวอย่างการออกแบบ · ชื่อคนและตัวเลขเป็นข้อมูลสมมติ</span>
+  <label>หน้าจอ <select id="screen"><option value="start">เริ่มเกม ครั้งแรก</option><option value="saved">เริ่มเกม มีเซฟแล้ว</option><option value="child">วัย 7 ขวบ จอแรก</option><option value="childevent">วัย 7 ขวบ เหตุการณ์แรก</option><option value="main">หน้าหลัก วัยทำงาน</option><option value="event">เหตุการณ์ ที่มีหน้าผล</option><option value="result">หน้าผล</option><option value="quiet">เหตุการณ์ ที่ไม่มีหน้าผล</option><option value="people">คนที่รู้จัก</option><option value="era">บ้านเมืองและแถบยุค</option><option value="menu">เมนู</option><option value="kit">ไอคอนและลวดลาย</option><option value="phone">มือถือ 375×812</option></select></label>
+  <button id="theme" type="button">สลับเป็นมืด</button>
+</div>
+<div class="phone" hidden></div>
+
+<div class="app" data-view="log">
+  <header class="top">
+    <h1>หนึ่งตระกูล</h1>
+    <button class="cond" type="button" data-go="era" title="ดูบ้านเมืองและแถบยุค"></button>
+    <div class="date"></div>
+    <div class="clock" data-clock></div>
+  </header>
+  <nav class="rail" aria-label="หน้าต่างๆ"></nav>
+  <button class="strip" type="button" aria-label="สภาพของกี แตะเพื่อดูทั้งหมด"></button>
+  <aside class="me panel" aria-label="ตัวเรา"></aside>
+  <main class="main">
+    <div class="todo-strip" aria-label="ทำได้ตอนนี้"></div>
+    <div class="views">
+      <section class="view panel" data-v="log" aria-label="บันทึก"></section>
+      <section class="view panel" data-v="people" aria-label="คนที่รู้จัก"></section>
+      <section class="view panel" data-v="me" aria-label="ตัวเรา รายละเอียด"></section>
+      <section class="view panel" data-v="era" aria-label="บ้านเมือง"></section>
+      <section class="view panel" data-v="menu" aria-label="เมนู"></section>
+      <section class="view panel" data-v="kit" aria-label="ไอคอนและลวดลาย"></section>
+      <section class="view panel" data-v="other"><div class="demo-frame" style="min-height:100%"><div><h2 id="otherName"></h2><p class="muted">หน้านี้ใช้เนื้อหาเดิมของเกมในกรอบใหม่ ไม่ได้ทำไว้ในตัวอย่าง</p></div></div></section>
+    </div>
+  </main>
+  <aside class="side" aria-label="เรือนและบ้านเมือง"></aside>
+  <div class="dock"><div class="clock" data-clock></div><nav class="tabs" aria-label="หน้าหลัก"></nav></div>
+  <section class="view" data-v="start" aria-label="เริ่มเกม"></section>
+  <div class="shade" hidden><section class="win" role="dialog" aria-modal="true" aria-labelledby="evTitle"></section></div>
+  <div class="toast" role="status" hidden></div>
+</div>
+
+<script>
+/* ===== ไอคอน: เส้นหมึก 1.7 + พื้นล้างสี 20% (class w) บนช่อง 24 ===== */
+const ICONS = {
+  log: ['บันทึก', '<path class="w" d="M4 4h16v4H4zM4 16h16v4H4z"/><path d="M4 4h16v4H4zM4 16h16v4H4zM5 8l2 2-2 2 2 2-2 2M19 8l-2 2 2 2-2 2 2 2M10 12h4"/>'],
+  me: ['ตัวเรา', '<path class="w" d="M4.500 20.500c0-5 3-7.500 7.500-7.500s7.500 2.500 7.500 7.500z"/><circle cx="12" cy="7.500" r="4"/><path d="M4.500 20.500c0-5 3-7.500 7.500-7.500s7.500 2.500 7.500 7.500zM8 14l8.500 6.500"/>'],
+  people: ['คนที่รู้จัก', '<path class="w" d="M2.500 19.500c0-4.500 2.500-6.500 6-6.500s6 2 6 6.500z"/><circle cx="8.500" cy="8" r="3.500"/><path d="M2.500 19.500c0-4.500 2.500-6.500 6-6.500s6 2 6 6.500zM14.500 4.800a3.400 3.400 0 0 1 0 6.400M17 13.500c3 .7 4.500 2.700 4.500 6"/>'],
+  house: ['เรือน', '<path class="w" d="M12 3.500 20.500 11h-17z"/><path d="M3 11.500C7 9.500 10 7 12 3c2 4 5 6.500 9 8.500M6 10.500V16M18 10.500V16M3.500 16h17M7 16v5M12 16v5M17 16v5M10.500 16v-3.500h3V16"/>'],
+  skill: ['วิชา', '<path class="w" d="M3.500 4h12v16h-12z"/><path d="M15.500 10V4h-12v16h12v-2M6.500 8h6M6.500 11.500h4M21 7.500l-7 9-2.500 1.500.500-3 7-9z"/>'],
+  legacy: ['มรดกตระกูล', '<circle cx="12" cy="12" r="9"/><path class="w" d="M12 4.500c2.500 2.500 2.500 5 0 7.500-2.500-2.500-2.500-5 0-7.500zM12 19.500c2.500-2.500 2.500-5 0-7.500-2.500 2.500-2.500 5 0 7.500z"/><path d="M12 4.500c2.500 2.500 2.500 5 0 7.500-2.500-2.500-2.500-5 0-7.500zM12 19.500c2.500-2.500 2.500-5 0-7.500-2.500 2.500-2.500 5 0 7.500zM4.500 12c2.500 2.500 5 2.500 7.500 0-2.500-2.500-5-2.500-7.500 0zM19.500 12c-2.500 2.500-5 2.500-7.500 0 2.500-2.500 5-2.500 7.500 0z"/>'],
+  tree: ['ผังตระกูล', '<path class="w" d="M9 3h6v5H9z"/><path d="M9 3h6v5H9zM2.500 16h5v5h-5zM9.500 16h5v5h-5zM16.500 16h5v5h-5zM12 8v8M5 16v-4h14v4"/>'],
+  save: ['เซฟ/โหลด', '<path class="w" d="M3.500 11h17v8.500h-17z"/><path d="M3.500 11c0-4 1.500-6 4.500-6h8c3 0 4.500 2 4.500 6v8.500h-17zM3.500 11h6.500M14 11h6.500M10 9.500h4v4h-4z"/>'],
+  body: ['กาย', '<circle cx="12" cy="4.500" r="2.500"/><path class="w" d="M8 9h8l-1 6H9z"/><path d="M5 14.500 8 9h8l3 5.500M9 10l.500 5L8 21.500M15 10l-.500 5 1.500 6.500M9.500 15h5"/>'],
+  mind: ['ใจ', '<path class="w" d="M12 20.500C5 15.500 3 12 3 8.800 3 6 5 4 7.700 4 9.500 4 11 5 12 6.700 13 5 14.500 4 16.300 4 19 4 21 6 21 8.800c0 3.200-2 6.700-9 11.700z"/><path d="M12 20.500C5 15.500 3 12 3 8.800 3 6 5 4 7.700 4 9.500 4 11 5 12 6.700 13 5 14.500 4 16.300 4 19 4 21 6 21 8.800c0 3.200-2 6.700-9 11.700z"/>'],
+  money: ['เงินทอง', '<path class="w" d="M9 7.500c-4 3-5.500 6-5.500 8.500 0 3.500 3 5 8.500 5s8.500-1.500 8.500-5c0-2.500-1.500-5.500-5.500-8.500z"/><path d="M9 7.500c-4 3-5.500 6-5.500 8.500 0 3.500 3 5 8.500 5s8.500-1.500 8.500-5c0-2.500-1.500-5.500-5.500-8.500zM9 7.500 7.500 3c1.500 1 3 1 4.500 0 1.500 1 3 1 4.500 0L15 7.500"/><circle cx="12" cy="14.500" r="2.700"/>'],
+  office: ['ราชการ', '<path class="w" d="M8.500 15.500C8.500 10 10 6 12 2.500c2 3.500 3.500 7.500 3.500 13z"/><path d="M8.500 15.500C8.500 10 10 6 12 2.500c2 3.500 3.500 7.500 3.500 13M9.200 9.500c1.800.900 3.800.900 5.600 0M8.600 12.700c2.200 1 4.600 1 6.800 0M2.500 17c1-1.500 3.500-1.500 6-1.500h7c2.500 0 5 0 6 1.500-1.500 3-5 4-9.500 4s-8-1-9.500-4z"/>'],
+  family: ['ครอบครัว', '<path class="w" d="M7.500 21c0-6.500 1.300-10 4.500-10s4.500 3.500 4.500 10z"/><circle cx="12" cy="6" r="3.200"/><path d="M7.500 21c0-6.500 1.300-10 4.500-10s4.500 3.500 4.500 10z"/><circle cx="4" cy="13.500" r="1.900"/><path d="M1.500 21c0-2.500.700-3.800 2.500-3.800M22.500 21c0-2.500-.700-3.800-2.500-3.800"/><circle cx="20" cy="13.500" r="1.900"/>'],
+  aim: ['ความตั้งใจ', '<path class="w" d="M6 4.500c4-2 8 2 13 0V13c-5 2-9-2-13 0z"/><path d="M6 21.500V3M6 4.500c4-2 8 2 13 0V13c-5 2-9-2-13 0"/>'],
+  ill: ['ป่วยไข้', '<path class="w" d="M4 11h16c0 5-3 8-8 8s-8-3-8-8z"/><path d="M4 11h16c0 5-3 8-8 8s-8-3-8-8zM8.500 21.500h7M13 11l4.500-8 2 1.200L15.500 11M8 8c-1-1.500 1-2 0-3.500"/>'],
+  wound: ['บาดแผล', '<path class="w" d="M9 9l6 6-3 3-6-6z"/><path d="M4.500 13.500l9-9a4.200 4.200 0 0 1 6 6l-9 9a4.200 4.200 0 0 1-6-6zM8.500 9.500l6 6M12 9.500v.01M14.500 12v.01M9.500 12v.01M12 14.500v.01"/>'],
+  baby: ['ตั้งครรภ์/ทารก', '<path class="w" d="M3.500 9c1 7 4 10.500 8.500 10.500s7.500-3.500 8.500-10.500c-2 3.500-5 5-8.500 5s-6.500-1.500-8.500-5z"/><path d="M3 3.500V21M21 3.500V21M3 8c1.200 7.500 4.500 11.500 9 11.500s7.800-4 9-11.500M3 8c2 4.500 5 6 9 6s7-1.500 9-6"/><circle cx="12" cy="9.500" r="2.500"/>'],
+  death: ['การตาย', '<path class="w" d="M6 13h12l-1.500 7.500h-9z"/><path d="M6 13h12l-1.500 7.500h-9zM12 13V5.500M9 13 7.500 7M15 13l1.500-6M12 3v.01M7 4.500v.01M17 4.500v.01"/>'],
+  key: ['สืบทอด', '<circle class="w" cx="7.500" cy="8" r="4.500"/><circle cx="7.500" cy="8" r="4.500"/><path d="M11 11l9.500 9.500M17 17l2.500-2.500M14 14l2-2"/>'],
+  pot: ['งานบ้าน', '<path class="w" d="M5 11h14c0 6-2.500 9-7 9s-7-3-7-9z"/><path d="M3.500 11h17M5 11c0 6 2.500 9 7 9s7-3 7-9M7.500 11C7.500 8 9 6.500 12 6.500S16.500 8 16.500 11M12 6.500V4"/>'],
+  city: ['บ้านเมือง', '<path class="w" d="M3 11h18v9.500H3z"/><path d="M3 20.500V9l2.250-3L7.500 9l2.250-3L12 9l2.250-3 2.250 3 2.250-3L21 9v11.500zM10 20.500V17a2 2 0 0 1 4 0v3.500M3 12.500h18"/>'],
+  choice: ['การตัดสินใจ', '<path d="M12 21.500V15M12 15c0-5.500-6-4.500-6-11M12 15c0-5.500 6-4.500 6-11M3.500 6.500 6 3.500l2.500 3M15.500 6.500l2.500-3 2.500 3"/>'],
+  merit: ['บุญ', '<path class="w" d="M12 4c3.500 4 3.500 9 0 13.500C8.500 13 8.500 8 12 4z"/><path d="M12 4c3.500 4 3.500 9 0 13.500C8.500 13 8.500 8 12 4zM12 17.500c-5 0-8-2.500-9-7.500 2.500 0 4.500.600 6 2M12 17.500c5 0 8-2.500 9-7.500-2.500 0-4.500.600-6 2M7 20.500h10"/>'],
+  risk: ['เสี่ยง', '<path class="w" d="M8.500 3 21 8.500 15.500 21 3 15.500z"/><path d="M8.500 3 21 8.500 15.500 21 3 15.500z"/><circle class="s" cx="12" cy="12" r="1.500"/><circle class="s" cx="9.300" cy="7.300" r="1.500"/><circle class="s" cx="14.700" cy="16.700" r="1.500"/>'],
+  lock: ['ทำไม่ได้', '<path class="w" d="M5 11h14v9.500H5z"/><path d="M5 11h14v9.500H5zM8 11V8a4 4 0 0 1 8 0v3M12 14.500v2.500"/>'],
+  secret: ['ความลับ', '<path class="w" d="M2.500 12C5 7.500 8.500 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500S5 16.500 2.500 12z"/><path d="M2.500 12C5 7.500 8.500 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500S5 16.500 2.500 12zM4.500 20.500l15-17"/><circle cx="12" cy="12" r="2.500"/>'],
+  war: ['ศึก', '<path d="M4 3.500c5 2.500 9.500 7 12 12.500M20 3.500c-5 2.500-9.500 7-12 12.500M13.500 17.500l5-3M10.500 17.500l-5-3M16.500 16l3 4.500M7.500 16l-3 4.500"/>'],
+  boat: ['เดินทาง', '<path class="w" d="M2 13.500c6 2.500 14 2.500 20 0-1 4.500-4 6-10 6s-9-1.500-10-6z"/><path d="M2 13.500c6 2.500 14 2.500 20 0-1 4.500-4 6-10 6s-9-1.500-10-6zM7.500 15V9.500c3-2 6-2 9 0V15M3 22c1.500-1 3-1 4.500 0"/>'],
+  rice: ['ข้าวและที่นา', '<path d="M11 21.500c0-7 1-12 5-17M16 4.500c1.500 1 1.500 2.500 0 4-1.500-1-1.700-2.500 0-4zM13.500 8.500c2.500-.500 4 .500 4.500 2.500-2 .700-4 0-4.500-2.500zM12.500 7.500c-2.500-.500-3.500-2-3-4 2 0 3.500 1.500 3 4zM12 12c2.500-.500 4 .500 4.500 2.500-2 .700-4 0-4.500-2.500zM11.300 12.500c-2.500 0-4-1.200-4-3.200 2-.300 3.800.900 4 3.200zM4 21.500h15"/>'],
+  talk: ['พูดจา/ความสัมพันธ์', '<path class="w" d="M3 4.500h18v11H11l-4.500 4.500v-4.500H3z"/><path d="M3 4.500h18v11H11l-4.500 4.500v-4.500H3zM7.500 8.500h9M7.500 11.700h5.500"/>'],
+  gift: ['ของกำนัล', '<path class="w" d="M4 10h16c-.500 3.500-3.500 5-8 5s-7.500-1.500-8-5z"/><path d="M4 10h16c-.500 3.500-3.500 5-8 5s-7.500-1.500-8-5zM12 15v3.500M7.500 20.500c1.500-2 7.500-2 9 0zM7.500 10c0-3 2-4.500 4.500-6 2.500 1.500 4.500 3 4.500 6"/>'],
+  letter: ['หมาย/หนังสือ', '<path class="w" d="M6 5h12v14H6z"/><path d="M6 5h12v14H6zM4 5h16M4 19h16M9 9h6M9 12h6M9 15h3.500"/>'],
+  scale: ['ค้าขาย', '<path class="w" d="M2.500 14h7c-.500 2-1.800 3-3.500 3s-3-1-3.500-3zM14.500 14h7c-.500 2-1.800 3-3.500 3s-3-1-3.500-3z"/><path d="M12 3v17.500M8 20.500h8M4 6.500h16M6 6.500 2.500 14h7zM18 6.500 14.500 14h7zM2.500 14c.500 2 1.800 3 3.500 3s3-1 3.500-3M14.500 14c.500 2 1.800 3 3.500 3s3-1 3.500-3"/>'],
+  flood: ['น้ำท่วม', '<path d="M6 11V8l6-5 6 5v3M2.500 14.500c2-1.800 4-1.800 6 0s4 1.800 6 0 4-1.800 7 0M2.500 19.500c2-1.800 4-1.800 6 0s4 1.800 6 0 4-1.800 7 0"/>'],
+  chain: ['ต้องโทษ', '<path class="w" d="M3 8.500h8v7H3z"/><path d="M6.500 8.500h1a3.500 3.500 0 0 1 0 7h-1a3.500 3.500 0 0 1 0-7zM16.500 8.500h1a3.500 3.500 0 0 1 0 7h-1a3.500 3.500 0 0 1 0-7zM8.500 12h7"/>'],
+  sun: ['เวลา/ฤดู', '<circle class="w" cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M5.300 18.700 7 17M17 7l1.700-1.700"/>'],
+  star: ['พร้อมแล้ว', '<path class="w" d="M12 3l2.700 6 6.300.700-4.700 4.300 1.300 6.500L12 17.200 6.400 20.500 7.700 14 3 9.700 9.300 9z"/><path d="M12 3l2.700 6 6.300.700-4.700 4.300 1.300 6.500L12 17.200 6.400 20.500 7.700 14 3 9.700 9.300 9z"/>'],
+  up: ['ดีขึ้น/เพิ่ม', '<path d="M12 20V5M5.500 11 12 4.500l6.500 6.500"/>'],
+  down: ['แย่ลง/ลด', '<path d="M12 4v15M5.500 13l6.500 6.500 6.500-6.500"/>'],
+  same: ['เท่าเดิม', '<path d="M5 9.500h14M5 14.500h14"/>'],
+  check: ['เลือก/สำเร็จ', '<path d="M4.500 12.500l5 5 10-11"/>'],
+  close: ['ปิด/ไม่สำเร็จ', '<path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/>'],
+  next: ['ไปต่อ', '<path d="M9 5l7 7-7 7"/>'],
+  menu: ['เมนู', '<path d="M4 6.500h16M4 12h16M4 17.500h16"/>'],
+  marry: ['คู่ครอง/หาคู่', '<circle cx="8.500" cy="13" r="5.500"/><circle cx="15.500" cy="13" r="5.500"/><path class="w" d="M12 2.500c1.800 1.500 1.800 3.500 0 5-1.800-1.500-1.800-3.500 0-5z"/><path d="M12 2.500c1.800 1.500 1.800 3.500 0 5-1.800-1.500-1.800-3.500 0-5z"/>'],
+  plague: ['โรคระบาด', '<path class="w" d="M12 3c4 5 6 8 6 11.500a6 6 0 0 1-12 0C6 11 8 8 12 3z"/><path d="M12 3c4 5 6 8 6 11.500a6 6 0 0 1-12 0C6 11 8 8 12 3zM9.500 12.500l2 2M11.500 12.500l-2 2M13 16l1.500 1.500M14.500 16 13 17.500M3 5l1.500 1.500M21 5l-1.500 1.500"/>'],
+  famine: ['ข้าวยากหมากแพง', '<path class="w" d="M3.500 11h17c0 5-3.500 8-8.500 8s-8.500-3-8.500-8z"/><path d="M3.500 11h17c0 5-3.500 8-8.500 8s-8.500-3-8.500-8zM8.500 21.500h7M8 3.500l8 5M16 3.500l-8 5"/>'],
+  ach: ['ความสำเร็จ', '<path class="w" d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 5.500H3.500C3.500 9 5 11 7.500 11M17 5.500h3.500c0 3.500-1.500 5.500-4 5.500M12 15v3M7.500 21h9c-.500-2-2-3-4.500-3s-4 1-4.500 3z"/>'],
+  about: ['เกี่ยวกับเกม', '<circle class="w" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.01"/>'],
+  gear: ['ตั้งค่า', '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle class="w" cx="16" cy="7" r="2.700"/><circle cx="16" cy="7" r="2.700"/><circle class="w" cx="8" cy="17" r="2.700"/><circle cx="8" cy="17" r="2.700"/>'],
+  prev: ['ย้อนกลับ', '<path d="M15 5l-7 7 7 7"/>'],
+  more: ['เพิ่มเติม', '<circle class="s" cx="5" cy="12" r="2"/><circle class="s" cx="12" cy="12" r="2"/><circle class="s" cx="19" cy="12" r="2"/>'],
+  play: ['เดินเวลา', '<path class="s" d="M7 4.500v15l12.500-7.500z"/>'],
+  pause: ['หยุดเวลา', '<path class="s" d="M6 4.500h4v15H6zM14 4.500h4v15h-4z"/>'],
+  minus: ['ช้าลง', '<path d="M5 12h14"/>'], plus: ['เร็วขึ้น', '<path d="M5 12h14M12 5v14"/>'],
+  search: ['ค้นหา', '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500l5.500 5.500"/>'],
+  sound: ['ฟังเสียงเล่า', '<path class="w" d="M3.500 9.500H8l5-5v15l-5-5H3.500z"/><path d="M3.500 9.500H8l5-5v15l-5-5H3.500zM16.500 9c1.500 1.800 1.500 4.200 0 6M19 6.500c3 3.300 3 7.700 0 11"/>'],
+  help: ['คำอธิบาย', '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500c0-3.500 5.500-3 5 .300-.300 1.900-2.500 1.900-2.500 4M12 17v.01"/>'],
+};
+const NS = 'http://www.w3.org/2000/svg';
+for (const [id, [, body]] of Object.entries(ICONS)) { const s = document.createElementNS(NS, 'symbol'); s.id = 'i-' + id; s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = body; document.getElementById('sprite').append(s); }
+const ic = (id) => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)];
+
+/* ===== หน้าคน: ครอปจากภาพ portrait เดิม [ภาพ, ซ้าย, บน, ด้าน] ในภาพกว้าง 1024 สูง 572 ===== */
+const CROP = {
+  me: ['portrait.m.adult.official_palace_low', 375, 14, 236], wife: ['portrait.f.adult.noble', 395, 30, 230], minor: ['portrait.f.adult.minor_wife', 405, 15, 210],
+  girl: ['portrait.f.child.noble', 340, 5, 340], boy: ['portrait.m.child.noble', 325, 0, 370], granny: ['portrait.f.elder.noble', 400, 30, 200],
+  oldman: ['portrait.m.elder.commoner', 320, 10, 250], man: ['portrait.m.adult.commoner', 390, 20, 230], maid: ['portrait.f.youth.commoner', 330, 0, 310], youth: ['portrait.m.youth.commoner', 390, 20, 230],
+};
+const face = (k, cls = '', mark = '', style = '') => {
+  const m = mark ? `<i class="mark">${ic(mark)}</i>` : '';
+  if (k === 'infant') return `<span class="face infant ${cls}" style="${style}">${ic('baby')}${m}</span>`;
+  const [id, l, t, s] = CROP[k];
+  return `<span class="face ${cls}" style="background-image:url(/art/${id}.webp);background-size:${(102400 / s).toFixed(1)}% auto;background-position:${(100 * l / (1024 - s)).toFixed(1)}% ${(100 * t / (572 - s)).toFixed(1)}%;${style}">${m}</span>`;
+};
+const chip = (icon, text, tone = '') => `<span class="chip ${tone}">${ic(icon)}${text}</span>`;
+
+/* ===== ข้อมูลตัวอย่าง: สองช่วงชีวิต ===== */
+const NAV = [['log', 'บันทึก'], ['people', 'ผู้คน'], ['house', 'เรือน'], ['skill', 'วิชา'], ['legacy', 'มรดก'], ['tree', 'ผังตระกูล'], ['save', 'เซฟ/โหลด'], ['menu', 'เมนู']];
+const TABS = [['log', 'บันทึก'], ['me', 'ตัวเรา'], ['people', 'ผู้คน'], ['house', 'เรือน'], ['menu', 'อื่นๆ']];
+const ERAS = [['ปลายกรุงศรีอยุธยา', 2288, 2308], ['ศึกพม่าและเสียกรุง', 2308, 2313], ['กรุงธนบุรี', 2313, 2325], ['รัชกาลที่ 1', 2325, 2352], ['', 2352, 2394], ['', 2394, 2411], ['', 2411, 2435], ['', 2435, 2454], ['', 2454, 2469], ['', 2469, 2475], ['', 2475, 2485], ['', 2485, 2490]];
+const PINS = [[2308, 'ศึกพม่า', 'bad'], [2310, 'ศึกเสียกรุงครั้งที่สอง', 'bad'], [2311, 'ข้าวยากหมากแพงหลังเสียกรุง', 'bad'], [2325, 'การผลัดแผ่นดินกรุงธนบุรี', 'warn'], [2329, 'สงครามเก้าทัพ', 'bad'], ...[2330, 2336, 2352, 2352, 2363, 2365, 2367, 2369, 2376, 2384, 2391, 2392, 2394, 2411, 2416, 2436, 2453, 2461, 2468, 2475, 2476, 2478, 2484, 2485, 2487, 2489].map((y) => [y])];
+
+const RIVAL = {
+  title: 'ถูกกล่าวโทษ', icon: 'office', art: 'scene.rival_accuses', alt: 'ขุนนางคนหนึ่งกล่าวโทษเพื่อนร่วมกรมต่อหน้าเจ้ากรม', who: 'กี',
+  cast: ['youth', 'แสง', 'ขุนนางกรมเดียวกัน · เฉยๆ'],
+  text: 'เช้านี้เพื่อนในกรมทักกีสั้นกว่าทุกวัน จนมารู้ทีหลังว่าแสง ขุนนางกรมเดียวกัน ไปกล่าวโทษต่อเจ้ากรม ว่ากีทำราชการบกพร่องจนงานในกรมเสีย',
+  opts: [
+    { t: 'ชี้แจงไปตามจริง', c: [['office', 'เป็นที่พอใจ', 'up'], ['skill', 'ได้ฝึกการพูดจา', 'up']], risk: 'เจ้ากรมอาจไม่เชื่อ (ราว 35%) ถ้าพลาด: ถูกมองไม่ดี หนักใจขึ้น ไม่ชอบหน้าแสง', touch: ['office', 'mind'],
+      r: { stop: 1, ok: 1, text: 'กีไล่เรื่องให้ฟังทีละวัน เจ้ากรมฟังแล้วพยักหน้า แสงก้มลงจัดชายผ้าที่ไม่ได้ยับ', d: [['office', 'ราชการ', 'ยังทรงตัว', 'ดีขึ้นเล็กน้อย', 'up'], ['skill', 'การพูดจา', '', 'ชำนาญขึ้น', 'up'], ['talk', 'แสงรู้สึกต่อกี', 'ยังเฉยๆ', 'แย่ลงเล็กน้อย', 'down']] } },
+    { t: 'ส่งของกำนัลให้เจ้ากรม', c: [['money', 'เสีย 16 ตำลึง', 'down'], ['office', 'เป็นที่พอใจ', 'up'], ['merit', 'เป็นบาป', 'down'], ['talk', 'ไม่ชอบหน้าแสง', 'down']], touch: ['money', 'office'],
+      r: { stop: 1, money: 119, d: [['money', 'เงินทอง', 'เหลือ 119 ตำลึง', 'ลด 16 ตำลึง', 'down'], ['office', 'ราชการ', 'ยังทรงตัว', 'ดีขึ้นเล็กน้อย', 'up'], ['merit', 'บุญ', '', 'ลดเล็กน้อย', 'down'], ['talk', 'กีรู้สึกต่อแสง', 'ยังเฉยๆ', 'แย่ลง', 'down']] } },
+    { t: 'กล่าวโทษแสงกลับ', lock: 'ใจไม่กล้าพอ', c: [], touch: [] },
+    { t: 'ก้มหน้ารับผิดไปก่อน เก็บความแค้นไว้ในใจ', c: [['office', 'ถูกมองไม่ดี', 'down'], ['mind', 'หนักใจขึ้น', 'down'], ['talk', 'ไม่ชอบหน้าแสง', 'down'], ['merit', 'ได้บุญ', 'up']], touch: ['office', 'mind'],
+      r: { stop: 1, d: [['office', 'ราชการ', 'ยังทรงตัว', 'แย่ลงเล็กน้อย', 'down'], ['mind', 'ใจ', 'ยังมีเรื่องในใจ', 'หนักขึ้นเล็กน้อย', 'down'], ['talk', 'กีรู้สึกต่อแสง', 'จากเฉยๆ เป็นไม่ชอบหน้า', 'แย่ลงมาก', 'down'], ['merit', 'บุญ', '', 'เพิ่มเล็กน้อย', 'up']] } },
+  ],
+};
+const FAIR = {
+  title: 'งานวัด', icon: 'merit', art: 'scene.temple_fair', alt: 'งานวัด คนมาในผ้าใหม่ มีชกมวยพันเชือก', who: 'กี', voice: 1,
+  text: 'ได้ยินเสียงงานวัดมาตั้งแต่ยังไม่พ้นคุ้งน้ำ คนนุ่งผ้าใหม่เดินเบียดกันเต็มลาน ละครกำลังเล่นอยู่กลางวง ข้างวัดวัววิ่งแข่งวนเสาฝุ่นตลบ ถัดไปมีคนปล้ำกัน และเสียงเชียร์ที่ดังที่สุดมาจากวงมวยคาดเชือก',
+  opts: [
+    { t: 'ถวายของ แล้วซื้อนกที่เขาดักมาจากทุ่งไปปล่อย', c: [['money', 'เสียเงิน 1.5 ตำลึง', 'down'], ['merit', 'ได้บุญ', 'up']], touch: ['money'], r: { money: 134, d: [['money', 'เงินทอง', '', 'ลด 1.5 ตำลึง', 'down'], ['merit', 'บุญ', '', 'เพิ่มเล็กน้อย', 'up']] } },
+    { t: 'นั่งดูละครจนค่ำ', c: [['money', 'เสียเงิน 0.3 ตำลึง', 'down'], ['mind', 'สบายใจขึ้น', 'up']], touch: ['money', 'mind'], r: { d: [['money', 'เงินทอง', '', 'ลด 0.3 ตำลึง', 'down'], ['mind', 'ใจ', '', 'เบาลงเล็กน้อย', 'up']] } },
+    { t: 'ปีนี้ไม่ไปงาน อยู่ทำงานที่บ้าน', c: [], touch: [], r: { d: [] } },
+  ],
+};
+const CHORE = {
+  title: 'เรียกไปช่วยงาน', icon: 'pot', art: 'scene.chore_housework', alt: 'เด็กช่วยงานบ้าน กวาดชาน ขัดพื้นกระดาน และหาบน้ำขึ้นเรือน', who: 'บุญมา',
+  cast: ['wife', 'แย้ม', 'แม่ · ชอบพอ'],
+  text: 'แม่(แย้ม)ร้องเรียกมาจากในครัว บุญมาทำเป็นไม่ได้ยินอยู่ครู่หนึ่ง เรียกอีกทีก็รู้ว่าให้ไปช่วยงานบ้าน',
+  opts: [
+    { t: 'ไปช่วย ให้แม่(แย้ม)สอนกวาดเรือนก่อน', c: [['talk', 'สนิทกับแม่(แย้ม)ขึ้น', 'up']], touch: ['family'], r: { text: 'แย้มสอนให้บุญมากวาดเรือน', d: [['talk', 'แม่กับบุญมา', '', 'สนิทขึ้นเล็กน้อย', 'up']] } },
+    { t: 'ขอไปเล่นกับเพื่อนก่อน', c: [['mind', 'สบายใจขึ้น', 'up']], note: 'ฝืนใจ (ไม่กล้าขัดแม่(แย้ม)) หนักใจขึ้น', risk: 'แม่(แย้ม)อาจไม่ยอม (ราว 35%) ถ้าพลาด: ห่างเหินแม่(แย้ม) หนักใจขึ้น', touch: ['mind', 'family'],
+      r: { text: 'แม่(แย้ม)โบกมือไล่ให้ไป ยังไม่ทันพูดจบ เสียงเท้าก็ลงบันไดไปแล้ว', d: [['mind', 'ใจ', '', 'เบาลงเล็กน้อย', 'up']] } },
+    { t: 'ทำเป็นไม่ได้ยิน แอบหนีออกไปเล่น', c: [['mind', 'สบายใจขึ้น', 'up']], note: 'ฝืนใจ (ไม่กล้าขัดแม่(แย้ม)) หนักใจขึ้น', risk: 'อาจถูกจับได้ (ราว 40%) ถ้าพลาด: ห่างเหินแม่(แย้ม) เกรงแม่(แย้ม)ขึ้น หนักใจขึ้น', touch: ['mind', 'family'],
+      r: { stop: 1, text: 'แม่(แย้ม)มายืนอยู่ข้างหลังตั้งแต่เมื่อไรไม่มีใครเห็น ก้านไม้ในมือยังมีใบติดอยู่', d: [['mind', 'ใจ', 'ยังสบายใจ', 'หนักขึ้น', 'down'], ['talk', 'บุญมารู้สึกต่อแม่(แย้ม)', 'ยังชอบพอ', 'แย่ลงเล็กน้อย', 'down']] } },
+  ],
+};
+const PROFILES = {
+  adult: {
+    name: 'หมื่นราชาบำเรอ (กี)', sub: 'อายุ 36 ปี · ขุนนาง', face: 'me', art: 'portrait.m.adult.official_palace_low', alt: 'ขุนนางหนุ่มสวมลอมพอก นั่งบนเสื่อ',
+    year: 2329, date: '8 มิ.ย. พ.ศ. 2329', lunar: 'วันพฤหัสบดี ขึ้น 12 ค่ำ เดือน 7 ปีมะเมีย', cs: 1148, cond: [['war', 'สงครามเก้าทัพ']], note: 'เหตุการณ์ใหญ่ล่าสุด: สงครามเก้าทัพ (พ.ศ. 2329) · ยังมีเหตุการณ์ใหญ่อีก 26 ครั้งก่อน พ.ศ. 2490',
+    dots: { skill: 1, legacy: 1 }, events: [RIVAL, FAIR],
+    vit: [
+      { id: 'body', ic: 'body', k: 'กาย', v: 'แข็งแรงดี', s: 'แข็งแรง', d: 'แผลเป็นที่แขนขวา', n: [3, 3], c: 'good' },
+      { id: 'mind', ic: 'mind', k: 'ใจ', v: 'มีเรื่องในใจ', s: 'มีกังวล', d: 'กลัวผี', n: [3, 4] },
+      { id: 'money', ic: 'money', k: 'เงินใช้ได้', v: '135 ตำลึง', s: '135', d: 'เรือนนี้ได้ปีละ 2.1 ตำลึง ไม่นับราชการ' },
+      { id: 'office', ic: 'office', k: 'ราชการ', v: 'ทรงตัว', s: 'ทรงตัว', d: 'กรมชาวที่ขวา · อยู่ในตำแหน่ง 8 ปี', n: [2, 3] },
+      { id: 'family', ic: 'family', k: 'ครอบครัว', v: 'ต้องดูแล 2 คน', s: 'ดูแล 2', d: 'อินป่วยหนัก · แก้วตั้งครรภ์', c: 'bad', kin: [['boy', 'warn', 'ill'], ['wife', 'warn', 'baby'], ['minor'], ['girl'], ['infant']] },
+      { id: 'aim', ic: 'aim', k: 'กำลังตั้งใจ', v: 'ผูกมิตรกับเพียร', d: 'อีกราว 3 เดือน · โอกาสสำเร็จ 65%', p: 40 },
+    ],
+    todo: [['skill', 'ยังไม่ได้เลือกสายฝึกวิชา', 'เลือกไว้แล้วจะฝึกไปเองทุกเดือน', 'เลือกสายวิชา', 'skill', 1], ['legacy', 'จารึกมรดกตระกูลได้', 'บารมีพอสำหรับขั้นถัดไป', 'จารึกมรดก', 'legacy'], ['rice', 'ซื้อที่นาเพิ่มได้', '20 ตำลึง · ได้ผลผลิตปีละราว 4 ตำลึง', 'ซื้อที่นา', 'house']],
+    extra: `<div class="ttl">${ic('skill')}วิชาที่ได้แล้ว</div><div class="medals">${[['martial_1', 'มวยคาดเชือก'], ['martial_2', 'เชิงดาบสองมือ'], ['learning_1', 'หนังสือขอม-ไทย']].map(([i, t]) => `<div><img class="medal" width="64" height="64" alt="" src="/art/skill.${i}.webp">${t}</div>`).join('')}</div><div class="ttl">${ic('mind')}สิ่งที่ติดตัว</div><p class="small">กลัวผี ปานกลาง · แผลเป็นจากของมีคมที่แขนขวา</p>`,
+    house: ['scene.house_tier3', 'เรือนหมู่ไม้จริงในรั้ว', [['people', '9 คน จุได้ 12'], ['rice', 'ที่นา 2 แปลง'], ['money', 'ได้ปีละ 2.1 ตำลึง', 'up']]],
+    clan: `<h2>${ic('legacy')}ตระกูลบ้านคลองตะเคียน</h2><figure class="art"><img src="/art/legend.battle.webp" alt="ภาพจิตรกรรมเล่าศึกของบรรพบุรุษ" width="1024" height="572"></figure><p class="small" style="margin-top:6px">ที่เล่ากัน: ปู่ฟันข้าศึกกลางทัพจนแตกพ่าย</p><div class="chips">${chip('star', 'บารมี 41')}${chip('people', 'ยังมีชีวิต 11 คน')}</div>`,
+    people: [
+      ['ต้องดูแลตอนนี้', 'ill', [['boy', 'อิน', 6, 'ลูกชาย', 'รักใคร่', [['ill', 'ป่วยหนัก', 'down']], 'อยู่เรือนเดียวกัน', 'ill'], ['wife', 'แก้ว', 32, 'เมีย', 'รักใคร่', [['baby', 'ตั้งครรภ์ อีก 5 เดือนคลอด', 'up']], 'อยู่เรือนเดียวกัน', 'baby']]],
+      ['คนในเรือนเดียวกัน', 'house', [['minor', 'อ่วม', 31, 'เมียน้อย', 'ชอบพอ', [['body', 'ขี้โรค']], 'อยู่เรือนเดียวกัน'], ['girl', 'ก่ำ', 8, 'ลูกสาว', 'รักใคร่', [['body', 'เด็กเลี้ยงยาก']], 'อยู่เรือนเดียวกัน'], ['girl', 'บู่', 3, 'ลูกสาว', 'รักใคร่', [['body', 'เด็กเลี้ยงยาก']], 'อยู่เรือนเดียวกัน'], ['infant', 'คง', 2, 'ลูกชาย', 'รักใคร่', [], 'อยู่เรือนเดียวกัน'], ['infant', 'ทองรอด', 0, 'ลูกชาย', 'รักใคร่', [], 'อยู่เรือนเดียวกัน']]],
+      ['ญาติต่างเรือน', 'family', [['granny', 'แย้ม', 59, 'แม่', 'รักใคร่', [], 'อยู่คนละเรือน'], ['oldman', 'เอี่ยม', 82, 'ตา', 'ชอบพอ', [], 'อยู่คนละเรือน']]],
+      ['คนนอกบ้าน', 'talk', [['maid', 'เพียร', 24, 'คนรู้จัก', 'เฉยๆ', [['aim', 'กำลังผูกมิตร', 'up']], 'บ้านช่างทอง · ละแวกบ้าน'], ['man', 'เกิด', 38, 'เพื่อนสนิท', 'ชอบพอ', [], 'บ้านขุนนาง · ช่วยพูดให้ในราชการ']]],
+    ],
+    years: [
+      ['พ.ศ. 2329', 'อายุ 36 ปี', [['war', 'ข่าวศึกมาถึงพระนคร ผู้คนพูดกันทั้งตลาดเรื่องทัพพม่า'], ['ill', 'อินป่วยหนัก', 'sad'], ['people', 'กีได้รู้จักกับเพียร คนบ้านช่างทอง ละแวกบ้าน'], ['family', 'แก้วตั้งครรภ์']]],
+      ['พ.ศ. 2328', 'เกิด 1 · ตาย 2', [
+        { q: 'บุตรคนใหม่', a: 'ให้อ่วมตั้งชื่อ', r: 'ตั้งชื่อว่า "ทองรอด"', c: [['talk', 'สนิทกับอ่วมขึ้น', 'up']] },
+        ['office', 'ได้ของกำนัลและผลประโยชน์ตามตำแหน่ง 16 ตำลึง'],
+        { fold: 'งานประจำปี 3 เรื่อง ทำตามเคย', items: ['วันพระ พาคนในเรือนไปวัด ถวายของแล้วนั่งฟังพระเทศน์', 'รดน้ำผู้ใหญ่ ไปสรงน้ำพระแล้วกลับมารดน้ำแม่(แย้ม)', 'ลอยโคม ทำโคมใบใหญ่ของเรือน ทาสีกระดาษเอง'] },
+        ['house', 'กีไถ่คนที่ขายตัวใช้หนี้มาเป็นทาสในเรือน 8 ตำลึง (มีทาส 4 คน)'], ['death', 'ทาสในเรือนกีป่วยตาย 1 คน', 'sad'], ['death', 'เสนเจ็บไข้ถึงแก่กรรม อายุ 35 ปี', 'sad'],
+      ]],
+      ['พ.ศ. 2327', 'เกิด 1', [['family', 'กีมีบุตรชาย'], { q: 'ลอยโคม', a: 'ทำโคมใบใหญ่ของเรือน ทาสีกระดาษเอง', r: '', c: [['mind', 'ใจเบาลงเล็กน้อย', 'up']] }, ['house', 'มีไพร่มาฝากตัวอยู่ในสังกัดกี (5 คน)'], ['office', 'ได้ของกำนัลและผลประโยชน์ตามตำแหน่ง 16 ตำลึง']]],
+    ],
+  },
+  child: {
+    name: 'บุญมา', sub: 'อายุ 7 ปี · ลูกขุนนาง', face: 'boy', art: 'portrait.m.child.noble', alt: 'เด็กชายไว้จุก นุ่งผ้า',
+    year: 2288, date: '1 ม.ค. พ.ศ. 2288', lunar: 'วันศุกร์ แรม 13 ค่ำ เดือนอ้าย ปีชวด', cs: 1106, cond: [], note: 'ยังมีเหตุการณ์ใหญ่อีก 31 ครั้งก่อน พ.ศ. 2490',
+    dots: {}, events: [CHORE], coach: 1,
+    vit: [
+      { id: 'body', ic: 'body', k: 'กาย', v: 'แข็งแรงดี', s: 'แข็งแรง', d: 'ไม่มีแผล ไม่ป่วย', n: [3, 3], c: 'good' },
+      { id: 'mind', ic: 'mind', k: 'ใจ', v: 'สบายใจ', s: 'สบายใจ', d: 'ยังไม่มีเรื่องฝังใจ', n: [4, 4], c: 'good' },
+      { id: 'money', ic: 'money', k: 'เงินของเรือน', v: '600 ตำลึง', s: '600', d: 'ผู้ใหญ่เป็นคนดูแล · เรือนนี้ได้ปีละ 2.3 ตำลึง' },
+      { id: 'elder', ic: 'house', k: 'ผู้ใหญ่ที่ดูแล', v: 'พ่อ แม่', s: 'พ่อ แม่', d: 'หมื่นอินเป็นหัวเรือน · แย้มเป็นแม่เรือน' },
+      { id: 'family', ic: 'family', k: 'ครอบครัว', v: 'สบายดีทุกคน', s: 'สบายดี', d: 'ในเรือน 4 คน', c: 'good', kin: [['me'], ['wife'], ['girl']] },
+      { id: 'aim', ic: 'aim', k: 'กำลังตั้งใจ', v: 'ยังไม่มี', d: 'ตอนนี้อยู่บ้าน ช่วยงานในเรือน' },
+    ],
+    todo: [['talk', 'ผูกมิตรกับคนแถวบ้านได้', 'รู้จักแก้วกับชูโตแล้ว แต่ยังไม่สนิท', 'ผูกมิตร', 'people']], later: 'อายุ 12 จะเลือกสายฝึกวิชาได้',
+    extra: `<div class="ttl">${ic('skill')}วิชา</div><p class="small muted">เริ่มฝึกได้เมื่ออายุ 12 ตอนนี้ได้ฝีมือจากงานบ้านที่ผู้ใหญ่สอน</p>`,
+    house: ['scene.house_tier1', 'เรือนไม้หลังเดียวริมน้ำ มีเรือนครัวแยก', [['people', '4 คน จุได้ 8'], ['rice', 'ที่นา 2 แปลง'], ['money', 'ได้ปีละ 2.3 ตำลึง', 'up']]], clan: '',
+    people: [
+      ['คนในเรือนเดียวกัน', 'house', [['me', 'หมื่นอิน', 31, 'พ่อ', 'ชอบพอ', [], 'อยู่เรือนเดียวกัน'], ['wife', 'แย้ม', 26, 'แม่', 'ชอบพอ', [], 'อยู่เรือนเดียวกัน'], ['girl', 'ทอง', 4, 'น้องสาว', 'เฉยๆ', [], 'อยู่เรือนเดียวกัน']]],
+      ['ญาติต่างเรือน', 'family', [['granny', 'ศรี', 49, 'ย่า', 'เฉยๆ', [], 'อยู่คนละเรือน'], ['oldman', 'วัน', 49, 'ตา', 'เฉยๆ', [], 'อยู่คนละเรือน'], ['granny', 'บู่', 44, 'ยาย', 'เฉยๆ', [], 'อยู่คนละเรือน']]],
+      ['คนนอกบ้าน', 'talk', [['granny', 'แก้ว', 65, 'คนรู้จัก', 'รู้จักแค่หน้า', [], 'บ้านค้าเรือ · ละแวกบ้าน'], ['man', 'ชูโต', 36, 'คนรู้จัก', 'รู้จักแค่หน้า', [['body', 'ขี้โรค']], 'บ้านขุนนาง · ละแวกบ้าน']]],
+    ],
+    years: [['พ.ศ. 2288', 'อายุ 7 ปี', [['key', 'เริ่มชีวิตใหม่ในฐานะบุญมา']]]],
+  },
+};
+
+/* ===== วาดหน้าจอ ===== */
+let P = PROFILES.adult, EV = null, playing = false, hold = false, speed = 2, changed = {}, coachOff = false, timer = 0, picked = null;
+const open = () => !$('.shade').hidden;
+const holdBtn = () => `<button type="button" class="hold" data-hold aria-pressed="${hold}">${ic(hold ? 'check' : 'pause')}หยุดหลังเลือก</button>`;
+function clock() {
+  for (const box of $$('[data-clock]')) box.innerHTML = `<button data-c="-" aria-label="ช้าลง">${ic('minus')}</button><span class="speed" role="img" aria-label="ความเร็ว ${speed} จาก 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= speed ? 'on' : ''}"></i>`).join('')}</span><button data-c="+" aria-label="เร็วขึ้น">${ic('plus')}</button>${open() ? holdBtn().replace('class="hold"', 'class="hold go"') : `<button class="go ${P.coach && !coachOff && !playing ? 'callout' : ''}" data-c="go">${ic(playing ? 'pause' : 'play')}${playing ? 'หยุด' : 'เดินเวลา'}</button>`}`;
+  const h = $('.win [data-hold]'); if (h) { h.setAttribute('aria-pressed', hold); h.innerHTML = ic(hold ? 'check' : 'pause') + 'หยุดหลังเลือก'; }
+}
+function vitals() {
+  $('.me').innerHTML = `<figure class="bigart art"><img src="/art/${P.art}.webp" alt="${P.alt}" width="1024" height="572"></figure>
+    <div class="who">${face(P.face)}<div><b>${P.name}</b><span class="muted">${P.sub}</span></div></div>
+    <ul class="vit">${P.vit.map((x) => { const c = changed[x.id]; return `<li class="${x.c ?? ''} ${c ? 'new' : ''}" data-vit="${x.id}">${ic(x.ic)}<div><span class="k">${x.k}</span><span class="v">${x.v}</span></div>${x.n ? `<span class="pips" aria-hidden="true">${Array.from({ length: x.n[1] }, (_, i) => `<i class="${i < x.n[0] ? 'on' : ''}"></i>`).join('')}</span>` : '<span></span>'}
+      ${c ? `<div class="chg ${c[1]}">${ic(c[1])}<span>เพิ่งเปลี่ยน: ${c[0]}</span></div>` : ''}<div class="d">${x.d}</div>${x.p ? `<div class="bar" role="progressbar" aria-label="คืบหน้า" aria-valuenow="${x.p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${x.p}%"></i></div>` : ''}
+      ${x.kin ? `<div class="kin">${x.kin.map((k) => face(...k)).join('')}</div>` : ''}</li>`; }).join('')}</ul><button class="btn memore" data-go="me">ดูทั้งหมด วิชา แผล คู่ครอง</button><div class="extra">${P.extra}</div>`;
+  $('[data-v="me"]').innerHTML = `<h2>${ic('me')}ตัวเรา</h2><div class="scroll" tabindex="0" role="region" aria-label="ตัวเรา"><div class="mefull">${P.extra}</div></div>`;
+  $('.strip').innerHTML = face(P.face) + P.vit.slice(0, 5).map((x) => `<div class="${x.c === 'bad' ? 'bad' : ''}">${ic(x.ic)}<span class="${changed[x.id]?.[1] ?? ''}">${changed[x.id] ? ic(changed[x.id][1]) : ''}${x.s}</span></div>`).join('');
+  $('.strip').setAttribute('aria-label', `สภาพของ${P.name} แตะเพื่อดูทั้งหมด`);
+}
+function nav(view, label) {
+  $('.app').dataset.view = view;
+  const cur = label ?? view, n = P.dots;
+  const btn = ([id, t], count) => `<button class="nav" data-go="${id}" ${id === cur ? 'aria-current="page"' : ''}>${ic(id)}${t}${count ? `<span class="dot"><span class="sr">รออยู่ </span>${count}</span>` : ''}</button>`;
+  $('.rail').innerHTML = NAV.map((x) => btn(x, n[x[0]])).join('');
+  $('.tabs').innerHTML = TABS.map((x) => btn(x, x[0] === 'menu' ? Object.keys(n).length : 0)).join('');
+}
+const GROUPS = [['log', 'ทั้งหมด'], ['family', 'ครอบครัว'], ['me', 'ตัวเรา'], ['house', 'เรือนและเงิน'], ['office', 'ราชการ'], ['city', 'บ้านเมือง'], ['choice', 'ที่เราเลือก']];
+let filter = 'log';
+const inGroup = (e) => filter === 'log' || (filter === 'choice' ? !!(e.q || e.fold) : Array.isArray(e) && ({ family: ['family', 'death', 'people', 'ill', 'key'], me: ['mind', 'body', 'skill'], house: ['house', 'money'], office: ['office'], city: ['city', 'war'] })[filter].includes(e[0]));
+function log() {
+  const entry = (e) => Array.isArray(e) ? `<div class="ent ${e[2] ?? ''}">${ic(e[0])}<p>${e[1]}</p></div>`
+    : e.fold ? `<div class="ent">${ic('sun')}<details class="fold"><summary>${e.fold}</summary><ul>${e.items.map((i) => `<li>${i}</li>`).join('')}</ul></details></div>`
+    : `<div class="ent">${ic('choice')}<div class="ask"><div class="q">${e.q}</div><div class="a">${ic('check')}<span><span class="sr">เลือก </span>${e.a}</span></div>${e.r ? `<p class="r">${e.r}</p>` : ''}${e.c.length ? `<div class="chips">${e.c.map((x) => chip(...x)).join('')}</div>` : ''}</div></div>`;
+  const intro = P.coach ? `<section class="yr intro"><h3>รู้จักครอบครัวก่อน <i></i></h3><div class="faces">${P.people.slice(0, 2).flatMap((g) => g[2]).map(([f, n, a, tie]) => `<div>${face(f)}<b>${tie}</b><span class="small muted">${n} ${a} ปี</span></div>`).join('')}</div></section>` : '';
+  $('[data-v="log"]').innerHTML = `${P.coach && !coachOff ? `<div class="coach" role="note">${ic('play')}<span><b>กด "เดินเวลา" เพื่อเริ่ม</b><br>วันเดือนจะเดินไปเอง แล้วหยุดให้เมื่อมีเรื่องต้องตัดสินใจ</span><button class="btn" data-coach>เข้าใจแล้ว</button></div>` : ''}<div class="filters" role="group" aria-label="เลือกเรื่องที่จะอ่าน">${GROUPS.map(([i, t]) => `<button data-f="${i}" aria-pressed="${filter === i}">${ic(i)}${t}</button>`).join('')}</div>
+    <div class="scroll" tabindex="0" role="region" aria-label="บันทึก">${P.years.map(([y, s, es]) => [y, s, es.filter(inGroup)]).filter((x) => x[2].length).map(([y, s, es]) => `<section class="yr"><h3>${y} <small>${s}</small><i></i></h3>${es.map(entry).join('')}</section>`).join('') || '<p class="muted">ยังไม่มีเรื่องในหมวดนี้</p>'}${intro}</div>`;
+}
+function people() {
+  const total = P.people.reduce((a, g) => a + g[2].length, 0);
+  $('[data-v="people"]').innerHTML = `<h2>${ic('people')}คนที่รู้จัก ${total} คน ${P.coach ? '' : `<button class="btn">${ic('marry')}หาคู่</button>`}</h2><div class="scroll" tabindex="0" role="region" aria-label="คนที่รู้จัก">${P.people.map(([g, i, ps]) => `<section class="grp"><h3>${ic(i)}${g}</h3><div class="cards">${ps.map(([f, n, a, tie, feel, st, d, m]) => `<article class="card">${face(f, m ? 'warn' : '', m)}<div><b>${n}</b> <span class="tie">${tie}</span><div class="small muted">${a} ปี · ${d}</div></div><div class="st"><span>${ic('mind')}${feel}</span>${st.map(([x, t, c]) => `<span class="${c ?? 'muted'}">${ic(x)}${t}</span>`).join('')}</div><div class="act"><button class="btn">${ic('talk')}ทำอะไรกับ${n}</button><button class="btn" aria-label="ดูประวัติ${n}">ประวัติ</button></div></article>`).join('')}</div></section>`).join('')}</div>`;
+}
+/* แถบยุค 12 ช่วง: ช่องกว้างเท่ากัน เลื่อนได้ ยุคและเหตุการณ์ที่ยังไม่ถึงไม่บอกชื่อ */
+const eraAt = () => ERAS.findIndex(([, a, b]) => P.year >= a && P.year < b);
+const pinPos = (y) => { const k = Math.max(0, ERAS.findIndex(([, a, b]) => y >= a && y < b)), [, a, b] = ERAS[k]; return ((k + 0.05 + 0.9 * (y - a) / (b - a)) / ERAS.length) * 100; };
+function eraBar(id) {
+  const now = eraAt();
+  return `<div class="era" data-era="${id}"><button class="btn" data-era-go="-1" aria-label="ดูยุคก่อนหน้า">${ic('prev')}</button>
+    <div class="era-view" tabindex="0" role="region" aria-label="แถบยุค เลื่อนซ้ายขวาได้"><div class="era-strip"><div class="era-segs">${ERAS.map(([n, a, b], i) => `<div class="${i < now ? 'past' : i === now ? 'now' : 'future'}">${i === now ? `<i style="width:${100 * (P.year - a) / (b - a)}%"></i>` : ''}<b>${i <= now ? n : '?'}</b><span>${i <= now ? `${a}–${b}` : 'ยังมาไม่ถึง'}</span></div>`).join('')}</div>
+    <button class="era-pins" data-pins aria-label="ดูเหตุการณ์ใหญ่ทีละเรื่อง">${PINS.map(([y, t, tone]) => `<i class="${y <= P.year ? `${tone} ${y === P.year ? 'cur' : ''}` : ''}" style="left:${pinPos(y)}%"></i>`).join('')}</button></div></div>
+    <button class="btn" data-era-go="1" aria-label="ดูยุคถัดไป">${ic('next')}</button></div><p class="small muted era-note" aria-live="polite">${P.note}</p>`;
+}
+const centerEra = () => { for (const v of $$('.era-view')) v.scrollLeft = ((eraAt() + 0.5) / ERAS.length) * v.scrollWidth - v.clientWidth / 2; };
+const condRows = () => P.cond.length ? P.cond.map(([i, t]) => `<div class="condrow bad">${ic(i)}<b>${t}</b></div>`).join('') : `<div class="condrow">${ic('city')}<b>บ้านเมืองสงบ</b></div>`;
+function era() {
+  $('[data-v="era"]').innerHTML = `<h2>${ic('city')}บ้านเมือง</h2><div class="scroll" tabindex="0" role="region" aria-label="บ้านเมือง"><div class="kit"><div><h3>ตอนนี้</h3>${condRows()}<p class="small muted">${P.lunar} จ.ศ. ${P.cs}</p></div><div><h3>ยุคนี้: ${ERAS[eraAt()][0]}</h3>${eraBar('page')}</div>
+    <div><h3>เรื่องใหญ่ที่ผ่านมา</h3>${PINS.filter(([y]) => y <= P.year).reverse().map(([y, t, tone]) => `<div class="ent">${ic(t.includes('ข้าวยาก') ? 'famine' : t.includes('ผลัดแผ่นดิน') ? 'city' : 'war')}<p>${t} <span class="muted">พ.ศ. ${y}</span></p></div>`).join('') || '<p class="muted">ยังไม่มี</p>'}</div></div></div>`;
+}
+const MENU = [['skill', 'วิชา', 'ผังวิชา 4 สาย เลือกสายที่ฝึก'], ['legacy', 'มรดกตระกูล', 'จารึกด้วยบารมี'], ['tree', 'ผังตระกูล', 'ทุกคนตั้งแต่ต้นตระกูล'], ['save', 'เซฟ/โหลด', 'บันทึกลงช่อง โหลด ลบ'], ['city', 'บ้านเมือง', 'ศึก โรคระบาด และแถบยุค', 'era'], ['ach', 'ความสำเร็จ', 'ที่ปลดแล้วในเครื่องนี้'], ['gear', 'ตั้งค่า', 'เล่าเรื่องด้วยเสียงเอง แสดงคำแนะนำอีกครั้ง'], ['help', 'เรต 15+ และข้อควรทราบ', 'เนื้อหาที่อาจไม่สบายใจ'], ['about', 'เกี่ยวกับเกม', 'รุ่น มีอะไรใหม่ ติดตั้งเป็นแอป เลี้ยงน้ำร้อนน้ำชา'], ['key', 'เริ่มชีวิตใหม่', 'กลับไปหน้าเริ่มเกม', 'start']];
+function menu() {
+  $('[data-v="menu"]').innerHTML = `<h2>${ic('menu')}เมนู</h2><div class="scroll" tabindex="0" role="region" aria-label="เมนู"><div class="menu">${MENU.map(([i, t, d, go]) => `<button data-go="${go ?? i}">${ic(i)}<span><b>${t}</b><span class="small muted">${d}</span></span>${P.dots[i] ? '<span class="dot">1</span>' : ''}</button>`).join('')}</div></div>`;
+}
+function side() {
+  const h = P.house;
+  $('.side').innerHTML = `<section class="panel todo"><h2>${ic('star')}ทำได้ตอนนี้</h2><ul>${P.todo.map(([i, t, d, , go, later]) => `<li><button data-go="${go}">${ic(i)}<div><b>${t}</b><span>${d}</span></div>${ic('next').replace('class="ic"', 'class="ic go"')}</button>${later ? '<button class="btn later" data-later>ไว้ก่อน</button>' : ''}</li>`).join('')}</ul>${P.later ? `<p class="small muted">ต่อไป: ${P.later}</p>` : ''}</section>
+    <section class="panel"><h2>${ic('city')}บ้านเมือง <button class="btn" data-go="era">ดูทั้งหมด</button></h2>${condRows()}${eraBar('side')}</section>
+    <section class="panel"><h2>${ic('house')}เรือนของเรา <button class="btn" data-go="house">จัดการ</button></h2><figure class="art"><img src="/art/${h[0]}.webp" alt="${h[1]}" width="1024" height="572"></figure><div class="chips" style="margin-top:8px">${h[2].map((x) => chip(...x)).join('')}</div></section>${P.clan ? `<section class="panel tall">${P.clan}</section>` : ''}`;
+  $('.todo-strip').innerHTML = `<b>${ic('star')}ทำได้ตอนนี้</b>${P.todo.map(([i, , , s, go, later]) => `<span class="pair"><button class="btn" data-go="${go}">${ic(i)}${s}</button>${later ? '<button class="btn" data-later aria-label="ไว้ก่อน ยังไม่เลือกสายวิชา">ไว้ก่อน</button>' : ''}</span>`).join('')}${P.later ? `<span class="small muted">${P.later}</span>` : ''}`;
+  const c = P.cond[0];
+  $('.cond').innerHTML = `${ic(c ? c[0] : 'city')}<span><b>${c ? c[1] : 'บ้านเมืองสงบ'}</b><small>${ERAS[eraAt()][0]}</small></span>`;
+  $('.cond').classList.toggle('bad', !!c);
+  $('.date').innerHTML = `<b>${P.date}</b><span>${P.lunar}</span>`;
+}
+function start(saved) {
+  $('[data-v="start"]').innerHTML = `<div class="startbox"><h2>หนึ่งตระกูล</h2><div class="divider"></div><p class="lead">เล่นเป็นคนในตระกูลเดียวกันต่อไปหลายรุ่น ตั้งแต่ปลายกรุงศรีอยุธยาจนถึงหลังสงครามโลก</p>
+    ${saved ? `<button class="btn pri big" data-start="load">${ic('play')}<span>เล่นต่อ<small>กี อายุ 36 ปี · พ.ศ. 2329 · เซฟเมื่อวาน</small></span></button><div class="or">หรือ</div>` : ''}
+    <form class="newgame"><label for="hero">ชื่อตัวละคร</label><div><input id="hero" value="บุญมา" maxlength="20" autocomplete="off"><button type="button" class="btn" data-name>สุ่มชื่อใหม่</button></div><p class="small muted">ลูกชายคนโตวัย 7 ขวบของขุนนางชั้นผู้น้อย พ.ศ. 2288</p>
+    <button class="btn ${saved ? '' : 'pri'} big" type="submit">${ic('key')}<span>เริ่มชีวิตใหม่${saved ? '<small>เขียนทับช่องบันทึกอัตโนมัติ เซฟช่องอื่นอยู่ครบ</small>' : ''}</span></button></form>
+    <div class="links">${saved ? `<button class="btn" data-go="save">${ic('save')}เซฟทั้งหมด</button>` : ''}<button class="btn" data-note>${ic('help')}เรต 15+</button><button class="btn" data-note>${ic('about')}เกี่ยวกับ</button><button class="btn" data-note>${ic('ach')}ความสำเร็จ</button></div></div>`;
+}
+function kit() {
+  $('[data-v="kit"]').innerHTML = `<div class="scroll" tabindex="0" role="region" aria-label="ไอคอนและลวดลาย"><div class="kit">
+    <div><h3>ภาพเจนกับ SVG ที่ขนาดเดียวกัน</h3><div class="cmp">
+      <div>ภาพระบายสี 24 px<div class="rowx"><img class="medal" width="24" height="24" alt="" src="/art/skill.martial_1.webp"><img class="medal" width="24" height="24" alt="" src="/art/skill.diplomacy_1.webp"><img class="medal" width="24" height="24" alt="" src="/art/legend.battle.webp"></div><span class="small muted">รายละเอียดจม แยกความหมายยาก</span></div>
+      <div>SVG 24 px<div class="rowx" style="color:var(--gold)">${['war', 'talk', 'office'].map((i) => ic(i).replace('class="ic"', 'class="ic" style="width:24px;height:24px"')).join('')}</div><span class="small muted">อ่านออก และเปลี่ยนสีตามพื้นได้</span></div>
+      <div>ภาพระบายสี 72 px<div class="rowx"><img class="medal" width="72" height="72" alt="" src="/art/skill.martial_1.webp"><img class="medal" width="72" height="72" alt="" src="/art/skill.diplomacy_1.webp"><img class="medal" width="72" height="72" alt="" src="/art/legend.battle.webp"></div><span class="small muted">ใช้ภาพเดิมในเกมแทนเหรียญที่ยังไม่ได้เจน</span></div></div></div>
+    <div><h3>ชุดไอคอน SVG ${Object.keys(ICONS).length} แบบ ที่ 40, 24 และ 20 px</h3><div class="icons">${Object.entries(ICONS).map(([id, [t]]) => `<div>${[40, 24, 20].map((s) => ic(id).replace('class="ic"', `class="ic" style="width:${s}px;height:${s}px"`)).join('')}<span>${t}</span><code>${id}</code></div>`).join('')}</div></div>
+    <div><h3>ลวดลาย</h3><div class="cmp"><div class="demo-frame" style="border:30px solid transparent;border-image:var(--frame-window) 40 / 30px round;background-clip:border-box">กรอบหน้าต่างเหตุการณ์</div><div class="demo-frame" style="border:12px solid transparent;border-image:var(--frame-panel) 16 / 12px stretch;background-clip:border-box">กรอบแผง</div><div class="demo-frame"><div style="width:100%"><div class="divider"></div>เส้นคั่น<div style="background:var(--lac);height:34px;margin-top:12px;position:relative"><div style="position:absolute;inset:auto 0 0;height:10px;background:var(--petals) repeat-x center"></div></div>แถบหัว</div></div></div></div></div></div>`;
+}
+
+/* ===== เหตุการณ์ → ผล ===== */
+let lastFocus = null;
+const setInert = (on) => { for (const e of $$('.rail, .me, .main, .side, .strip, .tabs, .cond')) e.inert = on; $('.app').classList.toggle('busy', on); };
+function openEvent(ev) {
+  if (!open()) lastFocus = document.activeElement;
+  EV = ev; picked = null; clearTimeout(timer); playing = false; hold = false; coachOff = coachOff || !!P.coach; log();
+  setInert(true); $('.shade').hidden = false; $('.toast').hidden = true;
+  $('.win').innerHTML = `<header>${ic(EV.icon)}<h2 id="evTitle" tabindex="-1">${EV.title}</h2>${holdBtn()}</header><div class="winbody"><div><figure class="art"><img src="/art/${EV.art}.webp" alt="${EV.alt}" width="1024" height="572"></figure>
+    ${EV.cast ? `<div class="cast"><div>${face(EV.cast[0])}<span>${EV.cast[1]}<span>${EV.cast[2]}</span></span></div></div>` : ''}</div>
+    <div><p class="story">${EV.text}</p>${EV.voice ? `<div class="voice"><button class="btn" data-voice aria-pressed="false">${ic('sound')}ฟังเรื่องเล่า</button><label><input type="checkbox"> เล่าให้ฟังเองทุกครั้ง</label></div>` : ''}${EV.opts.map((o, i) => `<button class="opt" data-opt="${i}" ${o.lock ? 'disabled' : ''}><kbd aria-hidden="true">${i + 1}</kbd><b>${o.t}</b>${o.lock ? `<span class="risk">${ic('lock')}<span>${o.lock}</span></span>` : o.c.length ? `<span class="chips">${o.c.map((x) => chip(...x)).join('')}</span>` : ''}${o.note ? `<span class="risk">${ic('mind')}<span>${o.note}</span></span>` : ''}${o.risk ? `<span class="risk">${ic('risk')}<span>${o.risk}</span></span>` : ''}</button>`).join('')}</div></div>`;
+  clock(); $('#evTitle').focus({ preventScroll: true }); $('.winbody').scrollTop = 0; dock();
+}
+const hint = (i) => { for (const li of $$('[data-vit]')) li.classList.toggle('hint', i !== null && EV.opts[i].touch.includes(li.dataset.vit)); };
+function pick(i) {
+  const o = EV?.opts[i]; if (!o || o.lock || !$('.opt')) return;
+  hint(null); picked = o; changed = {};
+  const r = o.r, m = P.vit.find((v) => v.id === 'money');
+  for (const [id, , , t, dir] of r.d) if (P.vit.some((v) => v.id === id)) changed[id] = [t, dir];
+  if (P === PROFILES.adult) { m.s = String(r.money ?? 135); m.v = `${m.s} ตำลึง`; }
+  vitals();
+  if (!r.stop) return finish(true); // กฎเดิม: เรื่องเล็กไม่ขึ้นหน้าผล
+  $('.win').innerHTML = `<header>${ic(EV.icon)}<h2 id="evTitle">${EV.title}</h2>${holdBtn()}</header><div class="winbody"><div class="res"><p><span class="muted">${EV.who}เลือก</span> <b>${o.t}</b></p>${r.text ? `<div class="outcome ${r.ok ? '' : 'bad'}"><b>${ic(r.ok ? 'check' : 'close')}${r.ok ? 'สำเร็จ' : 'ไม่สำเร็จ'}</b>${r.text}</div>` : ''}
+    <div class="ttl" style="margin-top:10px">สิ่งที่เปลี่ยนไป</div>${r.d.map(([id, k, was, t, dir]) => `<div class="delta">${ic(id)}<div>${k}${was ? ` <span class="muted small">${was}</span>` : ''}</div><span class="${dir}">${ic(dir)}${t}</span></div>`).join('')}
+    <div class="winfoot"><button class="btn pri" id="ok">ไปต่อ</button></div></div></div>`;
+  $('#ok').focus({ preventScroll: true }); dock();
+}
+function finish(quiet) {
+  const r = picked.r, y = P.years[0][2];
+  y.unshift({ q: EV.title, a: picked.t, r: r.text ?? '', c: r.d.map(([id, k, , t, d]) => [id, `${k}${t}`, d]) });
+  $('.shade').hidden = true; setInert(false); playing = !hold; log(); clock(); vitals();
+  (lastFocus?.isConnected && lastFocus !== document.body ? lastFocus : $$('[data-c="go"]').find((b) => b.offsetParent))?.focus({ preventScroll: true });
+  $('.toast').innerHTML = `<b>${EV.title}: ${picked.t}</b>${quiet && r.d.length ? `<div class="chips">${r.d.map(([id, k, , t, d]) => chip(id, `${k}${t}`, d)).join('')}</div>` : '<div class="small">จดลงบันทึกแล้ว</div>'}`; $('.toast').hidden = false; clearTimeout(finish.t); finish.t = setTimeout(() => { $('.toast').hidden = true; }, 5000);
+}
+function togglePlay() {
+  if (open()) { hold = !hold; return clock(); }
+  playing = !playing; coachOff = coachOff || !!P.coach; log(); clock(); clearTimeout(timer);
+  if (playing) timer = setTimeout(() => openEvent(P.events[(togglePlay.n = (togglePlay.n ?? 0) + 1) % P.events.length]), 1200);
+}
+const dock = () => document.documentElement.style.setProperty('--head', `${$('.top').offsetHeight + $('.strip').offsetHeight}px`);
+
+const FRESH = JSON.stringify([PROFILES.adult.years, PROFILES.child.years]);
+function show(s) {
+  const phone = s === 'phone';
+  clearTimeout(timer); $('.phone').hidden = !phone; $('.app').hidden = phone;
+  if (phone) { $('.phone').innerHTML = [['start', 'เริ่มเกม'], ['child', 'วัย 7 ขวบ'], ['main', 'หน้าหลัก'], ['event', 'เหตุการณ์'], ['era', 'บ้านเมือง'], ['menu', 'อื่นๆ']].map(([id, t]) => `<figure><figcaption>${t}</figcaption><iframe title="มือถือ: ${t}" src="?frame=1&screen=${id}&theme=${document.documentElement.dataset.theme}"></iframe></figure>`).join(''); $('#screen').value = s; return; }
+  $('.phone').innerHTML = ''; $('.shade').hidden = true; $('.toast').hidden = true; setInert(false);
+  if ([...$('#screen').options].some((o) => o.value === s)) $('#screen').value = s;
+  P = s.startsWith('child') || s === 'start' ? PROFILES.child : PROFILES.adult;
+  [PROFILES.adult.years, PROFILES.child.years] = JSON.parse(FRESH);
+  changed = {}; playing = hold = false; coachOff = false; filter = 'log'; togglePlay.n = 0;
+  clock(); vitals(); log(); people(); side(); era(); menu(); start(s === 'saved');
+  nav(s === 'start' || s === 'saved' ? 'start' : ['people', 'kit', 'era', 'menu', 'me'].includes(s) ? s : 'log', s === 'era' ? 'menu' : undefined);
+  dock(); centerEra();
+  if (s === 'event' || s === 'result') openEvent(RIVAL); if (s === 'result') pick(0);
+  if (s === 'quiet') openEvent(FAIR); if (s === 'childevent') openEvent(CHORE);
+}
+function setTheme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'สลับเป็นสว่าง' : 'สลับเป็นมืด'; if (!$('.phone').hidden) show('phone'); }
+
+let pinAt = -1;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const D = b.dataset;
+  if ('later' in D) { P.dots.skill = 0; P.todo = P.todo.filter((x) => !x[5]); side(); nav($('.app').dataset.view); centerEra(); }
+  else if (D.go === 'start') show('saved');
+  else if (D.go) { const real = ['log', 'people', 'me', 'era', 'menu'].includes(D.go); if (!real) $('#otherName').textContent = ICONS[D.go][0]; nav(real ? D.go : 'other', D.go === 'era' ? 'menu' : D.go); centerEra(); }
+  else if (b.classList.contains('strip')) nav('me');
+  else if (D.opt) pick(+D.opt);
+  else if (b.id === 'ok') finish(false);
+  else if ('hold' in D) { const top = b.classList.contains('go'); togglePlay(); if (top) $$('.hold.go').find((x) => x.offsetParent)?.focus(); }
+  else if ('voice' in D) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.innerHTML = ic(on ? 'pause' : 'sound') + (on ? 'หยุดเสียง' : 'ฟังเรื่องเล่า'); }
+  else if ('coach' in D) { coachOff = true; log(); clock(); $$('[data-c="go"]').find((x) => x.offsetParent)?.focus(); }
+  else if (D.start === 'load') show('main');
+  else if ('name' in D) { const n = ['บุญมา', 'ทองดี', 'อิน', 'แสง', 'เพชร']; $('#hero').value = n[(n.indexOf($('#hero').value) + 1) % n.length]; }
+  else if ('note' in D) { $('.toast').innerHTML = 'หน้านี้ใช้หน้าต่างเดิมของเกม ไม่ได้ทำไว้ในตัวอย่าง'; $('.toast').hidden = false; clearTimeout(finish.t); finish.t = setTimeout(() => { $('.toast').hidden = true; }, 4000); }
+  else if (D.eraGo) { const v = b.parentElement.querySelector('.era-view'); v.scrollLeft += +D.eraGo * v.clientWidth * 0.85; }
+  else if ('pins' in D) { pinAt = (pinAt + 1) % PINS.length; const [y, t] = PINS[pinAt]; const w = b.closest('.era'); w.nextElementSibling.textContent = t && y <= P.year ? `${t} พ.ศ. ${y}` : 'เหตุการณ์ใหญ่ที่ยังมาไม่ถึง'; [...b.children].forEach((x, i) => x.classList.toggle('on', i === pinAt)); const v = w.querySelector('.era-view'); v.scrollLeft = pinPos(y) / 100 * v.scrollWidth - v.clientWidth / 2; }
+  else if (D.f) { filter = D.f; log(); $(`[data-f="${filter}"]`).focus(); }
+  else if (D.c) { const c = D.c; if (c === 'go') togglePlay(); else { speed = Math.max(1, Math.min(5, speed + (c === '+' ? 1 : -1))); } clock(); $$(`[data-c="${c}"]`).find((x) => x.offsetParent)?.focus(); }
+});
+document.addEventListener('submit', (e) => { e.preventDefault(); show('child'); });
+for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, (e) => { const o = e.target.closest?.('.opt'); if (o && !o.disabled) hint(+o.dataset.opt); else if ($('.opt') && open()) hint(null); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest?.('.demo') || e.ctrlKey || e.metaKey || e.altKey || $('.app').hidden || $('.app').dataset.view === 'start') return;
+  const typing = e.target.matches?.('input:not([type=checkbox])');
+  if (e.code === 'Space' && !typing && !e.target.closest?.('button, input, summary')) { e.preventDefault(); if (!e.repeat) togglePlay(); return; }
+  if (!typing && '+=-_'.includes(e.key)) { speed = Math.max(1, Math.min(5, speed + ('+='.includes(e.key) ? 1 : -1))); return clock(); }
+  if (!open()) return;
+  if (/^[1-9]$/.test(e.key) && !e.repeat) pick(+e.key - 1);
+  if (e.key === 'Tab') { const f = [...$('.win').querySelectorAll('button:not(:disabled), input')]; const a = document.activeElement; if (!$('.win').contains(a)) { e.preventDefault(); f[0].focus(); } else if (e.shiftKey ? a === f[0] || a.id === 'evTitle' : a === f.at(-1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0).focus(); } }
+});
+$('#screen').onchange = (e) => show(e.target.value);
+$('#theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+addEventListener('resize', () => { dock(); centerEra(); });
+
+const q = new URLSearchParams(location.search);
+if (q.get('frame')) document.body.classList.add('framed');
+setTheme(q.get('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+kit(); show(q.get('screen') ?? 'main');
+document.fonts?.ready.then(() => { dock(); centerEra(); });
+</script>
+</body>
+</html>
