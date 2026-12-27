@@ -29,3 +29,17 @@ export function changeOf(m: VitalsMemory, id: VitalRow['id']): VitalChange | nul
 
 const DIR_TH: Record<VitalChange['dir'], string> = { up: 'ดีขึ้น จากเดิม', down: 'แย่ลง จากเดิม', same: 'เดิม' };
 export const changeText = (c: VitalChange): string => `เพิ่งเปลี่ยน: ${DIR_TH[c.dir]}${c.from}`;
+
+const SHORT: Record<string, string> = {
+  แข็งแรงดี: 'แข็งแรง', มีเรื่องในใจ: 'มีกังวล', ใจหนักมาก: 'หนักมาก', กำลังถูกเพ่งเล็ง: 'ถูกเพ่ง', เป็นที่โปรดปราน: 'โปรด',
+  ออกจากราชการแล้ว: 'ออกแล้ว', ยังไม่มีอาชีพ: 'ไม่มีงาน', ไม่มีผู้ใหญ่ในเรือน: 'ไม่มี', สบายดีทุกคน: 'สบายดี', ไม่มีญาติในเรือน: 'ไม่มีญาติ',
+};
+/** คำสั้นบนแถบสภาพของมือถือ (ช่องกว้างราว 60 px) — คำเต็มอยู่ในหน้าตัวเราและ aria-label */
+export function shortWord(r: Pick<VitalRow, 'id' | 'word'>): string {
+  if (r.id === 'money') return r.word.replace(/ (ตำลึง|บาท)$/, '');
+  if (r.id === 'family' && /^ต้องดูแล \d+/.test(r.word)) return r.word.replace(/^ต้องดูแล (\d+) คน$/, 'ดูแล $1');
+  // ผู้ใหญ่ที่ดูแลหลายคน (พี่ชาย พี่สาว) — คู่สั้นอย่าง พ่อ แม่ พอดีช่อง
+  const carers = r.id === 'office' && r.word.length > 9 && !SHORT[r.word] ? r.word.split(' ') : [];
+  if (carers.length > 1) return carers[0]!.length > 6 ? `${carers.length} คน` : `${carers[0]} +${carers.length - 1}`;
+  return SHORT[r.word] ?? r.word.replace(/ \(.*\)$/, '');
+}

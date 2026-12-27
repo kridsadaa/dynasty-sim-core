@@ -30,11 +30,10 @@ export function renderDates(solar: string, lunar: string) {
     const phase = el('span', undefined, 'l-phase');
     phase.append(dSlot(m[2]!, 'แรม'), dSlot(m[3]!, '15', 'r'), el('span', 'ค่ำ'));
     lBox.replaceChildren(
-      dSlot(m[1]!, 'วันพฤหัสบดี'),
+      dSlot(m[1]!, 'วันพฤหัสบดี', 'l-dow'),
       phase,
       dSlot(m[4]!, 'เดือน 8 หลัง'),
       dSlot(m[5]!, 'ปีมะเมีย'),
-      dSlot(m[6]!, 'จ.ศ. 1299', 'l-cs'),
     );
   } else {
     lBox.textContent = lunar;

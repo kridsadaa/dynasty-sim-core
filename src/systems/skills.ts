@@ -253,8 +253,8 @@ export function skillsMonthTick(ctx: Ctx): { lines: string[]; ready: string[] } 
     player.skillXp = { ...player.skillXp, [track.id]: next };
     if (prev < 100 && next >= 100) {
       ready.push(open.length === 1
-        ? `${player.name}ฝึกฝนจนพร้อมสำเร็จวิชา "${open[0]!.name}" (เปิดแท็บวิชาเพื่อปลดล็อก)`
-        : `${player.name}ฝึก${track.name}จนชำนาญ เลือกเรียนได้ ${open.length} วิชา (เปิดแท็บวิชาเพื่อเลือก)`);
+        ? `${player.name}ฝึกฝนจนพร้อมสำเร็จวิชา "${open[0]!.name}" (เปิดหน้าวิชาเพื่อเรียน)`
+        : `${player.name}ฝึก${track.name}จนชำนาญ เลือกเรียนได้ ${open.length} วิชา (เปิดหน้าวิชาเพื่อเลือก)`);
     }
   }
   return { lines: log, ready };

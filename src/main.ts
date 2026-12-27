@@ -11,8 +11,10 @@ import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releas
 import { $, button, el, errorText, prefs } from './ui/dom';
 import { changePieces, eventWindow, GUARD_MS, nameWindow, optionForKey, resultWindow, speedKey, summaryToast, type EventHost } from './ui/event';
 import { eraBarEl, renderDates } from './ui/era';
+import { buildMenus, menuPage, pagesShown, realmIcon, realmShort, sizeOf, type Page } from './ui/menu';
+import { faceBox } from './art/faces';
 import { icon, type IconId } from './ui/icons';
-import { changeOf, changeText, remember, settle, type VitalsMemory } from './ui/vitals';
+import { changeOf, changeText, remember, settle, shortWord, type VitalsMemory } from './ui/vitals';
 import { loadNarration, stopNarration } from './narration';
 
 // UI บาง ๆ: ไม่มี game logic, ไม่มี state ของเกม — ทุกอย่างถามจาก Worker
@@ -38,36 +40,100 @@ let lastYear = 0;
 let hasGame = false;
 let clock: ClockState = { playing: false, speed: 2, maxSpeed: 5, ended: false, resumeAfter: false };
 
-// ---------------- แท็บ: บันทึก / ตัวละคร (มือถือ) / คนที่รู้จัก / เรือน / วิชา / มรดกตระกูล / ผังตระกูล / เซฟ ----------------
-type Tab = 'log' | 'player' | 'known' | 'house' | 'skills' | 'legacy' | 'tree' | 'saves';
-let tab: Tab = 'saves';
+// ---------------- หน้าและการจัดจอ (ui/menu.ts · ขนาดจอและที่อยู่ของแต่ละส่วนตาม docs/design-ui-overhaul.md ข้อ 2) ----------------
+const PAGES: Page[] = ['log', 'player', 'known', 'house', 'skills', 'legacy', 'tree', 'saves', 'realm', 'more'];
+let tab: Page = 'saves';
+let size = sizeOf(window.innerWidth);
+const menus = buildMenus($('menu'), $('tabs'), (page) => showTab(page));
 
-function showTab(next: Tab) {
+function showTab(next: Page) {
+  if (!$('sheet').hidden) closeInspect();
   tab = next;
-  document.querySelector('main')!.dataset.tab = next;
-  for (const b of document.querySelectorAll<HTMLButtonElement>('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === next));
-  for (const t of ['log', 'known', 'house', 'skills', 'legacy', 'tree', 'saves'] as const) $(`tab-${t}`).hidden = t !== next;
-  document.querySelector('.tabs button[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  if (next === 'tree' && hasGame) void refreshTree();
-  if (next === 'saves') void refreshSlots();
+  showPages();
+  log.scrollTop = log.scrollHeight;
 }
-for (const b of document.querySelectorAll<HTMLButtonElement>('.tabs button')) b.onclick = () => showTab(b.dataset.tab as Tab);
-// แถบคุมเวลาอยู่เหนือหน้าต่างเหตุการณ์และสูงขึ้นเมื่อจอแคบจนปุ่มตกบรรทัด — บอก CSS ว่าต้องเว้นด้านบนเท่าไร ไม่ให้บังชื่อเรื่อง
-const headBar = document.querySelector('header')!;
-const fitHead = () => document.documentElement.style.setProperty('--head', `${Math.max(0, Math.round(headBar.getBoundingClientRect().bottom))}px`);
-new ResizeObserver(fitHead).observe(headBar);
-window.addEventListener('scroll', fitHead, { passive: true });
 
-window.addEventListener('resize', () => {
-  if (tab === 'player' && window.innerWidth > 800) showTab('log');
-});
-// ความสูงหัวเว็บจริง (มือถือ: นาฬิกาตัดบรรทัดได้) → CSS ใช้เว้นที่ให้หน้าต่าง event/ข้อมูลคน ไม่ให้หัวเว็บบัง
-{
-  const header = document.querySelector('header')!;
-  const setHeaderH = () => document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
-  setHeaderH();
-  new ResizeObserver(setHeaderH).observe(header);
+function showPages() {
+  const next = tab;
+  const open = pagesShown(next, size);
+  for (const p of PAGES) $(`tab-${p}`).hidden = !open.includes(p);
+  menus.current(next === 'player' && !open.includes('player') ? 'log' : next);
+  if (open.includes('tree') && hasGame) void refreshTree();
+  if (open.includes('saves')) void refreshSlots();
+  if (open.includes('realm')) drawRealm();
 }
+
+/** บรรทัดแรกที่อ่านค้างอยู่ในบันทึก (null = อยู่ท้ายสุด ตามบรรทัดใหม่) — จำไว้กลับมาที่เดิมเมื่อขนาดจอเปลี่ยนแล้วบรรทัดตัดใหม่ */
+let logPlace: { line: HTMLElement; above: number } | null = null;
+log.addEventListener('scroll', () => {
+  if (!log.clientHeight) return;
+  if (log.scrollHeight - log.scrollTop - log.clientHeight < 40) return void (logPlace = null);
+  const top = log.getBoundingClientRect().top;
+  const line = [...log.querySelectorAll<HTMLElement>('p')].find((p) => p.getBoundingClientRect().bottom > top);
+  logPlace = line ? { line, above: line.getBoundingClientRect().top - top } : null;
+});
+function restoreLogPlace() {
+  if (!logPlace?.line.isConnected) log.scrollTop = log.scrollHeight;
+  else log.scrollTop += logPlace.line.getBoundingClientRect().top - log.getBoundingClientRect().top - logPlace.above;
+}
+
+/** ย้ายส่วนที่อยู่คนละที่ตามขนาดจอ — ใช้ชิ้นเดิม ไม่สร้างซ้ำ โฟกัสและสถานะเปิดปิดจึงอยู่ครบ */
+function placeParts() {
+  const phone = size === 'phone';
+  const wide = size === 'wide' || size === 'duo';
+  document.body.dataset.size = size;
+  if (phone) $('dock').prepend($('clock'));
+  else document.querySelector('header')!.append($('clock'));
+  if (wide) $('sideNow').append($('readyBar'));
+  else document.querySelector('.workspace')!.prepend($('readyBar'));
+  $('player').replaceChildren(...(phone ? [] : [playerHead, vitalList, ...(wide ? [playerRest] : [moreMe])]));
+  $('mePage').replaceChildren(...(phone ? [selfArt, playerHead, vitalList, playerRest] : wide ? [] : [selfArt, playerRest]));
+}
+
+/** บอก CSS ว่าหน้าต่างต้องเว้นด้านบนและด้านซ้ายเท่าไร — หน้าต่างไม่ทับแถบบน แถบสภาพ และแผงตัวเรา */
+function fitWindows() {
+  const top = [document.querySelector('header')!, $('strip')].map((e) => e.getBoundingClientRect().bottom);
+  const side = size === 'phone' || !hasGame ? 0 : $('player').getBoundingClientRect().right;
+  document.documentElement.style.setProperty('--head', `${Math.round(Math.max(0, ...top))}px`);
+  document.documentElement.style.setProperty('--side', `${Math.round(side)}px`);
+}
+
+/** เปิดปิดหน้าประวัติคนผ่านที่นี่ที่เดียว — ลืมปลดที่บังไว้แล้วกดอะไรไม่ได้ทั้งจอ */
+function setSheet(open: boolean) {
+  $('sheet').hidden = !open;
+  coverUnder();
+}
+/** ปุ่มที่อยู่ใต้หน้าประวัติคนต้องกดด้วยแป้นพิมพ์ไม่ได้ — มือถือบังทั้งจอ จอใหญ่บังกลางกับขวา */
+function coverUnder() {
+  const open = !$('sheet').hidden;
+  const phone = size === 'phone';
+  for (const e of document.querySelectorAll<HTMLElement>('.workspace, aside')) e.inert = open;
+  for (const e of [document.querySelector('header')!, $('strip'), $('dock')]) e.inert = open && phone;
+}
+window.addEventListener('resize', () => {
+  const now = sizeOf(window.innerWidth);
+  if (now !== size) {
+    // เปลี่ยนการจัดวางโดยไม่ปิดหน้าที่เปิดอยู่ และโฟกัสยังอยู่ที่ปุ่มเดิม
+    const at = document.activeElement;
+    size = now;
+    placeParts();
+    if (latestPlayer) renderPlayer(latestPlayer);
+    showPages();
+    coverUnder();
+    if (at instanceof HTMLElement && at.isConnected) at.focus({ preventScroll: true });
+  }
+  restoreLogPlace();
+  fitWindows();
+});
+
+/** ข้อความสั้นที่มุมจอ: ข้อผิดพลาดและผลของคำสั่งที่ไม่มีหน้าต่างของตัวเอง */
+function say(text: string, bad = false) {
+  for (const t of document.querySelectorAll('.toast.say')) if (t.textContent === text) t.remove();
+  const t = el('div', text, `toast say${bad ? ' err' : ''}`);
+  t.addEventListener('animationend', () => t.remove());
+  $('toasts').append(t);
+}
+const fail = (e: unknown) => say(errorText(e), true);
 
 function statusPills(badges: readonly StatusBadge[] | undefined): HTMLElement[] {
   if (!badges?.length) return [];
@@ -184,7 +250,8 @@ function renderClock() {
   const running = clock.playing || (waiting && clock.resumeAfter);
   // ระหว่างมีหน้าต่าง ปุ่มนี้คือสวิตช์เดียวกับ "หยุดหลังเลือก" บนหัวหน้าต่าง สีและคำจึงต้องไปทางเดียวกัน
   const inScene = waiting && ('ev' in scene || 'next' in scene);
-  play.textContent = inScene ? '⏸ หยุดหลังเลือก' : running ? (waiting ? '⏸ หยุดหลังเลือก' : '⏸ หยุด') : '▶ เดิน';
+  const doing = inScene || (running && waiting) ? 'หยุดหลังเลือก' : clock.ended ? 'จบแล้ว' : running ? 'หยุด' : 'เดินเวลา';
+  play.replaceChildren(icon(inScene || running ? 'pause' : 'play'), el('span', doing));
   play.classList.toggle('playing', inScene ? !clock.resumeAfter : running);
   if (inScene) play.setAttribute('aria-pressed', String(!clock.resumeAfter));
   else play.removeAttribute('aria-pressed');
@@ -192,10 +259,12 @@ function renderClock() {
   $<HTMLButtonElement>('slower').disabled = !hasGame || clock.speed <= 1;
   $<HTMLButtonElement>('faster').disabled = !hasGame || clock.speed >= clock.maxSpeed;
   $<HTMLButtonElement>('saveBtn').disabled = !hasGame;
-  $('speed').textContent = '●'.repeat(clock.speed) + '○'.repeat(clock.maxSpeed - clock.speed);
+  $('speed').replaceChildren(...Array.from({ length: clock.maxSpeed }, (_, i) => el('i', undefined, i < clock.speed ? 'on' : '')));
+  $('speed').setAttribute('aria-label', `ความเร็ว ${clock.speed} จาก ${clock.maxSpeed}`);
   $('speed').title = `ความเร็ว ${clock.speed}/${clock.maxSpeed}`;
   status.textContent = clock.ended ? (clock.endReason === 'era' ? 'จบเรื่อง' : 'ตระกูลสิ้นสาย')
-    : modalOpen() ? 'รอการตัดสินใจ' : clock.playing ? '' : 'หยุดเวลา';
+    : modalOpen() ? 'รอการตัดสินใจ' : clock.playing || !hasGame ? '' : 'หยุดเวลา';
+  document.body.classList.toggle('busy', modalOpen());
 }
 
 async function clockCmd(cmd: { type: 'play' } | { type: 'pause' } | { type: 'setSpeed'; speed: number }) {
@@ -207,7 +276,7 @@ async function clockCmd(cmd: { type: 'play' } | { type: 'pause' } | { type: 'set
   }
   renderClock();
   if (!error) return;
-  status.textContent = error; // หลัง renderClock — ไม่งั้นข้อความสถานะทับ error หายเงียบ
+  say(error, true);
   if (!modalOpen()) await showPending(); // เดินไม่ได้เพราะมี event ค้างที่ไม่ได้แสดง → แสดงให้เลือก
 }
 const togglePlay = async () => {
@@ -238,7 +307,7 @@ function livelihoodBox(l: LivelihoodView): HTMLElement {
       write(r.line, 'choice');
       renderPlayer(r.player);
     } catch (e) {
-      status.textContent = errorText(e);
+      fail(e);
     }
   };
   const choice = (label: string, hint: string, problem: string | undefined, onclick: () => void, on = false) => {
@@ -300,7 +369,7 @@ function renderHouse(h: HouseholdView | undefined) {
         write(r.line, 'household');
         renderPlayer(r.player);
       } catch (e) {
-        status.textContent = errorText(e);
+        fail(e);
       }
     });
     b.disabled = !exp.canAfford;
@@ -316,7 +385,7 @@ function renderHouse(h: HouseholdView | undefined) {
         write(r.line, 'household');
         renderPlayer(r.player);
       } catch (e) {
-        status.textContent = errorText(e);
+        fail(e);
       }
     });
     b.disabled = !bl.canAfford;
@@ -337,7 +406,7 @@ function renderHouse(h: HouseholdView | undefined) {
         write(r.line, 'household');
         renderPlayer(r.player);
       } catch (e) {
-        status.textContent = errorText(e);
+        fail(e);
       }
     });
     buyBtn.disabled = !sa.canBuy;
@@ -351,7 +420,7 @@ function renderHouse(h: HouseholdView | undefined) {
           write(r.line, 'household');
           renderPlayer(r.player);
         } catch (e) {
-          status.textContent = errorText(e);
+          fail(e);
         }
       });
       servantRow.append(freeBtn);
@@ -370,7 +439,7 @@ function renderHouse(h: HouseholdView | undefined) {
         try {
           renderPlayer(await engine.request({ type: 'setSlaveTask', task: o.id }));
         } catch (e) {
-          status.textContent = errorText(e);
+          fail(e);
         }
       }, o.id === h.slaveTask.current ? 'on' : undefined);
       b.title = o.note;
@@ -389,7 +458,7 @@ function renderHouse(h: HouseholdView | undefined) {
         try {
           renderPlayer(await engine.request({ type: 'setCare', care: o.id }));
         } catch (e) {
-          status.textContent = errorText(e);
+          fail(e);
         }
       }, o.id === h.care.current ? 'on' : undefined);
       b.title = o.note;
@@ -491,7 +560,7 @@ const act = async (run: () => Promise<void>) => {
   try {
     await run();
   } catch (e) {
-    status.textContent = errorText(e);
+    fail(e);
   }
 };
 
@@ -615,15 +684,9 @@ function idleSkill(): 'none' | 'done' | null {
 function renderReadyBar() {
   const skills = latestSkills?.tracks.filter((t) => t.canUnlock).length ?? 0;
   const legacy = latestDynasty?.legacies.some((l) => l.canUnlock) ?? false;
-  const mark = (id: string, label: string, on: boolean) => {
-    $(id).textContent = on ? `${label} ★` : label;
-    $(id).classList.toggle('ready', on);
-  };
   const idle = idleSkill();
-  mark('tabBtnSkills', idle && !skills ? 'วิชา •' : 'วิชา', skills > 0);
-  mark('tabBtnLegacy', 'มรดกตระกูล', legacy);
+  menus.badges({ skills: skills + (idle ? 1 : 0), legacy: legacy ? 1 : 0 });
   const items: HTMLElement[] = [];
-  if (skills) items.push(button(`★ ฝึกจนพร้อมแล้ว เลือกเรียนวิชาได้ ${skills} สาย`, () => { openSkillTab(); showTab('skills'); }, 'small ready'));
   if (idle) {
     const box = el('span', undefined, 'idle-skill');
     box.append(
@@ -632,9 +695,11 @@ function renderReadyBar() {
     );
     items.push(box);
   }
-  if (legacy) items.push(button('★ บารมีพอจารึกมรดกตระกูลแล้ว', () => { pickedNode.legacy = undefined; redraw('legacy'); showTab('legacy'); }, 'small ready'));
+  if (skills) items.push(button(`ฝึกจนพร้อมแล้ว เลือกเรียนวิชาได้ ${skills} สาย`, () => { openSkillTab(); showTab('skills'); }, 'small ready'));
+  if (legacy) items.push(button('บารมีพอจารึกมรดกตระกูลแล้ว', () => { pickedNode.legacy = undefined; redraw('legacy'); showTab('legacy'); }, 'small ready'));
   const bar = $('readyBar');
   bar.hidden = !items.length;
+  $('sideNow').hidden = !items.length;
   const key = items.map((i) => i.textContent).join('|');
   if (bar.dataset.key === key) return; // ข้อความเดิม — ไม่สร้างใหม่ (role=status จะได้ไม่อ่านซ้ำ)
   bar.dataset.key = key;
@@ -753,6 +818,12 @@ function vitalRow(li: HTMLElement, r: VitalRow, v: CharacterView) {
   }
   if (r.detail) li.append(el('div', r.detail, 'd'));
   if (r.id === 'aim') li.append(...aimControls(v));
+  // จอกลาง: รายละเอียดเต็มของกายกับใจอยู่หน้าตัวเรา แตะทั้งแถวเพื่อเปิด
+  if (r.id === 'body' || r.id === 'mind') {
+    const more = button('', () => showTab('player'), 'row-open');
+    more.setAttribute('aria-label', `ดูเรื่อง${r.label}ทั้งหมด`);
+    li.append(more);
+  }
 }
 
 const canPickGoal = (v: CharacterView) => !!v.livelihood?.goals.some((g) => !g.problem);
@@ -807,22 +878,86 @@ function renderVitals(v: CharacterView) {
   });
 }
 
-const playerHead = el('div');
+const playerHead = el('div', undefined, 'me-head');
 const playerRest = el('div');
+/** ภาพเต็มบนหน้าตัวเรา — แผงซ้ายใช้หน้าวงกลมเมื่อจอเตี้ย */
+const selfArt = el('div');
+const moreMe = button('ดูทั้งหมด', () => showTab('player'), 'more-me');
+let latestPlayer: CharacterView | null = null;
+
+/** แถบหน้าและสภาพ 5 อย่างบนมือถือ แตะแล้วเปิดหน้าตัวเรา */
+function renderStrip(v: CharacterView) {
+  const rows = v.vitals.filter((r) => r.id !== 'aim');
+  const changes = rows.map((r) => changeOf(vitalsMemory!, r.id));
+  drawIfChanged($('strip'), [v.portraitTags, rows, changes], () => {
+    $('strip').replaceChildren(faceOf(v.portraitTags ?? []), ...rows.map((r, i) => {
+      const cell = el('span', undefined, `cell ${r.tone}`);
+      cell.dataset.vit = r.id;
+      const top = el('span', undefined, 'sign');
+      const c = changes[i];
+      top.append(icon(OFFICE_ROW_ICON[r.label] ?? VITAL_ICON[r.id]), ...(c ? [icon(c.dir)] : []));
+      cell.append(top, el('span', shortWord(r), 'word'));
+      return cell;
+    }));
+    $('strip').setAttribute('aria-label', `สภาพของ${v.name}: ${rows.map((r) => `${r.label} ${r.word}`).join(' · ')} แตะเพื่อดูทั้งหมด`);
+  });
+}
+
+/** ปุ่มบ้านเมืองที่แถบบน และหลอดยุค (คอลัมน์ขวา หรือหน้าบ้านเมือง) */
+function renderRealm(v: CharacterView) {
+  const era = v.eraBar.find((g) => g.state === 'now');
+  drawIfChanged($('realm'), [v.conditions, era?.name], () => {
+    const [first, ...rest] = v.conditions;
+    const words = el('span');
+    words.append(el('b', first ? realmShort(first.label) : era ? realmShort(era.name ?? '') : 'บ้านเมือง'), el('small', rest.length ? `และอีก ${rest.length} เรื่อง` : first ? (era ? realmShort(era.name ?? '') : '') : era ? `พ.ศ. ${era.from}–${era.to}` : ''));
+    $('realm').className = first?.tone ?? '';
+    $('realm').replaceChildren(icon(realmIcon(first?.label)), words);
+    $('realm').setAttribute('aria-label', `บ้านเมือง: ${[...v.conditions.map((c) => c.label), era?.name].filter(Boolean).join(' · ')} แตะเพื่อดูแถบยุค`);
+  });
+  if (size === 'wide' || size === 'duo') drawIfChanged($('sideRealm'), [v.conditions, v.eraBar, v.eraPins, v.eraNote, v.year], () => $('sideRealm').replaceChildren(...realmParts(v)));
+  if (tab === 'realm') drawRealm();
+}
+const realmParts = (v: CharacterView): Node[] => [
+  el('h2', 'บ้านเมือง'),
+  ...(v.conditions.length ? statusPills(v.conditions) : [el('p', 'ตอนนี้ไม่มีศึก โรคระบาด หรือข้าวยาก', 'muted')]),
+  eraBarEl(v.eraBar, v.year, v.eraPins, v.eraNote),
+];
+function drawRealm() {
+  const v = latestPlayer;
+  if (!v) return;
+  drawIfChanged($('realmPage'), [v.conditions, v.eraBar, v.eraPins, v.eraNote, v.year], () => $('realmPage').replaceChildren(...realmParts(v)));
+  // แยกบรรทัดวันที่ — เปลี่ยนทุกวัน แต่แถบยุคต้องอยู่นิ่งให้แตะและเลื่อนได้
+  $('realmDate').textContent = `${v.solar} · ${v.lunar}`;
+}
+
+/** เรือนแบบย่อในคอลัมน์ขวา — ทั้งหมดอยู่หน้าเรือน */
+function renderSideHouse(h: HouseholdView | undefined) {
+  $('sideHouse').hidden = !h;
+  if (!h) return;
+  drawIfChanged($('sideHouse'), [h.title, h.tier, h.tierName, h.members, h.capacity, h.crowded, h.lines[0], h.net], () => {
+    const head = el('div', undefined, 'panelhead');
+    head.append(el('h2', h.title), button('จัดการเรือน', () => showTab('house'), 'small'));
+    $('sideHouse').replaceChildren(head, ...artFigure('reality', [`house:${h.tier}`]), el('div', `${h.tierName} · คนในเรือน ${h.members}/${h.capacity}`),
+      ...(h.lines[0] ? [el('div', h.lines[0], 'muted')] : []), el('div', h.net, 'muted'));
+  });
+}
 
 function renderPlayer(v: CharacterView) {
-  $('tabBtnPlayer').textContent = `ตัวละคร (${v.name})`;
   bahtUi = usesBaht(v.year);
-  const panel = $('player');
-  if (!panel.contains(vitalList)) panel.replaceChildren(playerHead, vitalList, playerRest);
+  latestPlayer = v;
   // ป้ายที่มีแถวสภาพบอกแล้วไม่ต้องขึ้นซ้ำ
   const pills = v.statuses.filter((s) => !s.row);
   drawIfChanged(playerHead, [v.portraitTags, v.title, v.name, v.nodeId, v.age, v.year, v.estate, !v.vitals.length], () => {
     const who = el('div');
     who.append(button(`${v.title ? v.title + ' ' : ''}${v.name}`, () => void inspect(v.nodeId), 'who'), ` อายุ ${v.age} ปี (พ.ศ. ${v.year}) · ${v.estate}`);
-    playerHead.replaceChildren(el('h2', 'ตัวละคร'), ...artFigure('portrait', v.portraitTags), who, ...(v.vitals.length ? [] : [el('div', 'สิ้นชีวิตแล้ว', 'lifestyle')]));
+    if (!v.vitals.length) who.append(el('div', 'สิ้นชีวิตแล้ว', 'lifestyle'));
+    playerHead.replaceChildren(...artFigure('portrait', v.portraitTags), faceOf(v.portraitTags ?? []), who);
+    selfArt.replaceChildren(...artFigure('portrait', v.portraitTags));
   });
   renderVitals(v);
+  renderStrip(v);
+  renderRealm(v);
+  renderSideHouse(v.household);
   keepFocus($('house'), () => {
     renderHouse(v.household);
     if (v.livelihood) $('house').append(livelihoodBox(v.livelihood));
@@ -832,29 +967,19 @@ function renderPlayer(v: CharacterView) {
   renderSkillsAndLegacies();
   playerNodeId = v.nodeId;
   // ค่าที่ขยับทุกวันแต่ส่วนล่างไม่ได้แสดง ไม่ต้องทำให้วาดใหม่
-  const { vitals: _v, solar: _s, lunar: _l, purse: _p, wealth: _w, intent: _i, livelihood: _j, statuses: _t, ...shown } = v;
+  const { vitals: _v, solar: _s, lunar: _l, purse: _p, wealth: _w, intent: _i, livelihood: _j, statuses: _t, household: _h, conditions: _c, eraBar: _e, eraPins: _n, eraNote: _o, ...shown } = v;
   drawIfChanged(playerRest, [shown, pills], () => renderPlayerRest(v, pills));
 }
 
-/** ส่วนล่างของแผง: บ้านเมือง ราชการ เรือน วิชา ปม แผล คู่ครอง */
+/** ส่วนล่างของแผง (หรือหน้าตัวเรา): ราชการ วิชา ปม แผล คู่ครอง */
 function renderPlayerRest(v: CharacterView, pills: StatusBadge[]) {
   const box = playerRest;
   box.replaceChildren(...statusPills(pills));
-  box.append(eraBarEl(v.eraBar, v.year, v.eraPins, v.eraNote));
-  if (v.conditions.length) box.append(el('div', 'บ้านเมืองตอนนี้', 'muted'), ...statusPills(v.conditions));
   if (v.office) box.append(el('h2', 'ราชการ'), el('div', v.office, 'lifestyle'));
-  if (v.household) {
-    const h = v.household;
-    const head = el('div', undefined, 'panelhead');
-    head.style.marginTop = '8px';
-    head.append(el('h2', h.title), button('จัดการเรือน', () => showTab('house'), 'small'));
-    box.append(head);
-    if (h.lines[0]) box.append(el('div', h.lines[0], 'lifestyle'));
-  }
   const sHead = el('div', undefined, 'panelhead');
   sHead.style.marginTop = '8px';
   const perkReady = v.skills.tracks.some((t) => t.canUnlock);
-  sHead.append(el('h2', 'วิชาและความชำนาญ'), button(perkReady ? 'เลือกเรียนวิชาได้ ★' : v.skills.idle ? 'เลือกสายฝึกวิชา' : 'ฝึกวิชา', () => showTab('skills'), perkReady || v.skills.idle ? 'small ready' : 'small'));
+  sHead.append(el('h2', 'วิชาและความชำนาญ'), button(perkReady ? 'เลือกเรียนวิชาได้' : v.skills.idle ? 'เลือกสายฝึกวิชา' : 'ฝึกวิชา', () => showTab('skills'), perkReady || v.skills.idle ? 'small ready' : 'small'));
   box.append(sHead);
   const unlockedPerks = v.skills.tracks.flatMap((t) => t.perks.filter((p) => p.state === 'owned').map((p) => p.name));
   if (unlockedPerks.length) box.append(el('div', `สำเร็จวิชา: ${unlockedPerks.join(' · ')}`, 'lifestyle'));
@@ -893,10 +1018,9 @@ function personRow(p: KnownPersonView): HTMLElement {
 const showKnown = (people: KnownPersonView[]) => drawIfChanged($('known'), people, () => renderKnown(people));
 
 function renderKnown(people: KnownPersonView[]) {
-  $('tabBtnKnown').textContent = people.length ? `คนที่รู้จัก (${people.length})` : 'คนที่รู้จัก';
   const box = $('known');
   const head = el('div', undefined, 'panelhead');
-  head.append(el('h2', 'คนที่รู้จัก'), button('หาคู่', () => void openMatches()));
+  head.append(el('h2', people.length ? `คนที่รู้จัก (${people.length})` : 'คนที่รู้จัก'), button('หาคู่', () => void openMatches()));
   box.replaceChildren(head);
   const inHouse = people.filter((p) => p.kin && p.inHousehold);
   const outKin = people.filter((p) => p.kin && !p.inHousehold);
@@ -935,7 +1059,7 @@ async function openActions(targetId: string) {
   try {
     v = await engine.request({ type: 'viewInteractions', targetId });
   } catch (e) {
-    status.textContent = errorText(e);
+    fail(e);
     resume();
     return;
   }
@@ -949,7 +1073,7 @@ async function openActions(targetId: string) {
       try {
         const r = await engine.request({ type: 'interact', targetId, action: a.id });
         closeModal();
-        $('sheet').hidden = true;
+        closeInspect();
         for (const l of r.lines) write(l, 'choice');
         await refresh();
         if (r.plan) return void openPlan(targetId, r.plan, wasPlaying);
@@ -983,7 +1107,7 @@ async function openMatches(cmdType: 'findMatches' | 'findSlaveConcubines' = 'fin
   try {
     v = await engine.request({ type: cmdType });
   } catch (e) {
-    status.textContent = cmdType === 'findMatches' ? `หาคู่ไม่ได้: ${errorText(e)}` : errorText(e);
+    say(cmdType === 'findMatches' ? `หาคู่ไม่ได้: ${errorText(e)}` : errorText(e), true);
     resume();
     return;
   }
@@ -1057,7 +1181,7 @@ async function openPlan(targetId: string, kind: string, playingBefore?: boolean)
   try {
     plan = await engine.request({ type: 'planIntent', targetId, kind });
   } catch (e) {
-    status.textContent = errorText(e);
+    fail(e);
     resume();
     return;
   }
@@ -1103,8 +1227,10 @@ function renderDynasty(v: DynastyView) {
   renderSkillsAndLegacies();
   const box = $('dynasty');
   const head = el('div', undefined, 'panelhead');
-  head.append(el('h2', v.name), button('มรดกตระกูล', () => showTab('legacy'), 'small'));
-  box.replaceChildren(head);
+  head.append(el('h2', v.name), button('มรดกและตำนาน', () => showTab('legacy'), 'small'));
+  drawIfChanged($('sideDynasty'), [v.name, v.surname, v.prestige, v.livingMembers], () => $('sideDynasty').replaceChildren(
+    head, ...(v.surname ? [el('div', `นามสกุล ${v.surname}`)] : []), el('div', `บารมี ${v.prestige} · สมาชิกที่ยังมีชีวิต ${v.livingMembers} คน`)));
+  box.replaceChildren(el('h2', `ตระกูล${v.name}`));
   if (v.surname) box.append(el('div', `นามสกุล ${v.surname}`));
   box.append(el('div', `บารมี ${v.prestige} · สมาชิกที่ยังมีชีวิต ${v.livingMembers} · ผังตระกูล ${v.familyNodes} คน`));
   const unlockedLegacies = v.legacies.filter((l) => l.level > 0).map((l) => `${l.name} ขั้น ${l.level}`);
@@ -1253,13 +1379,17 @@ async function inspect(nodeId: string, reveal = true) {
   } catch (e) {
     // คนนี้ถูกยุบออกจากผังไปแล้ว (prune) — ปิดหน้าแล้วบอกเหตุ
     closeInspect();
-    status.textContent = errorText(e);
+    fail(e);
   }
 }
 
+/** เปิดหน้าดูประวัติจากที่ไหน ปิดแล้วกลับไปที่นั่น */
+let inspectBack: (() => void) | null = null;
 function closeInspect() {
   inspecting = null;
-  $('sheet').hidden = true;
+  setSheet(false);
+  inspectBack?.();
+  inspectBack = null;
   for (const b of document.querySelectorAll<HTMLElement>('#tree .person.selected')) b.classList.remove('selected');
 }
 
@@ -1281,7 +1411,9 @@ function renderInspect(v: InspectView, reveal: boolean) {
     const id = v.characterId;
     top.append(button('⋯ ทำอะไรกับคนนี้', () => void openActions(id)));
   }
-  top.append(button('ปิด', closeInspect));
+  const shut = button('', closeInspect, 'shut');
+  shut.append(icon('prev'), icon('close'), el('span', 'ปิด'));
+  top.append(shut);
   head.append(top, el('div', `${v.lifespan} · ${v.status}`, 'muted'), ...statusPills(v.statuses));
 
   const infoSections = v.sections.filter((s) => !MIND_TITLES.has(s.title) && !LORE_TITLES.has(s.title));
@@ -1343,7 +1475,11 @@ function renderInspect(v: InspectView, reveal: boolean) {
   box.replaceChildren(head, ...(tabBar.childNodes.length > 1 ? [tabBar] : []), body);
   body.scrollTop = savedScroll;
   // refresh ระหว่างเวลาเดินแค่อัปเดตเนื้อหา — ไม่เปิดหน้าต่างที่ผู้เล่นปิดไปแล้วขึ้นมาใหม่
-  if (reveal || !$('sheet').hidden) $('sheet').hidden = false;
+  if (reveal && $('sheet').hidden) {
+    inspectBack = holdPlace(document.activeElement);
+    setSheet(true);
+    box.querySelector<HTMLElement>('.shut')?.focus({ preventScroll: true });
+  }
 }
 
 // ปิดหน้าดูตัวละคร: คลิกพื้นหลัง หรือกด Esc (เมื่อไม่มีหน้าต่าง event ทับอยู่)
@@ -1386,9 +1522,9 @@ async function removeSlot(slot: string) {
   if (!confirm(`ลบเซฟ "${slot}"? ลบแล้วกู้คืนไม่ได้`)) return;
   try {
     await engine.request({ type: 'deleteSave', slot });
-    status.textContent = `ลบเซฟ "${slot}" แล้ว`;
+    say(`ลบเซฟ "${slot}" แล้ว`);
   } catch (e) {
-    status.textContent = `ลบไม่สำเร็จ: ${errorText(e)}`;
+    say(`ลบไม่สำเร็จ: ${errorText(e)}`, true);
   }
   await refreshSlots();
 }
@@ -1399,9 +1535,9 @@ $('saveForm').onsubmit = async (e) => {
   if (slots.some((s) => s.slot === slot) && !confirm(`ช่อง "${slot}" มีเซฟอยู่แล้ว บันทึกทับ?`)) return;
   try {
     const s = await engine.request({ type: 'save', slot });
-    status.textContent = `บันทึก "${s.slot}" แล้ว (${(s.bytes / 1024).toFixed(1)} KB)`;
+    say(`บันทึก "${s.slot}" แล้ว (${(s.bytes / 1024).toFixed(1)} KB)`);
   } catch (err) {
-    status.textContent = `บันทึกไม่สำเร็จ: ${errorText(err)}`;
+    say(`บันทึกไม่สำเร็จ: ${errorText(err)}`, true);
   }
   await refreshSlots();
 };
@@ -1420,6 +1556,7 @@ const openModal = (...children: Node[]) => {
     title.id = 'eventTitle';
     title.tabIndex = -1;
   }
+  fitWindows();
   $('backdrop').hidden = false;
   renderClock();
   // ฟอร์มและหน้าที่มีปุ่มหลักย้ายโฟกัสต่อเอง (queueMicrotask หลังเปิด)
@@ -1528,7 +1665,7 @@ function showSummary(r: ChoiceResult) {
 }
 
 function hintVitals(rows: readonly string[]) {
-  for (const li of vitalList.children as HTMLCollectionOf<HTMLElement>) li.classList.toggle('hint', rows.includes(li.dataset.vit ?? ''));
+  for (const li of document.querySelectorAll<HTMLElement>('.vitals > li, #strip .cell')) li.classList.toggle('hint', rows.includes(li.dataset.vit ?? ''));
 }
 
 /** หน้าคนวงกลมเล็ก ไม่มีภาพใช้ไอคอน */
@@ -1538,6 +1675,11 @@ function faceOf(tags: readonly string[]): HTMLElement {
   if (a) {
     const img = el('img') as HTMLImageElement;
     Object.assign(img, { src: a.file, alt: '', decoding: 'async' });
+    // ตัดเฉพาะหน้า: ขยายภาพให้ช่องตัดเท่าวงกลมพอดีแล้วเลื่อนมาตรงกลาง
+    const cut = faceBox(a.id, a.width, a.height);
+    const pc = (px: number) => `${(px / cut.side) * 100}%`;
+    Object.assign(img.style, { width: pc(a.width), height: pc(a.height), left: pc(-cut.left), top: pc(-cut.top) });
+    box.classList.add('cut');
     box.append(img);
   } else box.append(icon('me'));
   return box;
@@ -1608,7 +1750,7 @@ async function showCard(card: ChronicleCard, back: () => void) {
     );
     openModal(el('h2', 'การ์ดสรุป'), canvas, note, row);
   } catch (e) {
-    status.textContent = errorText(e);
+    fail(e);
   }
 }
 
@@ -1631,7 +1773,7 @@ async function showAchievements() {
   try {
     all = await engine.request({ type: 'viewAchievements' });
   } catch (e) {
-    status.textContent = errorText(e);
+    fail(e);
     return;
   }
   const known = new Set(prefs.get<string[]>('achievements', []));
@@ -1646,7 +1788,6 @@ async function showAchievements() {
   const got = all.filter((a) => known.has(a.id) || a.year !== undefined).length;
   openModal(el('h2', `ความสำเร็จ ${got}/${all.length}`), ul, button('ปิด', closeModal));
 }
-$('achBtn').onclick = () => void showAchievements();
 
 // ---------------- หน้าสรุปตอนจบ: ถึงปีจบของเรื่อง หรือตระกูลสิ้นสาย ----------------
 let endingShown = false;
@@ -1657,7 +1798,7 @@ async function showEnding() {
   try {
     v = await engine.request({ type: 'viewEnding' });
   } catch (e) {
-    status.textContent = errorText(e);
+    fail(e);
     return;
   }
   const dl = el('dl');
@@ -1697,9 +1838,9 @@ function confirmContinue(v: EndingView, parts: Node[], row: HTMLElement) {
       await engine.request({ type: 'continueEra' });
       endingShown = false;
       closeModal();
-      status.textContent = 'เข้าสู่ยุคสมมติ — กด ▶ เพื่อเล่นต่อ';
+      say('เข้าสู่ยุคสมมติ กดเดินเวลาเพื่อเล่นต่อ');
     } catch (e) {
-      status.textContent = errorText(e);
+      fail(e);
     }
   });
   go.classList.add('opt');
@@ -1722,14 +1863,14 @@ async function showPending() {
     const events = await engine.request({ type: 'viewPending' });
     if (events[0]) renderEvent(events[0]);
   } catch (e) {
-    status.textContent = errorText(e);
+    fail(e);
   }
 }
 
 engine.onPush((p) => {
   switch (p.type) {
     case 'ready':
-      status.textContent = 'พร้อม';
+      status.textContent = '';
       void refreshSlots();
       break;
     case 'log':
@@ -1764,7 +1905,7 @@ engine.onPush((p) => {
       for (const l of p.lines) write(l, 'inherit', 'handover');
       break;
     case 'error':
-      status.textContent = p.message;
+      say(p.message, true);
       break;
   }
 });
@@ -1788,6 +1929,8 @@ async function start(from: 'new' | string, heroName?: string) {
     renderDynasty(await engine.request({ type: 'viewDynasty' }));
     renderDates(v.solar, v.lunar);
     hasGame = true;
+    document.body.classList.add('playing');
+    fitWindows();
     clock = await engine.request({ type: 'pause' }); // เริ่ม/โหลดแล้วเวลาหยุดรอ ผู้เล่นกดเดินเอง
     renderClock();
     showTab('log');
@@ -1795,12 +1938,12 @@ async function start(from: 'new' | string, heroName?: string) {
     else await showPending();
     void requestPersistentStorage();
   } catch (e) {
-    status.textContent = errorText(e);
+    fail(e);
     if (from === 'new' && !modal.querySelector('.error')) modal.append(el('p', errorText(e), 'error'));
   }
 }
 
-$('new').onclick = async () => {
+async function newGame() {
   if (clock.playing) await clockCmd({ type: 'pause' });
   // เสนอชื่อสุ่มจากคลังชื่อก่อน — ไม่ชอบก็สุ่มใหม่หรือพิมพ์เอง
   const suggest = () => engine.request({ type: 'suggestName' }).catch(() => 'บุญมา');
@@ -1812,7 +1955,8 @@ $('new').onclick = async () => {
     el('p', 'ลูกชายคนโตวัย 7 ขวบของขุนนางชั้นผู้น้อย ปลายกรุงศรีอยุธยา พ.ศ. 2288'),
     form,
   );
-};
+}
+$('new').onclick = () => void newGame();
 $('play').onclick = togglePlay;
 $('slower').onclick = () => changeSpeed(-1);
 $('faster').onclick = () => changeSpeed(1);
@@ -1894,7 +2038,6 @@ function showNotice(first: boolean) {
     row,
   );
 }
-$('notice').onclick = () => showNotice(false);
 
 // ---------------- รุ่นของเกม: มีอะไรใหม่ · เกี่ยวกับ · สนับสนุนผู้พัฒนา ----------------
 /** รายการของรุ่นหนึ่ง จัดเป็นกลุ่ม เพิ่ม/ปรับ/แก้ */
@@ -1997,7 +2140,6 @@ function showHistory() {
   row.append(button('กลับ', showAbout), button('ปิด', closeModal));
   openModal(el('h2', 'ประวัติการอัปเดต'), history, row);
 }
-$('about').onclick = showAbout;
 
 // ---------------- ติดตั้งเป็นแอป (PWA) ----------------
 // เปิดผ่านเบราว์เซอร์ปกติ: เด้งแนะนำครั้งเดียวต่อการเปิดหน้า (ติ๊ก "ไม่ต้องแสดงอีก" ได้)
@@ -2017,7 +2159,7 @@ function manualInstallSteps(): Node {
 async function installNow(back: () => void) {
   if (canPromptInstall()) {
     closeModal();
-    if (await promptInstall()) status.textContent = 'ติดตั้งหนึ่งตระกูลเป็นแอปแล้ว';
+    if (await promptInstall()) say('ติดตั้งหนึ่งตระกูลเป็นแอปแล้ว');
     return;
   }
   const row = el('div', undefined, 'row');
@@ -2050,7 +2192,7 @@ function maybeSuggestInstall() {
   openModal(
     el('h2', 'ติดตั้งหนึ่งตระกูลเป็นแอป'),
     el('p', 'เปิดเล่นจากหน้าจอโฮมหรือเดสก์ท็อปได้เลย ไม่มีแถบเบราว์เซอร์มาบัง และเปิดเล่นต่อได้แม้เน็ตหลุด เซฟยังอยู่ที่เดิม'),
-    el('p', 'ติดตั้งภายหลังได้ตลอดที่ปุ่ม "เกี่ยวกับ" ด้านบน', 'release-meta'),
+    el('p', 'ติดตั้งภายหลังได้ตลอด เปิดเมนูแล้วเลือก "เกี่ยวกับเกม"', 'release-meta'),
     label,
     row,
   );
@@ -2069,4 +2211,28 @@ initPwa({
 if (prefs.get<number>('noticeAck', 0) < NOTICE_VERSION) showNotice(true);
 else showReleaseIfNew();
 
+{
+  const auto = el('input') as HTMLInputElement;
+  auto.type = 'checkbox';
+  auto.checked = prefs.get('narrationAuto', false);
+  auto.onchange = () => prefs.set('narrationAuto', auto.checked);
+  const label = el('label', undefined, 'setting');
+  label.append(auto, el('span', 'เล่าเรื่องให้ฟังเองทุกครั้ง เฉพาะเรื่องที่มีเสียง'));
+  $('morePage').replaceChildren(...menuPage(showTab, [
+    { label: 'ความสำเร็จ', about: 'สิ่งที่เคยทำได้ จำไว้ในเครื่องนี้', icon: 'ach', run: () => void showAchievements() },
+    { label: 'เริ่มชีวิตใหม่', about: 'ตั้งต้นตระกูลใหม่ตั้งแต่ พ.ศ. 2288', icon: 'baby', run: () => void newGame() },
+    { label: 'เกี่ยวกับเกม', about: `รุ่น ${APP_VERSION} ประวัติรุ่น ติดตั้งเป็นแอป สนับสนุน`, icon: 'about', run: showAbout },
+    { label: `เรต ${RATING} และข้อควรทราบ`, about: 'เนื้อหาที่อาจไม่สบายใจ', icon: 'help', run: () => showNotice(false) },
+  ], [el('h2', 'ตั้งค่า'), label]));
+  // เปลี่ยนจากหน้าต่างเหตุการณ์ได้ด้วย → อ่านใหม่ทุกครั้งที่เปิดเมนู
+  new MutationObserver(() => { auto.checked = prefs.get('narrationAuto', false); }).observe($('tab-more'), { attributes: true, attributeFilter: ['hidden'] });
+}
+$('realm').onclick = () => showTab(tab === 'realm' ? 'log' : 'realm');
+$('strip').onclick = () => showTab('player');
+placeParts();
+renderClock();
+status.textContent = 'กำลังโหลด…';
+new ResizeObserver(fitWindows).observe(document.querySelector('header')!);
+new ResizeObserver(fitWindows).observe($('strip'));
+new ResizeObserver(fitWindows).observe($('player'));
 showTab('saves');

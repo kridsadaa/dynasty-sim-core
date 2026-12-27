@@ -25,19 +25,83 @@
       }
       * { box-sizing: border-box; }
       body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 "Sarabun", system-ui, sans-serif; }
-      main { max-width: 1220px; margin: 0 auto; padding: 12px 16px 16px; display: grid; gap: 12px 16px; grid-template-columns: minmax(0, 1fr) 360px; }
-      .workspace { display: flex; flex-direction: column; min-height: 0; }
-      aside { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-      @media (min-width: 801px) {
-        html, body { height: 100%; overflow: hidden; }
-        main { height: 100vh; grid-template-rows: auto minmax(0, 1fr); }
-        .tab { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
-        aside { overflow-y: auto; padding-right: 4px; }
+      /* โครงหน้า (docs/design-ui-overhaul.md ข้อ 2.1 — ตัวเลขต้องตรงกับ sizeOf ใน src/ui/menu.ts)
+         หน้าไม่เลื่อนทั้งหน้า แต่ละช่องเลื่อนของตัวเอง แถบบน เมนู และแถบสภาพจึงอยู่กับที่ */
+      html, body { height: 100%; overflow: hidden; }
+      body { display: flex; flex-direction: column; height: 100dvh; }
+      main { flex: 1; min-height: 0; display: grid; gap: 12px; padding: 0 12px 12px; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: 88px 312px minmax(0, 1fr); grid-template-areas: "top top top" "menu me mid"; }
+      header { grid-area: top; position: relative; z-index: 11; display: flex; align-items: center; gap: 8px 16px; margin: 0 -12px; padding: 6px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+      header h1 { font-size: 20px; margin: 0; white-space: nowrap; }
+      #menu { grid-area: menu; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin-left: -12px; }
+      #player { grid-area: me; min-height: 0; overflow-y: auto; }
+      .workspace { grid-area: mid; display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+      .pages { flex: 1; min-height: 0; display: grid; gap: 12px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+      .tab { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+      /* ข้อความไม่ยืดตามจอ */
+      .tab > * { width: 100%; max-width: 860px; margin-inline: auto; }
+      #tab-tree > * { max-width: none; }
+      aside { display: none; grid-area: side; min-height: 0; overflow-y: auto; flex-direction: column; gap: 12px; }
+      #strip, #dock { display: none; }
+      /* ยังไม่ได้เริ่มเล่น: ไม่มีตัวละครให้แสดง */
+      body:not(.playing) main { grid-template-columns: 88px minmax(0, 1fr); grid-template-areas: "top top" "menu mid"; }
+      body:not(.playing) :is(.nav:not([data-page="saves"], [data-page="more"]), .in-game) { display: none !important; }
+      body:not(.playing) :is(#player, #strip, aside, #realm, #readyBar) { display: none; }
+      @media (min-width: 1600px) {
+        main { grid-template-columns: 96px 356px minmax(0, 1fr) 380px; grid-template-areas: "top top top top" "menu me mid side"; }
+        aside { display: flex; }
       }
-      @media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
-      /* แถบเวลาอยู่เหนือพื้นหลังของหน้าต่าง event — กดหยุดได้แม้ event เด้งถี่ */
-      header { position: relative; z-index: 11; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-      header h1 { font-size: 20px; margin: 0 auto 0 0; }
+      @media (min-width: 2300px) {
+        main { grid-template-columns: 104px 400px minmax(0, 1fr) 440px; }
+        body.playing .pages { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      }
+      @media (max-width: 1099px) {
+        main { gap: 10px; grid-template-columns: 72px 272px minmax(0, 1fr); }
+        body:not(.playing) main { grid-template-columns: 72px minmax(0, 1fr); }
+        header { gap: 6px 10px; }
+        header h1 { font-size: 17px; }
+        #lunar { gap: 6px; }
+        #lunar .l-dow { display: none; } /* วันในสัปดาห์อยู่หน้าบ้านเมือง */
+        .playing #status { display: none; } /* ปุ่มเดินเวลาบอกอยู่แล้ว */
+        #play { min-width: 8.5em; padding-inline: 8px; }
+      }
+      /* เมนู */
+      .nav { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 2px; border: 0; border-left: 4px solid transparent; border-radius: 0; background: none; font-size: 14px; line-height: 1.35; color: var(--muted); }
+      .nav[aria-current] { border-left-color: var(--accent); background: var(--panel); color: var(--accent); font-weight: 600; }
+      .nav:hover { color: var(--fg); }
+      .dot { position: absolute; top: 4px; right: calc(50% - 26px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: var(--panel); font-size: 12px; font-style: normal; font-weight: 700; line-height: 20px; text-align: center; }
+      #realm { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 2px 12px; margin-left: auto; text-align: left; line-height: 1.3; }
+      #realm span { min-width: 0; }
+      #realm b, #realm small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #realm b { font-size: 14px; }
+      #realm small { font-size: 12px; color: var(--muted); }
+      #realm.bad { border-color: var(--accent); }
+      #realm.bad .ic, #realm.bad b { color: var(--accent); }
+      .menu-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; margin-bottom: 20px; }
+      .menu-list button { display: flex; align-items: center; gap: 12px; min-height: 60px; text-align: left; }
+      .menu-list .ic { color: var(--accent); }
+      .menu-list b, .menu-list small { display: block; line-height: 1.45; }
+      .menu-list small { color: var(--muted); font-size: 13px; }
+      .setting { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+      .phone-only { display: none !important; }
+      /* หัวแผงตัวเรา: จอเตี้ยใช้หน้าวงกลม หกแถวสภาพจะได้เห็นครบโดยไม่เลื่อน */
+      .me-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; }
+      .me-head .face { width: 72px; height: 72px; }
+      .me-head .who { white-space: nowrap; }
+      .row-open { display: none; }
+      @media (min-width: 820px) and (max-width: 1599px) {
+        .vitals > li:has(.row-open) { position: relative; }
+        .vitals > li:has(.row-open):hover { background: var(--sel); }
+        .row-open { display: block; position: absolute; inset: 0; border: 0; background: none; }
+      }
+      .me-head figure.art { display: none; grid-column: 1 / -1; }
+      #mePage .me-head { grid-template-columns: minmax(0, 1fr); } /* หน้านี้มีภาพเต็มอยู่แล้ว */
+      #mePage .me-head :is(.face, figure.art) { display: none !important; }
+      .more-me { width: 100%; }
+      @media (min-width: 820px) and (min-height: 940px) { .me-head { grid-template-columns: minmax(0, 1fr); } .me-head .face { display: none; } .me-head figure.art { display: block; } }
+      /* ตอนมีหน้าต่าง: เมนูกับปุ่มในแผงตัวเรากดไม่ได้ แต่ยังอ่านและเลื่อนได้ */
+      body.busy :is(#menu, #realm, #strip) { pointer-events: none; }
+      body.busy :is(#menu, #realm) { opacity: .5; }
+      body.busy #player :is(button, summary) { pointer-events: none; }
       button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 6px; cursor: pointer; }
       button:hover:not(:disabled) { border-color: var(--accent); }
       button.rating { padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--accent); border-color: var(--accent); }
@@ -45,22 +109,16 @@
       section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
       h2 { font-size: 15px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
       #log { flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; }
-      @media (max-width: 800px) { #log { height: 60vh; } }
-      #log p { margin: 2px 0; }
+      #log p { margin: 2px 0; max-width: 68ch; }
       #log .year { color: var(--accent); font-weight: 600; margin-top: 8px; }
       #log .handover { border-left: 3px solid var(--accent); padding-left: 8px; }
       #log .handover-head { font-weight: 600; }
       #log .system { color: var(--muted); }
       [hidden] { display: none !important; }
 
-      /* แท็บ */
-      .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: -1px; flex-shrink: 0; position: relative; z-index: 1; }
-      .tabs button { border-radius: 6px 6px 0 0; border-bottom-color: transparent; background: transparent; }
-      /* วิชาพร้อมปลดล็อก (ความเห็นผู้เล่น 2026-11-07) — ป้ายบนแท็บ ปุ่มในแผงตัวละคร และบรรทัดในบันทึก */
-      .tabs button.ready, button.ready { color: var(--accent); font-weight: 600; border-color: var(--accent); }
+      /* วิชาพร้อมปลดล็อก (ความเห็นผู้เล่น 2026-11-07) — ตัวเลขที่เมนู ปุ่ม และบรรทัดในบันทึก */
+      button.ready { color: var(--accent); font-weight: 600; border-color: var(--accent); }
       #log p[data-kind="skill"] { border-left: 3px solid var(--accent); padding-left: 8px; font-weight: 600; }
-      .tabs button[aria-selected="true"] { background: var(--panel); border-color: var(--line); border-bottom-color: var(--panel); font-weight: 600; }
-      .tab { border-top-left-radius: 0; }
       .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--muted); margin-bottom: 8px; flex-shrink: 0; }
       .chips label { cursor: pointer; white-space: nowrap; }
 
@@ -114,7 +172,6 @@
 
       /* ผังตระกูล */
       #tree { flex: 1; min-height: 0; overflow: auto; font-size: 14px; }
-      @media (max-width: 800px) { #tree { max-height: 65vh; } }
       #tree ul { list-style: none; padding-left: 18px; border-left: 1px dashed var(--line); margin-left: 6px; }
       #tree > ul { border-left: none; padding-left: 0; margin-left: 0; }
       #tree li { margin: 2px 0; }
@@ -131,14 +188,17 @@
       .saveform { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; flex-shrink: 0; }
       .saveform input { flex: 1 1 160px; min-width: 0; font: inherit; padding: 5px 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 6px; }
       .slot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
-      .slot .info { flex: 1 1 220px; min-width: 0; font-size: 14px; }
+      .slot .info { flex: 1 1 160px; min-width: 0; font-size: 14px; }
       .slot button { white-space: nowrap; flex: none; }
       .slot .info b { display: block; }
 
-      /* หน้าดูตัวละคร — เว้นด้านบนไว้ไม่ให้ซ้อนทับแถบคุมเวลา แบ่งหัวคงที่ + แท็บย่อย + เนื้อหาเลื่อนได้ */
-      #sheet { position: fixed; inset: 0; z-index: 9; display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--head, 56px) + 8px) 16px 16px; background: rgb(0 0 0 / .35); }
+      /* หน้าดูประวัติคน — แผงซ้อนจากขวา มือถือเต็มจอ */
+      #sheet { position: fixed; inset: var(--head, 56px) 0 0 var(--side, 0px); z-index: 9; display: flex; justify-content: flex-end; background: rgb(0 0 0 / .35); }
       #sheet[hidden] { display: none; }
-      #inspect { width: min(680px, 100%); max-height: calc(100vh - var(--head, 56px) - 24px); display: flex; flex-direction: column; overflow: hidden; padding: 0; box-shadow: 0 12px 40px rgb(0 0 0 / .3); }
+      #inspect { width: min(680px, 100%); height: 100%; display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 0; border-width: 0 0 0 1px; box-shadow: 0 0 40px rgb(0 0 0 / .3); }
+      #inspect .shut { display: inline-flex; align-items: center; gap: 6px; }
+      #inspect .shut .ic { width: 18px; height: 18px; }
+      #inspect .shut .ic:first-child { display: none; }
       #inspect .inspect-head { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); flex-shrink: 0; background: var(--panel); }
       #inspect .top { display: flex; align-items: center; gap: 8px; }
       #inspect .top h2 { margin: 0 auto 0 0; color: var(--fg); font-size: 17px; }
@@ -155,9 +215,9 @@
       #inspect h3 { font-size: 14px; color: var(--muted); margin: 12px 0 4px; border-top: 1px solid var(--line); padding-top: 8px; }
       #inspect h3:first-child { margin-top: 0; border-top: none; padding-top: 0; }
       .who { padding: 0; border: none; background: none; font-weight: 600; text-decoration: underline dotted; }
-      #backdrop { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--head, 56px) + 8px) 16px 16px; background: rgb(0 0 0 / .45); }
+      #backdrop { position: fixed; inset: var(--head, 56px) 0 0 var(--side, 0px); z-index: 10; padding: 12px 16px 16px; display: flex; align-items: flex-start; justify-content: center; background: rgb(0 0 0 / .45); }
       #backdrop[hidden] { display: none; }
-      #event { width: min(560px, 100%); max-height: calc(100vh - var(--head, 56px) - 24px); overflow-y: auto; box-shadow: 0 12px 40px rgb(0 0 0 / .35); }
+      #event { width: min(560px, 100%); max-height: 100%; overflow-y: auto; box-shadow: 0 12px 40px rgb(0 0 0 / .35); }
       #event h2 { font-size: 18px; color: var(--fg); }
       #event .notice-rating { display: flex; gap: 12px; align-items: center; margin: 4px 0 8px; }
       #event .notice-rating b { font-size: 28px; line-height: 1; padding: 8px 10px; border: 2px solid var(--accent); border-radius: 8px; color: var(--accent); }
@@ -180,7 +240,7 @@
       figure.art { margin: 8px 0; }
       figure.art img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--line); }
       figure.art.portrait img { object-position: center 20%; }
-      #dynasty figure.art, #player figure.art, #inspect figure.art { margin: 4px 0 8px; }
+      #dynasty figure.art, .me-head figure.art, #inspect figure.art, aside figure.art { margin: 4px 0 8px; }
       #event form { display: grid; gap: 8px; margin-top: 8px; }
       #event form .row { display: flex; gap: 8px; justify-content: flex-end; }
       #event form input, #event form button { min-height: 44px; }
@@ -205,7 +265,8 @@
       .cast > div { display: flex; align-items: center; gap: 8px; }
       .cast small { display: block; color: var(--muted); font-size: 13px; }
       .face { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
-      .cast .face img { width: 100%; height: 100%; object-fit: cover; }
+      .face.cut { position: relative; }
+      .face.cut img { position: absolute; max-width: none; }
       #event.scene .opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; min-height: 44px; margin-top: 8px; padding: 8px 10px; }
       #event.scene .opt:hover:not(:disabled), #event.scene .opt:focus-visible { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
       #event.scene .opt:disabled { opacity: 1; color: var(--muted); border-style: dashed; background: none; }
@@ -239,10 +300,11 @@
       .ev-foot button { min-height: 44px; }
       .ev-foot .primary { margin-left: auto; padding: 0 28px; font-weight: 600; border-color: var(--accent); background: var(--sel); }
       .ev-foot [aria-pressed="true"] { border-color: var(--accent); }
-      @media (max-width: 820px) { .ev-body { grid-template-columns: minmax(0, 1fr); } .deltas li { grid-template-columns: 26px minmax(0, 1fr); } .deltas b, .deltas .num { grid-column: 2; text-align: left; } }
+      @media (max-width: 1099px) { .ev-body { grid-template-columns: minmax(0, 1fr); } .deltas li { grid-template-columns: 26px minmax(0, 1fr); } .deltas b, .deltas .num { grid-column: 2; text-align: left; } }
       .toast.sum { animation-duration: 5s; }
+      .toast.err { border-width: 2px 2px 2px 6px; font-weight: 600; }
       /* จอแคบ: ป้ายมุมจอรอจนปิดหน้าต่าง ไม่บังตัวเลือก */
-      @media (max-width: 1100px) { body:has(#backdrop:not([hidden])) .toast { visibility: hidden; animation-play-state: paused; } }
+      @media (max-width: 1100px) { body:has(#backdrop:not([hidden])) .toast:not(.err) { visibility: hidden; animation-play-state: paused; } }
       #event .opt.injected { border-style: dashed; }
       #event .triggered { color: var(--accent); font-size: 14px; }
       #event .narration { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; font-size: 14px; color: var(--muted); }
@@ -274,8 +336,12 @@
       #event .opbar i.pos { background: var(--good); }
       #event .opbar i.neg { background: var(--accent); }
       ul { margin: 0; padding-left: 18px; font-size: 14px; }
-      #status { color: var(--muted); font-size: 14px; min-width: 7.5em; text-align: right; }
-      .clock { display: inline-flex; align-items: center; gap: 10px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+      #status { color: var(--muted); font-size: 14px; white-space: nowrap; }
+      .clock { display: flex; align-items: center; gap: 8px; }
+      body:not(.playing) .clock { margin-left: auto; }
+      body:not(.playing) .clock :is(button, #speed) { display: none; }
+      .clock button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+      .clock .ic { width: 18px; height: 18px; }
       .dates { display: flex; flex-direction: column; gap: 2px; line-height: 1.3; font-variant-numeric: tabular-nums; padding-right: 4px; }
       #date, #lunar { display: flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; }
       #date { gap: 6px; font-weight: 600; font-size: 14px; }
@@ -286,41 +352,77 @@
       .d-slot.r { align-items: flex-end; }
       .d-slot.c { align-items: center; }
       .l-phase { display: inline-flex; align-items: baseline; gap: 3px; }
-      .mobile-only { display: none; }
-      /* มือถือและจอแคบ */
-      @media (max-width: 800px) {
-        main { padding: 8px 10px 24px; gap: 8px; }
-        header { position: sticky; top: 0; background: var(--bg); padding: 6px 0; gap: 6px; border-bottom: 1px solid var(--line); }
-        header h1 { font-size: 18px; }
-        header button { padding: 6px 10px; font-size: 14px; }
-        .clock { width: 100%; justify-content: space-between; padding: 6px 10px; gap: 6px; }
-        .dates { flex: 1; min-width: 0; }
+      /* มือถือ: แถบสภาพใต้หัว ปุ่มเวลาและเมนูอยู่ล่างสุดในระยะนิ้วโป้ง */
+      @media (max-width: 819px) {
+        main, body:not(.playing) main { display: flex; flex-direction: column; gap: 0; padding: 0; }
+        header { margin: 0; padding: 4px 8px; gap: 8px; }
+        .playing header h1 { display: none; }
+        #realm { order: -1; flex: 0 1 auto; margin: 0; padding: 2px 10px; }
+        .dates { margin-left: auto; padding: 0; align-items: flex-end; }
         #lunar { gap: 6px; }
-        #lunar .l-cs { display: none; }
-        .mobile-only { display: inline-block; }
-        main:not([data-tab="player"]) > aside { display: none; }
-        main[data-tab="player"] > .workspace > .tab { display: none !important; }
-        .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 2px; }
-        .tabs::-webkit-scrollbar { display: none; }
-        .tabs button { flex: 0 0 auto; padding: 8px 12px; font-size: 14px; }
-        #filters { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
-        #filters::-webkit-scrollbar { display: none; }
+        #menu, #player { display: none; }
+        #strip { position: relative; z-index: 11; display: grid; grid-template-columns: 44px repeat(5, minmax(0, 1fr)); align-items: center; width: 100%; padding: 4px 6px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--panel); }
+        #strip .face { width: 42px; height: 42px; }
+        #strip .cell { display: flex; flex-direction: column; align-items: center; min-width: 0; font-size: 13px; line-height: 1.45; }
+        #strip .word { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #strip .sign { position: relative; display: flex; color: var(--muted); }
+        #strip .sign .ic { width: 22px; height: 22px; }
+        #strip .sign .ic + .ic { position: absolute; left: 100%; bottom: 0; width: 15px; height: 15px; stroke-width: 2.6; color: var(--fg); }
+        #strip .bad, #strip .bad .ic { color: var(--accent); font-weight: 600; }
+        #strip .cell.hint { outline: 2px solid var(--accent); outline-offset: -1px; border-radius: 4px; }
+        .workspace { flex: 1; padding: 8px 8px 0; }
         section { padding: 10px 12px; }
-        #log { height: calc(100dvh - 210px); min-height: 280px; }
-        #known, #tree { max-height: none; }
-        /* หัวเว็บติดบนจอและอยู่เหนือพื้นหลังหน้าต่าง (กดหยุดเวลาได้) → เว้นที่ให้เท่าความสูงหัวเว็บจริง (--header-h ตั้งจาก main.ts) ไม่งั้นบังหัวเรื่อง event */
-        #backdrop, #sheet { padding: calc(var(--header-h, 64px) + 8px) 8px 8px; align-items: flex-end; }
-        #event, #inspect { width: 100%; max-height: calc(100dvh - var(--header-h, 64px) - 16px); border-radius: 12px; }
+        .tab { border-bottom: 0; border-radius: 8px 8px 0 0; }
+        #dock { display: block; flex: none; position: relative; z-index: 8; background: var(--panel); border-top: 1px solid var(--line); }
+        #dock .clock { padding: 5px 10px; }
+        #dock .clock:has(#status:empty) { justify-content: center; }
+        body:not(.playing) #dock .clock:has(#status:empty) { display: none; }
+        body:not(.playing) #dock #status { margin: 0 auto; }
+        #dock #play { flex: 1; }
+        #tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+        #tabs .nav { min-height: 56px; border-left: 0; border-top: 3px solid transparent; font-size: 13px; }
+        #tabs .nav[aria-current] { border-top-color: var(--accent); background: var(--sel); }
+        .phone-only { display: flex !important; }
+        #filters, #readyBar { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+        #filters > *, #readyBar > * { flex: none; }
+        .menu-list { grid-template-columns: minmax(0, 1fr); }
+        #backdrop { left: 0; padding: 8px 8px 8px; align-items: flex-end; }
+        #event { width: 100%; border-radius: 12px; }
         #event .opt { padding: 10px 12px; margin-top: 8px; }
+        #sheet { left: 0; }
+        #inspect { width: 100%; border: 0; }
+        #inspect .shut { order: -1; }
+        #inspect .shut .ic:first-child { display: block; }
+        #inspect .shut .ic:nth-child(2), #inspect .shut span { display: none; }
+        #inspect .top { flex-wrap: wrap; }
+        /* เต็มจอ ทับแถบบนด้วย — แต่ถ้ามีหน้าต่างเหตุการณ์ขึ้นมา หน้าต่างนั้นต้องอยู่บนสุด */
+        body:not(.busy) #sheet { inset: 0; z-index: 12; }
+        #toasts { left: 10px; right: 10px; bottom: 128px; max-width: none; }
       }
-      @media (max-width: 420px) {
-        .clock { flex-wrap: wrap; }
-        .dates { flex: 1 0 100%; }
-        #status { min-width: 0; font-size: 12px; }
+      /* มือถือแนวนอนจอเล็ก: ปุ่มเวลากับเมนูอยู่แถวเดียวกัน */
+      @media (max-width: 819px) and (max-height: 480px) {
+        #dock { display: flex; align-items: center; }
+        #dock #play { flex: none; min-width: 7.5em; }
+        #tabs { flex: 1; }
+        #tabs .nav { min-height: 48px; }
+        #toasts { bottom: 66px; }
       }
-      #play { min-width: 5.5em; text-align: center; }
+      /* จอสัมผัสและจอแคบ: ทุกอย่างที่แตะได้สูงอย่างน้อย 44 px */
+      @media (max-width: 1099px), (pointer: coarse) {
+        button, select, input:not([type="checkbox"]) { min-height: 44px !important; }
+        button { min-width: 44px; }
+        .who { display: inline-flex; align-items: center; }
+        .chips label, .history summary, .about-links a, .install-never { min-height: 44px; display: inline-flex; align-items: center; }
+        summary { min-height: 44px; align-content: center; }
+        .era-arrow { width: 44px; }
+        input[type="checkbox"] { width: 20px; height: 20px; }
+      }
+      #play { font-weight: 600; }
+      @media (min-width: 1100px) { #play { min-width: 9.5em; } }
       #play.playing { border-color: var(--accent); color: var(--accent); }
-      #speed { letter-spacing: 2px; color: var(--accent); font-size: 12px; }
+      #speed { display: inline-flex; gap: 3px; }
+      #speed i { width: 9px; height: 18px; border: 1px solid var(--accent); }
+      #speed i.on { background: var(--accent); }
       .muted { color: var(--muted); font-size: 13px; }
       .lifestyle { font-size: 14px; margin-top: 4px; }
       /* ไอคอนเส้น (src/ui/icons.ts) และหกแถวสภาพ (src/ui/vitals.ts) */
@@ -358,7 +460,6 @@
       .intent .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
       .intent button, #known .acts button { padding: 2px 10px; font-size: 13px; }
       #known { flex: 1; min-height: 0; }
-      @media (max-width: 800px) { #known { max-height: 65vh; overflow-y: auto; } }
       #known details { margin-top: 8px; }
       #known details > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
       #known .person { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
@@ -376,7 +477,7 @@
       #event dt { color: var(--muted); }
       #event dd { margin: 0; }
       #event h3 { font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
-      #readyBar { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; flex-shrink: 0; }
+      #readyBar { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
       #readyBar[hidden] { display: none; }
       /* ผังรากไม้ของวิชาและมรดกตระกูล */
       .roots { position: relative; margin-top: 10px; max-width: 720px; }
@@ -398,7 +499,7 @@
       .root-node .mark { position: absolute; top: -6px; left: calc(50% + 14px); width: 20px; height: 20px; border-radius: 50%; font-size: 12px; line-height: 20px; background: var(--good); color: var(--panel); }
       .root-node.ready .mark { background: var(--accent); }
       .root-detail { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: var(--panel); font-size: 14px; max-width: 720px; position: sticky; top: 4px; z-index: 2; }
-      @media (max-width: 800px) { #skills, #legacy { display: flex; flex-direction: column; } .root-detail { order: 1; top: auto; bottom: 8px; } }
+      @media (max-width: 819px) { #skills, #legacy { display: flex; flex-direction: column; } .root-detail { order: 1; top: auto; bottom: 8px; } }
       .skill-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; max-width: 720px; }
       .skill-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; font-size: 13px; line-height: 1.35; text-align: center; }
       .skill-tabs small { color: var(--muted); font-size: 11px; font-weight: 400; }
@@ -415,43 +516,46 @@
       .fork-note { color: var(--accent); }
       .skill-key { font-size: 12px; max-width: 560px; }
       .idle-skill { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-      @media (max-width: 800px) { .skill-tabs { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 819px) { .skill-tabs { grid-template-columns: repeat(2, 1fr); } }
       .root-detail progress { width: 100%; height: 8px; accent-color: var(--accent); margin: 6px 0 0; }
       .root-detail .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-      .house-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--card); }
+      .house-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--bg); }
     </style>
   </head>
   <body>
     <main>
       <header>
         <h1>หนึ่งตระกูล</h1>
-        <button id="notice" class="rating" title="เรตและข้อควรทราบก่อนเล่น">15+</button>
-        <span id="status">กำลังโหลด…</span>
-        <button id="about" title="เกี่ยวกับเกม เวอร์ชัน และสนับสนุนผู้พัฒนา">เกี่ยวกับ</button>
-        <button id="new">เริ่มใหม่</button>
-        <span class="clock">
-          <span class="dates"><span id="date"></span><span id="lunar"></span></span>
-          <button id="play" disabled title="เดิน/หยุดเวลา (Space)">▶ เดิน</button>
+        <span class="dates"><span id="date"></span><span id="lunar"></span></span>
+        <button id="realm" type="button"></button>
+        <span class="clock" id="clock">
+          <span id="status" role="status">กำลังโหลด…</span>
           <button id="slower" disabled title="ช้าลง (−)" aria-label="ช้าลง">−</button>
-          <span id="speed" aria-live="polite"></span>
+          <span id="speed" role="img"></span>
           <button id="faster" disabled title="เร็วขึ้น (+)" aria-label="เร็วขึ้น">+</button>
+          <button id="play" disabled title="เดิน/หยุดเวลา (Space)"></button>
         </span>
       </header>
+      <button id="strip" type="button"></button>
+      <nav id="menu" aria-label="เมนู"></nav>
+      <section id="player" aria-label="ตัวเรา"></section>
       <div class="workspace">
         <div id="readyBar" role="status" hidden></div>
-        <nav class="tabs" role="tablist">
-          <button role="tab" data-tab="log">บันทึก</button>
-          <button role="tab" data-tab="player" class="mobile-only" id="tabBtnPlayer">ตัวละคร</button>
-          <button role="tab" data-tab="known" id="tabBtnKnown">คนที่รู้จัก</button>
-          <button role="tab" data-tab="house" id="tabBtnHouse">เรือน</button>
-          <button role="tab" data-tab="skills" id="tabBtnSkills">วิชา</button>
-          <button role="tab" data-tab="legacy" id="tabBtnLegacy">มรดกตระกูล</button>
-          <button role="tab" data-tab="tree">ผังตระกูล</button>
-          <button role="tab" data-tab="saves">เซฟ/โหลด</button>
-        </nav>
+        <div class="pages">
         <section class="tab" id="tab-log">
           <div class="chips" id="filters"></div>
           <div id="log"></div>
+        </section>
+        <section class="tab" id="tab-player" hidden>
+          <h2>ตัวเรา</h2>
+          <div id="mePage"></div>
+        </section>
+        <section class="tab" id="tab-realm" hidden>
+          <div id="realmPage"></div>
+          <p id="realmDate" class="muted"></p>
+        </section>
+        <section class="tab" id="tab-more" hidden>
+          <div id="morePage"></div>
         </section>
         <section class="tab" id="tab-known" hidden>
           <div id="known"><h2>คนที่รู้จัก</h2></div>
@@ -464,26 +568,31 @@
         </section>
         <section class="tab" id="tab-legacy" hidden>
           <div id="legacy"><h2>มรดกตระกูล</h2></div>
+          <div id="dynasty"></div>
         </section>
         <section class="tab" id="tab-tree" hidden>
           <div class="chips"><span id="treeInfo"></span><button id="findMe">ไปที่ตัวละครผู้เล่น</button></div>
           <div id="tree"></div>
         </section>
         <section class="tab" id="tab-saves" hidden>
+          <p><button type="button" id="new" class="primary">เริ่มชีวิตใหม่</button></p>
           <form class="saveform" id="saveForm">
             <input id="slotName" maxlength="40" required placeholder="ชื่อช่องเซฟ" value="เซฟ 1" aria-label="ชื่อช่องเซฟ" />
             <button id="saveBtn" type="submit" disabled>บันทึกลงช่องนี้</button>
           </form>
           <div id="slots"></div>
-          <p><button type="button" id="achBtn">ความสำเร็จ</button></p>
         </section>
+        </div>
       </div>
       <div id="sheet" hidden><section id="inspect"></section></div>
       <aside>
-        <section id="player"><h2>ตัวละคร</h2></section>
-        <section id="dynasty"><h2>ตระกูล</h2></section>
+        <section id="sideNow" hidden><h2>ทำได้ตอนนี้</h2></section>
+        <section id="sideRealm"></section>
+        <section id="sideHouse"></section>
+        <section id="sideDynasty"></section>
       </aside>
     </main>
+    <div id="dock"><nav id="tabs" aria-label="เมนู"></nav></div>
     <div id="toasts" role="status" aria-live="polite"></div>
     <div id="backdrop" hidden><section id="event" role="dialog" aria-modal="true" aria-labelledby="eventTitle"></section></div>
     <script type="module" src="/src/main.ts"></script>

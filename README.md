@@ -38,7 +38,7 @@ src/systems/               Logic ล้วน ไม่รู้จัก DOM/Wo
   world.ts                 advanceDay() — tick หลักของโลก
 src/engine/                ชั้น Web: Worker, protocol, IndexedDB, client
 src/art/                   เลือกภาพตามบริบท + สคริปต์นำภาพเข้าเกม
-src/main.ts, index.html    UI แบบ text
+src/main.ts, index.html    หน้าจอและการจัดหน้า (ส่วนย่อยอยู่ใน src/ui/)
 lore/                      ข้อมูลฉากและที่มา (attested / inferred / invented)
 art/                       spec และ prompt ของภาพประกอบ
 ```
