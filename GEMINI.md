@@ -7,8 +7,8 @@
 2. [docs/PLAN.md](docs/PLAN.md) — งานที่คัดแล้วและลำดับที่ตกลงไว้ (ปั่น BACKLOG ล่าสุด 2026-11-03, `BACKLOG.md` ว่างแล้ว)
 3. [docs/SYSTEM-NOTES.md](docs/SYSTEM-NOTES.md) — แผนที่ระบบ→ไฟล์ · [docs/PARKED.md](docs/PARKED.md) — ที่พักไว้/ไม่ทำ · [WRITING.md](WRITING.md) — แนวเขียนข้อความถึงผู้เล่น (ภาษาไทย)
 
-## สถานะ ณ 2026-12-27
-- รุ่น **0.13.0** (ผังวิชาแตกแขนง, เกษียณและเบี้ยบำนาญ, หน่วยบาทตั้งแต่ 2441, ภาพตามยุค) push ขึ้น `main` แล้ว ยังไม่ได้ติด tag
+## สถานะ ณ 2026-12-28
+- รุ่น **0.14.0** (หน้าจอใหม่ทั้งเกม เหรียญภาพ 36 แบบ หน้าตาห้าแบบ — PLAN ข้อ 17) push ขึ้น `main` และติด tag แล้ว · รุ่น 0.13.0 ไม่ได้ติด tag
 - อ่านก่อนแก้: [docs/design-2489.md](docs/design-2489.md) [docs/design-dark-paths.md](docs/design-dark-paths.md) · เสียงเล่าดูแถว `src/narration.ts` ใน SYSTEM-NOTES
 - แก้ข้อความ event ที่มีเสียงแล้ว `npm test` จะล้ม ต้องอัดใหม่หรือลบออกจาก `public/audio/manifest.json`
 

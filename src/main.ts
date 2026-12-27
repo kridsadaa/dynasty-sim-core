@@ -618,10 +618,11 @@ function renderReadyBar() {
   // focusSnooze = ที่เลื่อนไว้จากรุ่นก่อน มีแต่เรื่องสายฝึก
   const oldSnooze = prefs.get<Snoozed['train'] | null>('focusSnooze', null);
   const off: Snoozed = { ...(oldSnooze ? { train: oldSnooze } : {}), ...prefs.get<Snoozed | null>('nowSnooze', null) };
-  const items = doable({ player: latestPlayer, dynasty: latestDynasty, known }).filter((i) => !snoozed(off, i.id, latestWho));
+  const over = clock.ended || !latestPlayer.vitals.length; // จบเรื่องหรือสิ้นชีวิตแล้ว ทำอะไรไม่ได้
+  const items = over ? [] : doable({ player: latestPlayer, dynasty: latestDynasty, known }).filter((i) => !snoozed(off, i.id, latestWho));
   const has = (id: DoId) => (items.some((i) => i.id === id) ? 1 : 0);
   menus.badges({ skills: (has('perk') && (latestSkills?.tracks.filter((t) => t.canUnlock).length ?? 0)) + has('train'), legacy: has('legacy') });
-  const { next } = latestPlayer;
+  const next = over ? null : latestPlayer.next;
   const shown = items.slice(0, MAX_ITEMS);
   const empty = !shown.length && !next;
   $('nowBox').hidden = empty;
@@ -1576,6 +1577,8 @@ async function choose(ev: EventView, o: EventView['options'][number], name?: str
     if (r.result) showSummary(r.result);
     await refresh();
     if (!deathNoticeOpen) await showPending(); // event ต่อเนื่อง (ถ้ามี) — ไม่มีแล้ว worker เดินเวลาต่อเอง
+    // เวลาเดินถึงวันจบเรื่องก่อนหน้าต่างนี้ปิด — ตอนนั้นหน้าสรุปขึ้นไม่ได้ จึงเช็กอีกที
+    if (clock.ended && !endingShown && !modalOpen()) await showEnding();
   } catch (e) {
     // event ยังค้างอยู่ใน worker → แสดงใหม่ให้เลือกอีกครั้ง แทนที่จะปล่อยให้ปุ่มค้าง
     await showPending();
