@@ -4,6 +4,7 @@ import { spawnLocal } from './acquaintance';
 import { livingSpouse } from './factory';
 import { campaignBindings, resolveCampaign } from './campaign';
 import { prepareEvent, requirementsMet, type PreparedEvent } from './events';
+import { capitalAt, placeOf } from './places';
 import { allowedAt, whereabouts } from './whereabouts';
 
 // ============================================================================
@@ -22,6 +23,7 @@ export function historyEventsToday(ctx: Ctx): PreparedEvent[] {
   const out: PreparedEvent[] = [];
   for (const s of ctx.content.historyEvents) {
     if (!s.event || s.year !== year || s.day !== day || ageOf(ctx, player) < (s.minAge ?? 0)) continue;
+    if (s.place === 'capital' && placeOf(ctx, player) !== capitalAt(ctx)) continue; // อยู่ต่างเมือง — ได้แค่ข่าว (historyNewsToday)
     if (s.event === 'plague.news' && (S.meta.plague || (S.meta.pastEpidemic !== undefined && yearOf(ctx, S.meta.day) === ctx.content.history.find((h) => h.tag === S.meta.pastEpidemic)?.year))) continue; // เซฟเก่าที่ได้ข่าวหรือผ่านโรคนี้ไปแล้ว
     const def = ctx.content.events[s.event];
     if (!def || !allowedAt(def, whereabouts(ctx, player))) continue; // เช่น เณรอยู่วัดไม่ได้ไปงานสมโภช
@@ -40,6 +42,17 @@ export function historyEventsToday(ctx: Ctx): PreparedEvent[] {
     out.push(prepareEvent(ctx, s.event, bindings));
   }
   return out;
+}
+
+/** เรื่องที่เกิดในเมืองหลวงวันนี้ แต่ผู้เล่นอยู่เมืองอื่น → บรรทัดข่าวแทน event */
+export function historyNewsToday(ctx: Ctx): string[] {
+  const S = ctx.state;
+  const player = S.characters[S.meta.playerCharacterId];
+  if (!isAlive(player) || placeOf(ctx, player) === capitalAt(ctx)) return [];
+  const year = yearOf(ctx, S.meta.day);
+  const day = dayOfYear(ctx, S.meta.day);
+  return ctx.content.historyEvents.flatMap((s) =>
+    s.place === 'capital' && s.awayNews && s.year === year && s.day === day && ageOf(ctx, player) >= (s.minAge ?? 0) ? [s.awayNews] : []);
 }
 
 /** ศึกจบวันนี้ → ข่าวชัยและผลของคนที่ถูกส่งไปแทน (ทำแม้ผู้เล่นตายแล้ว เพราะผลเป็นของเรือน) */

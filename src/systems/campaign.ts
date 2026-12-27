@@ -1,4 +1,4 @@
-import { ageOf, isAlive, yearStart, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, yearOf, yearStart, type Ctx } from '../core/ctx';
 import type { Character, CampaignState, CharacterId, Condition, Effect } from '../core/types';
 import { adjustFavor } from './career';
 import { livingChildren } from './factory';
@@ -139,6 +139,30 @@ export function campaignIs(ctx: Ctx, ch: Character, c: Extract<Condition, { type
   }
 }
 
+/** ส่วนของเงินที่ถูกริบเมื่อหนีศึกแล้วถูกจับได้ — ตัวบทให้ริบทั้งหมด เกมริบครึ่งเดียวเพื่อให้ตระกูลเล่นต่อได้ (invented) */
+export const FORFEIT_SHARE = 0.5;
+
+/**
+ * หนีศึกแล้วครอบครัวรับโทษด้วย (lore: social.rebellion_law_family_forfeiture, social.palace_law_kin_and_descendants)
+ * ตัวบท: ประหาร และเอา "บุตรภรรยาทรัพยสิ่งของ" เป็นของหลวง / "ลูกหลานอย่าเลี้ยงเมื่อหน้า"
+ * เกมลดเหลือ: ริบเงินครึ่งหนึ่งกับบ่าวทั้งหมด และลูกชายทุกคนติดโทษของพ่อ (disgrace.kin) — ไม่มีใครตายหรือพรากจากเรือน
+ */
+export function forfeitKin(ctx: Ctx, ch: Character): string[] {
+  const lines: string[] = [];
+  const taken = Math.floor(Math.max(0, ch.social.wealth) * FORFEIT_SHARE);
+  ch.social.wealth -= taken;
+  const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
+  const r = hh?.headId === ch.id ? hh.retainers : undefined;
+  const servants = r ? r.that + r.phrai : 0;
+  if (r) { r.that = 0; r.phrai = 0; }
+  const seized = [taken > 0 ? `เงิน ${taken} ตำลึง` : '', servants > 0 ? `บ่าว ${servants} คน` : ''].filter(Boolean).join('กับ');
+  if (seized) lines.push(`เรือนของ${ch.name}ถูกริบ${seized}เข้าหลวง`);
+  const sons = livingChildren(ctx, ch).filter((c) => c.sex === 'm' && !c.office);
+  for (const s of sons) s.disgrace ??= { year: yearOf(ctx, ctx.state.meta.day), kin: true };
+  if (sons.length) lines.push(`ลูกชายของ${ch.name}ติดโทษของ${ch.sex === 'm' ? 'พ่อ' : 'แม่'} จะเข้ารับราชการไม่ได้จนกว่าจะพ้นโทษ`);
+  return lines;
+}
+
 type CampaignEffect = Extract<Effect, { op: 'campaign' }>;
 
 /** ผลของตัวเลือกเรื่องหมายเกณฑ์ — คืนบรรทัดบันทึก */
@@ -158,6 +182,8 @@ export function applyCampaign(ctx: Ctx, ch: Character, e: CampaignEffect, soldie
     case 'dodge':
       st.mode = 'dodge';
       return [];
+    case 'forfeit':
+      return forfeitKin(ctx, ch);
     case 'conduct':
       st.conduct = e.conduct;
       return [];

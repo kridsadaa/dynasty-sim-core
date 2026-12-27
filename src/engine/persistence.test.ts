@@ -91,8 +91,8 @@ test('เซฟ schema 2 (เรือนไม่มีที่ตั้ง) �
   await deleteSlot('old');
 });
 
-test('เซฟ schema 4 ที่จบเรื่อง 2400 เดินต่อได้ถึงสิ้นปี 2484 · ที่กดเล่นต่อไกลกว่านั้นคงปีเดิม', async () => {
-  for (const [had, want] of [[2400, 2485], [undefined, 2485], [2600, 2600]] as const) {
+test('เซฟ schema 4 ที่จบเรื่อง 2400 เดินต่อได้ถึงสิ้นปี 2489 · ที่กดเล่นต่อไกลกว่านั้นคงปีเดิม', async () => {
+  for (const [had, want] of [[2400, 2490], [undefined, 2490], [2485, 2490], [2600, 2600]] as const) {
     const s = stateWith('ก');
     s.meta.schemaVersion = 4;
     if (had === undefined) delete s.meta.endYear;

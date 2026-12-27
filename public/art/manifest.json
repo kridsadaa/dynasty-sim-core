@@ -8,13 +8,13 @@
       "tags": [
         "group:family",
         "event:family.legend_truth",
+        "event:family.adopt_child",
         "place:domestic",
         "event:husband.office_offer",
         "event:husband.gift_for_wife",
         "event:women.kin_loan",
         "event:women.cargo_boat",
-        "event:slaves2417.children",
-        "event:slaves2448.abolition"
+        "event:slaves2417.children"
       ],
       "alt": "เรือนหมู่ไม้จริงของขุนนางผู้น้อย มีชานแล่น โรงครัว เรือนบ่าวไพร่ในรั้วไผ่ริมคลองตะเคียน",
       "width": 1024,
@@ -29,10 +29,7 @@
         "event:intent.befriend.done",
         "event:intent.befriend.failed",
         "event:intent.befriend.mischief",
-        "event:intent.called_home",
-        "event:women.neighbour_fields",
-        "event:rail2440.first_train",
-        "event:dress2484.order"
+        "event:intent.called_home"
       ],
       "alt": "เรือนไผ่ยกสูงของชาวบ้านริมน้ำ",
       "width": 1024,
@@ -148,13 +145,9 @@
       "style": "reality",
       "tags": [
         "event:family.parent_illness",
-        "event:family.parent_illness_away",
-        "event:family.kin_illness_away",
         "event:body.grave_illness",
         "event:body.wound_infected",
-        "situation:illness",
-        "event:cholera2416.dispensary",
-        "event:flu2461.house"
+        "situation:illness"
       ],
       "alt": "ผู้เฒ่านอนป่วยบนเสื่อ ลูกนั่งเฝ้าข้างกาย",
       "width": 1024,
@@ -246,8 +239,7 @@
         "event:career.page_found_out",
         "event:career.punished_page",
         "event:career.present_page",
-        "event:career.assign_department",
-        "event:reform2435.ministry"
+        "event:career.assign_department"
       ],
       "alt": "มหาดเล็กหนุ่มนั่งเรียงรอรับใช้ในลานพระราชวัง",
       "width": 1024,
@@ -260,12 +252,10 @@
       "tags": [
         "event:thonburi.succession_side",
         "event:career.audience_late",
-        "event:career.reported",
         "event:career.recall",
         "event:war2376.muster",
         "event:rama3.old_retainers",
-        "event:princes2301.night",
-        "event:court2416.no_prostration"
+        "event:princes2301.night"
       ],
       "alt": "ขุนนางสวมลอมพอกหมอบเฝ้าเป็นแถวในท้องพระโรง",
       "width": 1024,
@@ -412,8 +402,7 @@
         "event:adult.heavy_heart",
         "event:family.demoted_home",
         "event:goal.failed",
-        "event:goal.failed_last",
-        "event:rama5.mourning"
+        "event:goal.failed_last"
       ],
       "alt": "ชายวัยกลางคนนั่งเงียบคนเดียวบนชานเรือนยามพลบค่ำ มองไปทางลำคลอง",
       "width": 1024,
@@ -1040,14 +1029,7 @@
         "event:war.news_tenasserim",
         "event:war2328.news",
         "place:market",
-        "event:riot2391.news",
-        "event:trade.junk_offer",
-        "event:trade.junk_result",
-        "event:goal.shop_done",
-        "event:princes2301.news",
-        "event:women.market_credit",
-        "event:rama5.accession_news",
-        "event:paknam2436.guns"
+        "event:rama5.accession_news"
       ],
       "alt": "ข่าวศึกที่ท่าน้ำและตลาด",
       "width": 1024,
@@ -1071,29 +1053,13 @@
       "tags": [
         "event:war.levy",
         "event:war2328.levy",
-        "event:war2328.levy_f",
-        "event:war2328.levy_old",
-        "event:war2328.front",
         "event:war2330.levy",
-        "event:war2330.levy_f",
-        "event:war2330.levy_old",
-        "event:war2330.front",
         "event:war2336.levy",
-        "event:war2336.levy_f",
-        "event:war2336.levy_old",
         "event:war2376.levy",
-        "event:war2376.levy_f",
-        "event:war2376.levy_old",
         "event:city2326.levy",
         "event:war2352.levy",
-        "event:war2352.levy_f",
-        "event:war2352.levy_old",
         "event:war2369.levy",
-        "event:war2369.levy_f",
-        "event:war2369.levy_old",
         "event:war2384.levy",
-        "event:war2384.levy_f",
-        "event:war2384.levy_old",
         "event:draft.call"
       ],
       "alt": "การเกณฑ์ไพร่พลที่ศาลาว่าการแขวง",
@@ -1246,8 +1212,7 @@
       "file": "art/scene.petition.webp",
       "style": "reality",
       "tags": [
-        "event:career.petition",
-        "event:surname2456.choose"
+        "event:career.petition"
       ],
       "alt": "ชายหนุ่มกับญาติผู้ใหญ่หมอบฝากตัวกับเจ้ากรมพร้อมของกำนัล",
       "width": 1024,
@@ -1673,6 +1638,882 @@
       "alt": "เณรน้อยเดินตามพระออกบิณฑบาต ยืนนิ่งหน้าเรือนชาวบ้าน เด็กในหมู่บ้านยืนดู",
       "width": 1024,
       "height": 572
+    },
+    {
+      "id": "scene.night_journey",
+      "file": "art/scene.night_journey.webp",
+      "style": "reality",
+      "tags": [
+        "event:family.parent_illness_away",
+        "event:family.kin_illness_away"
+      ],
+      "alt": "เรือลำเล็กพายในคลองยามค่ำ คนในเรือมองไปข้างหน้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.ww1_farewell",
+      "file": "art/scene.ww1_farewell.webp",
+      "style": "reality",
+      "tags": [
+        "event:ww1.volunteers"
+      ],
+      "alt": "พ่อแม่ส่งลูกชายในชุดทหารที่ท่าน้ำ เรือไฟรออยู่ข้างหลัง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.retrench_list",
+      "file": "art/scene.retrench_list.webp",
+      "style": "reality",
+      "tags": [
+        "event:retrench.list"
+      ],
+      "alt": "ข้าราชการยืนหน้าบัญชีรายชื่อ คนหนึ่งหันออกมาถือหมวกก้มหน้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.coup_morning_2475",
+      "file": "art/scene.coup_morning_2475.webp",
+      "style": "reality",
+      "tags": [
+        "event:coup2475.morning"
+      ],
+      "alt": "ชาวบ้านยืนมองลานกว้างแต่ไกล มีรถเกราะกับแถวทหารหน้าตึกโดม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.boworadet_night",
+      "file": "art/scene.boworadet_night.webp",
+      "style": "reality",
+      "tags": [
+        "event:boworadet2476.guns"
+      ],
+      "alt": "ตรอกมืดทั้งตรอก เหลือเรือนเดียวที่ยังจุดตะเกียง พ่อแม่นั่งไม่หลับ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.marriage_register",
+      "file": "art/scene.marriage_register.webp",
+      "style": "reality",
+      "tags": [
+        "event:marriage2478.register"
+      ],
+      "alt": "ตายายจูงมือกันขึ้นที่ว่าการอำเภอ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.radio_2484",
+      "file": "art/scene.radio_2484.webp",
+      "style": "reality",
+      "tags": [
+        "event:war2484.morning"
+      ],
+      "alt": "ครอบครัวนั่งล้อมสำรับที่ไม่มีใครแตะ หันไปทางเครื่องวิทยุ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.siren_night",
+      "file": "art/scene.siren_night.webp",
+      "style": "reality",
+      "tags": [
+        "event:siren2485.night"
+      ],
+      "alt": "แม่อุ้มลูกยืนกลางตรอกตอนกลางคืน ขอบฟ้ามีแสงไฟ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.flood_2485",
+      "file": "art/scene.flood_2485.webp",
+      "style": "reality",
+      "tags": [
+        "event:flood2485.street",
+        "history:bangkok_flood_2485"
+      ],
+      "alt": "ถนนน้ำท่วม คนขายก๋วยเตี๋ยวผูกเรือไว้กับเสาไฟแล้วขายในเรือ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.sewing_wartime",
+      "file": "art/scene.sewing_wartime.webp",
+      "style": "reality",
+      "tags": [
+        "event:cloth2486.mend"
+      ],
+      "alt": "หญิงกลับตะเข็บเสื้อเก่าข้างหน้าต่าง เด็กหญิงชูชุดที่ตัดจากผ้าม่าน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.leaving_2487",
+      "file": "art/scene.leaving_2487.webp",
+      "style": "reality",
+      "tags": [
+        "event:raid2487.leave",
+        "history:bangkok_raids_2487"
+      ],
+      "alt": "หลายเรือนขนของลงเรือหนีไปอยู่สวน หมาดมประตูที่ใส่กุญแจ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.peace_2488",
+      "file": "art/scene.peace_2488.webp",
+      "style": "reality",
+      "tags": [
+        "event:peace2488.day"
+      ],
+      "alt": "คนทั้งตรอกออกมายืนเงียบ ๆ มองฟ้าที่ว่างเปล่า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.mourning_2489",
+      "file": "art/scene.mourning_2489.webp",
+      "style": "reality",
+      "tags": [
+        "event:rama8.mourning"
+      ],
+      "alt": "คนชราในชุดดำนั่งที่หัวบันไดริมคลอง คนขายของเก็บแผง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.mourning_2453",
+      "file": "art/scene.mourning_2453.webp",
+      "style": "reality",
+      "tags": [
+        "event:rama5.mourning"
+      ],
+      "alt": "ชาวเมืองนั่งเงียบสองฟากถนนตอนพลบค่ำ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.first_train",
+      "file": "art/scene.first_train.webp",
+      "style": "reality",
+      "tags": [
+        "event:rail2440.first_train"
+      ],
+      "alt": "รถจักรไอน้ำเข้าชานชาลาไม้ ผู้เฒ่าชี้มือไปตามทางรถไฟ เด็กปิดหู",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.flu_house",
+      "file": "art/scene.flu_house.webp",
+      "style": "reality",
+      "tags": [
+        "event:flu2461.house"
+      ],
+      "alt": "หญิงปิดจมูกถือหม้อข้าวต้มข้ามสะพานไม้ไปเรือนข้าง ๆ ที่ไม่มีควันไฟ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dress_order",
+      "file": "art/scene.dress_order.webp",
+      "style": "reality",
+      "tags": [
+        "event:dress2484.order"
+      ],
+      "alt": "หญิงนุ่งผ้าแบบเก่าก้มดูตัวเองกลางตลาด คนสวมหมวกเดินผ่านแล้วมอง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.surname_paper",
+      "file": "art/scene.surname_paper.webp",
+      "style": "reality",
+      "tags": [
+        "event:surname2456.choose"
+      ],
+      "alt": "ทั้งครอบครัวล้อมกระดาษเปล่าแผ่นเดียว เถียงกันเรื่องนามสกุล",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dark_stranger",
+      "file": "art/scene.dark_stranger.webp",
+      "style": "reality",
+      "tags": [
+        "event:dark.sell_news"
+      ],
+      "alt": "คนคลุมหัวเลื่อนห่อผ้าให้ชายคนหนึ่งในความมืดริมค่าย",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dark_plot",
+      "file": "art/scene.dark_plot.webp",
+      "style": "reality",
+      "tags": [
+        "event:dark.plot"
+      ],
+      "alt": "ขุนนางเจ็ดแปดคนล้อมตะเกียงดวงเดียวหลังวัดร้าง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dark_battlefield",
+      "file": "art/scene.dark_battlefield.webp",
+      "style": "reality",
+      "tags": [
+        "event:dark.battlefield"
+      ],
+      "alt": "ทหารคนหนึ่งล้มอยู่กลางควัน อีกคนยืนถือหอกลังเล",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dark_boat",
+      "file": "art/scene.dark_boat.webp",
+      "style": "reality",
+      "tags": [
+        "event:dark.affair_f"
+      ],
+      "alt": "หญิงยืนที่หัวบันไดท่าน้ำยามดึก เรือลำหนึ่งรออยู่ในเงาไม้",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dark_whisper",
+      "file": "art/scene.dark_whisper.webp",
+      "style": "reality",
+      "tags": [
+        "event:dark.slander"
+      ],
+      "alt": "ชายป้องปากกระซิบกับคนขายหมากที่ศาลาท่าน้ำ คนข้าง ๆ เงี่ยหูฟัง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dark_ledger",
+      "file": "art/scene.dark_ledger.webp",
+      "style": "reality",
+      "tags": [
+        "event:dark.ledger"
+      ],
+      "alt": "ขุนนางนั่งหน้าบัญชีสองเล่มที่เหมือนกัน เสมียนนั่งรอคำตอบ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dark_blackmail",
+      "file": "art/scene.dark_blackmail.webp",
+      "style": "reality",
+      "tags": [
+        "event:dark.blackmail"
+      ],
+      "alt": "แขกนั่งยิ้มสบายบนชานเรือน เจ้าของเรือนชะงักมือ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.accused",
+      "file": "art/scene.accused.webp",
+      "style": "reality",
+      "tags": [
+        "event:career.reported"
+      ],
+      "alt": "ชายคนหนึ่งเข้ามาในกรมแล้วทุกคนเงียบ คู่ปรับกำลังฟ้องเจ้ากรม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.levy_household",
+      "file": "art/scene.levy_household.webp",
+      "style": "reality",
+      "tags": [
+        "event:war2328.levy_f",
+        "event:war2330.levy_f",
+        "event:war2336.levy_f",
+        "event:war2376.levy_f",
+        "event:war2352.levy_f",
+        "event:war2369.levy_f",
+        "event:war2384.levy_f"
+      ],
+      "alt": "หญิงถือหมายเรียกพลที่หัวบันได ชายสามวัยในลานเรือนเงยหน้ามอง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.levy_elder",
+      "file": "art/scene.levy_elder.webp",
+      "style": "reality",
+      "tags": [
+        "event:war2328.levy_old",
+        "event:war2330.levy_old",
+        "event:war2336.levy_old",
+        "event:war2376.levy_old",
+        "event:war2352.levy_old",
+        "event:war2369.levy_old",
+        "event:war2384.levy_old"
+      ],
+      "alt": "หัวเรือนสูงวัยนั่งถือหมายเรียกพล ลูกชายสองคนยืนอยู่ตรงหน้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.war_camp_dawn",
+      "file": "art/scene.war_camp_dawn.webp",
+      "style": "reality",
+      "tags": [
+        "event:war2328.front",
+        "event:war2330.front"
+      ],
+      "alt": "ค่ายทหารชายป่าก่อนรุ่งสาง ทหารคนหนึ่งยืนมองกองไฟอีกฟากหุบเขา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.junks_river",
+      "file": "art/scene.junks_river.webp",
+      "style": "reality",
+      "tags": [
+        "event:trade.junk_offer",
+        "event:trade.junk_result"
+      ],
+      "alt": "สำเภาจีนจอดเต็มแม่น้ำ เรือเล็กขนของเข้าท่า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.raft_shop",
+      "file": "art/scene.raft_shop.webp",
+      "style": "reality",
+      "tags": [
+        "event:goal.shop_done"
+      ],
+      "alt": "แพค้าขายริมน้ำ เรือลูกค้าจอดเทียบสองข้าง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.silent_market",
+      "file": "art/scene.silent_market.webp",
+      "style": "reality",
+      "tags": [
+        "event:princes2301.news"
+      ],
+      "alt": "ตลาดริมน้ำเงียบผิดปกติ คนกระซิบกันแล้วหยุดเมื่อมีคนเดินผ่าน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.refuge_2391",
+      "file": "art/scene.refuge_2391.webp",
+      "style": "reality",
+      "tags": [
+        "event:riot2391.news"
+      ],
+      "alt": "ลูกจ้างจีนพนมมือขอหลบที่เชิงบันไดเรือนยามค่ำ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.market_credit",
+      "file": "art/scene.market_credit.webp",
+      "style": "reality",
+      "tags": [
+        "event:women.market_credit"
+      ],
+      "alt": "แม่ค้ามากับลูกเล็กสองคน ขอผัดค่าของที่ชานเรือน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.women_planting",
+      "file": "art/scene.women_planting.webp",
+      "style": "reality",
+      "tags": [
+        "event:women.neighbour_fields"
+      ],
+      "alt": "พวกผู้หญิงนั่งปรึกษากันที่ชานเรือน กล้ายังกองอยู่หัวนา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.slaves_freed",
+      "file": "art/scene.slaves_freed.webp",
+      "style": "reality",
+      "tags": [
+        "event:slaves2448.abolition"
+      ],
+      "alt": "โรงครัวเช้าวันเลิกทาส ทุกคนชำเลืองไปทางประตูที่เปิดอยู่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.no_prostration",
+      "file": "art/scene.no_prostration.webp",
+      "style": "reality",
+      "tags": [
+        "event:court2416.no_prostration"
+      ],
+      "alt": "ข้าราชการวันแรกที่เลิกหมอบกราบ บ้างยืน บ้างย่อค้าง บ้างยังนั่ง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.first_chair",
+      "file": "art/scene.first_chair.webp",
+      "style": "reality",
+      "tags": [
+        "event:reform2435.ministry"
+      ],
+      "alt": "ข้าราชการเสื้อราชปะแตนค่อย ๆ นั่งเก้าอี้ในที่ว่าการกระทรวง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.paknam_night",
+      "file": "art/scene.paknam_night.webp",
+      "style": "reality",
+      "tags": [
+        "event:paknam2436.guns"
+      ],
+      "alt": "ชาวบ้านขนหีบลงเรือยามค่ำ เงาเรือรบทอดสมออยู่ไกล ๆ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dispensary_2416",
+      "file": "art/scene.dispensary_2416.webp",
+      "style": "reality",
+      "tags": [
+        "event:cholera2416.dispensary"
+      ],
+      "alt": "เรือนขุนนางเปิดแจกยา ชาวบ้านนั่งรอห่าง ๆ กันในลาน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dismissed_home",
+      "file": "art/scene.dismissed_home.webp",
+      "style": "reality",
+      "tags": [
+        "event:career.seek_pardon",
+        "event:career.seek_pardon_kin"
+      ],
+      "alt": "ขุนนางที่ถูกถอดนั่งมองผ้าสมปักที่พับไว้บนชานเรือน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.dark_affair",
+      "file": "art/scene.dark_affair.webp",
+      "style": "reality",
+      "tags": [
+        "event:dark.affair"
+      ],
+      "alt": "ชายยืนหันหลังอยู่บนทางเดินยามดึก ประตูหลังเรือนแง้มอยู่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "skill.martial_1",
+      "file": "art/skill.martial_1.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_1"
+      ],
+      "alt": "มวยคาดเชือก",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_2",
+      "file": "art/skill.martial_2.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_2"
+      ],
+      "alt": "เชิงดาบสองมือ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_3",
+      "file": "art/skill.martial_3.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_3"
+      ],
+      "alt": "หัวหมู่ทะลวงฟัน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_4",
+      "file": "art/skill.martial_4.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_4"
+      ],
+      "alt": "พิชัยสงคราม",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_1",
+      "file": "art/skill.diplomacy_1.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_1"
+      ],
+      "alt": "วาจาอ่อนหวาน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_2",
+      "file": "art/skill.diplomacy_2.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_2"
+      ],
+      "alt": "ร่มโพธิ์ร่มไทรในเรือน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_3",
+      "file": "art/skill.diplomacy_3.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_3"
+      ],
+      "alt": "รู้ทางลมในวัง",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_4",
+      "file": "art/skill.diplomacy_4.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_4"
+      ],
+      "alt": "หูตากว้างไกล",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_1",
+      "file": "art/skill.stewardship_1.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_1"
+      ],
+      "alt": "ตาชั่งเที่ยง",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_2",
+      "file": "art/skill.stewardship_2.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_2"
+      ],
+      "alt": "นายเรือนรู้จักใช้คน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_3",
+      "file": "art/skill.stewardship_3.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_3"
+      ],
+      "alt": "เรือนใหญ่เป็นระเบียบ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_4",
+      "file": "art/skill.stewardship_4.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_4"
+      ],
+      "alt": "พอกพูนทรัพย์",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_1",
+      "file": "art/skill.learning_1.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_1"
+      ],
+      "alt": "รู้หนังสือขอม-ไทยแตกฉาน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_2",
+      "file": "art/skill.learning_2.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_2"
+      ],
+      "alt": "ตำรายาสมุนไพรประจำเรือน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_3",
+      "file": "art/skill.learning_3.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_3"
+      ],
+      "alt": "โหราศาสตร์และฤกษ์ยาม",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_4",
+      "file": "art/skill.learning_4.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_4"
+      ],
+      "alt": "จิตตั้งมั่นในธรรม",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.court_1",
+      "file": "art/legacy.court_1.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:court_1"
+      ],
+      "alt": "คุ้นหน้าในท้องพระโรง",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.court_2",
+      "file": "art/legacy.court_2.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:court_2"
+      ],
+      "alt": "รับใช้ใกล้ชิด",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.court_3",
+      "file": "art/legacy.court_3.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:court_3"
+      ],
+      "alt": "ผู้ใหญ่เกรงใจ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.court_4",
+      "file": "art/legacy.court_4.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:court_4"
+      ],
+      "alt": "เสาหลักแผ่นดิน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.warrior_1",
+      "file": "art/legacy.warrior_1.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:warrior_1"
+      ],
+      "alt": "ลานมวยประจำตระกูล",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.warrior_2",
+      "file": "art/legacy.warrior_2.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:warrior_2"
+      ],
+      "alt": "สายเลือดนักรบ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.warrior_3",
+      "file": "art/legacy.warrior_3.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:warrior_3"
+      ],
+      "alt": "ชื่อเสียงเลื่องลือ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.warrior_4",
+      "file": "art/legacy.warrior_4.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:warrior_4"
+      ],
+      "alt": "หนังเหนียวแคล้วคลาด",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.wealth_1",
+      "file": "art/legacy.wealth_1.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:wealth_1"
+      ],
+      "alt": "นาดีสวนงาม",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.wealth_2",
+      "file": "art/legacy.wealth_2.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:wealth_2"
+      ],
+      "alt": "บ่าวไพร่ภักดี",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.wealth_3",
+      "file": "art/legacy.wealth_3.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:wealth_3"
+      ],
+      "alt": "ช่างหลวงคุ้นเคย",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.wealth_4",
+      "file": "art/legacy.wealth_4.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:wealth_4"
+      ],
+      "alt": "เรือนใหญ่คับคั่ง",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.kin_1",
+      "file": "art/legacy.kin_1.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:kin_1"
+      ],
+      "alt": "ลูกหลานเลี้ยงง่าย",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.kin_2",
+      "file": "art/legacy.kin_2.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:kin_2"
+      ],
+      "alt": "ตระกูลมีชื่อ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.kin_3",
+      "file": "art/legacy.kin_3.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:kin_3"
+      ],
+      "alt": "เรือนร่มเย็น",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.kin_4",
+      "file": "art/legacy.kin_4.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:kin_4"
+      ],
+      "alt": "มรดกไม่รั่วไหล",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.wisdom_1",
+      "file": "art/legacy.wisdom_1.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:wisdom_1"
+      ],
+      "alt": "ตู้สมุดข่อยประจำเรือน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.wisdom_2",
+      "file": "art/legacy.wisdom_2.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:wisdom_2"
+      ],
+      "alt": "เรียนเขียนอ่านแต่เยาว์",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.wisdom_3",
+      "file": "art/legacy.wisdom_3.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:wisdom_3"
+      ],
+      "alt": "ศรัทธาตั้งมั่น",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "legacy.wisdom_4",
+      "file": "art/legacy.wisdom_4.webp",
+      "style": "reality",
+      "tags": [
+        "legacy:wisdom_4"
+      ],
+      "alt": "บารมีธรรมคุ้มครอง",
+      "width": 320,
+      "height": 320
     }
   ]
 }

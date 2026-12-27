@@ -710,5 +710,34 @@
       "notes": "saoKae: CONTRADICTED in part — 'สาวแก่' appears 3 times, but only 2 are the pair 'สาวแก่แม่หม้าย' (ตอนที่ 3 and 26). In ตอนที่ 31 it is \"สาวแก่แออัดนัดกันออกทุ่ง\", in a Lao lament with no แม่หม้าย; there it reads as 'young and old women' | chronicle: not checked (no citation; the entry itself says it was not read in full) | laLoubere: cross-reference to another entry, not checked here | projection (dating): partial — Baker & Pasuk abstract: origin \"around 1600\", early development \"in the Narai era\", court ownership 18th–early 19th c., and in 1850–1918 \"the plot, characterization, and meanings ",
       "fixed": true
     }
+  },
+{
+ "id": "kinship.adultery_law_three_seals",
+ "domain": "kinship",
+ "title": "ลักษณผัวเมีย: ทำชู้ด้วยเมียท่าน",
+ "period": [
+  2300,
+  2478
+ ],
+ "claim": {
+  "fine": "ม.4 ชายใดทำชู้ด้วยเมียท่าน ให้ไหมโดยปฐมผิดเมีย; ม.3 ถ้าผัวไปราชการ ไหมทวีคูณ",
+  "shame": "บานแผนก: หญิงถูกเฉลวปะหน้า ทัดดอกชบาแดงสองหู ประจาน 3 วัน",
+  "husband": "ไม่พบโทษของผัวที่มีหญิงอื่น"
+ },
+ "summary": "เกมใช้ค่าปรับและการเสียชื่อ ไม่แสดงการประจานหรือการฆ่าคาที่; ใช้กับผู้ใหญ่ทั้งสองฝ่ายเท่านั้น และเล่าแบบตัดฉาก",
+ "status": "attested",
+ "citations": [
+  {
+   "sourceId": "src.three_seals_law",
+   "locator": "เล่ม 2 ส่วน 1 ลักษณผัวเมีย บานแผนกและมาตรา ๓, ๔ — https://th.wikisource.org/wiki/ประมวลกฎหมายรัชกาลที่_1_จุลศักราช_1166/เล่ม_2/ส่วน_1",
+   "quote": "ชายใดทำชู้ด้วยเมียท่านไซ้ ให้ไหมโดยปรถมผิดเมีย"
   }
+ ],
+ "verified": false,
+ "aiCheck": {
+  "date": "2026-12-27",
+  "result": "supported",
+  "checked": "ผู้ช่วย AI อ่านข้อความถอดบนวิกิซอร์ซ (OCR ฉบับพิมพ์ 2482) ไม่ได้เทียบภาพสแกน; เลขมาตราเป็นเลขไทยที่พิมพ์ในหน้านั้น"
+ }
+}
 ]

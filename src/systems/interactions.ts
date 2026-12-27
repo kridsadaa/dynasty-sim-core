@@ -20,10 +20,14 @@ import { institutionActive } from './eras';
 //  ให้ของกำนัล                → คนนั้นรู้สึกดีขึ้น (ทำได้ทุก giftDays วัน)
 //  ไปค้างเรือนเมีย/ดูแลผัว     → สนิทกันขึ้น ปีนี้มีลูกด้วยกันง่ายขึ้น เมียคนอื่นน้อยใจ
 //  จ้างคนลอบฆ่า              → event วางแผน (เฉพาะคนนอกตระกูล) — สำเร็จแล้วบาปติดตัว พลาดแล้วความแตก
+//  ลอบเป็นชู้ / ปล่อยข่าวใส่ร้าย → event สายมืด (dark.ts)
 //  ตัวเลขทั้งหมดเป็นค่าของเกม
 // ============================================================================
 
-export type InteractionId = 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'assassin';
+export type InteractionId = 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
+
+const AFFAIR_DAYS = 180;
+const SLANDER_DAYS = 365;
 
 export interface Interaction {
   id: InteractionId;
@@ -34,7 +38,8 @@ export interface Interaction {
   hint?: string;
 }
 
-const lastKey = (id: InteractionId, target: Character) => `${id}@${target.id}`;
+/** ใส่ร้ายนับรวมทุกคน (ปีละครั้ง) — ไม่งั้นไล่ใส่ร้ายทั้งย่านในวันเดียวเพื่อปั๊มความโปรดปรานได้ */
+const lastKey = (id: InteractionId, target: Character) => (id === 'slander' ? id : `${id}@${target.id}`);
 
 function waitText(ctx: Ctx, me: Character, id: InteractionId, target: Character, days: number): string | undefined {
   const last = me.lastActs?.[lastKey(id, target)];
@@ -87,6 +92,23 @@ export function interactionsFor(ctx: Ctx, me: Character, target: Character): Int
     problem: waitText(ctx, me, 'gift', target, B.giftDays) ?? (ageOf(ctx, me) < 12 ? 'ยังเด็กเกินไป'
       : purse(ctx, me) < B.giftCost ? 'เงินไม่พอ' : undefined),
   });
+  // เล่นชู้: เฉพาะผู้ใหญ่ทั้งสองฝ่าย — ชายกับหญิงมีผัว หรือหญิงมีผัวกับชายอื่น (ตัวบทเอาผิดเมื่อหญิงมีผัว)
+  const spouse = livingSpouse(ctx, me);
+  const affairWithHer = me.sex === 'm' && target.sex === 'f' && !!target.local?.wed;
+  const affairOfHers = me.sex === 'f' && target.sex === 'm' && !!spouse;
+  if (target.local && (affairWithHer || affairOfHers) && ageOf(ctx, me) >= 18 && ageOf(ctx, target) >= 18 && me.social.estate !== 'monk' && target.social.estate !== 'monk') {
+    out.push({
+      id: 'affair', label: 'ลอบเป็นชู้', hint: 'คลายใจ · บาป · ถ้าความแตกเสียชื่อและเสียค่าปรับ',
+      problem: waitText(ctx, me, 'affair', target, AFFAIR_DAYS)
+        ?? (familiarity(ctx, me.id, target.id) < B.minorWifeFamiliarity / 2 ? 'ยังไม่คุ้นเคยกันพอ' : undefined),
+    });
+  }
+  if (target.local) {
+    out.push({
+      id: 'slander', label: 'ปล่อยข่าวใส่ร้าย', hint: 'ปีละครั้ง · บาป · ถ้าสืบมาถึงตัวเสียชื่อ',
+      problem: waitText(ctx, me, 'slander', target, SLANDER_DAYS) ?? (ageOf(ctx, me) < 18 ? 'ยังเด็กเกินไป' : ageOf(ctx, target) < 18 ? 'ไม่ทำกับเด็ก' : undefined),
+    });
+  }
   if (target.local) {
     out.push({
       id: 'assassin', label: 'จ้างคนลอบฆ่า', hint: 'บาปหนัก · ถ้าความแตกเสียทั้งตำแหน่งและหน้าตา',
@@ -112,6 +134,16 @@ export function performInteraction(ctx: Ctx, me: Character, target: Character, i
       return { plan: id };
     case 'minor_wife':
       return { event: minorWifeProposal(ctx, me, target) };
+    case 'affair': {
+      mark();
+      const spouse = livingSpouse(ctx, me);
+      return { event: me.sex === 'm'
+        ? prepareEvent(ctx, 'dark.affair', { actor: me.id, target: target.id })
+        : prepareEvent(ctx, 'dark.affair_f', { actor: me.id, target: target.id, spouse: spouse!.id }) };
+    }
+    case 'slander':
+      mark();
+      return { event: prepareEvent(ctx, 'dark.slander', { actor: me.id, target: target.id }) };
     case 'assassin':
       return { event: prepareEvent(ctx, 'scheme.assassin', { actor: me.id, target: target.id }) };
     case 'gift': {

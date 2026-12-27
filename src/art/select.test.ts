@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { LEGACY_TRACKS, SKILL_TRACKS } from '../systems/skills';
 import { eventArtTags, pickArt, portraitArtTags, type ArtImage, type ArtManifest } from './select';
 
 const img = (id: string, style: ArtImage['style'], tags: string[]): ArtImage => ({ id, file: `art/${id}.webp`, style, tags, alt: id, width: 1024, height: 572 });
@@ -127,9 +128,12 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
   const groups = new Set(events.map((e) => e.split('.')[0]));
   const history = (JSON.parse(readFileSync('public/content/rules.json', 'utf8')) as { history: Array<{ kind: string }> }).history;
   const kinds = new Set(history.map((h) => h.kind));
+  // ผังวิชาและมรดกตระกูลใช้ skill:<ขั้น> / legacy:<สาย>_<ขั้น> (src/main.ts)
+  const nodes = new Set([...SKILL_TRACKS.flatMap((x) => x.perks.map((k) => `skill:${k.id}`)), ...LEGACY_TRACKS.flatMap((x) => x.steps.map((k) => `legacy:${x.id}_${k.tier}`))]);
+  for (const n of nodes) assert.ok(spec.images.some((i) => i.tags.includes(n)), `${n} ยังไม่มีภาพ`);
   for (const i of spec.images) {
     for (const t of i.tags) {
-      const ok = t === 'legend:any' || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
+      const ok = t === 'legend:any' || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
         || (t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
       assert.ok(ok, `${i.id}: tag ${t} ไม่มีอยู่จริง`);
     }
@@ -172,10 +176,8 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 });
 
 // event ที่ยังรอภาพใหม่ — สร้างภาพแล้วให้ลบออกจากรายการนี้ (ว่างได้)
-// 2460–2484: ภาพที่มีเป็นผู้คนและเรือสมัยอยุธยา ยืมแล้วขัดกับเรื่อง (docs/design-2484.md)
-const AWAITING_ART = new Set<string>([
-  'ww1.volunteers', 'retrench.list', 'coup2475.morning', 'boworadet2476.guns', 'marriage2478.register', 'war2484.morning',
-]);
+// 2460–2489: ภาพที่มีเป็นผู้คนและเรือสมัยอยุธยา ยืมแล้วขัดกับเรื่อง (docs/design-2484.md)
+const AWAITING_ART = new Set<string>();
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;

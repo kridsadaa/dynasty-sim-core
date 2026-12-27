@@ -1428,5 +1428,96 @@
  "reliability": 4,
  "url": "https://history.state.gov/historicaldocuments/frus1941v05/d406",
  "notes": "โทรเลขของทูตสหรัฐในกรุงเทพฯ เช้าวันที่ 8 ธ.ค."
+},
+{
+ "id": "src.pm_announcement_2489",
+ "title": "ประกาศนายกรัฐมนตรี ลงวันที่ 9 มิถุนายน 2489",
+ "kind": "primary",
+ "composedYear": 2489,
+ "describesPeriod": [
+  2489,
+  2489
+ ],
+ "reliability": 5,
+ "url": "https://th.wikisource.org/wiki/ประกาศนายกรัฐมนตรี_ลงวันที่_9_มิถุนายน_2489",
+ "notes": "ราชกิจจานุเบกษา ตอนที่ ๓๙ เล่ม ๖๓ ฉบับพิเศษ หน้า ๔"
+},
+{
+ "id": "src.kpi_peace_2488",
+ "title": "สถาบันพระปกเกล้า: 16 สิงหาคม พ.ศ. 2488",
+ "kind": "secondary",
+ "composedYear": 2560,
+ "describesPeriod": [
+  2488,
+  2488
+ ],
+ "reliability": 3,
+ "url": "https://wiki.kpi.ac.th/index.php?title=16_สิงหาคม_พ.ศ._2488",
+ "notes": "ยกข้อความประกาศสันติภาพบางส่วน; ปีที่เขียนเป็นการประมาณ"
+},
+{
+ "id": "src.wiki_bangkok_bombing",
+ "title": "Wikipedia: Bombing of Bangkok in World War II",
+ "kind": "secondary",
+ "composedYear": 2569,
+ "describesPeriod": [
+  2485,
+  2488
+ ],
+ "reliability": 2,
+ "url": "https://en.wikipedia.org/wiki/Bombing_of_Bangkok_in_World_War_II",
+ "notes": "วันทิ้งระเบิดและน้ำท่วมปลาย ก.ย. 2485"
+},
+{
+ "id": "src.wiki_thailand_ww2",
+ "title": "Wikipedia: Thailand in World War II",
+ "kind": "secondary",
+ "composedYear": 2569,
+ "describesPeriod": [
+  2484,
+  2488
+ ],
+ "reliability": 2,
+ "url": "https://en.wikipedia.org/wiki/Thailand_in_World_War_II",
+ "notes": "ของขาดแคลน เงินเฟ้อ อ้าง Reynolds 1994"
+},
+{
+ "id": "src.khaosod_flood",
+ "title": "ข่าวสด: น้ำท่วมบ้านในกรุง อยากรู้สมัยก่อนกรุงเทพฯ น้ำท่วมบ่อยไหม",
+ "kind": "secondary",
+ "composedYear": 2565,
+ "describesPeriod": [
+  2328,
+  2565
+ ],
+ "reliability": 2,
+ "url": "https://www.khaosod.co.th/newspaper/newspaper-inside-pages/news_7053328",
+ "notes": "หน้าเว็บปิดไม่ให้อ่าน (403) — ใช้ข้อความจากผลค้นหา; ปีที่เขียนเป็นการประมาณ"
+},
+{
+ "id": "src.wiki_matterhorn",
+ "title": "Wikipedia: Operation Matterhorn",
+ "kind": "secondary",
+ "composedYear": 2569,
+ "describesPeriod": [
+  2487,
+  2488
+ ],
+ "reliability": 2,
+ "url": "https://en.wikipedia.org/wiki/Operation_Matterhorn",
+ "notes": "ภารกิจแรกของบี-29 ที่มักกะสัน 5 มิ.ย. 2487 อ้าง Mays 2016, Cate 1953"
+},
+{
+ "id": "src.anamwathana_shortage_2019",
+ "title": "Panarat Anamwathana: War, shortage and Thailand's industrialisation, 1932-57 (Economic History Society)",
+ "kind": "secondary",
+ "composedYear": 2562,
+ "describesPeriod": [
+  2475,
+  2500
+ ],
+ "reliability": 3,
+ "url": "https://ehs.org.uk/war-shortage-and-thailands-industrialisation-1932-57/",
+ "notes": "บทสรุปงานวิจัยโดยผู้เขียนเอง — ผ้า น้ำตาล กระสอบป่าน ถูกปันส่วนระหว่างสงคราม"
 }
 ]

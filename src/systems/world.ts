@@ -11,7 +11,7 @@ import {
 import { fictionEventsOfYear } from './fiction';
 import { appointLivingHead, applyHistoricalShocks, historyHeadline, historyOn, driftLine, heirCandidates, isGraced, markDead, performHandover, settleDeath } from './handover';
 import { careerYearTick, deptOf, officeRank } from './career';
-import { campaignResolutionsToday, historyEventsToday } from './historyEvents';
+import { campaignResolutionsToday, historyEventsToday, historyNewsToday } from './historyEvents';
 import { pruneState } from './prune';
 import { legendTruthEvent, renderLegend } from './legend';
 import { divorceEvent, jealousyEvent, livingWives, minorWifeEvent } from './wives';
@@ -37,6 +37,8 @@ import { householdYearTick } from './socialLearning';
 import { frailty, hardToRaiseEvent, inoculationEvent, mortalityYearTick, unattendedChildIllness } from './mortality';
 import { kinDeathEvent } from './mourning';
 import { feudEvent } from './feud';
+import { adoptionEvent } from './adoption';
+import { battlefieldFoeEvent, darkYearEvent } from './dark';
 
 // ============================================================================
 // World tick — 1 call = 1 วัน. Pure function ของ (state, content, rng) → deterministic
@@ -167,6 +169,8 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   if (S.meta.day % 30 === 0) {
     for (const hh of Object.values(S.households)) householdMonthTick(ctx, hh.id);
     livelihoodMonthTick(ctx);
+    const foe = player && isAlive(player) ? battlefieldFoeEvent(ctx, player) : null;
+    if (foe) out.push({ type: 'event', prepared: foe });
     const sk = skillsMonthTick(ctx);
     for (const line of sk.lines) out.push({ type: 'log', kind: 'daily', line });
     for (const line of sk.ready) out.push({ type: 'log', kind: 'skill', line });
@@ -258,6 +262,10 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     if (frail) out.push({ type: 'event', prepared: frail });
     const feud = home(() => feudEvent(ctx));
     if (feud) out.push({ type: 'event', prepared: feud });
+    const adopt = player ? home(() => adoptionEvent(ctx, player)) : null;
+    if (adopt) out.push({ type: 'event', prepared: adopt });
+    const dark = player ? home(() => darkYearEvent(ctx, player)) : null;
+    if (dark) out.push({ type: 'event', prepared: dark });
     if (S.meta.childIllness) {
       const kid = S.characters[S.meta.childIllness];
       delete S.meta.childIllness;
@@ -314,6 +322,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   // event ตามปฏิทินประวัติศาสตร์ (ศึกพม่า 2308–2310 ฯลฯ — rules.json historyEvents)
   for (const line of draftToday(ctx)) out.push({ type: 'log', kind: 'career', line });
   for (const line of campaignResolutionsToday(ctx)) out.push({ type: 'log', kind: 'history', line });
+  for (const line of historyNewsToday(ctx)) out.push({ type: 'log', kind: 'history', line });
   for (const prepared of historyEventsToday(ctx)) out.push({ type: 'event', prepared });
   // งานบุญ/งานประจำปี: วันพระ งานวัด ลอยโคม รดน้ำพ่อแม่ — ที่ทำจนเป็นนิสัยแล้วเลือกให้เอง
   // ขบวนเรือหลวงเดือน 12 (barge.ts) — ผ่านทางเดียวกับงานบุญ: festival.barge_watch ทำจนเป็นนิสัยแล้วเลือกให้เอง

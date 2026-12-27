@@ -8,7 +8,7 @@ import { capitalAt, inLawTown, placeName } from './places';
 export function emptyState(seed: number): GameState {
   return {
     meta: {
-      schemaVersion: 5, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
+      schemaVersion: 6, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
       seed, rngState: seed, day: 0, nextSerial: 1,
       playerCharacterId: '' as Character['id'], playerDynastyId: '' as DynastyId,
     },

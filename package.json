@@ -1,6 +1,6 @@
 {
   "name": "dynasty-sim-core",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "sim:policy": "tsx src/simpolicy.ts",
     "art:prompts": "tsx src/art/prompts.ts",
     "art:ingest": "tsx src/art/ingest.ts",
-    "test": "tsx --test src/engine/persistence.test.ts src/art/select.test.ts src/art/ingest-plan.test.ts src/release.test.ts && npm run sim:check -- 60"
+    "test": "tsx --test src/engine/persistence.test.ts src/art/select.test.ts src/art/ingest-plan.test.ts src/release.test.ts src/narration.test.ts && npm run sim:check -- 60"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

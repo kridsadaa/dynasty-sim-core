@@ -260,7 +260,7 @@ export interface Character {
   office?: { postId: string; deptId?: string; name?: string; sinceDay: Day; favor: Signed };
   /** ตำแหน่งที่หมดไปเพราะราชสำนักล่ม (เสียกรุง 2310) — แผ่นดินใหม่อาจให้คงยศเดิม (career.recall) */
   /** ถูกลดจนหลุดจากราชการเพราะความผิด — ไม่ฝากตัวเข้ากรมเองได้จนกว่าจะได้รับอภัย/ผลัดแผ่นดิน/ครบ disgraceYears (career.ts) */
-  disgrace?: { year: number; deptId?: string };
+  disgrace?: { year: number; deptId?: string; /** ติดเพราะพ่อหนีศึก (campaign forfeit) ไม่เคยถูกถอดเอง — พ้นโทษแล้วยังไม่มีตำแหน่ง */ kin?: true };
   /** ต้องโทษในราชการมาแล้วกี่ครั้ง (รวมภาคทัณฑ์) — ครั้งแรกตอนหนุ่มได้ภาคทัณฑ์ ค่าปรับเพิ่มทีละเท่า ครั้งที่ removeAtOffence ถูกถอด (career.ts) */
   offences?: number;
   formerOffice?: { postId: string; deptId?: string; name?: string; title: string | null };
@@ -770,6 +770,8 @@ export type Effect =
   | { op: 'mark'; role: string; key: string }
   /** ปล่อยทาสทุกคนในเรือนของ role เป็นไทวันนี้ (systems/servants.ts) */
   | { op: 'freeSlaves'; role: string }
+  /** รับเด็กกำพร้าเป็นลูกบุญธรรม (systems/adoption.ts) */
+  | { op: 'adopt'; role: string }
   /** role เข้ากองประจำการ 2 ปี (systems/draft.ts) */
   | { op: 'draft'; role: string }
   /** จดนามสกุลของตระกูล role (systems/surname.ts) */
@@ -837,6 +839,7 @@ export type Effect =
   | { op: 'nurse'; role: string; toward: string; neglected: boolean }
   | { op: 'prestige'; role: string; delta: number }
   /** ศึกพม่า 2308–2310 (docs/design-war-2308.md): prep = เตรียมตัวรับศึก (เก็บข้าว ของมีค่า) สะสมใน meta.war */
+  | { op: 'forfeit'; role: string }
   | { op: 'war'; role: string; action: 'prep'; delta: number }
   /** ย้ายเงินสด fraction ของเงินที่ใช้ได้ไปเป็นไหทองซ่อน (systems/war.ts) */
   | { op: 'war'; role: string; action: 'bury'; fraction: Unit }
@@ -845,6 +848,8 @@ export type Effect =
   /** ศึกหลัง 2310 (systems/campaign.ts): serve/pay/dodge/servant = ตัดสินใจเรื่องหมายเกณฑ์ · send = ส่งคนใน role soldier ไปแทน · conduct = ท่าทีในสนามรบ · stock = ตุนข้าว */
   | { op: 'campaign'; role: string; key: string; action: 'serve' | 'pay' | 'dodge' | 'servant' | 'stock' }
   | { op: 'campaign'; role: string; key: string; action: 'send'; soldier: string }
+  /** ถูกจับได้ว่าหนีศึก: ริบทรัพย์ครึ่งหนึ่งกับบ่าวเป็นของหลวง และลูกชายเข้ารับราชการไม่ได้จนพ้นโทษ (systems/campaign.ts) */
+  | { op: 'campaign'; role: string; key: string; action: 'forfeit' }
   | { op: 'campaign'; role: string; key: string; action: 'conduct'; conduct: 'front' | 'orders' | 'fallback' }
   /** ออกจากกรุง: ทิศ + พาใคร (all = ทั้งเรือน, nuclear = คู่ครองและลูกในเรือน, alone = ไปคนเดียว) */
   | { op: 'war'; role: string; action: 'leave'; dir: 'east' | 'forest' | 'camp'; party: 'all' | 'nuclear' | 'alone' }
@@ -1158,9 +1163,12 @@ export interface HistoryEventSchedule {
   /** สรุปผลศึกที่ผู้เล่นถูกเกณฑ์ไว้ (คีย์ใน meta.campaigns เช่น nine_armies) — ไม่ต้องมีผู้เล่นมีชีวิต (systems/campaign.ts) */
   resolve?: string;
   minAge?: number;
+  /** 'capital' = เกิดในเมืองหลวง — เรือนที่อยู่เมืองอื่นได้แค่ข่าว (awayNews) ไม่ได้ event */
+  place?: 'capital';
+  awayNews?: string;
 }
 
-/** เหตุการณ์ในสำรับเรื่องสมมติหลัง 2484 (rules.json › fiction.deck) — เหมือน HistoricalEvent แต่ไม่ผูกปี และมีบรรทัดเล่าเรื่อง */
+/** เหตุการณ์ในสำรับเรื่องสมมติหลัง 2489 (rules.json › fiction.deck) — เหมือน HistoricalEvent แต่ไม่ผูกปี และมีบรรทัดเล่าเรื่อง */
 export type FictionEntry = Omit<HistoricalEvent, 'year'> & { note?: string };
 
 export interface FictionRules {
@@ -1174,7 +1182,7 @@ export interface FictionRules {
 export interface HistoricalEvent {
   tag: TagId;
   year: number;
-  /** boon = ปีดี (ทรัพย์เพิ่ม ใจเบาลง) — มีเฉพาะเหตุการณ์สมมติหลัง 2484 */
+  /** boon = ปีดี (ทรัพย์เพิ่ม ใจเบาลง) — มีเฉพาะเหตุการณ์สมมติหลัง 2489 */
   kind: 'war' | 'plague' | 'succession' | 'famine' | 'boon';
   /** วันของปีที่ shock ลง (นับจาก 1 ม.ค. = 0; ไม่ระบุ = 1 ม.ค.) — ให้ event ที่นัดไว้ก่อนวันนั้นได้ตัดสินใจก่อน (เช่น เลือกข้างตอนผลัดแผ่นดิน 2325) */
   day?: number;
@@ -1743,7 +1751,7 @@ export interface GameState {
     customNames?: Array<{ name: string; sex: 'm' | 'f' }>;
     /** เรื่องจบเมื่อถึง 1 ม.ค. ปีนี้ — ฉากเริ่มเป็นคนกำหนด (เซฟเก่าไม่มี → END_YEAR ใน scenario.ts) */
     endYear?: number;
-    /** โหมดเล่นต่อหลัง 2484: ปีนัดจั่วเหตุการณ์ถัดไป สำรับที่เหลือ และที่จั่วไปล่าสุด (เซฟเก่าไม่มี) */
+    /** โหมดเล่นต่อหลัง 2489: ปีนัดจั่วเหตุการณ์ถัดไป สำรับที่เหลือ และที่จั่วไปล่าสุด (เซฟเก่าไม่มี) */
     fiction?: { next: number; bag: string[]; recent: Array<{ tag: string; year: number }> };
     /** สถานะศึกพม่า 2308–2310 — ไม่มี = ยังไม่เริ่ม/ยังไม่ได้ตัดสินใจอะไร (เซฟเก่าไม่มี) */
     /** การเตรียมรับโรคระบาดปี year (ตั้งโดย op plague ปีก่อน) — ใช้ครั้งเดียวแล้วลบ */

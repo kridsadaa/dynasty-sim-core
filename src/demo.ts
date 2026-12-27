@@ -169,7 +169,7 @@ function story(seed: number, verbose: boolean): boolean {
     printLegends(ctx, dyn);
   };
 
-  for (let year = startYear; year <= 2485; year++) {
+  for (let year = startYear; year <= 2490; year++) {
     setYear(year);
     for (const l of applyHistoricalShocks(ctx, year)) say(`\n[${year}] ${l}`);
     let player = ctx.state.characters[ctx.state.meta.playerCharacterId];

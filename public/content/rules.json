@@ -115,7 +115,7 @@
     { "year": 2416, "day": 325, "event": "court2416.no_prostration", "minAge": 13 },
     { "year": 2417, "day": 295, "event": "slaves2417.children", "minAge": 18 },
     { "year": 2435, "day": 100, "event": "reform2435.ministry", "minAge": 15 },
-    { "year": 2436, "day": 193, "event": "paknam2436.guns", "minAge": 15 },
+    { "year": 2436, "day": 193, "event": "paknam2436.guns", "minAge": 15, "place": "capital", "awayNews": "มีข่าวมาจากพระนคร เรือรบฝรั่งเศสฝ่าปากน้ำเข้าไปทอดสมอหน้าสถานทูตแล้ว" },
     { "year": 2440, "day": 90, "event": "rail2440.first_train", "minAge": 12 },
     { "year": 2448, "day": 92, "event": "slaves2448.abolition", "minAge": 16 },
     { "year": 2453, "day": 297, "event": "rama5.mourning", "minAge": 10 },
@@ -127,12 +127,21 @@
     {"year": 2461, "day": 300, "event": "flu2461.house", "minAge": 12},
     {"year": 2469, "day": 120, "event": "retrench.list", "minAge": 18},
     {"year": 2474, "day": 120, "event": "retrench.list", "minAge": 18},
-    {"year": 2475, "day": 175, "event": "coup2475.morning", "minAge": 12},
-    {"year": 2476, "day": 286, "event": "boworadet2476.guns", "minAge": 15},
+    {"year": 2475, "day": 175, "event": "coup2475.morning", "minAge": 12, "place": "capital", "awayNews": "มีข่าวมาจากพระนคร คณะราษฎรยึดอำนาจการปกครองแล้ว คนที่ท่าน้ำอ่านใบปลิวให้กันฟัง"},
+    {"year": 2476, "day": 286, "event": "boworadet2476.guns", "minAge": 15, "place": "capital", "awayNews": "มีข่าวว่าทหารหัวเมืองยกลงไปทางพระนคร และยิงกันอยู่ทางเหนือของเมือง"},
     {"year": 2478, "day": 280, "event": "marriage2478.register", "minAge": 18},
     {"year": 2484, "day": 0, "event": "newyear2484.january", "minAge": 8},
     {"year": 2484, "day": 24, "event": "dress2484.order", "minAge": 12},
-    {"year": 2484, "day": 341, "event": "war2484.morning", "minAge": 10}
+    {"year": 2484, "day": 341, "event": "war2484.morning", "minAge": 10},
+    {"year": 2309, "day": 230, "event": "dark.sell_news", "minAge": 18},
+    {"year": 2329, "day": 345, "event": "dark.sell_news", "minAge": 18},
+    {"year": 2376, "day": 345, "event": "dark.sell_news", "minAge": 18},
+    {"year": 2485, "day": 7, "event": "siren2485.night", "minAge": 10, "place": "capital", "awayNews": "คนมาจากพระนครเล่าว่ามีเครื่องบินทิ้งระเบิดกลางคืนแถวหัวลำโพงกับสะพานพุทธ"},
+    {"year": 2485, "day": 280, "event": "flood2485.street", "minAge": 12, "place": "capital", "awayNews": "คนมาจากพระนครเล่าว่าน้ำท่วมทั้งเมือง รถรางหยุด คนพายเรือกันบนถนน"},
+    {"year": 2486, "day": 150, "event": "cloth2486.mend", "minAge": 15},
+    {"year": 2487, "day": 156, "event": "raid2487.leave", "minAge": 15, "place": "capital", "awayNews": "มีข่าวว่าเครื่องบินทิ้งระเบิดย่านมักกะสันในพระนคร คนเมืองลงเรือออกมาอยู่ตามสวน"},
+    {"year": 2488, "day": 227, "event": "peace2488.day", "minAge": 10},
+    {"year": 2489, "day": 159, "event": "rama8.mourning", "minAge": 10}
   ],
   "eras": [
     { "id": "late_ayutthaya", "name": "ปลายกรุงศรีอยุธยา", "from": 2288, "to": 2308, "capital": "ayutthaya", "theme": "ความสงบ ราชการ งานบุญ การค้ากับต่างชาติ" },
@@ -145,7 +154,8 @@
     { "id": "reform", "name": "ปฏิรูปบ้านเมือง", "from": 2435, "to": 2454, "capital": "bangkok", "theme": "กระทรวง เงินเดือน รถไฟ เลิกทาส เกณฑ์ทหาร", "loreRefs": ["event.ministry_reform_2435", "social.slavery_abolition_2448"] },
     {"id": "rama6", "name": "รัชกาลที่ 6", "from": 2454, "to": 2469, "capital": "bangkok", "theme": "นามสกุล สงครามในยุโรป ไข้หวัดใหญ่", "loreRefs": ["naming.surname_act_2456", "event.influenza_2461"]},
     {"id": "rama7", "name": "รัชกาลที่ 7", "from": 2469, "to": 2475, "capital": "bangkok", "theme": "เศรษฐกิจตกต่ำ ข้าราชการถูกปลด", "loreRefs": ["event.retrenchment_2469_2474"]},
-    {"id": "constitution", "name": "หลังเปลี่ยนการปกครอง", "from": 2475, "to": 2485, "capital": "bangkok", "theme": "รัฐธรรมนูญ ทะเบียนสมรส รัฐนิยม ก่อนสงคราม", "loreRefs": ["event.revolution_2475", "social.marriage_registration_2478"]}
+    {"id": "constitution", "name": "หลังเปลี่ยนการปกครอง", "from": 2475, "to": 2485, "capital": "bangkok", "theme": "รัฐธรรมนูญ ทะเบียนสมรส รัฐนิยม ก่อนสงคราม", "loreRefs": ["event.revolution_2475", "social.marriage_registration_2478"]},
+    {"id": "wartime", "name": "สงครามและวันสันติภาพ", "from": 2485, "to": 2490, "capital": "bangkok", "theme": "หวอกลางคืน น้ำท่วมพระนคร ของขาด รอวันสงบ", "loreRefs": ["event.bangkok_bombing_2485_2488", "event.peace_declaration_2488"]}
   ],
   "institutions": {
     "_comment": "ชั้นยุค docs/design-eras.md — ปีสิ้นสุดของทาส เกณฑ์ไพร่ และรายได้ตามศักดินา: docs/design-2453.md",
@@ -211,11 +221,14 @@
     {"tag": "history:revolution_2475", "year": 2475, "day": 175, "kind": "succession", "shock": {"wealthLoss": [0.0, 0.0], "deathRisk": 0.0}},
     {"tag": "history:boworadet_2476", "year": 2476, "day": 284, "kind": "war", "shock": {"wealthLoss": [0.0, 0.0], "deathRisk": 0.0}},
     {"tag": "history:rama7_abdication", "year": 2478, "day": 60, "kind": "succession", "shock": {"wealthLoss": [0.0, 0.0], "deathRisk": 0.0}},
-    {"tag": "history:japanese_landing_2484", "year": 2484, "day": 341, "kind": "war", "shock": {"wealthLoss": [0.0, 0.0], "deathRisk": 0.0}}
+    {"tag": "history:japanese_landing_2484", "year": 2484, "day": 341, "kind": "war", "shock": {"wealthLoss": [0.0, 0.0], "deathRisk": 0.0}},
+    {"tag": "history:bangkok_flood_2485", "year": 2485, "day": 270, "kind": "famine", "shock": {"wealthLoss": [0.0, 0.05], "deathRisk": 0.0}},
+    {"tag": "history:bangkok_raids_2487", "year": 2487, "day": 156, "kind": "war", "shock": {"wealthLoss": [0.0, 0.02], "deathRisk": 0.0}},
+    {"tag": "history:rama8_death", "year": 2489, "day": 159, "kind": "succession", "shock": {"wealthLoss": [0.0, 0.0], "deathRisk": 0.0}}
   ],
   "fiction": {
     "_comment": "เรื่องสมมติหลัง พ.ศ. 2400 — ไม่อิงเหตุการณ์จริง ตัวเลขทั้งหมดเป็นของเกม (invented) จั่วแบบ shuffle bag ทุก gap ปี ดู src/systems/fiction.ts",
-    "startYear": 2485,
+    "startYear": 2490,
     "gap": [8, 15],
     "deck": [
       { "tag": "fiction:plague_wave", "kind": "plague",

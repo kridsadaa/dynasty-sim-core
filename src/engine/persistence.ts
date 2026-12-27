@@ -18,7 +18,7 @@ import type { SaveSlotInfo } from './protocol';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 5;
+export const CURRENT_SCHEMA = 6;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -46,6 +46,10 @@ const migrations: Record<number, (s: GameState) => void> = {
   // เรื่องอิงประวัติศาสตร์ยาวถึงสิ้นปี 2484 (เดิมจบ 1 ม.ค. 2400) — เซฟที่ค้างอยู่หน้าจบเดินต่อได้เลย · ที่กดเล่นต่อไปไกลกว่านั้นแล้วคงปีเดิม
   4: (s) => {
     s.meta.endYear = Math.max(s.meta.endYear ?? 2400, 2485);
+  },
+  // เรื่องยาวต่อถึงสิ้นปี 2489 (สิ้นรัชกาลที่ 8)
+  5: (s) => {
+    s.meta.endYear = Math.max(s.meta.endYear ?? 2485, 2490);
   },
 };
 

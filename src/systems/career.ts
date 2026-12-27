@@ -205,6 +205,7 @@ export function applyCareer(ctx: Ctx, ch: Character, action: CareerAction, deptI
       // ได้พระราชทานอภัยโทษ → พ้นความผิดและกลับเข้ากรมเดิมขั้นแรก (มหาดเล็กเดิมกลับเป็นมหาดเล็ก)
       const d = ch.disgrace;
       if (!d || ch.office) return [];
+      if (d.kin) return applyCareer(ctx, ch, 'absolve');
       delete ch.disgrace;
       return applyCareer(ctx, ch, d.deptId ? 'enter_dept' : 'enter', d.deptId);
     }
@@ -335,7 +336,7 @@ export function careerYearTick(ctx: Ctx): { lines: string[]; events: CareerEvent
       delete player.disgrace;
       lines.push(`ความผิดเก่าของ${player.name}ถูกลืมเลือนไปแล้ว`);
     } else if (year > d.year && ctx.rng.chance(C.pardonOfferChance)) {
-      events.push({ event: 'career.seek_pardon', bindings: pardonBindings(ctx, player) });
+      if (!d.kin || (canServe(player) && ageOf(ctx, player) >= 15)) events.push({ event: d.kin ? 'career.seek_pardon_kin' : 'career.seek_pardon', bindings: pardonBindings(ctx, player) });
     }
     return { lines, events };
   }

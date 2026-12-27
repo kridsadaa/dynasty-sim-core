@@ -24,8 +24,11 @@
 ## 4. พักไว้ (รอบหน้า หรือรอ 4c)
 - **ถอดลงเป็นไพร่** (`social.drink_gamble_removal_2325`): ต้องเปลี่ยน `estate` ของผู้เล่น ซึ่งกระทบการแต่งงาน มรดก และตระกูลทั้งหมด → รอระบบอาชีพ 4c
 - **ลดโทษให้ผู้มีบำเหน็จ** (`social.official_merit_mitigation`): ต้องจดบำเหน็จ 5 ประการ (รบชนะ รักษาเมือง ฯลฯ) ซึ่งเกมยังไม่ได้เก็บ → ทำคู่กับ PLAN 5 ศึก/เกณฑ์ทัพ
-- **ถอดถาวร "ตัวนั้นอย่าเลี้ยง"** และ **โทษลามถึงลูกหลาน** (`social.palace_law_removal_and_bar`, `social.palace_law_kin_and_descendants`): ต้องมีชนิดความผิด (หนีศึก ทำยศเกินศักดิ์) แต่ตอนนี้เกมมีแค่ "บกพร่องในราชการ"
+- **ถอดถาวร "ตัวนั้นอย่าเลี้ยง"** (`social.palace_law_removal_and_bar`): ต้องมีชนิดความผิด (หนีศึก ทำยศเกินศักดิ์) แต่ตอนนี้เกมมีแค่ "บกพร่องในราชการ"
 - **ยอมรับผิดเองแล้วได้ยกโทษ** (`social.palace_law_confession_and_merit`): ใช้ได้กับตัวเลือกใน event ความผิดที่มีชนิดชัดเจน → ทำพร้อมข้อก่อนหน้า
+
+### ทำแล้ว 2026-12-27: โทษที่ครอบครัวรับร่วม
+หนีทัพแล้วถูกจับได้ (และขายข่าวหรือคบคิด ดู [design-dark-paths.md](design-dark-paths.md)) ริบทรัพย์ครึ่งเรือน และลูกชายกับพี่น้องชายร่วมเรือนติดโทษราชการ (`disgrace.kin`) ขออภัยโทษแยกได้ที่ `career.seek_pardon_kin` · ฐาน `social.rebellion_law_family_forfeiture`, `social.palace_law_kin_and_descendants` ตัวบทหนักกว่านี้มาก (ริบราชบาทและฆ่าทั้งโคตร) เกมจงใจลดลง สัดส่วนครึ่งหนึ่ง (`FORFEIT_SHARE`) เป็นของเกม
 
 ## 5. สมดุลที่ต้องรักษา
 - `sim:check 30` และโหมด `invest` อยู่ในช่วงเดิม: ภาคทัณฑ์ทำให้ลดขั้นน้อยลงเล็กน้อย ส่วนการถอดครั้งที่ 5 น่าจะเกิดได้ยาก
@@ -47,4 +50,4 @@
 - ตัวเลขทั้งหมดในตารางเป็นของเกม
 
 ## lore ที่ใช้
-`social.official_punishment_scale_three_seals`, `social.official_probation_first_offence`, `social.official_repeat_offence_escalation`, `social.official_merit_mitigation`, `social.official_sponsor_and_kin_liability`, `social.official_pardon_and_reappointment`, `social.palace_law_removal_and_bar`, `social.palace_law_confession_and_merit`, `social.palace_law_kin_and_descendants`, `social.appointment_qualifications_2283`, `social.removal_case_luang_chaimontri_2280`, `social.drink_gamble_removal_2325`, `social.court_punishments_1680s`
+`social.rebellion_law_family_forfeiture`, `social.official_punishment_scale_three_seals`, `social.official_probation_first_offence`, `social.official_repeat_offence_escalation`, `social.official_merit_mitigation`, `social.official_sponsor_and_kin_liability`, `social.official_pardon_and_reappointment`, `social.palace_law_removal_and_bar`, `social.palace_law_confession_and_merit`, `social.palace_law_kin_and_descendants`, `social.appointment_qualifications_2283`, `social.removal_case_luang_chaimontri_2280`, `social.drink_gamble_removal_2325`, `social.court_punishments_1680s`

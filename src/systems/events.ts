@@ -13,11 +13,12 @@ import { applyChore } from './chores';
 import { familyManual, teach } from './homelife';
 import { goalEffect } from './livelihood';
 import { leaveMonkhood, ordainForLife } from './monk';
+import { adoptChild } from './adoption';
 import { applyMarriageStep, canPay, purse, settleNpcSinsot, spend } from './marriage';
 import { buryValuables, joinTaksin, leaveCity, stayInCity, warWhere } from './war';
 import { applyBarge } from './barge';
 import { applyJunk } from './junk';
-import { applyCampaign, campaignIs } from './campaign';
+import { applyCampaign, campaignIs, forfeitKin } from './campaign';
 import { resolveTrauma, type TraumaResult } from './trauma';
 import { adjustBond, resistance, riskChance, type Resistance } from './will';
 import { appointLivingHead, markDead, settleDeath } from './handover';
@@ -445,8 +446,14 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
       case 'merit':
         ch.merit += e.delta;
         break;
+      case 'forfeit': // โทษหนักที่ครอบครัวรับร่วม (ขายข่าว คบคิด) — กติกาเดียวกับหนีทัพ
+        report.notes.push(...forfeitKin(ctx, ch));
+        break;
       case 'mark':
         ch.marks = { ...ch.marks, [e.key]: ctx.state.meta.day };
+        break;
+      case 'adopt':
+        report.notes.push(adoptChild(ctx, ch));
         break;
       case 'freeSlaves': {
         const line = freeAllSlaves(ctx, ch);

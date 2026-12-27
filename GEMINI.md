@@ -7,7 +7,12 @@
 2. [docs/PLAN.md](docs/PLAN.md) — งานที่คัดแล้วและลำดับที่ตกลงไว้ (ปั่น BACKLOG ล่าสุด 2026-11-03, `BACKLOG.md` ว่างแล้ว)
 3. [docs/SYSTEM-NOTES.md](docs/SYSTEM-NOTES.md) — แผนที่ระบบ→ไฟล์ · [docs/PARKED.md](docs/PARKED.md) — ที่พักไว้/ไม่ทำ · [WRITING.md](WRITING.md) — แนวเขียนข้อความถึงผู้เล่น (ภาษาไทย)
 
-## สถานะ ณ 2026-11-03
+## สถานะ ณ 2026-12-27
+- รุ่น 0.11.0 คอมมิตแล้วบน `main` ในเครื่อง ยังไม่ push และไม่ได้ติด tag · งานรุ่น **0.12.0** (เรื่องยาวถึงสิ้น 2489, ทางสายมืด, เสียงเล่า, ผังวิชามีภาพ) อยู่ในเครื่องยังไม่คอมมิต รอผู้ใช้สั่ง
+- อ่านก่อนแก้: [docs/design-2489.md](docs/design-2489.md) [docs/design-dark-paths.md](docs/design-dark-paths.md) · เสียงเล่าดูแถว `src/narration.ts` ใน SYSTEM-NOTES
+- แก้ข้อความ event ที่มีเสียงแล้ว `npm test` จะล้ม ต้องอัดใหม่หรือลบออกจาก `public/audio/manifest.json`
+
+## สถานะเดิม ณ 2026-11-03
 - เวอร์ชัน **0.2.0** push ขึ้น `main` แล้ว (tag `v0.1.0` `v0.1.1` `v0.2.0`) deploy ผ่าน GitHub Pages ตอน push — **ยังไม่ได้ตรวจว่า deploy 0.2.0 ขึ้นแล้ว**
 - ทำเสร็จเมื่อเร็วๆ นี้: ศึกพม่า 2308–2310 ครบขั้น 1–5 ([docs/design-war-2308.md](docs/design-war-2308.md)) · หน้าต่างรุ่นใหม่/เกี่ยวกับ/QR สนับสนุน ([src/release.ts](src/release.ts), [src/changelog.json](src/changelog.json)) · เล่นต่อหลัง 2400 เป็นยุคสมมติ ([src/systems/fiction.ts](src/systems/fiction.ts)) · ภาพศึก 9 ภาพ · แก้บั๊กชื่อ "spouse"
 - **ยังไม่ได้ตรวจในเบราว์เซอร์จริง:** หน้า event ของศึกพม่า (ข่าวศึก เกณฑ์พล ฝังทรัพย์ ฯลฯ), หน้าแจ้งการตายแบบถูกกวาดต้อน, ภาพปีดี 3 ใบหลัง 2400 (ยังไม่มีภาพของตัวเอง)

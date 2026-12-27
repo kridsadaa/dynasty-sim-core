@@ -45,7 +45,8 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'era_end', name: 'ผ่าน พ.ศ. 2400', desc: 'พาตระกูลมาถึง พ.ศ. 2400', test: (c, m) => isAlive(m) && year(c) >= 2400 },
   { id: 'free_house', name: 'เรือนที่ไม่มีทาส', desc: 'ปล่อยทาสทั้งเรือนเป็นไทเอง', test: (_c, m) => m.marks?.freed_household !== undefined },
   { id: 'era_end_2453', name: 'สิ้นรัชกาลที่ 5', desc: 'พาตระกูลมาถึงสิ้นรัชกาลที่ 5', test: (c, m) => isAlive(m) && year(c) >= 2454 },
-  { id: 'era_end_2484', name: 'จบเรื่อง พ.ศ. 2484', desc: 'พาตระกูลมาถึงปลายเรื่อง', test: (c, m) => isAlive(m) && year(c) >= 2485 },
+  { id: 'era_end_2484', name: 'ถึง พ.ศ. 2484', desc: 'พาตระกูลมาถึงสิ้นปี 2484', test: (c, m) => isAlive(m) && year(c) >= 2485 },
+  { id: 'era_end_2489', name: 'จบเรื่อง พ.ศ. 2489', desc: 'พาตระกูลมาถึงปลายเรื่อง', test: (c, m) => isAlive(m) && year(c) >= 2490 },
 ];
 
 /** ความสำเร็จที่เพิ่งปลดในเกมนี้ — จดลง meta.achieved แล้วคืนเฉพาะอันใหม่ */

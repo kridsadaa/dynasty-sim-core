@@ -7,11 +7,13 @@ import { drawCard, saveCard, shareCard } from './card';
 import { pickArt, type ArtManifest, type ArtStyle } from './art/select';
 import { canPromptInstall, initPwa, installOffered, isIOS, promptInstall } from './pwa';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releaseNotes, thaiDate, type ChangelogEntry } from './release';
+import { loadNarration, narrationFor, playNarration, stopNarration } from './narration';
 
 // UI บาง ๆ: ไม่มี game logic, ไม่มี state ของเกม — ทุกอย่างถามจาก Worker
 
 const engine = new EngineClient();
 
+void loadNarration();
 // คลังภาพ (public/art/manifest.json จาก npm run art:ingest) — โหลดไม่ได้ก็เล่นได้ตามปกติ แค่ไม่มีภาพ
 let artManifest: ArtManifest | null = null;
 void fetch('art/manifest.json').then((r) => (r.ok ? r.json() : null)).then((m: ArtManifest | null) => (artManifest = m)).catch(() => {});
@@ -64,15 +66,16 @@ let lastYear = 0;
 let hasGame = false;
 let clock: ClockState = { playing: false, speed: 2, maxSpeed: 5, ended: false, resumeAfter: false };
 
-// ---------------- แท็บ: บันทึก / ตัวละคร (มือถือ) / คนที่รู้จัก / เรือน / วิชา / ผังตระกูล / เซฟ ----------------
-type Tab = 'log' | 'player' | 'known' | 'house' | 'skills' | 'tree' | 'saves';
+// ---------------- แท็บ: บันทึก / ตัวละคร (มือถือ) / คนที่รู้จัก / เรือน / วิชา / มรดกตระกูล / ผังตระกูล / เซฟ ----------------
+type Tab = 'log' | 'player' | 'known' | 'house' | 'skills' | 'legacy' | 'tree' | 'saves';
 let tab: Tab = 'saves';
 
 function showTab(next: Tab) {
   tab = next;
   document.querySelector('main')!.dataset.tab = next;
   for (const b of document.querySelectorAll<HTMLButtonElement>('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === next));
-  for (const t of ['log', 'known', 'house', 'skills', 'tree', 'saves'] as const) $(`tab-${t}`).hidden = t !== next;
+  for (const t of ['log', 'known', 'house', 'skills', 'legacy', 'tree', 'saves'] as const) $(`tab-${t}`).hidden = t !== next;
+  document.querySelector('.tabs button[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (next === 'tree' && hasGame) void refreshTree();
   if (next === 'saves') void refreshSlots();
 }
@@ -507,107 +510,183 @@ function renderHouse(h: HouseholdView | undefined) {
 let latestSkills: SkillsView | null = null;
 let latestDynasty: DynastyView | null = null;
 
+/** ขั้นหนึ่งในผังราก (วิชาหรือมรดกตระกูล) */
+interface RootNode { id: string; tier: number; name: string; desc: string; unlocked: boolean; next: boolean; ready: boolean; art: string }
+interface RootTrack { id: string; name: string; note: string; active: boolean; nodes: RootNode[] }
+const pickedNode: { skills?: string; legacy?: string } = {};
+const shownRoots: { skills?: string; legacy?: string } = {};
+const ROOT_TOP = 92; // ใต้โคนต้นและชื่อสาย (จอแคบชื่อสายตกได้ถึง 4 บรรทัด)
+const ROOT_STEP = 112;
+
+/** ผังรากไม้: โคนต้นอยู่บน แต่ละสายเป็นรากหนึ่งเส้น ขั้นที่ได้แล้วรากเป็นสีเข้ม แตะรูปเพื่ออ่านและปลดล็อก */
+function rootTree(kind: 'skills' | 'legacy', crown: string, tracks: RootTrack[], detail: (t: RootTrack, n: RootNode) => HTMLElement[]): HTMLElement[] {
+  const all = tracks.flatMap((t) => t.nodes.map((n) => ({ t, n })));
+  const picked = all.find((x) => x.n.id === pickedNode[kind])
+    ?? all.find((x) => x.n.ready) ?? all.find((x) => x.t.active && x.n.next) ?? all.find((x) => x.n.next) ?? all[0];
+  if (!picked) return [];
+  const rows = Math.max(...tracks.map((t) => t.nodes.length));
+  const height = ROOT_TOP + 36 + rows * ROOT_STEP;
+  const tree = el('div', undefined, 'roots');
+  tree.style.height = `${height}px`;
+  tree.style.setProperty('--cols', String(tracks.length));
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 100 ${height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  const at = (ti: number, ni: number) => ({
+    x: ((ti + 0.5) / tracks.length) * 100 + (ni % 2 ? 1.4 : -1.4),
+    y: ROOT_TOP + 62 + ni * ROOT_STEP,
+  });
+  const root = (x1: number, y1: number, x2: number, y2: number, on: boolean, width: number) => {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', `M${x1} ${y1} C${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}`);
+    path.setAttribute('class', on ? 'on' : '');
+    path.setAttribute('stroke-width', String(width));
+    svg.append(path);
+  };
+  const cap = el('div', crown, 'crown');
+  tree.append(svg, cap);
+  tracks.forEach((t, ti) => {
+    const head = el('div', t.name, `root-name${t.active ? ' active' : ''}`);
+    head.style.left = `${((ti + 0.5) / tracks.length) * 100}%`;
+    tree.append(head);
+    t.nodes.forEach((n, ni) => {
+      const p = at(ti, ni);
+      const from = ni ? at(ti, ni - 1) : { x: 50, y: 30 };
+      root(from.x, from.y, p.x, p.y, n.unlocked, 7 - ni);
+      const b = button('', () => { pickedNode[kind] = n.id; redraw(kind); },
+        `root-node${n.unlocked ? ' unlocked' : n.next ? ' next' : ''}${n.ready ? ' ready' : ''}${n === picked.n ? ' picked' : ''}`);
+      b.style.left = `${p.x}%`;
+      b.style.top = `${p.y}px`;
+      b.setAttribute('aria-pressed', String(n === picked.n));
+      b.setAttribute('aria-label', `${t.name} ขั้น ${n.tier} ${n.name}${n.unlocked ? ' ได้แล้ว' : n.ready ? ' ปลดล็อกได้' : ''}`);
+      const face = el('span', undefined, 'face');
+      const a = pickArt(artManifest, 'reality', [n.art]);
+      if (a) {
+        const img = el('img') as HTMLImageElement;
+        Object.assign(img, { src: a.file, alt: '', loading: 'lazy', decoding: 'async' });
+        face.append(img);
+      } else face.textContent = String(n.tier);
+      b.append(face, el('span', n.name, 'label'));
+      if (n.unlocked || n.ready) b.append(el('span', n.unlocked ? '✓' : '★', 'mark'));
+      tree.append(b);
+    });
+  });
+  const card = el('div', undefined, 'root-detail');
+  const { t, n } = picked;
+  card.append(el('strong', `${n.name}`), el('div', `${t.name} · ขั้น ${n.tier}${n.unlocked ? ' · ได้แล้ว' : ''}`, 'muted'), el('div', n.desc), ...detail(t, n));
+  return [card, tree];
+}
+
+/** วาดผังใหม่เฉพาะเมื่อข้อมูลเปลี่ยน — เวลาเดินอยู่ก็ยังแตะรูปได้ ไม่ถูกสร้างทับ */
+function redraw(kind: 'skills' | 'legacy') {
+  shownRoots[kind] = undefined;
+  renderSkillsAndLegacies();
+}
+
+const act = async (run: () => Promise<void>) => {
+  try {
+    await run();
+  } catch (e) {
+    status.textContent = errorText(e);
+  }
+};
+
+function renderReadyBar() {
+  const skills = latestSkills?.tracks.filter((t) => t.canUnlock).length ?? 0;
+  const legacy = latestDynasty?.legacies.some((l) => l.canUnlock) ?? false;
+  const mark = (id: string, label: string, on: boolean) => {
+    $(id).textContent = on ? `${label} ★` : label;
+    $(id).classList.toggle('ready', on);
+  };
+  mark('tabBtnSkills', 'วิชา', skills > 0);
+  mark('tabBtnLegacy', 'มรดกตระกูล', legacy);
+  const items: HTMLElement[] = [];
+  if (skills) items.push(button(`★ ฝึกจนพร้อมแล้ว ปลดล็อกวิชาได้ ${skills} สาย`, () => { pickedNode.skills = undefined; redraw('skills'); showTab('skills'); }, 'small ready'));
+  if (legacy) items.push(button('★ บารมีพอจารึกมรดกตระกูลแล้ว', () => { pickedNode.legacy = undefined; redraw('legacy'); showTab('legacy'); }, 'small ready'));
+  const bar = $('readyBar');
+  bar.hidden = !items.length;
+  const key = items.map((i) => i.textContent).join('|');
+  if (bar.dataset.key === key) return; // ข้อความเดิม — ไม่สร้างใหม่ (role=status จะได้ไม่อ่านซ้ำ)
+  bar.dataset.key = key;
+  bar.replaceChildren(...items);
+}
+
 function renderSkillsAndLegacies() {
-  const box = $('skills');
-  box.replaceChildren(el('h2', 'การฝึกฝนวิชาและความชำนาญ'));
-  if (latestSkills) {
-    const s = latestSkills;
-    box.append(el('div', !s.canFocus
-      ? 'ยังตั้งใจฝึกวิชาไม่ได้ (ต้องอายุ 12 ปีขึ้นไปและไม่ได้อยู่ในสมณเพศ)'
-      : 'เลือกสายวิชาที่ต้องการฝึกฝนยามว่าง (ค่าครูเดือนละ 0.5 ตำลึง) เพื่อเพิ่มความชำนาญทุกเดือน และสะสมความก้าวหน้าปลดล็อกขั้นวิชา', 'muted'));
-
-    const anyCanUnlock = s.tracks.some((t) => t.canUnlock);
-    $('tabBtnSkills').textContent = anyCanUnlock ? 'วิชา ★' : 'วิชา';
-    $('tabBtnSkills').classList.toggle('ready', anyCanUnlock);
-
-    const grid = el('div', undefined, 'track-grid');
-    for (const tr of s.tracks) {
-      const card = el('div', undefined, `track-card${tr.focused ? ' active' : ''}`);
-      const head = el('div', undefined, 'panelhead');
-      head.append(el('h2', tr.name));
-      const focusBtn = button(tr.focused ? 'กำลังฝึกสายนี้' : 'เลือกฝึกสายนี้', async () => {
-        try {
+  renderReadyBar();
+  const s = latestSkills;
+  const sKey = JSON.stringify([s, pickedNode.skills, !!artManifest]);
+  if (s && shownRoots.skills !== sKey) {
+    shownRoots.skills = sKey;
+    const tracks = s.tracks.map((tr): RootTrack => {
+      const next = tr.perks.find((p) => !p.unlocked);
+      return {
+        id: tr.id, name: tr.name, note: tr.focusDesc, active: tr.focused,
+        nodes: tr.perks.map((p) => ({ ...p, next: p === next, ready: p === next && tr.canUnlock, art: `skill:${p.id}` })),
+      };
+    });
+    $('skills').replaceChildren(
+      el('h2', 'วิชาและความชำนาญ'),
+      el('div', !s.canFocus
+        ? 'ยังตั้งใจฝึกวิชาไม่ได้ (ต้องอายุ 12 ปีขึ้นไปและไม่ได้อยู่ในสมณเพศ)'
+        : 'เลือกฝึกได้ทีละสาย ค่าครูเดือนละ 0.5 ตำลึง ครบ 100 แล้วปลดล็อกขั้นถัดไปได้', 'muted'),
+      ...rootTree('skills', 'วิชาประจำตัว', tracks, (t, n) => {
+        const tr = s.tracks.find((x) => x.id === t.id)!;
+        const bar = el('progress') as HTMLProgressElement;
+        Object.assign(bar, { max: 100, value: Math.min(100, tr.xp) });
+        bar.setAttribute('aria-label', `ความชำนาญสาย${t.name}`);
+        const row = el('div', undefined, 'row');
+        const focus = button(tr.focused ? 'กำลังฝึกสายนี้ (กดเพื่อหยุด)' : 'ฝึกสายนี้', () => void act(async () => {
           const r = await engine.request({ type: 'setFocus', focus: tr.focused ? null : tr.id });
           write(r.line, 'choice');
           renderPlayer(r.player);
-        } catch (e) {
-          status.textContent = errorText(e);
-        }
-      }, tr.focused ? 'small on' : 'small');
-      focusBtn.disabled = !s.canFocus;
-      head.append(focusBtn);
-      card.append(head, el('div', `${tr.focusLabel} — ${tr.focusDesc}`, 'muted'));
-
-      const bar = el('progress') as HTMLProgressElement;
-      Object.assign(bar, { max: 100, value: Math.min(100, tr.xp) });
-      card.append(bar, el('div', `ความก้าวหน้าขั้นถัดไป: ${Math.min(100, tr.xp)}/100`, 'muted'));
-
-      const nextPerk = tr.perks.find((p) => !p.unlocked);
-      if (tr.canUnlock && nextPerk) {
-        const uBtn = button(`ปลดล็อกวิชา: ${nextPerk.name}`, async () => {
-          try {
-            const r = await engine.request({ type: 'unlockPerk', trackId: tr.id });
-            write(r.line, 'choice');
-            renderPlayer(r.player);
-          } catch (e) {
-            status.textContent = errorText(e);
-          }
-        }, 'small');
-        uBtn.style.marginTop = '6px';
-        card.append(uBtn);
-      }
-
-      const ul = el('ul', undefined, 'perk-list');
-      for (const p of tr.perks) {
-        const isNext = p.id === nextPerk?.id;
-        const li = el('li', undefined, `perk-item${p.unlocked ? ' unlocked' : isNext ? ' next' : ''}`);
-        li.append(el('strong', `${p.unlocked ? '✓ ' : `${p.tier}. `}${p.name}`), el('div', p.desc));
-        ul.append(li);
-      }
-      card.append(ul);
-      grid.append(card);
-    }
-    box.append(grid);
+        }), tr.focused ? 'small on' : 'small');
+        focus.disabled = !s.canFocus;
+        if (n.ready) row.append(button(`ปลดล็อก: ${n.name}`, () => void act(async () => {
+          const r = await engine.request({ type: 'unlockPerk', trackId: tr.id });
+          pickedNode.skills = undefined;
+          write(r.line, 'choice');
+          renderPlayer(r.player);
+        }), 'small ready'));
+        row.append(focus);
+        const need = n.unlocked || n.ready ? [] : [el('div', n.next ? `ความชำนาญ ${Math.min(100, tr.xp)}/100` : 'ต้องได้ขั้นก่อนหน้าก่อน', 'muted')];
+        return [...(n.unlocked ? [] : [bar]), ...need, el('div', `ฝึกโดย${tr.focusLabel}`, 'muted'), row];
+      }),
+    );
   }
-
-  if (latestDynasty) {
-    const d = latestDynasty;
-    const legHead = el('h2', `มรดกประจำตระกูล (${d.name})`);
-    legHead.style.marginTop = '20px';
-    box.append(legHead);
-    box.append(el('div', `บารมีตระกูลสะสม ${d.prestige} แต้ม · ใช้บารมี ${d.nextLegacyCost} แต้มเพื่อจารึกมรดกขั้นถัดไป (ส่งผลติดตัวลูกหลานทุกรุ่น)${d.isHead ? '' : ' · เฉพาะผู้นำตระกูลจึงจะจารึกมรดกได้'}`, 'muted'));
-
-    const lGrid = el('div', undefined, 'track-grid');
-    for (const tr of d.legacies) {
-      const card = el('div', undefined, `track-card${tr.level > 0 ? ' active' : ''}`);
-      const head = el('div', undefined, 'panelhead');
-      head.append(el('h2', `${tr.name} (${tr.level}/${tr.steps.length})`));
-      if (tr.level < tr.steps.length) {
-        const uBtn = button(`จารึกขั้นที่ ${tr.level + 1} (${d.nextLegacyCost} บารมี)`, async () => {
-          try {
-            const r = await engine.request({ type: 'unlockLegacy', trackId: tr.id });
+  const d = latestDynasty;
+  const dKey = JSON.stringify([d?.name, d?.prestige, d?.isHead, d?.nextLegacyCost, d?.legacies, pickedNode.legacy, !!artManifest]);
+  if (d && shownRoots.legacy !== dKey) {
+    shownRoots.legacy = dKey;
+    const tracks = d.legacies.map((tr): RootTrack => ({
+      id: tr.id, name: tr.name.replace(/\s*\(.*\)$/, ''), note: tr.desc, active: tr.level > 0,
+      nodes: tr.steps.map((x) => ({
+        ...x, id: `${tr.id}_${x.tier}`, next: x.tier === tr.level + 1, ready: x.tier === tr.level + 1 && tr.canUnlock, art: `legacy:${tr.id}_${x.tier}`,
+      })),
+    }));
+    $('legacy').replaceChildren(
+      el('h2', `มรดกตระกูล${d.name}`),
+      el('div', `บารมีตระกูล ${d.prestige} · ขั้นถัดไปใช้ ${d.nextLegacyCost} · มรดกติดตัวลูกหลานทุกรุ่น${d.isHead ? '' : ' · เฉพาะผู้นำตระกูลจารึกได้'}`, 'muted'),
+      ...rootTree('legacy', d.name, tracks, (t, n) => {
+        const out: HTMLElement[] = [el('div', t.note, 'muted')];
+        if (n.ready) {
+          const row = el('div', undefined, 'row');
+          row.append(button(`จารึก: ${n.name} (ใช้บารมี ${d.nextLegacyCost})`, () => void act(async () => {
+            const r = await engine.request({ type: 'unlockLegacy', trackId: t.id as DynastyView['legacies'][number]['id'] });
+            pickedNode.legacy = undefined;
             write(r.line, 'inherit');
             renderDynasty(r.dynasty);
             renderPlayer(r.player);
-          } catch (e) {
-            status.textContent = errorText(e);
-          }
-        }, 'small');
-        uBtn.disabled = !tr.canUnlock;
-        head.append(uBtn);
-      }
-      card.append(head, el('div', tr.desc, 'muted'));
-      const ul = el('ul', undefined, 'perk-list');
-      for (const s of tr.steps) {
-        const isNext = s.tier === tr.level + 1;
-        const li = el('li', undefined, `perk-item${s.unlocked ? ' unlocked' : isNext ? ' next' : ''}`);
-        li.append(el('strong', `${s.unlocked ? '✓ ' : `${s.tier}. `}${s.name}`), el('div', s.desc));
-        ul.append(li);
-      }
-      card.append(ul);
-      lGrid.append(card);
-    }
-    box.append(lGrid);
+          }), 'small ready'));
+          out.push(row);
+        } else if (!n.unlocked) {
+          out.push(el('div', !n.next ? 'ต้องได้ขั้นก่อนหน้าก่อน'
+            : !d.isHead ? 'รอผู้นำตระกูลเป็นคนจารึก' : `ขาดบารมีอีก ${Math.max(0, Math.round((d.nextLegacyCost - d.prestige) * 10) / 10)}`, 'muted'));
+        }
+        return out;
+      }),
+    );
   }
 }
 
@@ -903,7 +982,7 @@ function renderDynasty(v: DynastyView) {
   renderSkillsAndLegacies();
   const box = $('dynasty');
   const head = el('div', undefined, 'panelhead');
-  head.append(el('h2', v.name), button('มรดกตระกูล', () => showTab('skills'), 'small'));
+  head.append(el('h2', v.name), button('มรดกตระกูล', () => showTab('legacy'), 'small'));
   box.replaceChildren(head);
   if (v.surname) box.append(el('div', `นามสกุล ${v.surname}`));
   box.append(el('div', `บารมี ${v.prestige} · สมาชิกที่ยังมีชีวิต ${v.livingMembers} · ผังตระกูล ${v.familyNodes} คน`));
@@ -1237,6 +1316,7 @@ function nameForm(label: string, value: string, submitText: string, onSubmit: (n
 }
 
 async function choose(ev: EventView, o: EventView['options'][number], name?: string) {
+  stopNarration();
   modal.replaceChildren(el('p', '…'));
   try {
     const r = await engine.request({ type: 'choose', instanceId: ev.instanceId, optionId: o.id, name });
@@ -1293,8 +1373,36 @@ function showResult(r: ChoiceResult) {
   queueMicrotask(() => ok.focus());
 }
 
+/** ปุ่มฟังเสียงเล่า + ตัวเลือกให้เล่าเองทุกครั้ง — แสดงเฉพาะ event ที่มีเสียง */
+function narrationRow(ev: EventView): HTMLElement[] {
+  const file = narrationFor(ev.artTags, ev.text);
+  if (!file) return [];
+  const row = el('div', undefined, 'narration');
+  let playing = false;
+  const btn = button('', () => (playing ? stop() : void start()));
+  const show = () => {
+    btn.textContent = playing ? '⏹ หยุดเสียง' : '🔊 ฟังเรื่องเล่า';
+    btn.setAttribute('aria-pressed', String(playing));
+  };
+  const stop = () => { stopNarration(); playing = false; show(); };
+  const start = async () => {
+    playing = true; show();
+    if (!(await playNarration(file, () => { playing = false; show(); }))) { playing = false; show(); }
+  };
+  show();
+  const auto = el('input') as HTMLInputElement;
+  auto.type = 'checkbox';
+  auto.checked = prefs.get('narrationAuto', false);
+  auto.onchange = () => { prefs.set('narrationAuto', auto.checked); if (auto.checked && !playing) void start(); };
+  const label = el('label');
+  label.append(auto, document.createTextNode(' เล่าให้ฟังเองทุกครั้ง'));
+  row.append(btn, label);
+  if (auto.checked) void start();
+  return [row];
+}
+
 function renderEvent(ev: EventView) {
-  const head = [el('h2', ev.title), ...artFigure('reality', ev.artTags, ev.instanceId), el('p', ev.text)];
+  const head = [el('h2', ev.title), ...artFigure('reality', ev.artTags, ev.instanceId), el('p', ev.text), ...narrationRow(ev)];
   if (ev.triggered.length) head.push(el('p', `ใจสั่นขึ้นมา… (${ev.triggered.join(', ')})`, 'triggered'));
   const buttons = ev.options.map((o) => {
     const b = el('button', o.locked ? `🔒 ${o.text}` : o.text, `opt${o.injected ? ' injected' : ''}${o.note && !o.locked ? ' strained' : ''}`) as HTMLButtonElement;
@@ -1579,9 +1687,10 @@ document.addEventListener('keydown', (e) => {
 
 // ---------------- เรตและข้อควรทราบก่อนเล่น ----------------
 // เรตที่ผู้ทำประเมินเอง (ไม่ใช่เรตทางการ) — เปลี่ยนข้อความแล้วต้องขึ้นเลขเวอร์ชัน เพื่อให้ผู้เล่นเดิมเห็นอีกครั้ง
-const NOTICE_VERSION = 1;
+const NOTICE_VERSION = 2;
 const RATING = '15+';
 const NOTICE_TOPICS = [
+  'ทางเลือกสายมืด เช่น เล่นชู้ (เล่าแบบตัดฉาก) ใส่ร้าย ขายข่าวให้ข้าศึก ฆ่าคน และโทษประหาร รวมทั้งการทิ้งระเบิดในสงครามโลก — ข้ามได้ทุกทาง',
   'ความตายของคนในตระกูลทุกวัย รวมทั้งเด็กทารก การตายตอนคลอดลูก โรคระบาด (ไข้ทรพิษ อหิวาต์) และการตายในศึกสงคราม',
   'ความรุนแรงระดับกลาง เช่น การลอบทำร้าย ชกต่อย การเฆี่ยนลงโทษ และการกวาดล้างตอนผลัดแผ่นดิน — บรรยายเป็นข้อความ ไม่มีภาพบาดแผลหรือเลือด',
   'ระบบทาสและไพร่ตามสังคมสมัยนั้น ตัวละครถูกซื้อขาย ใช้งาน และสืบทอดเป็นทรัพย์สิน',
@@ -1605,7 +1714,7 @@ function showNotice(first: boolean) {
   openModal(
     el('h2', 'ก่อนเล่น: เรตและข้อควรทราบ'),
     head,
-    el('p', 'เกมนี้จำลองชีวิตตระกูลขุนนางผู้น้อยปลายอยุธยา ถึงต้นรัตนโกสินทร์ ตามสภาพสังคมสมัยนั้น เนื้อหาบางส่วนอาจไม่สบายใจ:'),
+    el('p', 'เกมนี้จำลองชีวิตตระกูลขุนนางผู้น้อยปลายอยุธยาถึงหลังสงครามโลก ตามสภาพสังคมสมัยนั้น เนื้อหาบางส่วนอาจไม่สบายใจ:'),
     list,
     el('p', 'เกมไม่ได้สนับสนุนหรือเชิดชูสิ่งเหล่านี้ เป็นการสะท้อนบริบทประวัติศาสตร์ เล่นหยุดพักได้ทุกเมื่อ และเซฟไว้ได้', 'notice-fine'),
     el('p', `เรตนี้ผู้ทำเกมประเมินเอง ไม่ใช่เรตทางการจากหน่วยงานใด (ฉบับที่ ${NOTICE_VERSION})`, 'notice-fine'),
@@ -1689,7 +1798,7 @@ function showAbout() {
   row.append(button('☕ เลี้ยงน้ำร้อนน้ำชาผู้พัฒนา', () => showDonate(showAbout)), right);
   openModal(
     el('h2', 'หนึ่งตระกูล'),
-    el('p', 'เกมจำลองตระกูลขุนนางผู้น้อย ปลายอยุธยาถึงก่อนสงครามใหญ่ เล่นต่อกันหลายรุ่นจน พ.ศ. 2484 — ตัวเลขสมดุลเป็นของเกม ส่วนเนื้อหาประวัติศาสตร์อ้างอิงที่มาในคลัง lore', 'release-meta'),
+    el('p', 'เกมจำลองตระกูลขุนนางผู้น้อย ปลายอยุธยาถึงหลังสงครามโลก เล่นต่อกันหลายรุ่นจน พ.ศ. 2489 — ตัวเลขสมดุลเป็นของเกม ส่วนเนื้อหาประวัติศาสตร์อ้างอิงที่มาในคลัง lore', 'release-meta'),
     dl,
     links,
     el('p', 'ขอบคุณที่ลองเล่นนะครับ ถ้าเจอข้อผิดพลาดหรือมีไอเดีย บอกได้ตามลิงก์ด้านบน', 'release-meta'),

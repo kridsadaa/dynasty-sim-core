@@ -117,6 +117,7 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
   if (ageOf(ctx, ch) < 12 && ch.hardToRaise) out.push({ label: 'เด็กเลี้ยงยาก', tone: 'warn' });
   else if ((ch.constitution ?? 0) <= -0.8) out.push({ label: 'ขี้โรค', tone: 'warn' });
   if (ch.office) out.push({ label: ch.social.title ? `ราชการ (${ch.social.title})` : 'รับราชการ', tone: 'info' });
+  if (ch.disgrace) out.push({ label: ch.disgrace.kin ? 'ติดโทษของคนรุ่นก่อน เข้ารับราชการไม่ได้' : 'ต้องโทษ เข้ารับราชการไม่ได้', tone: 'bad' });
   if (ch.service) out.push({ label: 'ช่วยงานบ้านพ่อตา', tone: 'info' });
   if (ch.focus) {
     const tr = SKILL_TRACKS.find((t) => t.id === ch.focus);
@@ -512,7 +513,9 @@ function effectHint(
     // เงินที่ได้/เสียไม่อยู่ในข้อความตัวเลือก → บอกในคำใบ้ (หมายเกณฑ์ war2328/2330/2336/2376 บอกราคาในข้อความแล้ว จึงไม่รวม)
     const showCost = ['festival.', 'intent.', 'war.', 'war2336.march', 'riot2391.'].some((prefix) => p.def.id.startsWith(prefix));
     const base = everydayHint(effects, vars, showCost, !!p.actor.office);
-    return [...skills, base].filter(Boolean).join(' · ') || undefined; // วิชาก่อน — เป็นผลหลักของตัวเลือกฝึก
+    // ทางมืดและงานหาเงินยามสงคราม: ราคาอยู่ในข้อความแล้ว แต่ 'ได้เท่าไร' ยังไม่ได้บอก
+    const gain = /^(dark\.|cloth2486|flood2485)/.test(p.def.id) ? darkHint(effects, vars) : undefined;
+    return [...skills, gain, base].filter(Boolean).join(' · ') || undefined; // วิชาก่อน — เป็นผลหลักของตัวเลือกฝึก
   }
   const parts: string[] = [];
   for (const e of effects) {
@@ -529,6 +532,7 @@ function effectHint(
     if (e.op === 'favor' && Math.abs(e.delta) >= 0.05) parts.push(e.delta > 0 ? 'เป็นที่พอใจ' : 'ถูกมองไม่ดี');
     if (e.op === 'merit' && e.delta) parts.push(e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป');
     if (e.op === 'freeSlaves') parts.push('ทาสทั้งเรือนเป็นไทวันนี้');
+    if (e.op === 'campaign' && e.action === 'forfeit') parts.push('ถูกริบเงินครึ่งหนึ่งกับบ่าว ลูกชายเข้ารับราชการไม่ได้');
     if (e.op === 'draft') parts.push('เป็นทหารประจำการ 2 ปี ไม่ได้อยู่เรือน');
     if (e.op === 'surname') parts.push('ใช้ทั้งตระกูล เปลี่ยนภายหลังไม่ได้');
   }
@@ -551,6 +555,18 @@ function skillHints(ctx: Ctx, effects: PreparedEvent['options'][number]['effects
   return [...new Set(out)];
 }
 
+/** สิ่งที่ผู้เล่นควรรู้ก่อนเลือกทางมืด: เงินที่ได้ คนที่อาจตาย และความลับที่ติดตัว */
+function darkHint(effects: PreparedEvent['options'][number]['effects'], vars: Record<string, string>): string | undefined {
+  const parts: string[] = [];
+  for (const e of effects) {
+    if (e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) > 0) parts.push(`ได้เงิน ${e.delta} ตำลึง`);
+    if (e.op === 'kill' && e.role !== 'actor') parts.push(`${vars[e.role] ?? e.role}${e.chance === undefined ? 'ตาย' : `อาจตาย (ราว ${Math.round(e.chance * 100)}%)`}`);
+    if (e.op === 'mark' && e.key === 'dark:secret') parts.push('มีความลับติดตัว วันหลังอาจถูกขู่');
+    if (e.op === 'feud') parts.push('อาจมีคนตามล้างแค้น');
+  }
+  return parts.length ? parts.join(' · ') : undefined;
+}
+
 /** showCost: บอกเงินที่เสียด้วย (งานบุญ/ผูกมิตร ราคาไม่อยู่ในข้อความตัวเลือก) */
 function everydayHint(effects: PreparedEvent['options'][number]['effects'], vars: Record<string, string>, showCost = false, hasOffice = true): string | undefined {
   const parts: string[] = [];
@@ -564,6 +580,8 @@ function everydayHint(effects: PreparedEvent['options'][number]['effects'], vars
     }
     if (e.op === 'wound' && e.role === 'actor') parts.push(e.severity[1] >= 0.3 ? 'เจ็บหนัก' : 'เจ็บตัว');
     if (e.op === 'ill' && e.role === 'actor') parts.push('ล้มป่วย');
+    if (e.op === 'kill' && e.role === 'actor' && e.cause === 'situation:execution') parts.push(`ถูกประหาร${e.chance === undefined ? '' : ` (ราว ${Math.round(e.chance * 100)}%)`}`);
+    if (e.op === 'stress' && e.role === 'target' && (e.delta ?? 0) > 0) parts.push(`${vars[e.role] ?? e.role}หนักใจ`);
     if (e.op === 'goal') parts.push(e.action === 'push' ? 'มีหวังมากขึ้น' : e.action === 'drop' ? 'เลิกเป้าหมายนี้' : 'รู้ผลอีกครั้งปีหน้า');
     // คนอื่นรู้สึกต่อเรา: "{rival}ไม่พอใจ" / "{patron}เอ็นดู"
     if (e.op === 'relation' && e.role !== 'actor' && e.toward === 'actor' && e.delta) {
@@ -589,8 +607,10 @@ function everydayHint(effects: PreparedEvent['options'][number]['effects'], vars
     }
     if (e.op === 'stress' && e.role === 'actor' && e.delta) parts.push(e.delta > 0 ? 'หนักใจขึ้น' : 'สบายใจขึ้น');
     if (e.op === 'merit' && e.delta) parts.push(e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป');
+    if (e.op === 'adopt') parts.push('มีลูกบุญธรรมเป็นผู้สืบตระกูล');
     if (e.op === 'freeSlaves') parts.push('ทาสทั้งเรือนเป็นไทวันนี้');
     if (e.op === 'career' && e.action === 'dismiss') parts.push('พ้นจากราชการ');
+    if (e.op === 'campaign' && e.action === 'forfeit') parts.push('ถูกริบเงินครึ่งหนึ่งกับบ่าว ลูกชายเข้ารับราชการไม่ได้');
     if (e.op === 'draft') parts.push('เป็นทหารประจำการ 2 ปี ไม่ได้อยู่เรือน');
     if (e.op === 'surname') parts.push('ใช้ทั้งตระกูล เปลี่ยนภายหลังไม่ได้');
     if (e.op === 'war' && e.action === 'prep' && e.delta > 0) parts.push('รับมือศึกได้ดีขึ้น');
