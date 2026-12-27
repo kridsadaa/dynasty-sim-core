@@ -1,7 +1,7 @@
 import { EngineClient, requestPersistentStorage } from './engine/client';
 import type {
   AchievementView, CharacterView, Command, LivelihoodView, ChoiceResult, ChronicleCard, ClockState, DeathNotice, DynastyView, HouseholdView, InteractionView, MatchView, EndingView, EventView, InspectView, IntentPlanView, KnownPersonView, LogKind, SaveSlotInfo,
-  SkillsView, StatusBadge, TreeView,
+  SkillsView, SkillTrackView, StatusBadge, TreeView,
 } from './engine/protocol';
 import { drawCard, saveCard, shareCard } from './card';
 import { pickArt, type ArtManifest, type ArtStyle } from './art/select';
@@ -138,29 +138,89 @@ function renderDates(solar: string, lunar: string) {
 /** หมุดที่แตะค้างไว้ (ลำดับใน eraPins) — จำข้ามการวาดใหม่ ขึ้นปีใหม่แล้วกลับไปแสดงเหตุการณ์ล่าสุด */
 let eraPick: { index: number; year: number } | null = null;
 
-/** หลอดยุคสมัย: ความกว้างตามจำนวนปี ยุคที่ยังไม่ถึงไม่บอกชื่อ */
+/** ผู้เล่นเลื่อนหลอดไปดูช่วงอื่นค้างไว้ — จำข้ามการวาดใหม่ เข้ายุคใหม่แล้วกลับมาที่ยุคปัจจุบัน */
+let eraScroll: { era: number; left: number } | null = null;
+
+/** หลอดยุคสมัย: ทุกยุคกว้างเท่ากัน เห็นทีละสองยุคกว่า ๆ ปัดหรือกดลูกศรเลื่อนดูได้ เปิดมาตรงยุคปัจจุบัน · ยุคที่ยังไม่ถึงไม่บอกชื่อ */
 function eraBarEl(segs: CharacterView['eraBar'], year: number, pins: CharacterView['eraPins'] = [], note: string | null = null): HTMLElement {
   const wrap = el('div', '', 'era-wrap');
+  const view = el('div', '', 'era-view');
+  const strip = el('div', '', 'era-strip');
+  strip.style.setProperty('--n', String(segs.length));
   const bar = el('div', '', 'era-bar');
+  const nowAt = Math.max(0, segs.findIndex((g) => g.state === 'now') >= 0 ? segs.findIndex((g) => g.state === 'now') : segs.length - 1);
   for (const g of segs) {
-    const seg = el('div', g.name ?? '?', 'era-seg ' + g.state);
-    seg.style.flex = String(g.to - g.from);
+    const seg = el('div', '', 'era-seg ' + g.state);
+    seg.append(el('div', g.name ?? '?', 'era-name'), el('div', g.name ? `${g.from}–${g.to}` : ' ', 'era-years'));
     seg.title = g.name ? g.name + ' (พ.ศ. ' + g.from + '–' + g.to + ')' : 'ยุคที่ยังมาไม่ถึง';
     if (g.state === 'now') seg.style.setProperty('--pos', String(Math.round(((year - g.from) / (g.to - g.from)) * 100)) + '%');
     bar.append(seg);
   }
+  /** ตำแหน่งของปีบนแถบ 0..100 — แต่ละยุคกว้างเท่ากัน ในยุคไล่ตามปี */
+  const posOf = (y: number) => {
+    const k = segs.findIndex((g) => y >= g.from && y < g.to);
+    const at = k < 0 ? segs.length - 1 : k;
+    const g = segs[at]!;
+    // เว้นขอบยุคไว้เล็กน้อย หมุดของปีแรกในยุคจะได้ไม่คร่อมยุคก่อนหน้า
+    return ((at + 0.05 + 0.9 * Math.min(1, (y - g.from) / (g.to - g.from))) / segs.length) * 100;
+  };
+  const pos = pins.map((p) => posOf(p.year));
   // หมุดเหตุการณ์ใหญ่: ผ่านมาแล้วมีสีและชื่อ · ยังไม่ถึงเป็นหมุดกลวงไม่บอกว่าอะไร
   //  ทั้งแถวเป็นปุ่มเดียว: แตะตรงไหนได้หมุดที่ใกล้สุด (หมุดเล็กและชิดกันเกินจะแตะทีละอัน) แตะซ้ำที่เดิมหรือกดจากแป้นพิมพ์ = หมุดถัดไป
   const row = el('button', '', 'era-pins') as HTMLButtonElement;
   row.type = 'button';
   row.setAttribute('aria-label', 'ดูเหตุการณ์ใหญ่บนหลอดยุคทีละเรื่อง');
-  for (const p of pins) {
+  pins.forEach((p, i) => {
     const pin = el('span', '', `era-pin ${p.state}${p.tone ? ' ' + p.tone : ''}`);
-    pin.style.left = p.pos + '%';
+    pin.style.left = pos[i] + '%';
     pin.title = p.label ?? 'เหตุการณ์ใหญ่ที่ยังมาไม่ถึง';
     row.append(pin);
-  }
-  wrap.append(bar, row);
+  });
+  strip.append(bar, row);
+  view.append(strip);
+
+  const arrow = (text: string, label: string, dir: -1 | 1) => {
+    const a = el('button', text, 'era-arrow') as HTMLButtonElement;
+    a.type = 'button';
+    a.setAttribute('aria-label', label);
+    a.onclick = () => goTo((eraScroll?.left ?? view.scrollLeft) + dir * view.clientWidth * 0.85, true);
+    return a;
+  };
+  const prev = arrow('‹', 'ดูยุคก่อนหน้า', -1);
+  const next = arrow('›', 'ดูยุคถัดไป', 1);
+  const back = button('กลับไปยุคนี้', () => { eraScroll = null; goTo(centerOf(nowAt), true); eraScroll = null; }, 'small era-back');
+  const max = () => view.scrollWidth - view.clientWidth;
+  const centerOf = (i: number) => ((i + 0.5) / segs.length) * view.scrollWidth - view.clientWidth / 2;
+  const edges = () => {
+    const left = eraScroll?.left ?? view.scrollLeft;
+    prev.disabled = left <= 1;
+    next.disabled = left >= max() - 1;
+    // ยุคปัจจุบันเลื่อนพ้นจอไปแล้ว
+    const w = view.scrollWidth / segs.length;
+    back.hidden = !(left > (nowAt + 0.8) * w || left + view.clientWidth < (nowAt + 0.2) * w);
+  };
+  const goTo = (x: number, smooth: boolean) => {
+    const left = Math.max(0, Math.min(max(), x));
+    // จดปลายทางไว้เลย เผื่อเวลาเดินแล้ววาดใหม่ระหว่างที่ยังเลื่อนไม่ถึง
+    if (smooth) eraScroll = { era: nowAt, left };
+    view.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
+    edges();
+  };
+  let dragging = false;
+  for (const ev of ['pointerdown', 'touchstart', 'wheel'] as const) view.addEventListener(ev, () => { dragging = true; }, { passive: true });
+  view.addEventListener('scroll', () => {
+    if (dragging) eraScroll = { era: nowAt, left: view.scrollLeft };
+    edges();
+  }, { passive: true });
+  if (eraScroll && eraScroll.era !== nowAt) eraScroll = null;
+  // แผงวาดใหม่ทุกครั้งที่เวลาเดิน: จัดตำแหน่งทันทีหลังใส่ลงหน้า (ก่อนจอวาด) หลอดจะได้ไม่กระโดดกลับต้นเส้น
+  //  แท็บที่ซ่อนอยู่ยังวัดขนาดไม่ได้ — รอเปิดแท็บหรือหมุนจอแล้วจัดอีกที
+  const place = () => { if (view.clientWidth) goTo(eraScroll?.left ?? centerOf(nowAt), false); };
+  queueMicrotask(place);
+  new ResizeObserver(place).observe(view);
+
+  const line = el('div', '', 'era-line');
+  line.append(prev, view, next);
   const noteEl = el('div', '', 'era-note muted');
   noteEl.setAttribute('aria-live', 'polite');
   const show = () => {
@@ -171,17 +231,21 @@ function eraBarEl(segs: CharacterView['eraBar'], year: number, pins: CharacterVi
   row.onclick = (e) => {
     if (!pins.length) return;
     const box = row.getBoundingClientRect();
-    const at = ((e.clientX - box.left) / box.width) * 100;
-    const near = pins.reduce((best, p, i) => (Math.abs(p.pos - at) < Math.abs(pins[best]!.pos - at) ? i : best), 0);
+    const px = pos.map((p) => (p / 100) * box.width);
+    const at = e.clientX - box.left;
+    const near = px.reduce((best, x, i) => (Math.abs(x - at) < Math.abs(px[best]! - at) ? i : best), 0);
     const cur = eraPick?.index;
-    // แตะซ้ำใกล้หมุดเดิม (ห่างไม่เกิน 4% ของหลอด) → เลื่อนไปหมุดถัดไป
-    const again = cur !== undefined && !!pins[cur] && Math.abs(pins[cur]!.pos - at) <= 4;
+    // แตะซ้ำใกล้หมุดเดิม → เลื่อนไปหมุดถัดไป
+    const again = cur !== undefined && px[cur] !== undefined && Math.abs(px[cur]! - at) <= 14;
     const index = e.detail === 0 || again ? ((cur ?? -1) + 1) % pins.length : near;
     eraPick = { index, year };
     show();
+    if (px[index]! < view.scrollLeft + 8 || px[index]! > view.scrollLeft + view.clientWidth - 8) goTo(px[index]! - view.clientWidth / 2, true);
   };
   show();
-  wrap.append(noteEl);
+  const foot = el('div', '', 'era-foot');
+  foot.append(noteEl, back);
+  wrap.append(line, foot);
   return wrap;
 }
 
@@ -518,6 +582,25 @@ const shownRoots: { skills?: string; legacy?: string } = {};
 const ROOT_TOP = 92; // ใต้โคนต้นและชื่อสาย (จอแคบชื่อสายตกได้ถึง 4 บรรทัด)
 const ROOT_STEP = 112;
 
+/** วงกลมภาพหนึ่งวิชา/หนึ่งขั้นในผัง */
+function rootNode(n: Pick<RootNode, 'name' | 'tier' | 'unlocked' | 'next' | 'ready' | 'art'>, p: { x: number; y: number }, picked: boolean, say: string, pick: () => void): HTMLButtonElement {
+  const b = button('', pick, `root-node${n.unlocked ? ' unlocked' : n.next ? ' next' : ''}${n.ready ? ' ready' : ''}${picked ? ' picked' : ''}`);
+  b.style.left = `${p.x}%`;
+  b.style.top = `${p.y}px`;
+  b.setAttribute('aria-pressed', String(picked));
+  b.setAttribute('aria-label', `${say} ${n.name}${n.unlocked ? ' ได้แล้ว' : n.ready ? ' ปลดล็อกได้' : ''}`);
+  const face = el('span', undefined, 'face');
+  const a = pickArt(artManifest, 'reality', [n.art]);
+  if (a) {
+    const img = el('img') as HTMLImageElement;
+    Object.assign(img, { src: a.file, alt: '', loading: 'lazy', decoding: 'async' });
+    face.append(img);
+  } else face.textContent = String(n.tier);
+  b.append(face, el('span', n.name, 'label'));
+  if (n.unlocked || n.ready) b.append(el('span', n.unlocked ? '✓' : '★', 'mark'));
+  return b;
+}
+
 /** ผังรากไม้: โคนต้นอยู่บน แต่ละสายเป็นรากหนึ่งเส้น ขั้นที่ได้แล้วรากเป็นสีเข้ม แตะรูปเพื่ออ่านและปลดล็อก */
 function rootTree(kind: 'skills' | 'legacy', crown: string, tracks: RootTrack[], detail: (t: RootTrack, n: RootNode) => HTMLElement[]): HTMLElement[] {
   const all = tracks.flatMap((t) => t.nodes.map((n) => ({ t, n })));
@@ -555,22 +638,7 @@ function rootTree(kind: 'skills' | 'legacy', crown: string, tracks: RootTrack[],
       const p = at(ti, ni);
       const from = ni ? at(ti, ni - 1) : { x: 50, y: 30 };
       root(from.x, from.y, p.x, p.y, n.unlocked, 7 - ni);
-      const b = button('', () => { pickedNode[kind] = n.id; redraw(kind); },
-        `root-node${n.unlocked ? ' unlocked' : n.next ? ' next' : ''}${n.ready ? ' ready' : ''}${n === picked.n ? ' picked' : ''}`);
-      b.style.left = `${p.x}%`;
-      b.style.top = `${p.y}px`;
-      b.setAttribute('aria-pressed', String(n === picked.n));
-      b.setAttribute('aria-label', `${t.name} ขั้น ${n.tier} ${n.name}${n.unlocked ? ' ได้แล้ว' : n.ready ? ' ปลดล็อกได้' : ''}`);
-      const face = el('span', undefined, 'face');
-      const a = pickArt(artManifest, 'reality', [n.art]);
-      if (a) {
-        const img = el('img') as HTMLImageElement;
-        Object.assign(img, { src: a.file, alt: '', loading: 'lazy', decoding: 'async' });
-        face.append(img);
-      } else face.textContent = String(n.tier);
-      b.append(face, el('span', n.name, 'label'));
-      if (n.unlocked || n.ready) b.append(el('span', n.unlocked ? '✓' : '★', 'mark'));
-      tree.append(b);
+      tree.append(rootNode(n, p, n === picked.n, `${t.name} ขั้น ${n.tier}`, () => { pickedNode[kind] = n.id; redraw(kind); }));
     });
   });
   const card = el('div', undefined, 'root-detail');
@@ -593,6 +661,123 @@ const act = async (run: () => Promise<void>) => {
   }
 };
 
+/** แท็บสายวิชาที่เปิดอยู่ (ไม่ได้เลือก = สายที่เรียนได้แล้ว → สายที่ฝึกอยู่ → สายแรก) */
+let skillTab: SkillTrackView['id'] | undefined;
+const openSkillTab = (id?: SkillTrackView['id'], perk?: string) => {
+  skillTab = id;
+  pickedNode.skills = perk;
+  redraw('skills');
+};
+
+function skillPanel(s: SkillsView): HTMLElement[] {
+  const tr = s.tracks.find((t) => t.id === skillTab) ?? s.tracks.find((t) => t.canUnlock) ?? s.tracks.find((t) => t.focused) ?? s.tracks[0]!;
+  const tabs = el('div', undefined, 'skill-tabs');
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', 'สายวิชา');
+  for (const t of s.tracks) {
+    const b = button('', () => openSkillTab(t.id), `${t === tr ? 'on' : ''}${t.canUnlock ? ' ready' : ''}`);
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(t === tr));
+    const owned = t.perks.filter((p) => p.state === 'owned').length;
+    b.append(el('span', `${t.name}${t.canUnlock ? ' ★' : ''}`), el('small', `${t.focused ? 'กำลังฝึก · ' : ''}ได้แล้ว ${owned}/${t.perks.length}`));
+    tabs.append(b);
+  }
+
+  // การฝึกของสายนี้
+  const train = el('div', undefined, 'skill-train');
+  const bar = el('progress') as HTMLProgressElement;
+  Object.assign(bar, { max: 100, value: Math.min(100, tr.xp) });
+  bar.setAttribute('aria-label', `ความชำนาญสาย${tr.name}`);
+  const focus = button(tr.focused ? 'กำลังฝึกสายนี้ (กดเพื่อหยุด)' : 'ฝึกสายนี้', () => void act(async () => {
+    skillTab = tr.id;
+    const r = await engine.request({ type: 'setFocus', focus: tr.focused ? null : tr.id });
+    write(r.line, 'choice');
+    renderPlayer(r.player);
+  }), tr.focused ? 'small on' : s.idle && tr.canTrain ? 'small ready' : 'small');
+  focus.disabled = !s.canFocus;
+  const note = tr.canUnlock ? 'ชำนาญพอแล้ว เลือกเรียนวิชาที่มี ★ ได้ 1 วิชา'
+    : tr.canTrain ? `ความชำนาญ ${Math.min(100, tr.xp)}/100 ครบแล้วเลือกเรียนได้ 1 วิชา`
+    : tr.perks.some((p) => p.state === 'locked') ? 'วิชาที่เหลือในสายนี้ต้องได้วิชาจากสายอื่นก่อน' : 'เรียนครบทุกวิชาที่เลือกได้ในสายนี้แล้ว';
+  const row = el('div', undefined, 'row');
+  row.append(el('span', note, 'muted'), focus);
+  train.append(el('div', `ฝึกโดย${tr.focusLabel}`), bar, row);
+
+  // ผัง
+  type P = SkillTrackView['perks'][number];
+  const byId = new Map(tr.perks.map((p) => [p.id, p]));
+  const ready = (p: P) => p.state === 'open' && tr.canUnlock;
+  const picked = byId.get(pickedNode.skills ?? '') ?? tr.perks.find((p) => p.state === 'open') ?? tr.perks.find((p) => p.state === 'locked') ?? tr.perks[0]!;
+  const height = 48 + Math.max(...tr.perks.map((p) => p.tier)) * ROOT_STEP;
+  const tree = el('div', undefined, 'roots skill-tree');
+  tree.style.height = `${height}px`;
+  tree.style.setProperty('--cols', '3');
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 100 ${height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  tree.append(svg);
+  const at = (p: P) => ({ x: ((p.col + 0.5) / 3) * 100, y: 40 + (p.tier - 1) * ROOT_STEP });
+  // เส้นที่เดินผ่านแล้ววาดทีหลัง จะได้ทับเส้นจาง
+  const edges = tr.perks.flatMap((p) => p.needs.map((id) => ({ from: byId.get(id)!, to: p })));
+  const lit = (e: (typeof edges)[number]) => e.from.state === 'owned' && e.to.state === 'owned';
+  for (const e of [...edges].sort((a, b) => Number(lit(a)) - Number(lit(b)))) {
+    const a = at(e.from), b = at(e.to), mid = (a.y + b.y) / 2 + 22;
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', `M${a.x} ${a.y} C${a.x} ${mid}, ${b.x} ${mid}, ${b.x} ${b.y}`);
+    path.setAttribute('class', `${lit(e) ? 'on' : e.from.state === 'owned' && e.to.state === 'open' ? 'way' : ''}${e.to.state === 'closed' ? ' closed' : ''}`);
+    path.setAttribute('stroke-width', lit(e) ? '5' : '3');
+    svg.append(path);
+  }
+  for (const p of tr.perks) {
+    const b = rootNode({ ...p, unlocked: p.state === 'owned', next: p.state === 'open', ready: ready(p), art: `skill:${p.id}` }, at(p), p === picked,
+      `${tr.name} แถว ${p.tier}`, () => openSkillTab(tr.id, p.id));
+    if (p.excludes) b.classList.add('fork');
+    if (p.state === 'closed') b.classList.add('closed');
+    if (p.also && !p.also.owned && p.state !== 'owned') b.append(el('span', '＋', 'mark also'));
+    tree.append(b);
+  }
+
+  // รายละเอียดของวิชาที่แตะ
+  const card = el('div', undefined, 'root-detail');
+  const names = picked.needs.map((id) => `"${byId.get(id)!.name}"`);
+  const need: HTMLElement[] = [];
+  if (picked.state === 'locked' && !picked.needs.some((id) => byId.get(id)!.state === 'owned')) need.push(el('div', `ต้องได้ ${names.join(' หรือ ')} ก่อน`, 'muted'));
+  if (picked.also && picked.state !== 'owned') need.push(el('div', `วิชาร่วม: ต้องได้ "${picked.also.name}" จากสาย${picked.also.track}ด้วย${picked.also.owned ? ' (ได้แล้ว)' : ''}`, 'muted'));
+  const other = picked.excludes ? byId.get(picked.excludes)?.name : undefined;
+  if (other && picked.state !== 'owned') need.push(el('div', picked.state === 'closed' ? `เลือกเรียน "${other}" ไปแล้ว จึงเรียนวิชานี้ไม่ได้` : `ทางแยก: เรียนวิชานี้แล้วจะเรียน "${other}" ไม่ได้อีก`, 'fork-note'));
+  card.append(el('strong', picked.name), el('div', { owned: 'ได้แล้ว', open: ready(picked) ? 'เรียนได้เลย' : 'เปิดให้เรียนแล้ว รอความชำนาญครบ 100', locked: 'ยังเรียนไม่ได้', closed: 'ปิดแล้ว' }[picked.state], 'muted'), el('div', picked.desc), ...need);
+  if (ready(picked)) {
+    const go = el('div', undefined, 'row');
+    go.append(button(`เรียน: ${picked.name}`, () => void act(async () => {
+      const r = await engine.request({ type: 'unlockPerk', perkId: picked.id });
+      skillTab = tr.id;
+      pickedNode.skills = undefined;
+      write(r.line, 'choice');
+      renderPlayer(r.player);
+    }), 'small ready'));
+    card.append(go);
+  }
+  return [
+    el('h2', 'วิชาและความชำนาญ'),
+    el('div', !s.canFocus
+      ? 'ยังตั้งใจฝึกวิชาไม่ได้ (ต้องอายุ 12 ปีขึ้นไปและไม่ได้อยู่ในสมณเพศ)'
+      : `ฝึกได้ทีละสาย ค่าครูเดือนละ ${s.monthlyCost} ตำลึง`, 'muted'),
+    tabs, train, card, tree,
+    el('div', 'กรอบสี่เหลี่ยม = ทางแยก เลือกได้ทางเดียว · ＋ = ต้องได้วิชาจากสายอื่นด้วย', 'muted skill-key'),
+  ];
+}
+
+/** เตือนว่ายังไม่ได้เลือกสายฝึก — กด "ไว้ก่อน" แล้วเงียบไป 3 ปีของตัวละครคนนั้น */
+let latestWho = { id: '', year: 0 };
+const IDLE_SNOOZE_YEARS = 3;
+function idleSkill(): 'none' | 'done' | null {
+  const off = prefs.get<{ id: string; year: number } | null>('focusSnooze', null);
+  // ปีน้อยกว่าที่จดไว้ = เริ่มเกมใหม่หรือโหลดเซฟเก่า ให้เตือนตามปกติ
+  if (off && off.id === latestWho.id && latestWho.year >= off.year && latestWho.year < off.year + IDLE_SNOOZE_YEARS) return null;
+  return latestSkills?.idle ?? null;
+}
+
 function renderReadyBar() {
   const skills = latestSkills?.tracks.filter((t) => t.canUnlock).length ?? 0;
   const legacy = latestDynasty?.legacies.some((l) => l.canUnlock) ?? false;
@@ -600,10 +785,19 @@ function renderReadyBar() {
     $(id).textContent = on ? `${label} ★` : label;
     $(id).classList.toggle('ready', on);
   };
-  mark('tabBtnSkills', 'วิชา', skills > 0);
+  const idle = idleSkill();
+  mark('tabBtnSkills', idle && !skills ? 'วิชา •' : 'วิชา', skills > 0);
   mark('tabBtnLegacy', 'มรดกตระกูล', legacy);
   const items: HTMLElement[] = [];
-  if (skills) items.push(button(`★ ฝึกจนพร้อมแล้ว ปลดล็อกวิชาได้ ${skills} สาย`, () => { pickedNode.skills = undefined; redraw('skills'); showTab('skills'); }, 'small ready'));
+  if (skills) items.push(button(`★ ฝึกจนพร้อมแล้ว เลือกเรียนวิชาได้ ${skills} สาย`, () => { openSkillTab(); showTab('skills'); }, 'small ready'));
+  if (idle) {
+    const box = el('span', undefined, 'idle-skill');
+    box.append(
+      button(idle === 'none' ? 'ยังไม่ได้เลือกสายฝึกวิชา แตะเพื่อเลือก' : 'สายที่ฝึกอยู่เรียนต่อไม่ได้แล้ว แตะเพื่อเลือกสายใหม่', () => { openSkillTab(); showTab('skills'); }, 'small ready'),
+      button('ไว้ก่อน', () => { prefs.set('focusSnooze', latestWho); renderReadyBar(); }, 'small'),
+    );
+    items.push(box);
+  }
   if (legacy) items.push(button('★ บารมีพอจารึกมรดกตระกูลแล้ว', () => { pickedNode.legacy = undefined; redraw('legacy'); showTab('legacy'); }, 'small ready'));
   const bar = $('readyBar');
   bar.hidden = !items.length;
@@ -616,44 +810,10 @@ function renderReadyBar() {
 function renderSkillsAndLegacies() {
   renderReadyBar();
   const s = latestSkills;
-  const sKey = JSON.stringify([s, pickedNode.skills, !!artManifest]);
+  const sKey = JSON.stringify([s, pickedNode.skills, skillTab, !!artManifest]);
   if (s && shownRoots.skills !== sKey) {
     shownRoots.skills = sKey;
-    const tracks = s.tracks.map((tr): RootTrack => {
-      const next = tr.perks.find((p) => !p.unlocked);
-      return {
-        id: tr.id, name: tr.name, note: tr.focusDesc, active: tr.focused,
-        nodes: tr.perks.map((p) => ({ ...p, next: p === next, ready: p === next && tr.canUnlock, art: `skill:${p.id}` })),
-      };
-    });
-    $('skills').replaceChildren(
-      el('h2', 'วิชาและความชำนาญ'),
-      el('div', !s.canFocus
-        ? 'ยังตั้งใจฝึกวิชาไม่ได้ (ต้องอายุ 12 ปีขึ้นไปและไม่ได้อยู่ในสมณเพศ)'
-        : 'เลือกฝึกได้ทีละสาย ค่าครูเดือนละ 0.5 ตำลึง ครบ 100 แล้วปลดล็อกขั้นถัดไปได้', 'muted'),
-      ...rootTree('skills', 'วิชาประจำตัว', tracks, (t, n) => {
-        const tr = s.tracks.find((x) => x.id === t.id)!;
-        const bar = el('progress') as HTMLProgressElement;
-        Object.assign(bar, { max: 100, value: Math.min(100, tr.xp) });
-        bar.setAttribute('aria-label', `ความชำนาญสาย${t.name}`);
-        const row = el('div', undefined, 'row');
-        const focus = button(tr.focused ? 'กำลังฝึกสายนี้ (กดเพื่อหยุด)' : 'ฝึกสายนี้', () => void act(async () => {
-          const r = await engine.request({ type: 'setFocus', focus: tr.focused ? null : tr.id });
-          write(r.line, 'choice');
-          renderPlayer(r.player);
-        }), tr.focused ? 'small on' : 'small');
-        focus.disabled = !s.canFocus;
-        if (n.ready) row.append(button(`ปลดล็อก: ${n.name}`, () => void act(async () => {
-          const r = await engine.request({ type: 'unlockPerk', trackId: tr.id });
-          pickedNode.skills = undefined;
-          write(r.line, 'choice');
-          renderPlayer(r.player);
-        }), 'small ready'));
-        row.append(focus);
-        const need = n.unlocked || n.ready ? [] : [el('div', n.next ? `ความชำนาญ ${Math.min(100, tr.xp)}/100` : 'ต้องได้ขั้นก่อนหน้าก่อน', 'muted')];
-        return [...(n.unlocked ? [] : [bar]), ...need, el('div', `ฝึกโดย${tr.focusLabel}`, 'muted'), row];
-      }),
-    );
+    $('skills').replaceChildren(...skillPanel(s));
   }
   const d = latestDynasty;
   const dKey = JSON.stringify([d?.name, d?.prestige, d?.isHead, d?.nextLegacyCost, d?.legacies, pickedNode.legacy, !!artManifest]);
@@ -713,13 +873,14 @@ function renderPlayer(v: CharacterView) {
   renderHouse(v.household);
   if (v.livelihood) $('house').append(livelihoodBox(v.livelihood));
   latestSkills = v.skills;
+  latestWho = { id: v.nodeId, year: v.year };
   renderSkillsAndLegacies();
   const sHead = el('div', undefined, 'panelhead');
   sHead.style.marginTop = '8px';
   const perkReady = v.skills.tracks.some((t) => t.canUnlock);
-  sHead.append(el('h2', 'วิชาและความชำนาญ'), button(perkReady ? 'ปลดล็อกวิชาได้ ★' : 'ฝึกวิชา', () => showTab('skills'), perkReady ? 'small ready' : 'small'));
+  sHead.append(el('h2', 'วิชาและความชำนาญ'), button(perkReady ? 'เลือกเรียนวิชาได้ ★' : v.skills.idle ? 'เลือกสายฝึกวิชา' : 'ฝึกวิชา', () => showTab('skills'), perkReady || v.skills.idle ? 'small ready' : 'small'));
   box.append(sHead);
-  const unlockedPerks = v.skills.tracks.flatMap((t) => t.perks.filter((p) => p.unlocked).map((p) => p.name));
+  const unlockedPerks = v.skills.tracks.flatMap((t) => t.perks.filter((p) => p.state === 'owned').map((p) => p.name));
   if (unlockedPerks.length) box.append(el('div', `สำเร็จวิชา: ${unlockedPerks.join(' · ')}`, 'lifestyle'));
   const list = (title: string, items: string[]) => {
     if (!items.length) return;

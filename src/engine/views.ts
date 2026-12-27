@@ -29,7 +29,8 @@ import {
   canManage, CARE_TH, expandHouseCost, HOUSE_TIERS, houseCapacity, householdMonth, houseMembersCount,
   houseTierOf, landCap, landCost, landOf, loyaltyText, servantsText, slaveCapacity, SLAVE_TASK_TH,
 } from '../systems/servants';
-import { hasPerk, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
+import { openPerks, perkById, perkState } from '../systems/perks';
+import { focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
 import { interactionsFor, slaveConcubineProblem } from '../systems/interactions';
 import type {
   AchievementView, ChronicleCard, LivelihoodView,
@@ -130,13 +131,19 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
 function skillsView(ctx: Ctx, ch: Character): SkillsView {
   const age = ageOf(ctx, ch);
   const canFocus = age >= 12 && ch.social.estate !== 'monk';
+  const trainable = SKILL_TRACKS.filter((tr) => openPerks(ch, tr).length);
+  const monthlyCost = focusCost(ch);
+  const idle = !canFocus || !trainable.length || purse(ctx, ch) < monthlyCost ? null
+    : !ch.focus ? 'none' : trainable.some((tr) => tr.id === ch.focus) ? null : 'done';
+  const trackOf = (id: string) => SKILL_TRACKS.find((t) => t.perks.some((p) => p.id === id))!;
   return {
     canFocus,
+    monthlyCost,
+    idle,
     currentFocus: ch.focus ?? null,
     tracks: SKILL_TRACKS.map((tr) => {
       const xp = Math.round(ch.skillXp?.[tr.id] ?? 0);
-      const unlockedCount = tr.perks.filter((p) => hasPerk(ch, p.id)).length;
-      const canUnlock = unlockedCount < tr.perks.length && xp >= 100;
+      const canTrain = trainable.includes(tr);
       return {
         id: tr.id,
         name: tr.name,
@@ -144,13 +151,18 @@ function skillsView(ctx: Ctx, ch: Character): SkillsView {
         focusDesc: tr.focusDesc,
         focused: ch.focus === tr.id,
         xp,
-        canUnlock,
+        canUnlock: canTrain && (ch.skillXp?.[tr.id] ?? 0) >= 100,
+        canTrain,
         perks: tr.perks.map((p) => ({
           id: p.id,
           tier: p.tier,
+          col: p.col,
           name: p.name,
           desc: p.desc,
-          unlocked: hasPerk(ch, p.id),
+          state: perkState(ch, p),
+          needs: p.needs ?? [],
+          ...(p.also ? { also: { name: perkById(p.also)!.name, track: trackOf(p.also).name, owned: !!ch.perks?.includes(p.also) } } : {}),
+          ...(p.excludes ? { excludes: p.excludes } : {}),
         })),
       };
     }),
@@ -220,7 +232,7 @@ export function eraPins(ctx: Ctx): { pins: EraPin[]; note: string | null } {
   const now = yearOf(ctx, ctx.state.meta.day);
   const doy = dayOfYear(ctx, ctx.state.meta.day);
   const seen = new Set<string>();
-  const pins: Array<EraPin & { year: number; name: string }> = [];
+  const pins: Array<EraPin & { name: string }> = [];
   for (const h of [...ctx.content.history].sort((a, b) => a.year - b.year || (a.day ?? 0) - (b.day ?? 0))) {
     if (h.year < start || h.year > end || seen.has(h.tag)) continue;
     seen.add(h.tag);
@@ -240,11 +252,11 @@ export function eraPins(ctx: Ctx): { pins: EraPin[]; note: string | null } {
   const last = done[done.length - 1];
   const era = eras.find((e) => now >= e.from && now < e.to);
   const parts = [
-    era ? `ยุคนี้: ${era.name}` : null, // หลอดแคบจนชื่อยุคถูกตัดเมื่อมีหลายยุค
+    era ? `ยุคนี้: ${era.name}` : null, // เลื่อนหลอดไปดูช่วงอื่นอยู่ก็ยังรู้ว่าตอนนี้ยุคอะไร
     last ? `เหตุการณ์ใหญ่ล่าสุด: ${last.name} (พ.ศ. ${last.year})` : null,
     ahead > 0 && now < end ? `ยังมีเหตุการณ์ใหญ่อีก ${ahead} ครั้งก่อน พ.ศ. ${end}` : null,
   ].filter(Boolean);
-  return { pins: pins.map(({ year: _y, name: _n, ...p }) => p), note: parts.length ? parts.join(' · ') : null };
+  return { pins: pins.map(({ name: _n, ...p }) => p), note: parts.length ? parts.join(' · ') : null };
 }
 
 /** UI ไม่ควรเห็นคีย์ภายใน ("noble", "finger.index.l", "manipulation.fine") — แปลงเป็นคำไทยที่นี่ */
@@ -675,11 +687,11 @@ function variantKey(ctx: Ctx, p: PreparedEvent, text: TextTable): string {
 }
 
 /** งานบุญที่ทำตามนิสัย: "วันพระ — ตามผู้ใหญ่ไปวัด… (ตามเคย)" ตามด้วยผลของตัวเลือกเสี่ยงและบรรทัดจาก effect */
-export function habitLines(ctx: Ctx, p: PreparedEvent, report: EventReport, text: TextTable): string[] {
+export function habitLines(ctx: Ctx, p: PreparedEvent, report: EventReport, text: TextTable, usual = true): string[] {
   const vars = eventVars(ctx, p);
   const opt = p.options.find((o) => o.id === report.optionId);
   const did = opt ? fill(text[ageKey(ctx, p, opt.textKey, text)] ?? opt.textKey, { ...vars, ...opt.params }) : report.optionId;
-  const lines = [`${text[`${p.def.textKey}.title`] ?? p.def.id} — ${did} (ตามเคย)`];
+  const lines = [`${text[`${p.def.textKey}.title`] ?? p.def.id} — ${did}${usual ? ' (ตามเคย)' : ''}`];
   if (report.outcome?.textKey) lines.push(outcomeLine(ctx, p, report.outcome.textKey, text));
   return [...lines, ...report.notes];
 }

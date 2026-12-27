@@ -2842,6 +2842,286 @@
       "alt": "บารมีธรรมคุ้มครอง",
       "subject": "Small square picture for legacy \"wisdom\" level 4, one panel of a four-panel sheet.",
       "loreRefs": []
+    },
+    {
+      "id": "skill.learning_note",
+      "style": "reality",
+      "tags": [
+        "skill:learning_note"
+      ],
+      "alt": "จดไว้ไม่ให้สูญ",
+      "subject": "Small square picture, one panel of a four-panel sheet: an old man puts a folded dark paper manuscript into an open cabinet.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.learning_healer",
+      "style": "reality",
+      "tags": [
+        "skill:learning_healer"
+      ],
+      "alt": "หมอของคนทั้งบาง",
+      "subject": "Small square picture, one panel of a four-panel sheet: a village healer hands a bundle of herbs to a mother with a child.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.learning_ledger",
+      "style": "reality",
+      "tags": [
+        "skill:learning_ledger"
+      ],
+      "alt": "สมุดบัญชีที่นา",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man on a rice field dyke compares the fields with an open manuscript.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.learning_elder",
+      "style": "reality",
+      "tags": [
+        "skill:learning_elder"
+      ],
+      "alt": "ที่ปรึกษาของคนทั้งบาง",
+      "subject": "Small square picture, one panel of a four-panel sheet: a grey-haired elder under a large tree gives calm advice.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.stewardship_work",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_work"
+      ],
+      "alt": "หนักเอาเบาสู้",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man carries two heavy rice baskets on a shoulder pole.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.stewardship_credit",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_credit"
+      ],
+      "alt": "รู้ว่าใครควรเชื่อ",
+      "subject": "Small square picture, one panel of a four-panel sheet: a woman cloth seller looks carefully at a customer asking for credit.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.stewardship_kind",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_kind"
+      ],
+      "alt": "เลี้ยงคนด้วยน้ำใจ",
+      "subject": "Small square picture, one panel of a four-panel sheet: the woman of the house hands a bowl of rice to an old servant.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.stewardship_far",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_far"
+      ],
+      "alt": "ค้าไกลถึงหัวเมือง",
+      "subject": "Small square picture, one panel of a four-panel sheet: a merchant stands on a loaded river cargo boat.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.stewardship_bold",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_bold"
+      ],
+      "alt": "กล้าลงทุน",
+      "subject": "Small square picture, one panel of a four-panel sheet: a merchant hands a heavy bundle of silver to a boat captain, a junk behind.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.learning_teach",
+      "style": "reality",
+      "tags": [
+        "skill:learning_teach"
+      ],
+      "alt": "ครูคนแรกของลูก",
+      "subject": "Small square picture, one panel of a four-panel sheet: a father guides the hand of a boy writing on a slate.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.learning_verse",
+      "style": "reality",
+      "tags": [
+        "skill:learning_verse"
+      ],
+      "alt": "แต่งกลอนถึงใจคน",
+      "subject": "Small square picture, one panel of a four-panel sheet: a young man recites verse to a young woman on a veranda.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.learning_fever",
+      "style": "reality",
+      "tags": [
+        "skill:learning_fever"
+      ],
+      "alt": "รู้ทันไข้",
+      "subject": "Small square picture, one panel of a four-panel sheet: a healer lays her palm on the forehead of a sick man.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.diplomacy_letter",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_letter"
+      ],
+      "alt": "ร่างหนังสือกราบเรียน",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man writes on a folded paper manuscript.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.diplomacy_shadow",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_shadow"
+      ],
+      "alt": "ปากหวานใจซ่อนคม",
+      "subject": "Small square picture, one panel of a four-panel sheet: a smiling man whispers into the ear of another man beside a post.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.stewardship_save",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_save"
+      ],
+      "alt": "เก็บหอมรอมริบ",
+      "subject": "Small square picture, one panel of a four-panel sheet: a woman drops a small silver coin into a clay jar.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.stewardship_trade",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_trade"
+      ],
+      "alt": "ซื้อง่ายขายคล่อง",
+      "subject": "Small square picture, one panel of a four-panel sheet: a woman trader hands goods from her boat to a buyer on a landing.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.diplomacy_ear",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_ear"
+      ],
+      "alt": "ฟังมากกว่าพูด",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man listens closely while another man speaks.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.diplomacy_match",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_match"
+      ],
+      "alt": "รู้ใจคนในเรือน",
+      "subject": "Small square picture, one panel of a four-panel sheet: a husband offers a string of jasmine to his wife.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.diplomacy_plead",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_plead"
+      ],
+      "alt": "พูดแทนคนอื่นได้",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man kneels and speaks on behalf of a worried farmer before a seated elder.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.diplomacy_open",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_open"
+      ],
+      "alt": "พูดตรงคนเชื่อ",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man speaks plainly to seated villagers.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.martial_front",
+      "style": "reality",
+      "tags": [
+        "skill:martial_front"
+      ],
+      "alt": "นำหน้าเข้าตี",
+      "subject": "Small square picture, one panel of a four-panel sheet: a war leader runs forward with a raised sword ahead of his spearmen.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.martial_medic",
+      "style": "reality",
+      "tags": [
+        "skill:martial_medic"
+      ],
+      "alt": "รู้ยารู้แผล",
+      "subject": "Small square picture, one panel of a four-panel sheet: a soldier wraps a cloth round the forearm of a comrade.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.martial_back",
+      "style": "reality",
+      "tags": [
+        "skill:martial_back"
+      ],
+      "alt": "พาคนกลับบ้าน",
+      "subject": "Small square picture, one panel of a four-panel sheet: a tired soldier walks home supporting a limping companion.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.diplomacy_friend",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_friend"
+      ],
+      "alt": "เพื่อนกินเพื่อนตาย",
+      "subject": "Small square picture, one panel of a four-panel sheet: two close friends share a tray of rice.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.martial_tough",
+      "style": "reality",
+      "tags": [
+        "skill:martial_tough"
+      ],
+      "alt": "ทนไม้ทนมือ",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man takes a blow from a staff on his forearm in a practice yard.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.martial_river",
+      "style": "reality",
+      "tags": [
+        "skill:martial_river"
+      ],
+      "alt": "เจนน้ำเจนเรือ",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man stands at the bow of a wooden boat pushing it with a pole.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.martial_guard",
+      "style": "reality",
+      "tags": [
+        "skill:martial_guard"
+      ],
+      "alt": "เวรยามไม่หลับ",
+      "subject": "Small square picture, one panel of a four-panel sheet: a night guard with a lance holds up a torch beside a gate.",
+      "loreRefs": []
+    },
+    {
+      "id": "skill.martial_scout",
+      "style": "reality",
+      "tags": [
+        "skill:martial_scout"
+      ],
+      "alt": "รู้ทางป่าทางน้ำ",
+      "subject": "Small square picture, one panel of a four-panel sheet: a man crouches on a forest path reading footprints.",
+      "loreRefs": []
     }
   ]
 }

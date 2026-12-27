@@ -100,6 +100,8 @@
     "peerAge": [13, 25],
     "habitStreak": 2,
     "habitYears": 10,
+    "routineYears": 12,
+    "strangerYears": 3,
     "elderGreetChance": 0.5
   },
   "servants": {

@@ -286,7 +286,11 @@ export interface Character {
    * งานบุญที่ทำเหมือนเดิมจนเป็นนิสัย (ดู systems/festivals.ts) ต่อ event: เลือกแบบเดิมติดกัน streak ครั้ง
    * ครั้งต่อไปทำเองไม่ถามจนถึง until — ข้ามช่วงวัย (stage) หรือคนที่เกี่ยวข้องเปลี่ยน (with) ก็ถามใหม่
    */
-  habits?: Record<string, { optionId: string; streak: number; stage: string; with: string; until?: Day }>;
+  habits?: Record<string, {
+    optionId: string; streak: number; stage: string; with: string; until?: Day;
+    /** ครั้งล่าสุดที่ผู้เล่นเลือกเอง และสิ่งที่ต่างได้ในปีนั้น (routineOption) — เซฟก่อน 0.13 ไม่มี จะถามใหม่หนึ่งครั้ง */
+    asked?: { day: Day; beloved?: CharacterId; child?: boolean; boat?: string };
+  }>;
   /** วันที่ทำแต่ละอย่างจากเมนูตัวละครครั้งล่าสุด — key "<action>@<characterId>" (systems/interactions.ts) */
   lastActs?: Record<string, Day>;
   /** ผัวมาค้างด้วย/ได้รับการเอาใจ — ก่อนวันนี้มีลูกง่ายขึ้น (conceives) */
@@ -1496,6 +1500,9 @@ export interface Balance {
     /** เลือกแบบเดิมติดกันกี่ครั้งจึงเป็นนิสัย แล้วทำเองไปกี่ปีก่อนถามใหม่ */
     habitStreak: number;
     habitYears: number;
+    /** งานประจำปีที่ไม่มีอะไรต่างจากคราวก่อน: ถามใหม่ทุกกี่ปี และเมื่อมีคนให้แอบมองเว้นกี่ปี */
+    routineYears: number;
+    strangerYears: number;
     /** วันพระที่ผ่านเงื่อนไขสายเรื่องวัดแล้ว มีโอกาสเท่านี้ที่จะเป็นวันที่พาไปไหว้ผู้ใหญ่ */
     elderGreetChance: Unit;
   };

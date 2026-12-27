@@ -21,7 +21,7 @@ import { surnameYearTick } from './surname';
 import { skillsMonthTick, skillsYearTick } from './skills';
 import { drowningEvent, elderPreceptsEvent, kinIllnessAwayEvent, parentIllnessEvent, topknotEvent, kinYearTick } from './lifeEvents';
 import { tickChores, tickOutings } from './chores';
-import { habitOption, tickFestivals } from './festivals';
+import { habitOption, routineOption, tickFestivals } from './festivals';
 import { arrangedMatchEvent, awayLabor, tickIntents } from './intent';
 import { withArmy } from './campaign';
 import { allowedAt, whereabouts } from './whereabouts';
@@ -53,7 +53,8 @@ export type WorldSignal =
   | { type: 'log'; kind: LogKind; line: string; art?: string[] }
   | { type: 'event'; prepared: PreparedEvent }
   /** งานบุญที่ทำตามนิสัย — เลือกให้แล้ว (report) ไม่ต้องถามผู้เล่น */
-  | { type: 'habit'; prepared: PreparedEvent; report: EventReport }
+  /** งานประจำปีที่ทำแทนโดยไม่ถาม — usual = ทำอย่างที่ผู้เล่นเคยเลือก */
+  | { type: 'habit'; prepared: PreparedEvent; report: EventReport; usual: boolean }
   | { type: 'playerDied' };
 
 const WOUND_RESULT_TH: Record<WoundOutcome['result'], string> = {
@@ -335,12 +336,13 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   for (const req of [...(player && atHome ? tickFestivals(ctx, awayLabor(ctx, player)) : []), ...barge.events]) {
     const prepared = prepareEvent(ctx, req.event, req.bindings, req.vars);
     const habit = habitOption(ctx, player!, prepared);
-    if (!habit) {
+    const auto = habit ? { optionId: habit, usual: true } : routineOption(ctx, player!, prepared);
+    if (!auto) {
       out.push({ type: 'event', prepared });
       continue;
     }
-    const report = chooseOption(ctx, prepared, habit);
-    out.push({ type: 'habit', prepared, report });
+    const report = chooseOption(ctx, prepared, auto.optionId, { auto: true });
+    out.push({ type: 'habit', prepared, report, usual: auto.usual });
     const next = prepareFollowUp(ctx, prepared, report);
     if (next) out.push({ type: 'event', prepared: next });
   }

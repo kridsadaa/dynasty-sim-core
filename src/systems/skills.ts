@@ -1,154 +1,22 @@
 import { ageOf, isAlive, must, type Ctx } from '../core/ctx';
 import type { Character, Dynasty, LegacyTrackId, SkillTrackId } from '../core/types';
 import { purse, spend } from './marriage';
+import { hasPerk, openPerks, perkById, perkState, perkSum, SKILL_TRACKS } from './perks';
+
+export { hasPerk, SKILL_TRACKS } from './perks';
 
 /** ค่าครูสอนและจ้างคนทำงานแทนระหว่างฝึกวิชา ต่อเดือน (ตำลึง) */
 export const FOCUS_MONTHLY_COST = 0.5;
+export const focusCost = (ch: Character): number => FOCUS_MONTHLY_COST * (1 - perkSum(ch, 'teacherFee'));
 
 // ============================================================================
 // วิชาประจำตัว (4 สายวิชา — ปรับจาก CK3 Lifestyle) และมรดกตระกูล (5 สาย — ปรับจาก CK3 Dynasty Legacies)
 //
 //  ผู้เล่นอายุ 12 ปีขึ้นไปเลือก "การฝึกฝนยามว่าง" (focus) ได้ครั้งละ 1 สาย:
 //   - ทุกเดือนได้ทั้งทักษะพื้นฐาน (combat, speech, stewardship, literacy/medicine) และแต้มความชำนาญ (skillXp 0..100)
-//   - แต้มครบ 100 กดปลดล็อกขั้นวิชา (perk) ขั้นถัดไปของสายนั้นได้ (สายละ 4 ขั้น)
+//   - แต้มครบ 100 เลือกเรียนวิชา (perk) ที่เปิดอยู่ในผังของสายนั้นได้ 1 วิชา (ผังอยู่ใน perks.ts)
 //  ผู้นำตระกูลใช้บารมีตระกูล (prestige) ปลดล็อก "มรดกตระกูล" (legacies) ซึ่งส่งผลถาวรต่อลูกหลานทุกรุ่น
 // ============================================================================
-
-export interface PerkDef {
-  id: string;
-  tier: number;
-  name: string;
-  desc: string;
-  skillBonus: Record<string, number>;
-}
-
-export interface SkillTrackDef {
-  id: SkillTrackId;
-  name: string;
-  focusLabel: string;
-  focusDesc: string;
-  primarySkills: string[];
-  perks: PerkDef[];
-}
-
-export const SKILL_TRACKS: SkillTrackDef[] = [
-  {
-    id: 'martial',
-    name: 'เพลงอาวุธและการศึก',
-    focusLabel: 'ซ้อมมวยคาดเชือกและเพลงดาบสองมือ',
-    focusDesc: 'ฝึกหมัดมวยและกระบี่กระบองที่ลานเรือน เพิ่มทักษะการต่อสู้ ใช้ชกมวยงานวัดและนำลูกหมู่ปราบโจร',
-    primarySkills: ['combat'],
-    perks: [
-      {
-        id: 'martial_1', tier: 1, name: 'มวยคาดเชือก',
-        desc: 'ทักษะการต่อสู้ +15 · ชกมวยงานวัดและซ้อมมือมีโอกาสพลาดเจ็บตัวน้อยลง',
-        skillBonus: { combat: 15 },
-      },
-      {
-        id: 'martial_2', tier: 2, name: 'เชิงดาบสองมือ',
-        desc: 'ทักษะการต่อสู้ +15 · ปะทะโจรผู้ร้ายมีโอกาสพลาดน้อยลง',
-        skillBonus: { combat: 15 },
-      },
-      {
-        id: 'martial_3', tier: 3, name: 'หัวหมู่ทะลวงฟัน',
-        desc: 'ทักษะการต่อสู้ +15 · ความดีความชอบในราชการที่ได้เพิ่มขึ้น 15%',
-        skillBonus: { combat: 15 },
-      },
-      {
-        id: 'martial_4', tier: 4, name: 'พิชัยสงคราม',
-        desc: 'ทักษะการต่อสู้ +20 · แคล้วคลาด ลดความเสี่ยงเจ็บไข้ตายประจำปีลง 15% และช่วยให้อายุยืนยิ่งขึ้นหลังอายุ 75',
-        skillBonus: { combat: 20 },
-      },
-    ],
-  },
-  {
-    id: 'diplomacy',
-    name: 'ถ้อยคำและเส้นสาย',
-    focusLabel: 'ฝึกเจรจาพาทีและเข้าหาผู้ใหญ่',
-    focusDesc: 'หัดพูดจาผูกใจคน เข้าหาผู้ใหญ่และคบค้าสมาคม ช่วยทั้งเรื่องเกี้ยวพาราสี เรื่องในเรือน และราชการ',
-    primarySkills: ['speech'],
-    perks: [
-      {
-        id: 'diplomacy_1', tier: 1, name: 'วาจาอ่อนหวาน',
-        desc: 'ทักษะการพูดจา +15 · การเกี้ยวพาราสีและผูกมิตรก้าวหน้าเร็วขึ้น',
-        skillBonus: { speech: 15 },
-      },
-      {
-        id: 'diplomacy_2', tier: 2, name: 'ร่มโพธิ์ร่มไทรในเรือน',
-        desc: 'ทักษะการพูดจา +15 · คนในเรือนคลายความหนักใจปีละ 0.02',
-        skillBonus: { speech: 15 },
-      },
-      {
-        id: 'diplomacy_3', tier: 3, name: 'รู้ทางลมในวัง',
-        desc: 'ทักษะการพูดจา +15 · ผู้รับราชการได้ความโปรดปรานเพิ่มปีละ 0.03',
-        skillBonus: { speech: 15 },
-      },
-      {
-        id: 'diplomacy_4', tier: 4, name: 'หูตากว้างไกล',
-        desc: 'ทักษะการพูดจา +20 · ความดีความชอบในราชการที่ได้เพิ่มขึ้น 20%',
-        skillBonus: { speech: 20 },
-      },
-    ],
-  },
-  {
-    id: 'stewardship',
-    name: 'การเรือนและทรัพย์สิน',
-    focusLabel: 'ตรวจตรานาสวนและบัญชีเรือน',
-    focusDesc: 'ดูแลไร่นา สวนผลไม้ และจัดระเบียบบ่าวไพร่ในเรือนให้งอกเงย',
-    primarySkills: ['stewardship'],
-    perks: [
-      {
-        id: 'stewardship_1', tier: 1, name: 'ตาชั่งเที่ยง',
-        desc: 'ทักษะการเรือน +15 · ซื้อที่นาและปลูกขยายเรือนใช้เงินลดลง 20%',
-        skillBonus: { stewardship: 15 },
-      },
-      {
-        id: 'stewardship_2', tier: 2, name: 'นายเรือนรู้จักใช้คน',
-        desc: 'ทักษะการเรือน +15 · ทาสทำนาทำสวนได้ผลผลิตเพิ่มขึ้น 25% และไม่คิดหนีง่าย',
-        skillBonus: { stewardship: 15 },
-      },
-      {
-        id: 'stewardship_3', tier: 3, name: 'เรือนใหญ่เป็นระเบียบ',
-        desc: 'ทักษะการเรือน +15 · เรือนรองรับคนได้เพิ่มขึ้นอีก 3 คน และลดค่ากินอยู่ลง 20%',
-        skillBonus: { stewardship: 15 },
-      },
-      {
-        id: 'stewardship_4', tier: 4, name: 'พอกพูนทรัพย์',
-        desc: 'ทักษะการเรือน +20 · รายได้จากที่นาและของกำนัลตามตำแหน่งเพิ่มขึ้น 25%',
-        skillBonus: { stewardship: 20 },
-      },
-    ],
-  },
-  {
-    id: 'learning',
-    name: 'หนังสือ ตำรายา และพุทธคุณ',
-    focusLabel: 'ค้นคว้าสมุดข่อย ตำรายา และศีลภาวนา',
-    focusDesc: 'เรียนหนังสือขอม-ไทย ตำรายาสมุนไพร และหลักธรรมคำสอน เพื่อเป็นที่พึ่งของคนในเรือน',
-    primarySkills: ['literacy', 'medicine'],
-    perks: [
-      {
-        id: 'learning_1', tier: 1, name: 'รู้หนังสือขอม-ไทยแตกฉาน',
-        desc: 'หนังสือขอม-ไทย +30 · เข้ารับราชการกรมราชบัณฑิตยได้ และจดตำนานตระกูลลงสมุดข่อยได้',
-        skillBonus: { literacy: 30 },
-      },
-      {
-        id: 'learning_2', tier: 2, name: 'ตำรายาสมุนไพรประจำเรือน',
-        desc: 'ยาสมุนไพร +30 · คนในเรือนเจ็บไข้ตายน้อยลง 15% คนแก่ในเรือนยิ่งได้ผลมาก',
-        skillBonus: { medicine: 30 },
-      },
-      {
-        id: 'learning_3', tier: 3, name: 'โหราศาสตร์และฤกษ์ยาม',
-        desc: 'หนังสือขอม-ไทย +15, ยาสมุนไพร +15 · รู้ฤกษ์ยามมงคล ได้บารมีตระกูล +0.5 และบุญ +1 ทุกปี',
-        skillBonus: { literacy: 15, medicine: 15 },
-      },
-      {
-        id: 'learning_4', tier: 4, name: 'จิตตั้งมั่นในธรรม',
-        desc: 'งานบุญ +20 · ความหนักใจคลายลงปีละ 0.05 และได้บุญปีละ +2',
-        skillBonus: { devotion: 20 },
-      },
-    ],
-  },
-];
 
 export interface LegacyStepDef {
   tier: number;
@@ -221,9 +89,6 @@ export const LEGACY_TRACKS: LegacyTrackDef[] = [
   },
 ];
 
-export const hasPerk = (ch: Character | undefined, perkId: string): boolean =>
-  Boolean(ch?.perks?.includes(perkId));
-
 export const legacyLevel = (ctx: Ctx, ch: Character | undefined, track: LegacyTrackId): number => {
   const dynId = ch?.dynastyId ?? ctx.state.meta.playerDynastyId;
   return ctx.state.dynasties[dynId]?.legacies?.[track] ?? 0;
@@ -248,19 +113,29 @@ export function setSkillFocus(ctx: Ctx, ch: Character, focus: SkillTrackId | nul
   return `${ch.name}เริ่มตั้งใจ${track.focusLabel}`;
 }
 
-/** ปลดล็อกขั้นวิชาถัดไปในสายเมื่อสะสมแต้มความชำนาญครบ 100 */
-export function unlockNextPerk(ch: Character, trackId: SkillTrackId): string {
-  const track = must(SKILL_TRACKS.find((t) => t.id === trackId), trackId);
-  const xp = ch.skillXp?.[trackId] ?? 0;
-  const next = track.perks.find((p) => !hasPerk(ch, p.id));
-  if (!next) throw new Error('สำเร็จวิชาสายนี้ครบทุกขั้นแล้ว');
+/** เรียนวิชาที่เลือกในผัง ใช้แต้มความชำนาญของสายนั้น 100 */
+export function unlockPerk(ch: Character, perkId: string): string {
+  const track = must(SKILL_TRACKS.find((t) => t.perks.some((p) => p.id === perkId)), perkId);
+  const perk = must(perkById(perkId), perkId);
+  const state = perkState(ch, perk);
+  if (state === 'owned') throw new Error('ได้วิชานี้แล้ว');
+  if (state === 'closed') throw new Error(`เลือก "${perkById(perk.excludes!)!.name}" ไปแล้ว จึงเรียนวิชานี้ไม่ได้`);
+  if (state === 'locked') throw new Error('ยังขาดวิชาที่ต้องได้ก่อน');
+  const xp = ch.skillXp?.[track.id] ?? 0;
   if (xp < 100) throw new Error(`ความชำนาญยังไม่พอ (มี ${Math.floor(xp)}/100)`);
-  ch.skillXp = { ...ch.skillXp, [trackId]: xp - 100 };
-  ch.perks = [...(ch.perks ?? []), next.id];
-  for (const [sk, bonus] of Object.entries(next.skillBonus)) {
+  ch.skillXp = { ...ch.skillXp, [track.id]: xp - 100 };
+  ch.perks = [...(ch.perks ?? []), perk.id];
+  for (const [sk, bonus] of Object.entries(perk.skillBonus)) {
     ch.skills[sk] = Math.min(100, (ch.skills[sk] ?? 0) + bonus);
   }
-  return `${ch.name}สำเร็จวิชา "${next.name}" (${track.name})`;
+  return `${ch.name}สำเร็จวิชา "${perk.name}" (${track.name})`;
+}
+
+/** เรียนวิชาแรกที่เปิดอยู่ในสาย — ใช้ในตัวจำลอง ผู้เล่นเลือกเองผ่าน unlockPerk */
+export function unlockNextPerk(ch: Character, trackId: SkillTrackId): string {
+  const next = openPerks(ch, must(SKILL_TRACKS.find((t) => t.id === trackId), trackId))[0];
+  if (!next) throw new Error('ไม่มีวิชาที่เรียนต่อได้ในสายนี้');
+  return unlockPerk(ch, next.id);
 }
 
 /** ผู้นำตระกูลใช้บารมีตระกูลปลดล็อกมรดกตระกูลขั้นถัดไป */
@@ -299,6 +174,7 @@ export function mortalityShield(ctx: Ctx, ch: Character, age: number): number {
   }
   if (player && isAlive(player)) {
     if (ch === player && hasPerk(player, 'martial_4')) f *= 0.85;
+    if (ch === player) f *= 1 - perkSum(player, 'illness');
     if (ch.householdId && ch.householdId === player.householdId && hasPerk(player, 'learning_2')) f *= 0.85;
   }
   return f;
@@ -314,10 +190,13 @@ export function skillsYearTick(ctx: Ctx): string[] {
   const hh = p.householdId ? S.households[p.householdId] : undefined;
   const members = (hh?.memberIds ?? []).map((id) => S.characters[id]).filter((m) => isAlive(m)) as Character[];
   const calm = (by: number) => { for (const m of members) m.stress = Math.max(0, m.stress - by); };
-  let calmBy = 0;
+  let calmBy = perkSum(p, 'calm');
   if (hasPerk(p, 'diplomacy_2')) calmBy += 0.02;
   if (legacyLevel(ctx, p, 'kin') >= 3) calmBy += 0.03;
   if (calmBy) calm(calmBy);
+  p.merit += perkSum(p, 'merit');
+  dyn.prestige += perkSum(p, 'prestige');
+  if (p.office) p.office.favor = Math.min(1, p.office.favor + perkSum(p, 'favor'));
   if (hasPerk(p, 'learning_4')) { p.stress = Math.max(0, p.stress - 0.05); p.merit += 2; }
   if (hasPerk(p, 'learning_3')) { dyn.prestige += 0.5; p.merit += 1; }
   if (hasPerk(p, 'diplomacy_3') && p.office) p.office.favor = Math.min(1, p.office.favor + 0.03);
@@ -352,13 +231,13 @@ export function skillsMonthTick(ctx: Ctx): { lines: string[]; ready: string[] } 
   if (!track) return { lines: log, ready };
 
   // ค่าครูและค่าเสียเวลาจ้างคนแทนงานเรือน — เงินไม่พอก็หยุดฝึกเดือนนั้น
-  if (purse(ctx, player) < FOCUS_MONTHLY_COST) {
+  if (purse(ctx, player) < focusCost(player)) {
     log.push(`${player.name}ไม่มีเงินจ่ายค่าครู เดือนนี้จึงหยุดฝึกวิชา`);
     return { lines: log, ready };
   }
-  spend(ctx, player, FOCUS_MONTHLY_COST);
+  spend(ctx, player, focusCost(player));
 
-  let xpGain = 4;
+  let xpGain = 4 * (1 + perkSum(player, 'xp'));
   if (legacyLevel(ctx, player, 'wisdom') >= 1) xpGain *= 1.2;
   if (track.id === 'martial' && legacyLevel(ctx, player, 'warrior') >= 1) xpGain *= 1.3;
 
@@ -367,14 +246,15 @@ export function skillsMonthTick(ctx: Ctx): { lines: string[]; ready: string[] } 
     player.skills[sk] = Math.min(100, Math.round(((player.skills[sk] ?? 0) + add) * 10) / 10);
   }
 
-  const allUnlocked = track.perks.every((p) => hasPerk(player, p.id));
-  if (!allUnlocked) {
+  const open = openPerks(player, track);
+  if (open.length) {
     const prev = player.skillXp?.[track.id] ?? 0;
     const next = Math.min(100, Math.round((prev + xpGain) * 10) / 10);
     player.skillXp = { ...player.skillXp, [track.id]: next };
     if (prev < 100 && next >= 100) {
-      const nextPerk = track.perks.find((p) => !hasPerk(player, p.id));
-      if (nextPerk) ready.push(`${player.name}ฝึกฝนจนพร้อมสำเร็จวิชา "${nextPerk.name}" (เปิดแท็บวิชาเพื่อปลดล็อก)`);
+      ready.push(open.length === 1
+        ? `${player.name}ฝึกฝนจนพร้อมสำเร็จวิชา "${open[0]!.name}" (เปิดแท็บวิชาเพื่อปลดล็อก)`
+        : `${player.name}ฝึก${track.name}จนชำนาญ เลือกเรียนได้ ${open.length} วิชา (เปิดแท็บวิชาเพื่อเลือก)`);
     }
   }
   return { lines: log, ready };

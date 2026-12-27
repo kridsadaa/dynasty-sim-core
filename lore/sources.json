@@ -1495,6 +1495,32 @@
  "notes": "หน้าเว็บปิดไม่ให้อ่าน (403) — ใช้ข้อความจากผลค้นหา; ปีที่เขียนเป็นการประมาณ"
 },
 {
+ "id": "src.thaipbs_barge_history",
+ "title": "Thai PBS: ความเป็นมา เรือพระราชพิธี ขบวนพยุหยาตราทางชลมารค",
+ "kind": "secondary",
+ "composedYear": 2562,
+ "describesPeriod": [
+  2325,
+  2502
+ ],
+ "reliability": 2,
+ "url": "https://www.thaipbs.or.th/news/content/341376",
+ "notes": "ปีเผยแพร่ในคลังเป็นค่าประมาณ ยังไม่ได้ตรวจ; บทความว่าว่างเว้น 50 ปี ซึ่งไม่ตรงกับปีที่บทความเองให้ (2475–2500)"
+},
+{
+ "id": "src.wiki_royal_barge",
+ "title": "Wikipedia: Royal Barge Procession",
+ "kind": "secondary",
+ "composedYear": 2569,
+ "describesPeriod": [
+  2325,
+  2502
+ ],
+ "reliability": 2,
+ "url": "https://en.wikipedia.org/wiki/Royal_Barge_Procession",
+ "notes": "สมัย ร.7 จัดเป็นครั้งคราว ไม่ใช้อีกจน 1957"
+},
+{
  "id": "src.wiki_matterhorn",
  "title": "Wikipedia: Operation Matterhorn",
  "kind": "secondary",

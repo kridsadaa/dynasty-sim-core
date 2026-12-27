@@ -26,12 +26,13 @@ import { activeIntent, planIntent, startIntent, targetProblem } from './systems/
 import { bootstrapScenario } from './systems/scenario';
 import { kinYearTick, markNursing, parentIllnessEvent } from './systems/lifeEvents';
 import { applyCareer, careerSkill, careerYearTick, nobleFriend, officeRank, officeStatus, officeTier } from './systems/career';
-import { companions, habitOption } from './systems/festivals';
+import { companions, habitOption, ROUTINE, routineOption } from './systems/festivals';
 import { findSlaveConcubines, interactionsFor, performInteraction, takeSlaveConcubine } from './systems/interactions';
 import { dropMatches } from './systems/matchmaking';
 import { buyHouseholdLand, buyHouseholdSlave, expandHousehold, freeHouseholdSlave, houseCapacity, householdMonth, endSlaveEstate, servantsYearTick } from './systems/servants';
 import { draftCallEvent, draftToday } from './systems/draft';
-import { hasPerk, legacyLevel, mortalityShield, setSkillFocus, SKILL_TRACKS, skillsMonthTick, skillsYearTick, unlockDynastyLegacy, unlockNextPerk } from './systems/skills';
+import { openPerks, perkById, perkRiskMult, perkState, perkSum } from './systems/perks';
+import { focusCost, unlockPerk, hasPerk, legacyLevel, mortalityShield, setSkillFocus, SKILL_TRACKS, skillsMonthTick, skillsYearTick, unlockDynastyLegacy, unlockNextPerk } from './systems/skills';
 import { jealousyEvent, livingWives, minorWifeProblem, takeMinorWife } from './systems/wives';
 import { advanceDay, lifeMilestones } from './systems/world';
 import { allowedAt, whereabouts } from './systems/whereabouts';
@@ -203,9 +204,15 @@ function demographyReport(): void {
 // event ที่ส่งถึงผู้เล่นต้องเกิดในที่ที่ actor อยู่ (whereabouts.ts, trigger.at) — ตรวจหลังรันโลก ([5h4h])
 const misplaced = new Map<string, number>();
 const awayEvents = { army: 0, temple: 0 };
+/** งานประจำปี (PLAN ข้อ 16 ก) ที่เด้งถาม เทียบกับทุกเรื่องที่เด้งถาม — สรุปผลใน [5d2] */
+const asked = { yearly: 0, all: 0 };
 const checkWhereabouts = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
   for (const sig of signals) {
     if (sig.type !== 'event' && sig.type !== 'habit') continue;
+    if (sig.type === 'event') {
+      asked.all++;
+      if (ROUTINE[sig.prepared.def.id]) asked.yearly++;
+    }
     const actor = ctx.state.characters[sig.prepared.instance.bindings.actor ?? ''];
     if (!actor || !isAlive(actor)) continue;
     const where = whereabouts(ctx, actor);
@@ -618,6 +625,79 @@ if (LONG) {
   if (!(mom.stress > calm)) kin.push('ผัวตายแล้วไม่หนักใจขึ้น');
   check('ญาติขยับเองรายปี', kin);
   if (failed === before) console.log('  ✓ เลือกแบบเดิมสองครั้งแล้วทำเอง ครบปีหรือเปลี่ยนคนถามใหม่ · ญาติได้บุญ หายหนักใจ และเศร้าเมื่อคนใกล้ชิดตาย');
+}
+
+// [5d2] ปีธรรมดาไม่ถาม (PLAN ข้อ 16 ก): ทำอย่างที่เคยเลือก ไม่ทำเรื่องที่เจ็บตัว/เสียความโปรดปรานแทนผู้เล่น และถามใหม่เมื่อมีเรื่องต่าง
+{
+  const before = failed;
+  console.log('งานประจำปีในปีธรรมดา:');
+  const problems: string[] = [];
+  const F = content.balance.festivals;
+  const setup = (age: number) => {
+    const ctx = makeCtx(emptyState(37), content);
+    const hero = bootstrapScenario(ctx);
+    ctx.state.meta.day = yearStart(ctx, 2340);
+    hero.birthDay = ctx.state.meta.day - yearsToDays(age);
+    hero.sex = 'm';
+    hero.social.wealth = 50;
+    const kid = spawnCharacter(ctx, { name: 'บุญมี', sex: 'm', birthYear: 2334, estate: 'noble', father: hero, dynastyId: hero.dynastyId, householdId: hero.householdId });
+    const local = spawnLocal(ctx, hero, { sex: 'f', age: 20, distance: 'near' });
+    const ev = (id: string, b: Record<string, string> = {}, vars: Record<string, string> = {}) => {
+      const p = prepareEvent(ctx, id, { actor: hero.id, ...b }, { moon: 'moon:full', boat: 'ก', rowerNote: '', ...vars } as never);
+      p.locked.clear();
+      p.resist.clear();
+      return p;
+    };
+    return { ctx, hero, kid, local, ev, wait: (years: number) => { ctx.state.meta.day += yearsToDays(years); } };
+  };
+  for (const [id, option] of Object.entries(ROUTINE)) {
+    const o = content.events[id]?.options.find((x) => x.id === option);
+    if (!o || o.risk || o.conditions?.some((c) => c.type !== 'purse')) problems.push(`${id}: ข้อที่ทำแทน "${option}" ไม่มี เสี่ยง หรือมีเงื่อนไข`);
+  }
+  {
+    const t = setup(30);
+    if (routineOption(t.ctx, t.hero, t.ev('festival.holy_day'))) problems.push('ครั้งแรกในชีวิตไม่ถาม');
+    chooseOption(t.ctx, t.ev('festival.holy_day'), 'fish');
+    t.wait(1);
+    const r = routineOption(t.ctx, t.hero, t.ev('festival.holy_day'));
+    if (r?.optionId !== 'fish' || !r.usual) problems.push(`ปีถัดมาไม่ทำอย่างที่เคยเลือก (${JSON.stringify(r)})`);
+    const asks0 = t.hero.habits!['festival.holy_day']!.asked!.day;
+    chooseOption(t.ctx, t.ev('festival.holy_day'), 'fish', { auto: true });
+    if (t.hero.habits!['festival.holy_day']!.asked!.day !== asks0) problems.push('ปีที่ทำแทนถูกนับว่าถามแล้ว');
+    if (routineOption(t.ctx, t.hero, t.ev('festival.holy_day', { child: t.kid.id }))) problems.push('มีลูกเล็กตามไปครั้งแรกแต่ไม่ถาม');
+    if (routineOption(t.ctx, t.hero, t.ev('festival.holy_day', { beloved: t.local.id }))) problems.push('มีคนรักแล้วแต่ไม่ถาม');
+    t.wait(F.routineYears);
+    if (routineOption(t.ctx, t.hero, t.ev('festival.holy_day'))) problems.push('ครบปีแล้วไม่ถามใหม่');
+  }
+  {
+    const t = setup(30);
+    chooseOption(t.ctx, t.ev('festival.temple_fair'), 'box');
+    t.wait(1);
+    const r = routineOption(t.ctx, t.hero, t.ev('festival.temple_fair'));
+    if (r?.optionId !== 'lakhon' || r.usual) problems.push(`ขึ้นชกมวยแทนผู้เล่นได้ (${JSON.stringify(r)})`);
+    if (!routineOption(t.ctx, t.hero, t.ev('festival.temple_fair', { stranger: t.local.id }))) problems.push('มีคนให้แอบมองปีถัดมาก็ถามอีก');
+    t.wait(F.strangerYears);
+    if (routineOption(t.ctx, t.hero, t.ev('festival.temple_fair', { stranger: t.local.id }))) problems.push(`มีคนให้แอบมอง เว้นแล้ว ${F.strangerYears} ปีแต่ไม่ถาม`);
+    t.hero.social.wealth = 0;
+    if (routineOption(t.ctx, t.hero, t.ev('festival.temple_fair'))) problems.push('ไม่มีเงินแต่ยังจ่ายแทน');
+  }
+  {
+    const t = setup(30);
+    chooseOption(t.ctx, t.ev('barge.official'), 'frugal');
+    t.wait(1);
+    if (routineOption(t.ctx, t.hero, t.ev('barge.official'))?.optionId !== 'custom') problems.push('เสี่ยงความโปรดปรานแทนขุนนาง');
+    if (routineOption(t.ctx, t.hero, t.ev('barge.official', {}, { boat: 'ข' }))) problems.push('ได้เรือใหม่ตามยศแต่ไม่ถาม');
+  }
+  {
+    const t = setup(19);
+    chooseOption(t.ctx, t.ev('festival.lanterns'), 'small');
+    t.wait(1.5);
+    if (routineOption(t.ctx, t.hero, t.ev('festival.lanterns'))) problems.push('ข้ามช่วงวัยแล้วไม่ถาม');
+  }
+  const share = asked.yearly / Math.max(1, asked.all);
+  if (share > 0.22) problems.push(`งานประจำปีเป็น ${(100 * share).toFixed(1)}% ของเรื่องที่เด้งถาม (เพดาน 22%)`);
+  check('ปีธรรมดาไม่ถาม', problems);
+  if (failed === before) console.log(`  ✓ ทำอย่างที่เคยเลือก ไม่เสี่ยงแทนผู้เล่น ถามใหม่เมื่อมีเรื่องต่าง · งานประจำปี ${(100 * share).toFixed(1)}% ของเรื่องที่เด้งถาม`);
 }
 
 // [5e] สายเรื่องวัด: ไปวัดสองวันพระ → ไหว้ผู้ใหญ่ (ครั้งเดียว) → ผู้ใหญ่แวะมาถามข่าว (ครั้งเดียวต่อคน)
@@ -2086,6 +2166,8 @@ if (LONG) {
   const late = at(END_YEAR + 5);
   if (late.pins.some((p) => p.state === 'future') || late.note?.includes('ยังมี')) problems.push('หลัง 2400 ยังมีหมุดที่ยังไม่ถึง');
   if (start.pins.some((p) => p.pos < 0 || p.pos > 100)) problems.push('หมุดอยู่นอกหลอด');
+  if (start.pins.some((p) => !content.eras.some((e) => p.year >= e.from && p.year < e.to))) problems.push('หมุดมีปีที่ไม่อยู่ในยุคใด หน้าจอวางลงช่องไม่ได้');
+  if (content.eras.some((e, i) => i > 0 && content.eras[i - 1]!.to !== e.from)) problems.push('ยุคไม่ต่อกัน');
   check('หมุดบนหลอดยุค', problems);
   if (failed === before) console.log(`  ✓ ${start.pins.length} หมุด · ที่ยังไม่ถึงไม่บอกชื่อ · นับวันที่ shock ลง · บรรทัดใต้หลอดปี 2330: ${mid.note}`);
 }
@@ -2708,8 +2790,8 @@ if (LONG) {
   const text = load('text.th.json') as Record<string, string>;
   const B = content.balance.barge;
   const probe = makeCtx(emptyState(1), content);
-  for (const y of [2308, 2315, 2324, 2328, 2329, 2335, 2336, 2376]) if (bargeYear(probe, y)) problems.push(`ปี ${y} ไม่ควรมีขบวน`);
-  for (const y of [2290, 2300, 2325, 2340, 2399]) if (!bargeYear(probe, y)) problems.push(`ปี ${y} ควรมีขบวน`);
+  for (const y of [2308, 2315, 2324, 2328, 2329, 2335, 2336, 2376, 2453, 2460, 2475, 2489]) if (bargeYear(probe, y)) problems.push(`ปี ${y} ไม่ควรมีขบวน`);
+  for (const y of [2290, 2300, 2325, 2340, 2399, 2452]) if (!bargeYear(probe, y)) problems.push(`ปี ${y} ควรมีขบวน`);
   const findDay = (ctx: Ctx, year: number, month: number, waxing: boolean, d: number) => {
     for (let day = yearStart(ctx, year); day < yearStart(ctx, year + 1); day++) {
       const l = lunarOf(ctx, day);
@@ -3009,6 +3091,94 @@ if (LONG) {
 
   check('จัดการเรือน วิชา และมรดกตระกูล', problems);
   if (failed === before) console.log('  ✓ ขยายเรือน/ซื้อที่นา/ไถ่-ปล่อยทาส · ฝึกวิชาและปลดล็อกขั้นวิชา · ซ้อมมวยและนำทีมปราบโจร · จารึกมรดกตระกูล');
+}
+
+// [5i2] ผังวิชา: โครงผังถูกต้อง ทุกวิชาไปถึงได้ ทางแยกปิดจริง วิชาร่วมต้องมีสายอื่น เซฟเก่าเรียนต่อได้ และผลที่ประกาศมีผลจริง
+{
+  const before = failed;
+  const problems: string[] = [];
+  const all = SKILL_TRACKS.flatMap((t) => t.perks);
+  if (new Set(all.map((p) => p.id)).size !== all.length) problems.push('id วิชาซ้ำ');
+  const hints = Object.values(content.events).flatMap((e) => e.options.map((o) => o.risk?.hintKey)).filter(Boolean) as string[];
+  for (const t of SKILL_TRACKS) {
+    const own = new Map(t.perks.map((p) => [p.id, p]));
+    if (new Set(t.perks.map((p) => `${p.tier}:${p.col}`)).size !== t.perks.length) problems.push(`${t.id}: วิชาซ้อนช่องกัน`);
+    for (const p of t.perks) {
+      if (p.tier > 1 && !p.needs?.length) problems.push(`${p.id}: ไม่มีทางมา`);
+      for (const n of p.needs ?? []) if (!own.has(n) || own.get(n)!.tier >= p.tier) problems.push(`${p.id}: ทางมา ${n} ไม่อยู่แถวก่อนหน้า`);
+      if (p.also && (own.has(p.also) || !perkById(p.also))) problems.push(`${p.id}: วิชาร่วมต้องมาจากสายอื่น`);
+      if (p.excludes && own.get(p.excludes)?.excludes !== p.id) problems.push(`${p.id}: ทางแยกไม่จับคู่กัน`);
+      for (const h of p.effects?.risk?.hints ?? []) if (!hints.some((k) => k.startsWith(`risk.${h}`))) problems.push(`${p.id}: ไม่มีตัวเลือกเสี่ยงชื่อ ${h}`);
+      if (!p.effects && !Object.keys(p.skillBonus).length) problems.push(`${p.id}: ไม่มีผล`);
+    }
+  }
+  const ctx = makeCtx(emptyState(91), content);
+  const hero = bootstrapScenario(ctx);
+  ctx.state.meta.day += yearsToDays(30);
+  const reset = (perks: string[] = []) => { hero.perks = perks; hero.skillXp = { martial: 100, diplomacy: 100, stewardship: 100, learning: 100 }; };
+  const refuses = (id: string) => { try { unlockPerk(hero, id); return false; } catch { return true; } };
+  // ทุกวิชาไปถึงได้: เดินผังทั้งสี่สายโดยเลือกแต่ละฝั่งของทางแยก
+  const reached = new Set<string>();
+  for (const last of [false, true]) {
+    reset();
+    for (let i = 0; i < all.length; i++) {
+      const open = SKILL_TRACKS.flatMap((t) => openPerks(hero, t));
+      const next = last ? open[open.length - 1] : open[0];
+      if (!next) break;
+      hero.skillXp = { martial: 100, diplomacy: 100, stewardship: 100, learning: 100 };
+      unlockPerk(hero, next.id);
+      reached.add(next.id);
+    }
+    if (hero.perks!.length !== all.length - SKILL_TRACKS.length) problems.push(`เดินผังจนสุดได้ ${hero.perks!.length} วิชา ควรได้ ${all.length - SKILL_TRACKS.length}`);
+  }
+  if (reached.size !== all.length) problems.push(`วิชาที่ไปไม่ถึง: ${all.filter((p) => !reached.has(p.id)).map((p) => p.id).join(' ')}`);
+  // ปลายสายถึงได้โดยไม่ต้องพึ่งสายอื่น
+  for (const t of SKILL_TRACKS) {
+    reset();
+    for (let i = 0; i < 11 && openPerks(hero, t).length; i++) { hero.skillXp = { [t.id]: 100 }; unlockPerk(hero, openPerks(hero, t)[0]!.id); }
+    if (!hasPerk(hero, `${t.id}_4`)) problems.push(`${t.id}: ฝึกสายเดียวไปไม่ถึงปลายสาย`);
+  }
+  // ทางแยก วิชาก่อนหน้า วิชาร่วม แต้ม
+  reset(['martial_1', 'martial_2', 'martial_3', 'martial_front']);
+  if (perkState(hero, perkById('martial_back')!) !== 'closed' || !refuses('martial_back')) problems.push('เลือกทางแยกแล้วอีกทางยังเรียนได้');
+  if (!refuses('martial_medic')) problems.push('เรียนวิชาร่วมได้ทั้งที่ยังไม่มีวิชาของสายอื่น');
+  if (!refuses('martial_1')) problems.push('เรียนวิชาเดิมซ้ำได้');
+  hero.skillXp = { martial: 99 };
+  if (!refuses('martial_4')) problems.push('แต้มไม่ครบแต่เรียนได้');
+  reset(['learning_1', 'learning_2', 'martial_1', 'martial_tough', 'martial_guard']);
+  unlockPerk(hero, 'martial_medic');
+  // เซฟเก่าที่เรียนครบ 4 ขั้นแบบเส้นตรง: ของเดิมยังอยู่ และเรียนแขนงใหม่ต่อได้
+  reset(['martial_1', 'martial_2', 'martial_3', 'martial_4']);
+  if (!openPerks(hero, SKILL_TRACKS[0]!).length) problems.push('เซฟเก่าที่ครบ 4 ขั้นเรียนแขนงใหม่ไม่ได้');
+  // ผลจริง
+  const cut = perkRiskMult(hero, 'risk.war_retreat');
+  hero.perks = [...hero.perks!, 'martial_back'];
+  if (!(perkRiskMult(hero, 'risk.war_retreat') < cut) || perkRiskMult(hero, 'risk.drunk') !== 1) problems.push('วิชาลดความเสี่ยงไม่ตรงเรื่อง');
+  const risk = { base: 0.5, hintKey: 'risk.war_retreat', fail: { effects: [] } } as unknown as Parameters<typeof riskChance>[2];
+  if (!(Math.abs(riskChance(ctx, hero, risk, () => undefined) - 0.5 * 0.85) < 1e-9)) problems.push('riskChance ไม่นับวิชา');
+  hero.perks = [];
+  const fee = focusCost(hero);
+  hero.perks = ['stewardship_save'];
+  if (focusCost(hero) !== fee / 2) problems.push('ค่าครูไม่ลดครึ่ง');
+  hero.focus = 'martial';
+  hero.social.wealth = 50;
+  const gain = (perks: string[]) => { hero.perks = perks; hero.skillXp = {}; skillsMonthTick(ctx); return hero.skillXp!.martial ?? 0; };
+  if (!(gain(['learning_note']) > gain([]))) problems.push('วิชาจดไว้ไม่ให้สูญไม่ทำให้ฝึกเร็วขึ้น');
+  const yearly = (perks: string[]) => { hero.perks = perks; const m = hero.merit, p = ctx.state.dynasties[hero.dynastyId!]!.prestige; skillsYearTick(ctx); return [hero.merit - m, ctx.state.dynasties[hero.dynastyId!]!.prestige - p] as const; };
+  if (yearly(['diplomacy_open']).some((v, i) => !(v > yearly([])[i]!))) problems.push('วิชาพูดตรงคนเชื่อไม่ให้บุญและบารมี');
+  if (perkSum(hero, 'income') !== 0) problems.push('ไม่มีวิชาแต่มีผล');
+  // คำเตือนยังไม่ได้เลือกสาย
+  const idle = () => playerView(ctx, load('text.th.json') as Record<string, string>).skills.idle;
+  hero.social.estate = 'noble';
+  hero.perks = [];
+  delete hero.focus;
+  if (idle() !== 'none') problems.push('ยังไม่เลือกสายฝึกแต่ไม่เตือน');
+  hero.focus = 'martial';
+  if (idle() !== null) problems.push('ฝึกอยู่แล้วแต่ยังเตือน');
+  hero.perks = SKILL_TRACKS[0]!.perks.filter((p) => p.id !== 'martial_back').map((p) => p.id);
+  if (idle() !== 'done') problems.push('สายที่ฝึกครบแล้วไม่เตือนให้เปลี่ยน');
+  check('ผังวิชา', problems);
+  if (failed === before) console.log(`  ✓ ${all.length} วิชา ไปถึงได้ทุกวิชา · ทางแยก ${all.filter((p) => p.excludes).length / 2} คู่ · วิชาร่วม ${all.filter((p) => p.also).length} · เซฟเก่าเรียนต่อได้ · เตือนเมื่อยังไม่เลือกสาย`);
 }
 
 // [5j] ความเสี่ยงถึงชีวิตจากตัวเลือก: kill + chance ใน risk.fail (docs/design-choice-risk.md ขั้น 1) — ยังไม่มี event จริงใช้ ทดสอบด้วย event สมมติ

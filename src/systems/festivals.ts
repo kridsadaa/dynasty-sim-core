@@ -127,9 +127,52 @@ export function habitOption(ctx: Ctx, ch: Character, p: PreparedEvent): string |
   return p.options.some((o) => o.id === h.optionId) && !p.locked.has(h.optionId) ? h.optionId : undefined;
 }
 
-/** จดสิ่งที่ผู้เล่นเลือกในงานบุญ (เรียกจาก chooseOption) */
+// ---------------------------------------------------------------------------
+// ปีธรรมดา (docs/PLAN.md ข้อ 16 ก): งานประจำปีที่ไม่มีอะไรต่างจากคราวก่อนไม่ต้องถาม ลงบันทึกบรรทัดเดียวพอ
+//  ถามเมื่อ: ครั้งแรกในชีวิต · ข้ามช่วงวัย · มีคนรักหรือลูกเล็กมาด้วยเป็นครั้งแรกหลังถามครั้งก่อน · เรือของขุนนางเปลี่ยนตามยศ
+//            · มีคนให้แอบมองและเว้นมาแล้ว strangerYears ปี · ไม่ได้ถามมา routineYears ปี
+//  ปีที่ไม่ถาม: ทำอย่างที่เลือกครั้งก่อน เว้นแต่ข้อนั้นอาจเจ็บตัว/เสียความโปรดปราน ต้องฝืนใจ หรือเงินไม่พอ → ทำอย่างคนทั่วไป (ROUTINE)
+//  ผู้เล่นจึงไม่เจ็บตัวหรือเสียความโปรดปรานจากสิ่งที่ไม่ได้เลือกเองในปีนั้น · ตัวเลขปีเป็นค่าของเกม
+// ---------------------------------------------------------------------------
+export const ROUTINE: Record<string, string> = {
+  'festival.holy_day': 'temple',
+  'festival.temple_fair': 'lakhon',
+  'festival.lanterns': 'small',
+  'festival.barge_watch': 'porch',
+  'barge.official': 'custom',
+};
+
+/** พลาดแล้วเสียแค่บุญ ใจ หรือเงินเล็กน้อย — ทำซ้ำแทนได้ เช่น แอบไปหาปลาวันพระ */
+const MILD = new Set(['merit', 'stress', 'wealth']);
+
+/** ทำแทนได้โดยไม่ต้องถาม: ไม่ถูกปิด พลาดแล้วไม่หนัก ไม่ฝืนใจ และจ่ายไหว */
+function harmless(ch: Character, p: PreparedEvent, optionId: string): boolean {
+  const o = p.options.find((x) => x.id === optionId);
+  if (!o || o.risk?.fail.effects.some((e) => !MILD.has(e.op)) || p.locked.has(optionId) || p.resist.has(optionId)) return false;
+  const cost = -o.effects.reduce((sum, e) => sum + (e.op === 'wealth' && e.role === 'actor' ? Math.min(0, e.delta ?? 0) : 0), 0);
+  return cost <= ch.social.wealth;
+}
+
+/** ปีธรรมดาทำอะไร — ไม่มี = ต้องถามผู้เล่น; usual = ทำอย่างที่เคยเลือก */
+export function routineOption(ctx: Ctx, ch: Character, p: PreparedEvent): { optionId: string; usual: boolean } | undefined {
+  const fallback = ROUTINE[p.def.id];
+  const h = ch.habits?.[p.def.id];
+  if (!fallback || !h?.asked || h.stage !== stageOf(ctx, ch)) return undefined;
+  const F = ctx.content.balance.festivals;
+  const b = p.instance.bindings;
+  const since = ctx.state.meta.day - h.asked.day;
+  if (since >= yearsToDays(F.routineYears)) return undefined;
+  if (b['stranger'] && since >= yearsToDays(F.strangerYears)) return undefined;
+  if (b['beloved'] && b['beloved'] !== h.asked.beloved) return undefined;
+  if (b['child'] && !h.asked.child) return undefined;
+  if (p.instance.vars['boat'] !== h.asked.boat) return undefined;
+  if (harmless(ch, p, h.optionId)) return { optionId: h.optionId, usual: true };
+  return harmless(ch, p, fallback) ? { optionId: fallback, usual: false } : undefined;
+}
+
+/** จดสิ่งที่ผู้เล่นเลือกเองในงานประจำปี (เรียกจาก chooseOption — ปีที่ทำแทนไม่เรียก) */
 export function recordHabit(ctx: Ctx, ch: Character, p: PreparedEvent, optionId: string): void {
-  if (!p.def.id.startsWith('festival.')) return;
+  if (!p.def.id.startsWith('festival.') && !ROUTINE[p.def.id]) return;
   const F = ctx.content.balance.festivals;
   const day = ctx.state.meta.day;
   const stage = stageOf(ctx, ch);
@@ -139,5 +182,9 @@ export function recordHabit(ctx: Ctx, ch: Character, p: PreparedEvent, optionId:
   if (h && h.optionId === optionId && h.stage === stage && h.with === withWho) h.streak++;
   else habits[p.def.id] = { optionId, streak: 1, stage, with: withWho };
   const cur = habits[p.def.id]!;
+  const b = p.instance.bindings;
+  const boat = p.instance.vars['boat'] as string | undefined;
+  cur.asked = { day, ...(b['beloved'] ? { beloved: b['beloved'] } : {}), ...(b['child'] ? { child: true } : {}), ...(boat ? { boat } : {}) };
+  if (!p.def.id.startsWith('festival.')) return; // งานราชการไม่กลายเป็นนิสัยถาวร ใช้แค่กติกาปีธรรมดา
   if (cur.streak >= F.habitStreak && (cur.until === undefined || day >= cur.until)) cur.until = day + yearsToDays(F.habitYears);
 }

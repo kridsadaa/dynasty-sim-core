@@ -345,14 +345,14 @@ export interface EventReport {
 }
 
 /** input.name: ชื่อที่ผู้เล่นพิมพ์ สำหรับตัวเลือก input 'name' — ไม่ส่งมา = ใช้ชื่อที่ตั้งไว้ก่อน */
-export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input: { name?: string } = {}): EventReport {
+export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input: { name?: string; auto?: boolean } = {}): EventReport {
   if (p.locked.has(optionId)) throw new Error(`option ${optionId} locked by ${p.locked.get(optionId)}`);
   const opt = must(p.options.find((o) => o.id === optionId), optionId);
   // ตรวจชื่อก่อนมี effect ใดๆ — ชื่อใช้ไม่ได้ต้องไม่ทำให้ event ครึ่งๆ กลางๆ
   const typedName = input.name === undefined ? undefined : cleanName(input.name);
   if (typedName === null) throw new Error('ชื่อต้องเป็นอักษรไทย 1–20 ตัว ไม่มีช่องว่าง');
   p.instance.optionId = optionId;
-  recordHabit(ctx, p.actor, p, optionId);
+  if (!input.auto) recordHabit(ctx, p.actor, p, optionId);
   recordSeen(p, optionId);
   const report: EventReport = { optionId, wounds: [], trauma: [], notes: [] };
   const strain = p.resist.get(optionId);

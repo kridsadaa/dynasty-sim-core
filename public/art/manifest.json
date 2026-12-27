@@ -2514,6 +2514,314 @@
       "alt": "บารมีธรรมคุ้มครอง",
       "width": 320,
       "height": 320
+    },
+    {
+      "id": "skill.learning_note",
+      "file": "art/skill.learning_note.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_note"
+      ],
+      "alt": "จดไว้ไม่ให้สูญ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_healer",
+      "file": "art/skill.learning_healer.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_healer"
+      ],
+      "alt": "หมอของคนทั้งบาง",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_ledger",
+      "file": "art/skill.learning_ledger.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_ledger"
+      ],
+      "alt": "สมุดบัญชีที่นา",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_elder",
+      "file": "art/skill.learning_elder.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_elder"
+      ],
+      "alt": "ที่ปรึกษาของคนทั้งบาง",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_work",
+      "file": "art/skill.stewardship_work.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_work"
+      ],
+      "alt": "หนักเอาเบาสู้",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_credit",
+      "file": "art/skill.stewardship_credit.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_credit"
+      ],
+      "alt": "รู้ว่าใครควรเชื่อ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_kind",
+      "file": "art/skill.stewardship_kind.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_kind"
+      ],
+      "alt": "เลี้ยงคนด้วยน้ำใจ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_far",
+      "file": "art/skill.stewardship_far.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_far"
+      ],
+      "alt": "ค้าไกลถึงหัวเมือง",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_bold",
+      "file": "art/skill.stewardship_bold.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_bold"
+      ],
+      "alt": "กล้าลงทุน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_teach",
+      "file": "art/skill.learning_teach.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_teach"
+      ],
+      "alt": "ครูคนแรกของลูก",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_verse",
+      "file": "art/skill.learning_verse.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_verse"
+      ],
+      "alt": "แต่งกลอนถึงใจคน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.learning_fever",
+      "file": "art/skill.learning_fever.webp",
+      "style": "reality",
+      "tags": [
+        "skill:learning_fever"
+      ],
+      "alt": "รู้ทันไข้",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_letter",
+      "file": "art/skill.diplomacy_letter.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_letter"
+      ],
+      "alt": "ร่างหนังสือกราบเรียน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_shadow",
+      "file": "art/skill.diplomacy_shadow.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_shadow"
+      ],
+      "alt": "ปากหวานใจซ่อนคม",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_save",
+      "file": "art/skill.stewardship_save.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_save"
+      ],
+      "alt": "เก็บหอมรอมริบ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.stewardship_trade",
+      "file": "art/skill.stewardship_trade.webp",
+      "style": "reality",
+      "tags": [
+        "skill:stewardship_trade"
+      ],
+      "alt": "ซื้อง่ายขายคล่อง",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_ear",
+      "file": "art/skill.diplomacy_ear.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_ear"
+      ],
+      "alt": "ฟังมากกว่าพูด",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_match",
+      "file": "art/skill.diplomacy_match.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_match"
+      ],
+      "alt": "รู้ใจคนในเรือน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_plead",
+      "file": "art/skill.diplomacy_plead.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_plead"
+      ],
+      "alt": "พูดแทนคนอื่นได้",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_open",
+      "file": "art/skill.diplomacy_open.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_open"
+      ],
+      "alt": "พูดตรงคนเชื่อ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_front",
+      "file": "art/skill.martial_front.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_front"
+      ],
+      "alt": "นำหน้าเข้าตี",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_medic",
+      "file": "art/skill.martial_medic.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_medic"
+      ],
+      "alt": "รู้ยารู้แผล",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_back",
+      "file": "art/skill.martial_back.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_back"
+      ],
+      "alt": "พาคนกลับบ้าน",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.diplomacy_friend",
+      "file": "art/skill.diplomacy_friend.webp",
+      "style": "reality",
+      "tags": [
+        "skill:diplomacy_friend"
+      ],
+      "alt": "เพื่อนกินเพื่อนตาย",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_tough",
+      "file": "art/skill.martial_tough.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_tough"
+      ],
+      "alt": "ทนไม้ทนมือ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_river",
+      "file": "art/skill.martial_river.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_river"
+      ],
+      "alt": "เจนน้ำเจนเรือ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_guard",
+      "file": "art/skill.martial_guard.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_guard"
+      ],
+      "alt": "เวรยามไม่หลับ",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "skill.martial_scout",
+      "file": "art/skill.martial_scout.webp",
+      "style": "reality",
+      "tags": [
+        "skill:martial_scout"
+      ],
+      "alt": "รู้ทางป่าทางน้ำ",
+      "width": 320,
+      "height": 320
     }
   ]
 }

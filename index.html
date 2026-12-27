@@ -66,15 +66,25 @@
 
       /* ป้ายสถานะตัวละคร (ป่วย ท้อง แผลลึก ใจหนัก) */
       .statuses { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 0; }
-      .era-bar { display: flex; gap: 2px; margin: 6px 0; font-size: 11px; }
-      .era-seg { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; color: var(--muted); }
+      .era-line { display: flex; align-items: stretch; gap: 4px; }
+      .era-view { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .era-view::-webkit-scrollbar { display: none; }
+      .era-strip { width: calc(var(--n) * max(128px, 42%)); }
+      .era-arrow { flex: none; width: 32px; min-width: 32px; padding: 0; margin: 0; font-size: 20px; }
+      .era-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .era-back { flex: none; white-space: nowrap; }
+      .era-back[hidden] { display: none; }
+      .era-bar { display: flex; margin: 6px 0; font-size: 12px; }
+      .era-seg { flex: 1 1 0; margin: 0 1px; padding: 4px; border: 1px solid var(--line); border-radius: 4px; text-align: center; overflow: hidden; min-width: 0; color: var(--muted); }
+      .era-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .era-years { font-size: 11px; font-weight: 400; color: var(--muted); }
       .era-seg.past { background: var(--bg); }
       .era-seg.now { border-color: var(--accent); color: var(--fg); font-weight: 600; }
       .era-seg.future { border-style: dashed; }
       .era-wrap { margin: 6px 0; }
       .era-wrap .era-bar { margin: 0; }
       .era-seg.now { position: relative; }
-      .era-seg.now::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--pos, 0%); width: 2px; background: var(--accent); }
+      .era-seg.now::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--pos, 0%); background: var(--accent); }
       .era-pins { position: relative; display: block; width: 100%; height: 28px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
       .era-pin.picked { outline: 2px solid var(--fg); outline-offset: 2px; }
       .era-pin { position: absolute; top: 10px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; border: 1px solid var(--muted); background: transparent; }
@@ -301,6 +311,23 @@
       .root-node.ready .mark { background: var(--accent); }
       .root-detail { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: var(--panel); font-size: 14px; max-width: 720px; position: sticky; top: 4px; z-index: 2; }
       @media (max-width: 800px) { #skills, #legacy { display: flex; flex-direction: column; } .root-detail { order: 1; top: auto; bottom: 8px; } }
+      .skill-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; max-width: 720px; }
+      .skill-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; font-size: 13px; line-height: 1.35; text-align: center; }
+      .skill-tabs small { color: var(--muted); font-size: 11px; font-weight: 400; }
+      .skill-tabs button.on { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+      .skill-train { margin-top: 10px; max-width: 720px; font-size: 14px; }
+      .skill-train progress { width: 100%; height: 8px; accent-color: var(--accent); margin: 6px 0 0; }
+      .skill-train .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+      .skill-tree { max-width: 560px; }
+      .roots path.way { stroke: var(--muted); }
+      .roots path.closed { stroke-dasharray: 3 7; opacity: .5; }
+      .root-node.fork .face { border-radius: 12px; }
+      .root-node.closed { opacity: .45; }
+      .root-node .mark.also { background: var(--line); color: var(--fg); }
+      .fork-note { color: var(--accent); }
+      .skill-key { font-size: 12px; max-width: 560px; }
+      .idle-skill { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+      @media (max-width: 800px) { .skill-tabs { grid-template-columns: repeat(2, 1fr); } }
       .root-detail progress { width: 100%; height: 8px; accent-color: var(--accent); margin: 6px 0 0; }
       .root-detail .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
       .house-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--card); }

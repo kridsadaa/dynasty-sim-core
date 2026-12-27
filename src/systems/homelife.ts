@@ -8,6 +8,7 @@ import { livingSiblings } from './handover';
 import { whereabouts } from './whereabouts';
 import { isFictionYear } from './fiction';
 import { placeOf } from './places';
+import { perkSum } from './perks';
 
 // ============================================================================
 // เรื่องในเรือน: ราชการของผัว (ผู้เล่นหญิง) · สอนวิชาให้ลูก · วิชาของญาติโตตามวัย · รอยร้าวในเรือน
@@ -102,9 +103,10 @@ export function kinSkillsYearTick(ctx: Ctx): void {
     }
     if (age < 7 || age > 16) continue;
     const parents = livingParents(ctx, ch).filter((p) => sameHouse(ch, p));
+    const quick = 1 + Math.max(0, ...parents.map((p) => perkSum(p, 'children')));
     for (const skill of TEACHABLE) {
       const best = Math.max(0, ...parents.map((p) => p.skills[skill] ?? 0));
-      if (best >= H.teachMin) gain(ch, skill, H.parentGain, best);
+      if (best >= H.teachMin) gain(ch, skill, H.parentGain * quick, best);
     }
   }
 }

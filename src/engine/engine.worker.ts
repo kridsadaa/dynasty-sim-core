@@ -5,7 +5,7 @@ import type { CharacterId, ContentDB } from '../core/types';
 import { chooseOption, prepareFollowUp, restoreEvent, snapshotEvent, type PreparedEvent } from '../systems/events';
 import { dropMatches, findMatches, minorWifeProposal } from '../systems/matchmaking';
 import { buyHouseholdLand, buyHouseholdSlave, canManage, expandHousehold, freeHouseholdSlave } from '../systems/servants';
-import { setSkillFocus, unlockDynastyLegacy, unlockNextPerk } from '../systems/skills';
+import { setSkillFocus, unlockDynastyLegacy, unlockPerk } from '../systems/skills';
 import { findSlaveConcubines, performInteraction, takeSlaveConcubine, type InteractionId } from '../systems/interactions';
 import { cleanName, emptyState, pickName, rememberCustomName } from '../systems/factory';
 import { dropGoal, setOccupation, startGoal } from '../systems/livelihood';
@@ -157,7 +157,7 @@ function step(c: Ctx, days: number, lines: LogLine[]): 'done' | 'event' | 'heir'
     let stop: 'done' | 'event' | 'heir' = 'done';
     for (const sig of advanceDay(c)) {
       if (sig.type === 'log') lines.push({ kind: sig.kind, text: sig.line, ...(sig.art ? { artTags: sig.art } : {}) });
-      else if (sig.type === 'habit') for (const line of habitLines(c, sig.prepared, sig.report, text)) lines.push({ kind: 'choice', text: line });
+      else if (sig.type === 'habit') for (const line of habitLines(c, sig.prepared, sig.report, text, sig.usual)) lines.push({ kind: 'choice', text: line });
       else if (sig.type === 'event') {
         pending.set(sig.prepared.instance.id, sig.prepared);
         stop = 'event';
@@ -495,7 +495,7 @@ async function handle(cmd: Command): Promise<unknown> {
     case 'unlockPerk': {
       const c = need();
       const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
-      const line = unlockNextPerk(me, cmd.trackId);
+      const line = unlockPerk(me, cmd.perkId);
       return { line, player: playerView(c, text) } satisfies ReplyData['unlockPerk'];
     }
     case 'unlockLegacy': {

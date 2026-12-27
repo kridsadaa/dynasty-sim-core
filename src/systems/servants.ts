@@ -4,6 +4,7 @@ import { clamp01 } from '../core/rng';
 import type { Character, Household, HouseholdId, SlaveCare, SlaveTask } from '../core/types';
 import { purse, spend } from './marriage';
 import { houseEconomy } from './livelihood';
+import { perkSum } from './perks';
 import { hasPerk, legacyLevel } from './skills';
 import { institutionActive } from './eras';
 
@@ -60,6 +61,7 @@ export function houseCapacity(ctx: Ctx, hh: Household): number {
 export function houseDiscountFactor(ctx: Ctx, ch: Character | undefined): number {
   let factor = 1;
   if (hasPerk(ch, 'stewardship_1')) factor *= 0.8;
+  factor *= 1 - perkSum(ch, 'buildCost');
   if (legacyLevel(ctx, ch, 'wealth') >= 3) factor *= 0.8;
   return factor;
 }

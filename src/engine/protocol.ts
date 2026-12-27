@@ -56,7 +56,7 @@ export type Command =
   | { type: 'freeSlave' }
   /** ฝึกวิชาประจำตัว 4 สาย และมรดกตระกูล 5 สาย */
   | { type: 'setFocus'; focus: 'martial' | 'diplomacy' | 'stewardship' | 'learning' | null }
-  | { type: 'unlockPerk'; trackId: 'martial' | 'diplomacy' | 'stewardship' | 'learning' }
+  | { type: 'unlockPerk'; perkId: string }
   | { type: 'unlockLegacy'; trackId: 'court' | 'warrior' | 'wealth' | 'kin' | 'wisdom' }
   /** เมนูตัวละคร (⋯): สิ่งที่ทำกับคนนี้ได้ / ทำ */
   | { type: 'viewInteractions'; targetId: string }
@@ -280,11 +280,33 @@ export interface SkillTrackView {
   focused: boolean;
   xp: number;
   canUnlock: boolean;
-  perks: Array<{ id: string; tier: number; name: string; desc: string; unlocked: boolean }>;
+  /** ยังมีวิชาที่เรียนต่อได้ (ไม่มี = ครบแล้ว หรือที่เหลือต้องอาศัยสายอื่น) */
+  canTrain: boolean;
+  perks: PerkView[];
+}
+
+export interface PerkView {
+  id: string;
+  /** แถวและแขนงในผัง */
+  tier: number;
+  col: number;
+  name: string;
+  desc: string;
+  state: 'owned' | 'open' | 'locked' | 'closed';
+  /** วิชาในสายเดียวกันที่ต้องได้อย่างน้อยหนึ่งอย่างก่อน */
+  needs: string[];
+  /** วิชาจากสายอื่นที่ต้องได้ด้วย */
+  also?: { name: string; track: string; owned: boolean };
+  /** ทางแยก: เลือกอันนี้แล้วอันนั้นปิด */
+  excludes?: string;
 }
 
 export interface SkillsView {
   canFocus: boolean;
+  /** ค่าครูต่อเดือน (ตำลึง) */
+  monthlyCost: number;
+  /** มีเงินจ่ายค่าครูแต่ยังไม่ได้ฝึก (none) หรือฝึกสายที่เรียนต่อไม่ได้แล้ว (done) — หน้าจอเตือน */
+  idle: 'none' | 'done' | null;
   currentFocus: 'martial' | 'diplomacy' | 'stewardship' | 'learning' | null;
   tracks: SkillTrackView[];
 }
@@ -309,6 +331,8 @@ export interface EraSegment {
  */
 export interface EraPin {
   pos: number;
+  /** ปีที่เกิด — หน้าจอใช้วางหมุดในช่องของยุค */
+  year: number;
   /** ผ่านมาแล้ว: "ศึกเก้าทัพ พ.ศ. 2329" · ยังไม่ถึง: null */
   label: string | null;
   tone: 'bad' | 'warn' | null;

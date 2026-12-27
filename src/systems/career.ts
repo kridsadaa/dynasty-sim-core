@@ -4,6 +4,7 @@ import type { CareerAction, Character, CharacterId, DepartmentDef, OfficePostDef
 import type { OfficeTier } from '../art/select';
 import { livingParents, livingSpouse } from './factory';
 import { opinion } from './opinion';
+import { perkSum } from './perks';
 import { hasPerk, legacyLevel, SKILL_TRACKS } from './skills';
 import { institutionActive } from './eras';
 import { relationStrength, tradeOf } from './acquaintance';
@@ -277,7 +278,7 @@ export function applyCareer(ctx: Ctx, ch: Character, action: CareerAction, deptI
 
 export function adjustFavor(ch: Character, delta: number): void {
   if (!ch.office) return;
-  const mult = delta > 0 ? (1 + (hasPerk(ch, 'diplomacy_4') ? 0.2 : 0) + (hasPerk(ch, 'martial_3') ? 0.15 : 0)) : 1;
+  const mult = delta > 0 ? (1 + (hasPerk(ch, 'diplomacy_4') ? 0.2 : 0) + (hasPerk(ch, 'martial_3') ? 0.15 : 0) + perkSum(ch, 'favorGain')) : 1;
   ch.office.favor = Math.max(-1, Math.min(1, ch.office.favor + delta * mult));
 }
 
@@ -289,7 +290,8 @@ export function careerSkill(ctx: Ctx, ch: Character) {
   const post = postOf(ctx, ch);
   const id = (post && post.rank > 0 ? deptOf(ctx, ch).skillTrack : undefined) ?? 'diplomacy';
   const track = must(SKILL_TRACKS.find((t) => t.id === id), id);
-  const tier = track.perks.filter((p) => hasPerk(ch, p.id)).length;
+  // นับไม่เกิน 4 วิชาเท่าสมัยที่สายหนึ่งมี 4 ขั้น — ผังที่กว้างขึ้นต้องไม่ทำให้เลื่อนยศเร็วขึ้น
+  const tier = Math.min(4, track.perks.filter((p) => hasPerk(ch, p.id)).length);
   return { track, tier, favor: tier * ctx.content.balance.career.skillFavorPerTier };
 }
 

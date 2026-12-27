@@ -6,6 +6,7 @@ import { fictionEventsOfYear } from './fiction';
 import { purse, spend } from './marriage';
 import { capitalAt } from './places';
 import { findTrips } from './travel';
+import { perkSum } from './perks';
 
 // ============================================================================
 // อาชีพ ราคาข้าว เป้าหมายหลายปี และข่าวตามระยะ (docs/design-livelihood.md, PLAN 4c)
@@ -74,7 +75,7 @@ export function yearlyIncome(ctx: Ctx, ch: Character, t = occupationOf(ctx, ch))
   const market = t.work.rice === 'grows' ? harvest(ctx) * price
     : t.work.rice === 'trades' ? 1 + tradeGap(ctx, place) * L.tradeSpread
     : Math.max(0.3, 1 - Math.max(0, price - 1) * L.craftDrop); // ข้าวแพง คนไม่มีเงินเหลือจ้างช่าง
-  return t.work.yearly * (0.5 + (ch.skills[t.skill] ?? 0) / 100) * market;
+  return t.work.yearly * (0.5 + (ch.skills[t.skill] ?? 0) / 100) * market * (1 + perkSum(ch, 'income'));
 }
 
 /** ทำไม่ได้เพราะอะไร (undefined = ทำได้) */
@@ -137,7 +138,7 @@ const goalSkill = (ctx: Ctx, ch: Character, g: Pick<LifeGoal, 'kind' | 'trade'>)
 /** โอกาสสำเร็จตอนครบกำหนด — แรงใจที่ใส่ระหว่างทาง (push) บวกเพิ่ม */
 export function goalOdds(ctx: Ctx, ch: Character, g: Pick<LifeGoal, 'kind' | 'trade' | 'push'>): number {
   const D = LB(ctx).goals[g.kind];
-  return Math.min(0.95, Math.max(0.05, D.odds + goalSkill(ctx, ch, g) * D.perSkill + g.push));
+  return Math.min(0.95, Math.max(0.05, D.odds + goalSkill(ctx, ch, g) * D.perSkill + g.push + perkSum(ch, 'goal')));
 }
 
 /** เป้าหมายที่ตั้งได้ตอนนี้ */
