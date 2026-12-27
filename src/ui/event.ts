@@ -1,6 +1,7 @@
 import type { ChoiceResult, EventEffect, EventView } from '../engine/protocol';
 import { narrationFor, playNarration, stopNarration } from '../narration';
 import { button, el, prefs } from './dom';
+import { termRow } from './glossary';
 import { icon, type IconId } from './icons';
 
 // ============================================================================
@@ -102,6 +103,7 @@ export function eventParts(ev: EventView, host: EventHost): { top: HTMLElement; 
   }
   const story = el('div', undefined, 'ev-main');
   story.append(el('p', ev.text, 'story'), ...narrationRow(ev));
+  story.append(...termRow([ev.title, ev.text, ...ev.options.map((o) => o.text)].join(' ')));
   if (ev.triggered.length) story.append(el('p', `ใจสั่นขึ้นมา… (${ev.triggered.join(', ')})`, 'triggered'));
   return { top: head(ev.title, host.hold), side, story };
 }

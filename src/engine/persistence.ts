@@ -128,7 +128,7 @@ export interface SavedGame {
 }
 
 export async function saveState(
-  slot: string, { state, pending }: SavedGame, info: Pick<SaveSlotInfo, 'year' | 'playerName' | 'dynastyName'>,
+  slot: string, { state, pending }: SavedGame, info: Pick<SaveSlotInfo, 'year' | 'playerName' | 'playerAge' | 'dynastyName'>,
 ): Promise<SaveSlotInfo> {
   checkSlot(slot);
   const full: SaveSlotInfo = {

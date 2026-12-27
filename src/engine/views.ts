@@ -32,7 +32,7 @@ import {
   houseTierOf, landCap, landCost, landOf, loyaltyText, servantsText, slaveCapacity, SLAVE_TASK_TH,
 } from '../systems/servants';
 import { openPerks, perkById, perkState } from '../systems/perks';
-import { focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
+import { FOCUS_AGE, focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
 import { interactionsFor, slaveConcubineProblem } from '../systems/interactions';
 import { lookOf } from '../systems/looks';
 import type {
@@ -135,7 +135,7 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
 
 function skillsView(ctx: Ctx, ch: Character): SkillsView {
   const age = ageOf(ctx, ch);
-  const canFocus = age >= 12 && ch.social.estate !== 'monk';
+  const canFocus = age >= FOCUS_AGE && ch.social.estate !== 'monk';
   const trainable = SKILL_TRACKS.filter((tr) => openPerks(ch, tr).length);
   const monthlyCost = focusCost(ch);
   const idle = !canFocus || !trainable.length || purse(ctx, ch) < monthlyCost ? null
@@ -265,6 +265,16 @@ export function eraPins(ctx: Ctx): { pins: EraPin[]; note: string | null } {
 }
 
 /** UI ไม่ควรเห็นคีย์ภายใน ("noble", "finger.index.l", "manipulation.fine") — แปลงเป็นคำไทยที่นี่ */
+function nextStage(ctx: Ctx, age: number): string | null {
+  const stages: Array<[number, string]> = [
+    [ctx.content.intents['befriend']?.minAge ?? 0, 'ผูกมิตรกับคนนอกบ้านได้'],
+    [FOCUS_AGE, 'เลือกสายฝึกวิชาได้'],
+    [ctx.content.balance.livelihood.minAge, 'เลือกอาชีพและตั้งเป้าหมายชีวิตได้'],
+  ];
+  const next = stages.find(([at]) => age < at);
+  return next ? `อายุ ${next[0]} จะ${next[1]}` : null;
+}
+
 export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
   const ch = must(ctx.state.characters[ctx.state.meta.playerCharacterId], 'player');
   const age = ageOf(ctx, ch);
@@ -278,6 +288,7 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
     age,
     year: yearOf(ctx, ctx.state.meta.day),
     head: yearHead(ctx, yearOf(ctx, ctx.state.meta.day)),
+    next: nextStage(ctx, age),
     solar: formatSolar(solarOf(ctx)),
     lunar: formatLunar(lunarOf(ctx)),
     estate: estateLabel(ctx, ch.social.estate),
@@ -598,6 +609,7 @@ export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
           // สิ่งที่กำลังทำกับคนนี้อยู่แล้วไม่ต้องมีปุ่มซ้ำ (เลิก/ดูความคืบหน้าที่แผงตัวละคร)
           .filter((def) => !targetProblem(ctx, def, me, c) && !(current?.targetId === c.id && current.kind === def.id))
           .map((def) => ({ kind: def.id, label: text[def.textKey] ?? def.id })),
+        canBefriend: !current && !targetProblem(ctx, must(ctx.content.intents['befriend'], 'befriend'), me, c) && planIntent(ctx, 'befriend', me, c).some((a) => !a.unavailable),
         focus: c.id === current?.targetId || c.id === me.betrothal?.toId || c.id === me.eloped?.withId,
         ...cardOf(ctx, me, c),
       };

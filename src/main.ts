@@ -13,6 +13,9 @@ import { $, button, el, errorText, prefs } from './ui/dom';
 import { changePieces, eventWindow, GUARD_MS, nameWindow, optionForKey, resultWindow, speedKey, summaryToast, type EventHost } from './ui/event';
 import { eraBarEl, renderDates } from './ui/era';
 import { buildMenus, menuPage, pagesShown, realmIcon, realmShort, sizeOf, type Page } from './ui/menu';
+import { doable, doList, MAX_ITEMS, snoozed, type DoId, type Snoozed } from './ui/actions';
+import { termList, termRow } from './ui/glossary';
+import { endTip, resetTips, startPage, tipBox, tipSeen, whenText } from './ui/start';
 import { GROUPS, makeLog, type LogGroup, type Story } from './ui/log';
 import { homeFaces, peopleGroups, type GroupId, type PeopleHost } from './ui/people';
 import { icon, type IconId } from './ui/icons';
@@ -26,7 +29,7 @@ const engine = new EngineClient();
 void loadNarration();
 // คลังภาพ (public/art/manifest.json จาก npm run art:ingest) — โหลดไม่ได้ก็เล่นได้ตามปกติ แค่ไม่มีภาพ
 let artManifest: ArtManifest | null = null;
-void fetch('art/manifest.json').then((r) => (r.ok ? r.json() : null)).then((m: ArtManifest | null) => (artManifest = m)).catch(() => {});
+const artLoaded: Promise<void> = fetch('art/manifest.json').then((r) => (r.ok ? r.json() : null)).then((m: ArtManifest | null) => void (artManifest = m)).catch(() => {});
 function artFigure(style: ArtStyle, tags: readonly string[] | undefined, seed?: string): HTMLElement[] {
   const a = tags ? pickArt(artManifest, style, tags, seed) : null;
   if (!a) return [];
@@ -74,8 +77,8 @@ function placeParts() {
   document.body.dataset.size = size;
   if (phone) $('dock').prepend($('clock'));
   else document.querySelector('header')!.append($('clock'));
-  if (wide) $('sideNow').append($('readyBar'));
-  else document.querySelector('.workspace')!.prepend($('readyBar'));
+  if (wide) $('sideNow').append($('nowBox'));
+  else document.querySelector('.workspace')!.prepend($('nowBox'));
   $('player').replaceChildren(...(phone ? [] : [playerHead, vitalList, ...(wide ? [playerRest] : [moreMe])]));
   $('mePage').replaceChildren(...(phone ? [selfArt, playerHead, vitalList, playerRest] : wide ? [] : [selfArt, playerRest]));
 }
@@ -138,6 +141,8 @@ const logView = makeLog(log, $('filters'), {
   group: GROUPS.some((g) => g.id === savedGroup) ? savedGroup : 'all',
   onGroup: (g) => prefs.set('logGroup', g),
   art: (tags) => artFigure('chronicle', tags),
+  face: faceOf,
+  open: (id) => void inspect(id),
 });
 /** บรรทัดเดียวจากคำสั่งที่ไม่ใช่เหตุการณ์ (ซื้อที่นา เลือกอาชีพ) */
 const write = (text: string, kind: LogKind | 'system') => logView.add({ type: 'line', kind, text });
@@ -166,6 +171,8 @@ function renderClock() {
   if (inScene) play.setAttribute('aria-pressed', String(!clock.resumeAfter));
   else play.removeAttribute('aria-pressed');
   play.disabled = !hasGame || clock.ended;
+  if (clock.playing) endClockTip();
+  play.classList.toggle('callout', $('coach').childElementCount > 0);
   $<HTMLButtonElement>('slower').disabled = !hasGame || clock.speed <= 1;
   $<HTMLButtonElement>('faster').disabled = !hasGame || clock.speed >= clock.maxSpeed;
   $<HTMLButtonElement>('saveBtn').disabled = !hasGame;
@@ -175,6 +182,17 @@ function renderClock() {
   status.textContent = clock.ended ? (clock.endReason === 'era' ? 'จบเรื่อง' : 'ตระกูลสิ้นสาย')
     : modalOpen() ? 'รอการตัดสินใจ' : clock.playing || !hasGame ? '' : 'หยุดเวลา';
   document.body.classList.toggle('busy', modalOpen());
+}
+
+/** คำแนะนำจอแรก: กดเดินเวลา — หายเมื่อกดเดินหรือกดเข้าใจแล้ว */
+function endClockTip() {
+  if (!$('coach').childElementCount) return;
+  $('coach').replaceChildren();
+  endTip('clock');
+  renderReadyBar();
+}
+function showClockTip() {
+  $('coach').replaceChildren(...(tipSeen('clock') ? [] : [tipBox('clock', () => { endClockTip(); renderClock(); $('play').focus(); })]));
 }
 
 async function clockCmd(cmd: { type: 'play' } | { type: 'pause' } | { type: 'setSpeed'; speed: number }) {
@@ -231,7 +249,9 @@ function livelihoodBox(l: LivelihoodView): HTMLElement {
   for (const o of l.occupations) {
     box.append(choice(o.on ? `เลิกเป็น${o.label}` : `ทำงานเป็น${o.label}`, o.hint, o.on ? undefined : o.problem, run({ type: 'setOccupation', occupation: o.on ? null : o.id }), o.on));
   }
-  box.append(el('h2', 'เป้าหมายชีวิต'));
+  const goals = el('h2', 'เป้าหมายชีวิต');
+  goals.id = 'goals';
+  box.append(goals);
   if (l.goal) {
     const g = l.goal;
     const bar = el('progress') as HTMLProgressElement;
@@ -262,6 +282,7 @@ function renderHouse(h: HouseholdView | undefined) {
   const summaryBox = el('div', undefined, 'house-box');
   summaryBox.style.marginTop = '8px';
   for (const l of h.lines) summaryBox.append(el('div', l, 'lifestyle'));
+  summaryBox.append(...termRow(h.lines.join(' ')));
   box.append(summaryBox);
 
   // ขยายเรือน & ซื้อที่นา
@@ -581,39 +602,49 @@ function skillPanel(s: SkillsView): HTMLElement[] {
   ];
 }
 
-/** เตือนว่ายังไม่ได้เลือกสายฝึก — กด "ไว้ก่อน" แล้วเงียบไป 3 ปีของตัวละครคนนั้น */
+// ---------------- "ทำได้ตอนนี้" (ui/actions.ts) ----------------
 let latestWho = { id: '', year: 0 };
-const IDLE_SNOOZE_YEARS = 3;
-function idleSkill(): 'none' | 'done' | null {
-  const off = prefs.get<{ id: string; year: number } | null>('focusSnooze', null);
-  // ปีน้อยกว่าที่จดไว้ = เริ่มเกมใหม่หรือโหลดเซฟเก่า ให้เตือนตามปกติ
-  if (off && off.id === latestWho.id && latestWho.year >= off.year && latestWho.year < off.year + IDLE_SNOOZE_YEARS) return null;
-  return latestSkills?.idle ?? null;
-}
-
+const focusNow = () => ($('readyBar').querySelector('button') ?? log).focus({ preventScroll: true });
 function renderReadyBar() {
-  const skills = latestSkills?.tracks.filter((t) => t.canUnlock).length ?? 0;
-  const legacy = latestDynasty?.legacies.some((l) => l.canUnlock) ?? false;
-  const idle = idleSkill();
-  menus.badges({ skills: skills + (idle ? 1 : 0), legacy: legacy ? 1 : 0 });
-  const items: HTMLElement[] = [];
-  if (idle) {
-    const box = el('span', undefined, 'idle-skill');
-    box.append(
-      button(idle === 'none' ? 'ยังไม่ได้เลือกสายฝึกวิชา แตะเพื่อเลือก' : 'สายที่ฝึกอยู่เรียนต่อไม่ได้แล้ว แตะเพื่อเลือกสายใหม่', () => { openSkillTab(); showTab('skills'); }, 'small ready'),
-      button('ไว้ก่อน', () => { prefs.set('focusSnooze', latestWho); renderReadyBar(); }, 'small'),
-    );
-    items.push(box);
-  }
-  if (skills) items.push(button(`ฝึกจนพร้อมแล้ว เลือกเรียนวิชาได้ ${skills} สาย`, () => { openSkillTab(); showTab('skills'); }, 'small ready'));
-  if (legacy) items.push(button('บารมีพอจารึกมรดกตระกูลแล้ว', () => { pickedNode.legacy = undefined; redraw('legacy'); showTab('legacy'); }, 'small ready'));
+  if (!latestPlayer) return;
+  // focusSnooze = ที่เลื่อนไว้จากรุ่นก่อน มีแต่เรื่องสายฝึก
+  const oldSnooze = prefs.get<Snoozed['train'] | null>('focusSnooze', null);
+  const off: Snoozed = { ...(oldSnooze ? { train: oldSnooze } : {}), ...prefs.get<Snoozed | null>('nowSnooze', null) };
+  const items = doable({ player: latestPlayer, dynasty: latestDynasty, known }).filter((i) => !snoozed(off, i.id, latestWho));
+  const has = (id: DoId) => (items.some((i) => i.id === id) ? 1 : 0);
+  menus.badges({ skills: (has('perk') && (latestSkills?.tracks.filter((t) => t.canUnlock).length ?? 0)) + has('train'), legacy: has('legacy') });
+  const { next } = latestPlayer;
+  const shown = items.slice(0, MAX_ITEMS);
+  const empty = !shown.length && !next;
+  $('nowBox').hidden = empty;
+  $('sideNow').hidden = empty;
+  $('nowTip').replaceChildren(...(shown.length && !$('coach').childElementCount && !tipSeen('now') ? [tipBox('now', () => { renderReadyBar(); focusNow(); })] : []));
   const bar = $('readyBar');
-  bar.hidden = !items.length;
-  $('sideNow').hidden = !items.length;
-  const key = items.map((i) => i.textContent).join('|');
+  const key = JSON.stringify([shown, next, bahtUi]);
   if (bar.dataset.key === key) return; // ข้อความเดิม — ไม่สร้างใหม่ (role=status จะได้ไม่อ่านซ้ำ)
   bar.dataset.key = key;
-  bar.replaceChildren(...items);
+  bar.replaceChildren(...doList(shown, next, {
+    coin,
+    go: (i) => {
+      if (i.page === 'skills') openSkillTab();
+      if (i.page === 'legacy') {
+        pickedNode.legacy = undefined;
+        redraw('legacy');
+      }
+      showTab(i.page);
+      // พาไปถึงที่ทำได้เลย ไม่ใช่แค่ต้นหน้า
+      if (i.id === 'aim') {
+        const at = i.page === 'house' ? $('goals') : $('known').querySelector<HTMLDetailsElement>('.g-others');
+        if (at instanceof HTMLDetailsElement) at.open = true;
+        at?.scrollIntoView({ block: 'start' });
+      }
+    },
+    later: (id) => {
+      prefs.set('nowSnooze', { ...prefs.get<Snoozed | null>('nowSnooze', null), [id]: latestWho });
+      renderReadyBar();
+      focusNow();
+    },
+  }));
 }
 
 function renderSkillsAndLegacies() {
@@ -888,7 +919,7 @@ function renderPlayer(v: CharacterView) {
 function renderPlayerRest(v: CharacterView, pills: StatusBadge[]) {
   const box = playerRest;
   box.replaceChildren(...statusPills(pills));
-  if (v.office) box.append(el('h2', 'ราชการ'), el('div', v.office, 'lifestyle'));
+  if (v.office) box.append(el('h2', 'ราชการ'), el('div', v.office, 'lifestyle'), ...termRow(v.office));
   const sHead = el('div', undefined, 'panelhead');
   sHead.style.marginTop = '8px';
   const perkReady = v.skills.tracks.some((t) => t.canUnlock);
@@ -924,6 +955,7 @@ function showKnown(people: KnownPersonView[]) {
     $('known').replaceChildren(head, ...peopleGroups(people, closedGroups, peopleHost));
   });
   if (latestPlayer) renderVitals(latestPlayer); // แถวครอบครัวมีหน้าคนในเรือน
+  renderReadyBar();
 }
 
 /** เมนู ⋯: สิ่งที่ทำกับคนนี้ได้ (ทำไม่ได้ก็บอกเหตุผล) — หยุดเวลาไว้ระหว่างเลือก */
@@ -1379,7 +1411,9 @@ async function refreshSlots() {
     $('slots').replaceChildren(el('p', `อ่านรายการเซฟไม่ได้: ${errorText(e)}`, 'muted'));
     return;
   }
+  drawStart(slots);
   const box = $('slots');
+  $('slotsHead').hidden = !slots.length;
   if (!slots.length) {
     box.replaceChildren(el('p', 'ยังไม่มีเซฟ — ระหว่างเวลาเดินเกมจะบันทึกอัตโนมัติให้เอง', 'muted'));
     return;
@@ -1387,7 +1421,7 @@ async function refreshSlots() {
   box.replaceChildren(...slots.map((s) => {
     const row = el('div', undefined, 'slot');
     const info = el('div', undefined, 'info');
-    const when = new Date(s.savedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+    const when = whenText(s.savedAt);
     info.append(
       el('b', s.slot === 'autosave' ? 'บันทึกอัตโนมัติ' : s.slot),
       el('span', `พ.ศ. ${s.year} · ${s.playerName} · ${s.dynastyName} · ${when} · ${(s.bytes / 1024).toFixed(0)} KB`, 'muted'),
@@ -1406,6 +1440,7 @@ async function removeSlot(slot: string) {
     say(`ลบไม่สำเร็จ: ${errorText(e)}`, true);
   }
   await refreshSlots();
+  ($('slots').querySelector('button') ?? (hasGame ? $('new') : $('startBox').querySelector<HTMLElement>('.big')))?.focus();
 }
 
 $('saveForm').onsubmit = async (e) => {
@@ -1453,13 +1488,18 @@ const closeModal = () => {
 };
 
 /** ฟอร์มพิมพ์ชื่อ — ตรวจแบบเดียวกับ worker (อักษรไทย 1–20 ตัว) */
-function nameForm(label: string, value: string, submitText: string, onSubmit: (name: string) => void, onCancel: () => void): HTMLFormElement {
-  const form = el('form') as HTMLFormElement;
+function nameInput(label: string, value: string): HTMLInputElement {
   const input = el('input') as HTMLInputElement;
-  Object.assign(input, { value, required: true, maxLength: 20, pattern: '[฀-๿]+', title: 'อักษรไทย ไม่มีช่องว่าง' });
+  Object.assign(input, { value, required: true, maxLength: 20, autocomplete: 'off', pattern: '[฀-๿]+', title: 'อักษรไทย ไม่มีช่องว่าง' });
   input.setAttribute('aria-label', label);
   input.oninvalid = () => input.setCustomValidity(input.value ? 'ชื่อต้องเป็นอักษรไทย ไม่มีช่องว่าง' : 'พิมพ์ชื่อก่อน');
   input.oninput = () => input.setCustomValidity('');
+  return input;
+}
+
+function nameForm(label: string, value: string, submitText: string, onSubmit: (name: string) => void, onCancel: () => void): HTMLFormElement {
+  const form = el('form') as HTMLFormElement;
+  const input = nameInput(label, value);
   const ok = el('button', submitText) as HTMLButtonElement;
   const cancel = button('ย้อนกลับ', onCancel);
   const row = el('div', undefined, 'row');
@@ -1498,6 +1538,7 @@ function openScene(next: typeof scene, ...children: Node[]) {
 async function choose(ev: EventView, o: EventView['options'][number], name?: string) {
   if (choosing) return;
   choosing = true;
+  endTip('event');
   stopNarration();
   hintVitals([]);
   vitalsMemory = settle(vitalsMemory); // เครื่องหมาย "เพิ่งเปลี่ยน" ค้างไว้ถึงการตัดสินใจครั้งถัดไป
@@ -1583,7 +1624,12 @@ function renderEvent(ev: EventView) {
     },
   };
   hintVitals([]);
-  openScene({ ev }, ...eventWindow(ev, host)); // worker หยุดเวลาไว้แล้ว — ต้องตัดสินใจก่อนจึงเดินต่อ
+  const parts = eventWindow(ev, host);
+  if (!tipSeen('event')) {
+    const tip = tipBox('event', () => { tip.remove(); modal.querySelector<HTMLElement>('.opt:not(:disabled)')?.focus(); });
+    parts.at(-1)!.querySelector('.opt')?.before(tip);
+  }
+  openScene({ ev }, ...parts); // worker หยุดเวลาไว้แล้ว — ต้องตัดสินใจก่อนจึงเดินต่อ
   pickOption = host.pick;
 }
 let pickOption: EventHost['pick'] = () => {};
@@ -1818,6 +1864,8 @@ async function start(from: 'new' | string, heroName?: string) {
       ? await engine.request({ type: 'newGame', seed: Math.floor(Math.random() * 2 ** 31), heroName })
       : await engine.request({ type: 'load', slot: from });
     logView.clear();
+    // ตัวละครแรกของทุกเกมใช้ id เดียวกัน — ชีวิตใหม่ไม่รับ "ไว้ก่อน" ของชีวิตก่อน
+    if (from === 'new') for (const k of ['nowSnooze', 'focusSnooze']) prefs.set(k, null);
     closeModal();
     closeInspect();
     endingShown = false;
@@ -1828,14 +1876,23 @@ async function start(from: 'new' | string, heroName?: string) {
     write(from === 'new' ? `เริ่มชีวิตใหม่ในฐานะ${v.name}` : `โหลดเซฟ "${from}": ${v.name}`, 'system');
     renderPlayer(v);
     showKnown(await engine.request({ type: 'viewKnown' }));
+    if (from === 'new') {
+      // รายการภาพมักโหลดเสร็จตั้งแต่หน้าเริ่ม — เน็ตช้ารอไม่เกินวินาทีครึ่ง แล้วใช้ไอคอนแทนหน้า
+      await Promise.race([artLoaded, new Promise((done) => setTimeout(done, 1500))]);
+      logView.add({ type: 'faces', kind: 'family', title: 'รู้จักครอบครัวก่อน', people: known.filter((k) => k.kin).slice(0, 6) });
+    }
     renderDynasty(await engine.request({ type: 'viewDynasty' }));
     renderDates(v.solar, v.lunar);
     hasGame = true;
     document.body.classList.add('playing');
     fitWindows();
     clock = await engine.request({ type: 'pause' }); // เริ่ม/โหลดแล้วเวลาหยุดรอ ผู้เล่นกดเดินเอง
+    if (from === 'new') showClockTip();
+    else $('coach').replaceChildren(); // โหลดเซฟ = เคยเล่นแล้ว
+    renderReadyBar();
     renderClock();
     showTab('log');
+    if (from === 'new') logView.top();
     if (clock.ended) await showEnding();
     else await showPending();
     void requestPersistentStorage();
@@ -1855,10 +1912,23 @@ async function newGame() {
   openModal(
     el('h2', 'เริ่มชีวิตใหม่'),
     el('p', 'ลูกชายคนโตวัย 7 ขวบของขุนนางชั้นผู้น้อย ปลายกรุงศรีอยุธยา พ.ศ. 2288'),
+    ...(hasGame ? [el('p', 'ช่องบันทึกอัตโนมัติจะถูกเขียนทับ ถ้าอยากเก็บเกมนี้ไว้ ให้บันทึกลงช่องอื่นก่อน', 'muted')] : []),
     form,
   );
 }
 $('new').onclick = () => void newGame();
+const RATING = '15+';
+const drawStart = startPage($('startBox'), {
+  suggest: () => engine.request({ type: 'suggestName' }).catch(() => 'บุญมา'),
+  begin: (name) => start('new', name),
+  resume: (slot) => start(slot),
+  nameInput: (value) => nameInput('ชื่อตัวละคร', value),
+  links: [
+    { icon: 'help', label: `เรต ${RATING}`, run: () => showNotice(false) },
+    { icon: 'about', label: 'เกี่ยวกับ', run: () => showAbout() },
+    { icon: 'ach', label: 'ความสำเร็จ', run: () => void showAchievements() },
+  ],
+});
 $('play').onclick = togglePlay;
 $('slower').onclick = () => changeSpeed(-1);
 $('faster').onclick = () => changeSpeed(1);
@@ -1904,10 +1974,17 @@ document.addEventListener('keydown', (e) => {
   } else if (speedKey(e.key, e.code)) void changeSpeed(speedKey(e.key, e.code));
 });
 
+function showTerms() {
+  const ok = button('ปิด', closeModal);
+  const row = el('div', undefined, 'row');
+  row.append(ok);
+  openModal(el('h2', 'ศัพท์เก่าในเรื่อง'), termList(), row);
+  queueMicrotask(() => ok.focus());
+}
+
 // ---------------- เรตและข้อควรทราบก่อนเล่น ----------------
 // เรตที่ผู้ทำประเมินเอง (ไม่ใช่เรตทางการ) — เปลี่ยนข้อความแล้วต้องขึ้นเลขเวอร์ชัน เพื่อให้ผู้เล่นเดิมเห็นอีกครั้ง
 const NOTICE_VERSION = 2;
-const RATING = '15+';
 const NOTICE_TOPICS = [
   'ทางเลือกสายมืด เช่น เล่นชู้ (เล่าแบบตัดฉาก) ใส่ร้าย ขายข่าวให้ข้าศึก ฆ่าคน และโทษประหาร รวมทั้งการทิ้งระเบิดในสงครามโลก — ข้ามได้ทุกทาง',
   'ความตายของคนในตระกูลทุกวัย รวมทั้งเด็กทารก การตายตอนคลอดลูก โรคระบาด (ไข้ทรพิษ อหิวาต์) และการตายในศึกสงคราม',
@@ -1925,6 +2002,8 @@ function showNotice(first: boolean) {
   const row = el('div', undefined, 'row');
   row.append(
     button(first ? 'เข้าใจแล้ว เริ่มเล่น' : 'ปิด', () => {
+      // ผู้เล่นใหม่ยังไม่รู้จักรุ่นก่อน ไม่ต้องอ่านว่ารุ่นนี้เปลี่ยนอะไร
+      if (first && !prefs.get<number>('noticeAck', 0) && !slots.length) prefs.set('releaseAck', APP_VERSION);
       prefs.set('noticeAck', NOTICE_VERSION);
       closeModal();
       if (first) showReleaseIfNew(); // รุ่นใหม่ค้างอยู่ → แสดงต่อจากหน้าเรต
@@ -2125,7 +2204,14 @@ else showReleaseIfNew();
     { label: 'เริ่มชีวิตใหม่', about: 'ตั้งต้นตระกูลใหม่ตั้งแต่ พ.ศ. 2288', icon: 'baby', run: () => void newGame() },
     { label: 'เกี่ยวกับเกม', about: `รุ่น ${APP_VERSION} ประวัติรุ่น ติดตั้งเป็นแอป สนับสนุน`, icon: 'about', run: showAbout },
     { label: `เรต ${RATING} และข้อควรทราบ`, about: 'เนื้อหาที่อาจไม่สบายใจ', icon: 'help', run: () => showNotice(false) },
-  ], [el('h2', 'ตั้งค่า'), label]));
+    { label: 'ศัพท์เก่า', about: 'ศักดินา ไพร่ เข้าเวร และคำอื่นในเรื่อง', icon: 'letter', run: showTerms },
+  ], [el('h2', 'ตั้งค่า'), label, button('แสดงคำแนะนำครั้งแรกอีกครั้ง', () => {
+    resetTips();
+    if (hasGame && !clock.playing) showClockTip();
+    renderClock();
+    renderReadyBar();
+    say('จะแสดงคำแนะนำอีกครั้ง');
+  })]));
   // เปลี่ยนจากหน้าต่างเหตุการณ์ได้ด้วย → อ่านใหม่ทุกครั้งที่เปิดเมนู
   new MutationObserver(() => { auto.checked = prefs.get('narrationAuto', false); }).observe($('tab-more'), { attributes: true, attributeFilter: ['hidden'] });
 }

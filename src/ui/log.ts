@@ -47,7 +47,10 @@ export interface Story {
 export type Entry =
   | { type: 'line'; kind: LogKind | 'system'; text: string; artTags?: readonly string[] }
   | { type: 'story'; kind: LogKind; story: Story }
-  | { type: 'routine'; text: string; more: readonly string[] };
+  | { type: 'routine'; text: string; more: readonly string[] }
+  /** หน้าคนในครอบครัวตอนเริ่มชีวิต */
+  | { type: 'faces'; kind: 'family'; title: string; people: readonly Face[] };
+export interface Face { nodeId: string; name: string; age: number; tie: string; portraitTags: readonly string[] }
 
 export const inGroup = (e: Entry, g: LogGroup): boolean => {
   if (g === 'all') return true;
@@ -72,6 +75,9 @@ export interface LogHost {
   onGroup: (g: LogGroup) => void;
   /** ภาพจิตรกรรมเหนือบรรทัดเรื่องบ้านเมือง */
   art: (tags: readonly string[]) => HTMLElement[];
+  face: (tags: readonly string[]) => HTMLElement;
+  /** เปิดหน้าประวัติของคน */
+  open: (nodeId: string) => void;
 }
 
 export interface LogView {
@@ -83,6 +89,8 @@ export interface LogView {
   addLines(lines: readonly LogLine[], year: number, heads: readonly YearHead[]): void;
   /** กลับไปที่เดิมหลังขนาดจอเปลี่ยนหรือเปิดหน้านี้ใหม่ */
   restore(): void;
+  /** แสดงจากบรรทัดแรก แต่ยังตามเรื่องใหม่เมื่อมีมา (จอแรกของชีวิตใหม่) */
+  top(): void;
 }
 
 export function makeLog(box: HTMLElement, filters: HTMLElement, host: LogHost): LogView {
@@ -178,6 +186,14 @@ export function makeLog(box: HTMLElement, filters: HTMLElement, host: LogHost): 
     if (e.type === 'line') {
       if (e.artTags) body.append(...host.art(e.artTags));
       body.append(el('p', e.text));
+    } else if (e.type === 'faces') {
+      const all = el('div', undefined, 'intro-faces');
+      for (const p of e.people) {
+        const b = button('', () => host.open(p.nodeId));
+        b.append(host.face(p.portraitTags), el('b', p.tie), ' ', el('small', `${p.name} ${p.age} ปี`));
+        all.append(b);
+      }
+      body.append(el('p', e.title, 'q'), all);
     } else {
       body.classList.add('story');
       body.append(el('p', e.story.title, 'q'));
@@ -314,5 +330,10 @@ export function makeLog(box: HTMLElement, filters: HTMLElement, host: LogHost): 
       year = at;
     },
     restore: () => go(place),
+    top() {
+      place = null;
+      box.scrollTop = 0;
+      settled = 0;
+    },
   };
 }

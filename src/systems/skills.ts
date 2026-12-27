@@ -3,6 +3,9 @@ import type { Character, Dynasty, LegacyTrackId, SkillTrackId } from '../core/ty
 import { purse, spend } from './marriage';
 import { hasPerk, openPerks, perkById, perkState, perkSum, SKILL_TRACKS } from './perks';
 
+/** อายุที่เริ่มเลือกสายฝึกวิชาได้ */
+export const FOCUS_AGE = 12;
+
 export { hasPerk, SKILL_TRACKS } from './perks';
 
 /** ค่าครูสอนและจ้างคนทำงานแทนระหว่างฝึกวิชา ต่อเดือน (ตำลึง) */
@@ -103,7 +106,7 @@ export function legacyCost(dyn: Dynasty): number {
 /** เลือกสายวิชาที่ฝึกยามว่าง */
 export function setSkillFocus(ctx: Ctx, ch: Character, focus: SkillTrackId | null): string {
   if (!isAlive(ch)) throw new Error('ตัวละครไม่มีชีวิตอยู่');
-  if (ageOf(ctx, ch) < 12) throw new Error('ต้องอายุอย่างน้อย 12 ปีจึงจะเลือกฝึกวิชาได้');
+  if (ageOf(ctx, ch) < FOCUS_AGE) throw new Error('ต้องอายุอย่างน้อย 12 ปีจึงจะเลือกฝึกวิชาได้');
   if (!focus) {
     delete ch.focus;
     return `${ch.name}หยุดการฝึกวิชาประจำวัน`;

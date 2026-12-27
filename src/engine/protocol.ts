@@ -409,6 +409,8 @@ export interface CharacterView {
   age: number;
   year: number;
   head: YearHead;
+  /** สิ่งที่จะทำได้เมื่อโตถึงวัย "อายุ 12 จะเลือกสายฝึกวิชาได้" — โตแล้วไม่มี */
+  next: string | null;
   /** วันที่สุริยคติ / จันทรคติ ณ ตอนนี้ (แถบวันที่) */
   solar: string;
   lunar: string;
@@ -465,6 +467,8 @@ export interface KnownPersonView {
   detail: string;
   /** สิ่งที่ตั้งใจทำกับคนนี้ได้ (กดแล้วเปิดหน้าเลือกวิธี) */
   actions: Array<{ kind: string; label: string }>;
+  /** มีวิธีผูกมิตรที่ทำได้เลย (เงิน อายุ และระยะทางถึง) */
+  canBefriend?: boolean;
   /** เป็นเป้าของความตั้งใจที่ทำอยู่ */
   focus: boolean;
   /** ใช้เลือกหน้าวงกลมบนการ์ด */
@@ -538,6 +542,8 @@ export interface SaveSlotInfo {
   savedAt: number;
   year: number;
   playerName: string;
+  /** เซฟเก่าไม่มี */
+  playerAge?: number;
   dynastyName: string;
   bytes: number;
   schemaVersion: number;

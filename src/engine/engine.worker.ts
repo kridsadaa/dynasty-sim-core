@@ -1,6 +1,6 @@
 import { buildContentDB } from '../content';
 import { formatLunar, formatSolar } from '../core/calendar';
-import { makeCtx, commitRng, isAlive, lunarOf, must, solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
+import { ageOf, makeCtx, commitRng, isAlive, lunarOf, must, solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
 import type { CharacterId, ContentDB } from '../core/types';
 import { chooseOption, prepareFollowUp, restoreEvent, snapshotEvent, type PreparedEvent } from '../systems/events';
 import { dropMatches, findMatches, minorWifeProposal } from '../systems/matchmaking';
@@ -87,6 +87,7 @@ async function save(slot: string) {
   return saveState(slot, { state: c.state, pending: [...pending.values()].map(snapshotEvent) }, {
     year: yearOf(c, c.state.meta.day),
     playerName: player?.name ?? '-',
+    ...(player ? { playerAge: ageOf(c, player) } : {}),
     dynastyName: c.state.dynasties[c.state.meta.playerDynastyId]?.name ?? '-',
   });
 }
