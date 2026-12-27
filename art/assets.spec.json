@@ -27,7 +27,8 @@
       "style": "reality",
       "tags": [
         "group:family",
-        "event:family.legend_truth", "event:family.adopt_child",
+        "event:family.legend_truth",
+        "event:family.adopt_child",
         "place:domestic",
         "event:husband.office_offer",
         "event:husband.gift_for_wife",
@@ -717,7 +718,8 @@
         "age:child",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "estate:that"
+        "estate:that",
+        "look:0"
       ],
       "alt": "เด็กชายชาวบ้านหัวโกนไว้จุก",
       "subject": "Medium portrait from the waist up: a young Siamese commoner boy of about eight years old with warm olive-brown skin, broad cheekbones, calm dark eyes, and a straight nose; shaved head with a small topknot left on the crown, bare-chested, no shirt, wearing a plain knee-length woven cotton lower cloth, standing in a bamboo yard.",
@@ -735,7 +737,8 @@
         "age:child",
         "estate:noble",
         "estate:merchant",
-        "estate:royal"
+        "estate:royal",
+        "look:0"
       ],
       "alt": "เด็กชายลูกขุนนางหัวโกนไว้จุก สวมกำไลทอง",
       "subject": "Medium portrait from the waist up: a young well-born Siamese boy of about eight years old with warm olive-brown skin, broad cheekbones, calm dark eyes, and a straight nose; shaved head with a neat topknot on the crown fastened with a small gold pin, bare-chested, no shirt, wearing gold bracelets at the wrists and a patterned Indian chintz lower cloth, on the timber veranda of a house.",
@@ -753,7 +756,8 @@
         "age:youth",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "estate:that"
+        "estate:that",
+        "look:0"
       ],
       "alt": "ชายหนุ่มชาวบ้านเปลือยท่อนบน นุ่งผ้าโจง",
       "subject": "Medium portrait from the waist up: a Siamese commoner young man of about eighteen with warm olive-brown skin, broad cheekbones, calm dark eyes, straight nose, and a slightly square jaw; black hair cropped level with the top of the ears and shaved close below, bare-chested, no shirt, wearing a knee-length painted-cotton lower cloth, standing beside a bamboo fence.",
@@ -770,7 +774,8 @@
         "sex:m",
         "age:youth",
         "estate:noble",
-        "estate:merchant"
+        "estate:merchant",
+        "look:0"
       ],
       "alt": "ชายหนุ่มลูกขุนนางในเรือนไม้",
       "subject": "Medium portrait from the waist up: a well-born Siamese young man of about eighteen years old with warm olive-brown skin, broad cheekbones, calm dark eyes, straight nose, and a slightly square jaw; black hair cropped level with the top of the ears and shaved close below, bare-chested, no shirt, wearing a fine patterned Indian chintz lower cloth with a betel pouch at the waist, seated on a reed mat inside a timber house.",
@@ -822,7 +827,8 @@
         "age:adult",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "estate:that"
+        "estate:that",
+        "look:0"
       ],
       "alt": "ชายผู้ใหญ่ชาวบ้านเปลือยท่อนบน นุ่งผ้าโจง",
       "subject": "Medium portrait from the waist up: a Siamese commoner man in his thirties with a sun-weathered face, warm olive-brown skin, broad cheekbones, calm dark eyes, straight nose, and a slightly square jaw, teeth blackened from chewing betel; black hair cropped level with the top of the ears and shaved close below, bare-chested, no shirt, wearing a knee-length cotton lower cloth tucked at the back, standing in front of a bamboo stilt house.",
@@ -839,7 +845,8 @@
         "sex:m",
         "age:adult",
         "estate:noble",
-        "estate:merchant"
+        "estate:merchant",
+        "look:0"
       ],
       "alt": "ชายผู้ใหญ่เจ้าเรือนผู้มีฐานะ นั่งข้างเชี่ยนหมาก",
       "subject": "Medium portrait: a well-to-do Siamese household head in his thirties with warm olive-brown skin, broad cheekbones, calm dark eyes, straight nose, and a slightly square jaw, teeth blackened from chewing betel; black hair cropped level with the top of the ears and shaved close below, bare-chested, no shirt, wearing a fine patterned silk lower cloth, seated cross-legged on a reed mat beside a lacquered betel box inside a timber house.",
@@ -911,7 +918,8 @@
         "age:elder",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "estate:that"
+        "estate:that",
+        "look:0"
       ],
       "alt": "ชายชราชาวบ้านผมหงอก เปลือยท่อนบน",
       "subject": "Medium portrait from the waist up: an elderly Siamese commoner man in his sixties with a deeply lined weathered face, warm olive-brown skin, broad cheekbones, calm dark eyes, straight nose, and a slightly square jaw, teeth blackened from chewing betel; grey hair cropped level with the top of the ears and shaved close below, bare-chested, no shirt, wearing a plain cotton lower cloth, seated on the veranda of a bamboo stilt house.",
@@ -927,7 +935,8 @@
         "sex:m",
         "age:elder",
         "estate:noble",
-        "estate:merchant"
+        "estate:merchant",
+        "look:0"
       ],
       "alt": "ชายชราเจ้าเรือนผู้มีฐานะ ผมหงอก นั่งข้างเชี่ยนหมาก",
       "subject": "Medium portrait: an elderly well-to-do Siamese household patriarch in his sixties with a lined dignified face, warm olive-brown skin, broad cheekbones, calm dark eyes, straight nose, and a slightly square jaw, teeth blackened from chewing betel; grey hair cropped level with the top of the ears and shaved close below, bare-chested, no shirt, wearing a fine patterned silk lower cloth, seated on a reed mat beside a lacquered betel set inside a timber house.",
@@ -975,7 +984,8 @@
         "age:child",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "estate:that"
+        "estate:that",
+        "look:0"
       ],
       "alt": "เด็กหญิงชาวบ้านหัวโกนไว้จุก",
       "subject": "Medium portrait from the waist up: a young Siamese commoner girl of about eight years old with warm olive-brown skin, gentle oval face, high cheekbones, and calm dark eyes; shaved head with a small topknot of hair left on the crown, bare-chested, wearing a plain woven cotton wrap skirt at the waist, standing in a house yard.",
@@ -993,7 +1003,8 @@
         "age:child",
         "estate:noble",
         "estate:merchant",
-        "estate:royal"
+        "estate:royal",
+        "look:0"
       ],
       "alt": "เด็กหญิงลูกขุนนางหัวโกนไว้จุก สวมกำไลและต่างหูทอง",
       "subject": "Medium portrait from the waist up: a young well-born Siamese girl of about eight years old with warm olive-brown skin, gentle oval face, high cheekbones, and calm dark eyes; shaved head with a neat topknot on the crown adorned with a small flower garland and gold pin, small gold earrings and gold wrist bangles, bare-chested, wearing a patterned silk wrap skirt at the waist, on a timber veranda.",
@@ -1011,7 +1022,8 @@
         "age:youth",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "estate:that"
+        "estate:that",
+        "look:0"
       ],
       "alt": "หญิงสาวชาวบ้านตัดผมสั้นระดับใบหู",
       "subject": "Portrait cropped from the upper shoulders up in three-quarter view: a young Siamese village woman of about eighteen with warm olive-brown skin, gentle oval face, high cheekbones, and calm dark eyes; black hair cropped level with the top of the ears, shaved close below and combed up off the forehead; soft daylight against a woven bamboo wall.",
@@ -1027,7 +1039,8 @@
         "sex:f",
         "age:youth",
         "estate:noble",
-        "estate:merchant"
+        "estate:merchant",
+        "look:0"
       ],
       "alt": "หญิงสาวตระกูลขุนนางห่มผ้าขาวพาดสองไหล่",
       "subject": "Medium portrait: a young well-to-do Siamese woman of about eighteen with warm olive-brown skin, gentle oval face, high cheekbones, and calm dark eyes; black hair cropped level with the top of the ears and lifted off the forehead, wearing a black wrap skirt and a single white muslin breast-cloth wrapped horizontally around her chest covering both breasts with its two ends thrown back over both shoulders, pear-shaped gold earrings, seated on a mat in a timber house. Avoid: one-shoulder diagonal sash.",
@@ -1045,7 +1058,8 @@
         "age:adult",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "estate:that"
+        "estate:that",
+        "look:0"
       ],
       "alt": "หญิงผู้ใหญ่ชาวบ้านตัดผมสั้น ฟันดำจากหมาก",
       "subject": "Portrait cropped from the upper shoulders up in three-quarter view: an adult Siamese commoner woman in her thirties with warm olive-brown skin, gentle oval face, high cheekbones, calm dark eyes, and a faint smile showing teeth blackened from chewing betel; black hair cropped level with the top of the ears and lifted off the forehead; bamboo house background.",
@@ -1061,7 +1075,8 @@
         "sex:f",
         "age:adult",
         "estate:noble",
-        "estate:merchant"
+        "estate:merchant",
+        "look:0"
       ],
       "alt": "ภรรยาเอกขุนนางห่มผ้าขาวพาดสองไหล่ นั่งข้างเชี่ยนหมาก",
       "subject": "Medium portrait: a well-to-do Siamese noble wife in her thirties with warm olive-brown skin, gentle oval face, high cheekbones, calm dark eyes, and teeth blackened from chewing betel; black hair cropped level with the top of the ears and lifted off the forehead, wearing a black wrap skirt and a single white muslin breast-cloth wrapped around her chest covering both breasts with its two loose ends draped back over both shoulders, pear-shaped gold earrings and gold rings on her last three fingers, a lacquered betel box beside her. Avoid: one-shoulder diagonal sash.",
@@ -1117,7 +1132,8 @@
         "age:elder",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "estate:that"
+        "estate:that",
+        "look:0"
       ],
       "alt": "หญิงชราชาวบ้านผมหงอก ฟันดำ",
       "subject": "Portrait from the shoulders up: an elderly Siamese village woman in her sixties with a deeply lined sun-weathered oval face, warm olive-brown skin, high cheekbones, calm dark eyes, grey hair cropped level with the top of the ears and lifted off the forehead, smiling slightly to show teeth blackened from chewing betel; plain background of a bamboo wall.",
@@ -1134,7 +1150,8 @@
         "sex:f",
         "age:elder",
         "estate:noble",
-        "estate:merchant"
+        "estate:merchant",
+        "look:0"
       ],
       "alt": "แม่เฒ่าเจ้าเรือนผู้ดี ผมหงอก ห่มผ้าขาวพาดสองไหล่",
       "subject": "Medium portrait: an elderly well-to-do Siamese matriarch in her sixties with a lined dignified oval face, warm olive-brown skin, high cheekbones, calm dark eyes, grey hair cropped level with the top of the ears and lifted off the forehead, teeth blackened from chewing betel; wearing a black wrap skirt, a white muslin breast-cloth wrapped around her chest covering both breasts with both ends thrown back over both shoulders, and gold pear-shaped earrings, seated on a reed mat inside a timber house. Avoid: one-shoulder diagonal sash.",
@@ -1154,7 +1171,8 @@
         "estate:phrai_luang",
         "estate:phrai_som",
         "estate:that",
-        "role:pregnant"
+        "role:pregnant",
+        "look:0"
       ],
       "alt": "หญิงชาวบ้านกำลังตั้งครรภ์",
       "subject": "Medium portrait in three-quarter profile: a visibly pregnant Siamese village woman in her twenties with warm olive-brown skin, gentle oval face, high cheekbones, and calm dark eyes; black hair cropped level with the top of the ears and lifted off the forehead, wearing a plain cotton breast-cloth wrapped horizontally across the chest and a woven wrap skirt over her rounded pregnant belly, one hand resting gently on her abdomen, standing on the veranda of a bamboo stilt house. Avoid: one-shoulder diagonal sash.",
@@ -1173,7 +1191,8 @@
         "age:adult",
         "estate:noble",
         "estate:merchant",
-        "role:pregnant"
+        "role:pregnant",
+        "look:0"
       ],
       "alt": "หญิงตระกูลขุนนางกำลังตั้งครรภ์ ห่มผ้าขาวพาดสองไหล่",
       "subject": "Medium portrait: a visibly pregnant well-to-do Siamese woman in her twenties with warm olive-brown skin, gentle oval face, high cheekbones, and calm dark eyes; black hair cropped level with the top of the ears and lifted off the forehead, wearing a black wrap skirt over her rounded pregnant belly and a single white muslin breast-cloth wrapped horizontally around her chest covering both breasts with its two ends thrown back over both shoulders, pear-shaped gold earrings, seated on a reed mat with one hand resting gently on her abdomen inside a timber house. Avoid: one-shoulder diagonal sash.",
@@ -3423,6 +3442,1318 @@
       "loreRefs": [
         "material.house_cluster_central",
         "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.child.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "estate:noble",
+        "estate:merchant",
+        "estate:royal",
+        "look:1"
+      ],
+      "alt": "เด็กชายบ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese boy from a well-to-do household, with a round full face with a small button nose and wide-set eyes; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; inside a timber house.",
+      "loreRefs": [
+        "attire.children_1680s",
+        "ritual.topknot_cutting",
+        "attire.indian_chintz_royal"
+      ]
+    },
+    {
+      "id": "portrait.m.child.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "estate:noble",
+        "estate:merchant",
+        "estate:royal",
+        "look:2"
+      ],
+      "alt": "เด็กชายบ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one eight year old Siamese boy from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; inside a timber house.",
+      "loreRefs": [
+        "attire.children_1680s",
+        "ritual.topknot_cutting",
+        "attire.indian_chintz_royal"
+      ]
+    },
+    {
+      "id": "portrait.m.child.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "estate:noble",
+        "estate:merchant",
+        "estate:royal",
+        "look:3"
+      ],
+      "alt": "เด็กชายบ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese boy from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; inside a timber house.",
+      "loreRefs": [
+        "attire.children_1680s",
+        "ritual.topknot_cutting",
+        "attire.indian_chintz_royal"
+      ]
+    },
+    {
+      "id": "portrait.m.child.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "estate:noble",
+        "estate:merchant",
+        "estate:royal",
+        "look:4"
+      ],
+      "alt": "เด็กชายบ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese boy from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; inside a timber house.",
+      "loreRefs": [
+        "attire.children_1680s",
+        "ritual.topknot_cutting",
+        "attire.indian_chintz_royal"
+      ]
+    },
+    {
+      "id": "portrait.m.child.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "เด็กชายชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese boy villager, with a round full face with a small button nose and wide-set eyes; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "ritual.month_old_tham_khwan",
+        "ritual.topknot_cutting",
+        "attire.commoner_men_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.child.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "เด็กชายชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one eight year old Siamese boy villager, with a long narrow face with thin eyebrows and slightly protruding ears; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "ritual.month_old_tham_khwan",
+        "ritual.topknot_cutting",
+        "attire.commoner_men_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.child.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "เด็กชายชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese boy villager, with a square jaw, thick straight eyebrows and a broad nose; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "ritual.month_old_tham_khwan",
+        "ritual.topknot_cutting",
+        "attire.commoner_men_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.child.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "เด็กชายชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese boy villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "ritual.month_old_tham_khwan",
+        "ritual.topknot_cutting",
+        "attire.commoner_men_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.youth.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "ชายหนุ่มบ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese man from a well-to-do household, with a round full face with a small button nose and wide-set eyes; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.indian_chintz_royal"
+      ]
+    },
+    {
+      "id": "portrait.m.youth.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "ชายหนุ่มบ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese man from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.indian_chintz_royal"
+      ]
+    },
+    {
+      "id": "portrait.m.youth.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "ชายหนุ่มบ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese man from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.indian_chintz_royal"
+      ]
+    },
+    {
+      "id": "portrait.m.youth.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "ชายหนุ่มบ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese man from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.indian_chintz_royal"
+      ]
+    },
+    {
+      "id": "portrait.m.youth.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "ชายหนุ่มชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese man villager, with a round full face with a small button nose and wide-set eyes; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.youth.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "ชายหนุ่มชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese man villager, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.youth.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "ชายหนุ่มชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese man villager, with a square jaw, thick straight eyebrows and a broad nose; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.youth.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "ชายหนุ่มชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese man villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "ชายวัยกลางคนบ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese man from a well-to-do household, with a round full face with a small button nose and wide-set eyes; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.indian_chintz_royal",
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "ชายวัยกลางคนบ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one forty year old Siamese man from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.indian_chintz_royal",
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "ชายวัยกลางคนบ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese man from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.indian_chintz_royal",
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "ชายวัยกลางคนบ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese man from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.indian_chintz_royal",
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "ชายวัยกลางคนชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese man villager, with a round full face with a small button nose and wide-set eyes; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "ชายวัยกลางคนชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one forty year old Siamese man villager, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "ชายวัยกลางคนชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese man villager, with a square jaw, thick straight eyebrows and a broad nose; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "ชายวัยกลางคนชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese man villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "ชายชราบ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese man from a well-to-do household, with a round full face with a small button nose and wide-set eyes; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "ชายชราบ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese man from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "ชายชราบ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese man from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "ชายชราบ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese man from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; inside a timber house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "ชายชราชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese man villager, with a round full face with a small button nose and wide-set eyes; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "ชายชราชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese man villager, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "ชายชราชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese man villager, with a square jaw, thick straight eyebrows and a broad nose; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "ชายชราชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese man villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the top of the head only, sides shaved close, a shoulder cloth draped over the body; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.commoner_men_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.child.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:child",
+        "estate:noble",
+        "estate:merchant",
+        "estate:royal",
+        "look:1"
+      ],
+      "alt": "เด็กหญิงบ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese girl from a well-to-do household, with a round full face with a small button nose and wide-set eyes; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; inside a timber house.",
+      "loreRefs": [
+        "attire.children_1680s",
+        "ritual.topknot_cutting",
+        "attire.women_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.child.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:child",
+        "estate:noble",
+        "estate:merchant",
+        "estate:royal",
+        "look:2"
+      ],
+      "alt": "เด็กหญิงบ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one eight year old Siamese girl from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; inside a timber house.",
+      "loreRefs": [
+        "attire.children_1680s",
+        "ritual.topknot_cutting",
+        "attire.women_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.child.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:child",
+        "estate:noble",
+        "estate:merchant",
+        "estate:royal",
+        "look:3"
+      ],
+      "alt": "เด็กหญิงบ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese girl from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; inside a timber house.",
+      "loreRefs": [
+        "attire.children_1680s",
+        "ritual.topknot_cutting",
+        "attire.women_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.child.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:child",
+        "estate:noble",
+        "estate:merchant",
+        "estate:royal",
+        "look:4"
+      ],
+      "alt": "เด็กหญิงบ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese girl from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; inside a timber house.",
+      "loreRefs": [
+        "attire.children_1680s",
+        "ritual.topknot_cutting",
+        "attire.women_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.child.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:child",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "เด็กหญิงชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese girl villager, with a round full face with a small button nose and wide-set eyes; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "ritual.month_old_tham_khwan",
+        "ritual.topknot_cutting",
+        "attire.children_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.child.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:child",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "เด็กหญิงชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one eight year old Siamese girl villager, with a long narrow face with thin eyebrows and slightly protruding ears; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "ritual.month_old_tham_khwan",
+        "ritual.topknot_cutting",
+        "attire.children_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.child.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:child",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "เด็กหญิงชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese girl villager, with a square jaw, thick straight eyebrows and a broad nose; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "ritual.month_old_tham_khwan",
+        "ritual.topknot_cutting",
+        "attire.children_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.child.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:child",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "เด็กหญิงชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one eight year old Siamese girl villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; head shaved except one small topknot on the crown, wrapped in a cloth over both shoulders like a shawl; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "ritual.month_old_tham_khwan",
+        "ritual.topknot_cutting",
+        "attire.children_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.youth.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "หญิงสาวบ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese woman from a well-to-do household, with a round full face with a small button nose and wide-set eyes; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.youth.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "หญิงสาวบ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese woman from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.youth.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "หญิงสาวบ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese woman from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.youth.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "หญิงสาวบ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese woman from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.youth.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "หญิงสาวชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese woman villager, with a round full face with a small button nose and wide-set eyes; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.youth.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "หญิงสาวชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese woman villager, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.youth.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "หญิงสาวชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese woman villager, with a square jaw, thick straight eyebrows and a broad nose; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.youth.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "หญิงสาวชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one twenty year old Siamese woman villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "หญิงวัยกลางคนบ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese woman from a well-to-do household, with a round full face with a small button nose and wide-set eyes; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "หญิงวัยกลางคนบ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one forty year old Siamese woman from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "หญิงวัยกลางคนบ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese woman from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "หญิงวัยกลางคนบ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese woman from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "หญิงวัยกลางคนชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese woman villager, with a round full face with a small button nose and wide-set eyes; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "หญิงวัยกลางคนชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one forty year old Siamese woman villager, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "หญิงวัยกลางคนชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese woman villager, with a square jaw, thick straight eyebrows and a broad nose; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "หญิงวัยกลางคนชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one forty year old Siamese woman villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the crown brushed up like a brush, sides clipped very short, a cloth wrapped around the chest and a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "หญิงชราบ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese woman from a well-to-do household, with a round full face with a small button nose and wide-set eyes; short white and grey hair brushed up like a brush, fully covered with a cloth over the shoulders; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "หญิงชราบ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese woman from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; short white and grey hair brushed up like a brush, fully covered with a cloth over the shoulders; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "หญิงชราบ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese woman from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; short white and grey hair brushed up like a brush, fully covered with a cloth over the shoulders; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "หญิงชราบ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese woman from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short white and grey hair brushed up like a brush, fully covered with a cloth over the shoulders; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "หญิงชราชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese woman villager, with a round full face with a small button nose and wide-set eyes; short white and grey hair brushed up like a brush, fully covered with a cloth over the shoulders; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.women_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "หญิงชราชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese woman villager, with a long narrow face with thin eyebrows and slightly protruding ears; short white and grey hair brushed up like a brush, fully covered with a cloth over the shoulders; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.women_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "หญิงชราชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese woman villager, with a square jaw, thick straight eyebrows and a broad nose; short white and grey hair brushed up like a brush, fully covered with a cloth over the shoulders; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.women_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "หญิงชราชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one sixty-five year old Siamese woman villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short white and grey hair brushed up like a brush, fully covered with a cloth over the shoulders; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.hair_1680s",
+        "attire.women_1680s"
+      ]
+    },
+    {
+      "id": "portrait.f.pregnant.noble.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "role:pregnant",
+        "look:1"
+      ],
+      "alt": "หญิงมีครรภ์บ้านขุนนาง หน้ากลม",
+      "subject": "Head and shoulders portrait of one twenty-eight year old Siamese woman from a well-to-do household, with a round full face with a small button nose and wide-set eyes; short hair on the crown brushed up like a brush, seated with hands on a rounded belly, chest and belly fully covered by a loose cloth, a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s",
+        "ritual.yu_fai_placenta"
+      ]
+    },
+    {
+      "id": "portrait.f.pregnant.noble.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "role:pregnant",
+        "look:2"
+      ],
+      "alt": "หญิงมีครรภ์บ้านขุนนาง หน้ายาว",
+      "subject": "Head and shoulders portrait of one twenty-eight year old Siamese woman from a well-to-do household, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the crown brushed up like a brush, seated with hands on a rounded belly, chest and belly fully covered by a loose cloth, a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s",
+        "ritual.yu_fai_placenta"
+      ]
+    },
+    {
+      "id": "portrait.f.pregnant.noble.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "role:pregnant",
+        "look:3"
+      ],
+      "alt": "หญิงมีครรภ์บ้านขุนนาง กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one twenty-eight year old Siamese woman from a well-to-do household, with a square jaw, thick straight eyebrows and a broad nose; short hair on the crown brushed up like a brush, seated with hands on a rounded belly, chest and belly fully covered by a loose cloth, a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s",
+        "ritual.yu_fai_placenta"
+      ]
+    },
+    {
+      "id": "portrait.f.pregnant.noble.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "role:pregnant",
+        "look:4"
+      ],
+      "alt": "หญิงมีครรภ์บ้านขุนนาง คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one twenty-eight year old Siamese woman from a well-to-do household, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the crown brushed up like a brush, seated with hands on a rounded belly, chest and belly fully covered by a loose cloth, a second cloth over the left shoulder; inside a timber house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s",
+        "ritual.yu_fai_placenta"
+      ]
+    },
+    {
+      "id": "portrait.f.pregnant.commoner.1",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "role:pregnant",
+        "look:1"
+      ],
+      "alt": "หญิงมีครรภ์ชาวบ้าน หน้ากลม",
+      "subject": "Head and shoulders portrait of one twenty-eight year old Siamese woman villager, with a round full face with a small button nose and wide-set eyes; short hair on the crown brushed up like a brush, seated with hands on a rounded belly, chest and belly fully covered by a loose cloth, a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s",
+        "ritual.yu_fai_placenta"
+      ]
+    },
+    {
+      "id": "portrait.f.pregnant.commoner.2",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "role:pregnant",
+        "look:2"
+      ],
+      "alt": "หญิงมีครรภ์ชาวบ้าน หน้ายาว",
+      "subject": "Head and shoulders portrait of one twenty-eight year old Siamese woman villager, with a long narrow face with thin eyebrows and slightly protruding ears; short hair on the crown brushed up like a brush, seated with hands on a rounded belly, chest and belly fully covered by a loose cloth, a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s",
+        "ritual.yu_fai_placenta"
+      ]
+    },
+    {
+      "id": "portrait.f.pregnant.commoner.3",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "role:pregnant",
+        "look:3"
+      ],
+      "alt": "หญิงมีครรภ์ชาวบ้าน กรามเหลี่ยม",
+      "subject": "Head and shoulders portrait of one twenty-eight year old Siamese woman villager, with a square jaw, thick straight eyebrows and a broad nose; short hair on the crown brushed up like a brush, seated with hands on a rounded belly, chest and belly fully covered by a loose cloth, a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s",
+        "ritual.yu_fai_placenta"
+      ]
+    },
+    {
+      "id": "portrait.f.pregnant.commoner.4",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "role:pregnant",
+        "look:4"
+      ],
+      "alt": "หญิงมีครรภ์ชาวบ้าน คางเล็ก ผิวเข้ม มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait of one twenty-eight year old Siamese woman villager, with a small pointed chin, large eyes, darker skin and a tiny mole on the left cheek; short hair on the crown brushed up like a brush, seated with hands on a rounded belly, chest and belly fully covered by a loose cloth, a second cloth over the left shoulder; in a village yard with a bamboo house.",
+      "loreRefs": [
+        "attire.women_1680s",
+        "attire.hair_1680s",
+        "ritual.yu_fai_placenta"
       ]
     }
   ]

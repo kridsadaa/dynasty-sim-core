@@ -24,6 +24,7 @@ export interface ArtManifest {
 const weightOf = (tag: string) =>
   tag === 'dress:late' ? 20 // ช่วง 2454 เป็นต้นไป การแต่งกายตามยุคสำคัญกว่าบทบาทย่อย (เมียเอก ขั้นยศ)
     : tag === 'role:pregnant' ? 8
+    : tag.startsWith('look:') ? 0.5 // แบบหน้าใช้ตัดสินเฉพาะภาพที่ตรงอย่างอื่นเท่ากัน
     : tag.startsWith('role:') ? 6
       : tag.startsWith('rank:') ? 5
       : tag.startsWith('event:') || tag.startsWith('age:') ? 4
@@ -93,6 +94,8 @@ export interface PortraitSpec {
   rank?: OfficeTier;
   /** ปีที่เห็นคนนี้ (คนตาย = ปีที่ตาย) — ตั้งแต่ 2454 ใช้ภาพที่แต่งกายตามยุค (lore: attire.late_siam_1911_1946) */
   year?: number;
+  /** แบบหน้า (systems/looks.ts) — คนเดิมใช้แบบเดิมทุกวัย */
+  look?: number;
 }
 
 export const LATE_DRESS_FROM = 2454;
@@ -106,5 +109,5 @@ export function portraitArtTags(p: PortraitSpec): string[] {
   // พระเณรนุ่งห่มเหมือนเดิมทุกยุค และเด็กยังใช้ภาพชุดเดิม
   const late = (p.year ?? 0) >= LATE_DRESS_FROM && ageTag !== 'age:child' && !p.roles?.some((r) => r === 'monk' || r === 'novice');
   // ต่ำกว่า 3 ขวบไม่มีภาพของวัยนี้ — หน้าวงกลมใช้ไอคอนเปลแทนหน้าเด็กโต
-  return [...(late ? ['dress:late'] : []), `sex:${p.sex}`, ageTag, ...(p.age < 3 ? ['age:baby'] : []), `estate:${estate}`, ...(p.roles ?? []).map((r) => `role:${r}`), ...(p.rank ? [`rank:${p.rank}`] : [])];
+  return [...(late ? ['dress:late'] : []), `sex:${p.sex}`, ageTag, ...(p.age < 3 ? ['age:baby'] : []), `estate:${estate}`, ...(p.roles ?? []).map((r) => `role:${r}`), ...(p.rank ? [`rank:${p.rank}`] : []), ...(p.look !== undefined ? [`look:${p.look}`] : [])];
 }

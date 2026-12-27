@@ -33,6 +33,7 @@ import {
 import { openPerks, perkById, perkState } from '../systems/perks';
 import { focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
 import { interactionsFor, slaveConcubineProblem } from '../systems/interactions';
+import { lookOf } from '../systems/looks';
 import type {
   AchievementView, ChronicleCard, LivelihoodView,
   InteractionView,
@@ -505,6 +506,7 @@ function personTags(ctx: Ctx, c: Character): string[] {
   return portraitArtTags({
     sex: c.sex, age: ageOf(ctx, c, day), topknotCut: c.topknotCutYear !== undefined, estate: c.social.estate,
     roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c), year: yearOf(ctx, day),
+    ...(node ? { look: lookOf(node) } : {}),
   });
 }
 
@@ -1186,7 +1188,7 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
       facts, sections, links,
       portraitTags: portraitArtTags({
         sex: node.sex, age: prunedAge, topknotCut: prunedAge >= 13,
-        estate: sm?.estate ?? 'noble', roles: prunedRoles, ...(deathYear ? { year: deathYear } : {}),
+        estate: sm?.estate ?? 'noble', roles: prunedRoles, look: lookOf(node), ...(deathYear ? { year: deathYear } : {}),
       }),
     };
   }

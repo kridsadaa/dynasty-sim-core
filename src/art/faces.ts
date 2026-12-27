@@ -10,7 +10,14 @@ const PATROL: FaceSpot = [23.5, 24, 38];
 const SCHOLAR: FaceSpot = [26, 23, 38];
 const ELDER_HAT: FaceSpot = [50, 24, 40];
 
+/** ภาพชุดหลายแบบหน้า (art:sheet) วางหน้าตำแหน่งเดียวกันทั้งแผ่น: ".1" ถึง ".4" ต่อท้าย id เดิม */
+const sheet = (id: string, spot: FaceSpot): Record<string, FaceSpot> => Object.fromEntries([1, 2, 3, 4].map((n) => [`${id}.${n}`, spot]));
+const SHEETS = ['m', 'f'].flatMap((sex) => ['noble', 'commoner'].flatMap((estate) => ['child', 'youth', 'adult', 'elder'].map((age) => sheet(`portrait.${sex}.${age}.${estate}`, [50, 39, 76]))));
+
 export const FACES: Record<string, FaceSpot> = {
+  ...Object.assign({}, ...SHEETS),
+  ...sheet('portrait.f.pregnant.noble', [50, 27, 46]),
+  ...sheet('portrait.f.pregnant.commoner', [50, 25, 46]),
   'portrait.f.adult.commoner': [50, 34, 64],
   'portrait.f.adult.commoner_late': [50, 28, 48],
   'portrait.f.adult.head': [50, 26, 40],

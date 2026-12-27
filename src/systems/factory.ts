@@ -4,6 +4,7 @@ import type {
   Character, Day, Dynasty, DynastyId, Estate, FamilyNode, GameState, Household, HouseholdId, Parentage, Personality,
 } from '../core/types';
 import { capitalAt, inLawTown, placeName } from './places';
+import { giveLook } from './looks';
 
 export function emptyState(seed: number): GameState {
   return {
@@ -128,6 +129,7 @@ export function spawnCharacter(ctx: Ctx, o: SpawnOpts): Character {
   ctx.state.characters[ch.id] = ch;
   fatherNode?.childIds.push(node.id);
   motherNode?.childIds.push(node.id);
+  giveLook(ctx, node);
   if (ch.householdId) ctx.state.households[ch.householdId]?.memberIds.push(ch.id);
   return ch;
 }

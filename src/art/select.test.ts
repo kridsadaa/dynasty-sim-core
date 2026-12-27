@@ -154,7 +154,7 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
   for (const n of nodes) assert.ok(spec.images.some((i) => i.tags.includes(n)), `${n} ยังไม่มีภาพ`);
   for (const i of spec.images) {
     for (const t of i.tags) {
-      const ok = t === 'legend:any' || /^house:[1-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
+      const ok = t === 'legend:any' || /^house:[1-4]$/.test(t) || /^look:[0-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
         || (t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
       assert.ok(ok, `${i.id}: tag ${t} ไม่มีอยู่จริง`);
     }
@@ -215,4 +215,16 @@ test('tag ของภาพใน manifest ที่เกมโหลดตร
     const m = real.images.find((i) => i.id === s.id);
     if (m) assert.deepEqual(m.tags, s.tags, s.id);
   }
+});
+
+test('แบบหน้าเลือกเฉพาะภาพที่ตรงอย่างอื่นเท่ากัน และเป็นคนเดิมทุกวัย', () => {
+  const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
+  for (const sex of ['m', 'f'] as const) for (const estate of ['noble', 'phrai_som']) for (const age of [8, 20, 40, 60]) {
+    const ids = [0, 1, 2, 3, 4].map((look) => pickArt(real, 'portrait', portraitArtTags({ sex, age, estate, look }))?.id);
+    assert.equal(new Set(ids).size, 5, `${sex} ${estate} ${age}`);
+    ids.forEach((id, look) => assert.equal(id?.endsWith(`.${look}`), look > 0, id));
+  }
+  // ตำแหน่งสำคัญกว่าแบบหน้า
+  const official = pickArt(real, 'portrait', portraitArtTags({ sex: 'm', age: 40, estate: 'noble', roles: ['official', 'official_patrol'], look: 3 }));
+  assert.ok(official?.tags.includes('role:official_patrol'));
 });

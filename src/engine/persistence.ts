@@ -2,6 +2,7 @@ import { DAYS_PER_YEAR, yearStartDay } from '../core/calendar';
 import type { GameState } from '../core/types';
 import type { PendingEventSnapshot } from '../systems/events';
 import type { SaveSlotInfo } from './protocol';
+import { fillLooks } from '../systems/looks';
 
 // ============================================================================
 // IndexedDB persistence (ใช้ได้ใน Dedicated Worker โดยตรง)
@@ -170,7 +171,9 @@ export async function loadState(slot: string): Promise<SavedGame | null> {
     ...TABLES.map((t) => result(store.get(`${slot}:${t}`))),
   ]);
   TABLES.forEach((t, i) => ((state as unknown as Record<string, unknown>)[t] = parts[i] ?? {}));
-  return { state: migrate(state), pending: pending ?? [] };
+  migrate(state);
+  fillLooks(state);
+  return { state, pending: pending ?? [] };
 }
 
 export async function listSlots(): Promise<SaveSlotInfo[]> {
@@ -188,7 +191,7 @@ export async function deleteSlot(slot: string): Promise<void> {
   await done(tx);
 }
 
-function migrate(state: GameState): GameState {
+function migrate(state: GameState): void {
   let v = state.meta.schemaVersion;
   if (v > CURRENT_SCHEMA) throw new Error(`เซฟมาจากเวอร์ชันใหม่กว่า (schema ${v})`);
   while (v < CURRENT_SCHEMA) {
@@ -197,5 +200,4 @@ function migrate(state: GameState): GameState {
     step(state);
     state.meta.schemaVersion = ++v;
   }
-  return state;
 }

@@ -3,6 +3,7 @@ import type { Character } from '../core/types';
 import { prepareEvent, type PreparedEvent } from './events';
 import { livingSpouse, namesInUse, pickName, spawnCharacter } from './factory';
 import { heirCandidates } from './handover';
+import { giveLook } from './looks';
 
 // ============================================================================
 // บุตรบุญธรรม — ผู้เล่นวัยกลางคนขึ้นไปที่ไม่เหลือผู้สืบเลย มีคนพาเด็กกำพร้ามาฝาก (event family.adopt_child)
@@ -46,5 +47,6 @@ export function adoptChild(ctx: Ctx, me: Character): string {
     node.generation = Math.max(node.generation, pn.generation + 1);
     kid.caregiverIds.push(p.id);
   }
+  giveLook(ctx, node);
   return `${me.name}รับ${kid.name} อายุ ${ageOf(ctx, kid)} ขวบ เป็นลูกบุญธรรม`;
 }

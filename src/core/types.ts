@@ -496,6 +496,8 @@ export interface FamilyNode {
   pruneLevel: 0 | 1; // 0 = มี Character เต็ม, 1 = เหลือ node อย่างเดียว
   /** ปีที่แยกไปอยู่ที่อื่นทั้งที่ยังมีชีวิต (prune: driftKinDistance) — ไม่มี = ตายในฉาก */
   driftedYear?: number;
+  /** แบบหน้าในภาพ 0–4 (systems/looks.ts) — ไม่มี = เลือกจาก id */
+  look?: number;
 }
 
 export interface FamilyTaboo {
