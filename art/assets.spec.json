@@ -1303,7 +1303,7 @@
       "tags": [
         "event:war.siege_begins"
       ],
-      "alt": "ชาวกรุงตั้งรับการล้อมบนกำแพงเมืองฉาบปูน ผู้หญิงและเด็กขนดินและน้ำขึ้นเนินดินด้านในกำแพง",
+      "alt": "ชาวกรุงตั้งรับการล้อมบนกำแพงเมืองฉาบปูน ผู้หญิงและผู้ชายหาบดินและถือน้ำขึ้นเนินดินด้านในกำแพง",
       "subject": "Inside the walled city of Ayutthaya on an overcast day during the long siege of 1766–67, seen from a distance so that the wall dominates and the people are small. The city wall is about eight metres high, its brick faced with weathered off-white lime plaster, stained and cracked, with patches of brick showing where the plaster has fallen; along the top runs a plain plastered parapet with simple battlements. Against the inner face of the wall a broad sloping bank of packed earth rises from the ground up to the top of the wall, and on its flat top sits one old iron cannon on a wooden carriage. Men of the city stand along the wall top behind the parapet holding spears and bows; up the earthen slope women and boys climb upward toward the defenders carrying baskets of earth on their heads and clay water jars; a bare-chested officer standing on the earthen bank points and calls out an order. Beyond the wall thin columns of grey smoke rise into the sky. The wall is a plain city rampart: no European castle crenellations, no square stone towers, no drawbridge, no gatehouse, no brick-built ramp or staircase, no bare red brick wall.",
       "loreRefs": [
         "place.ayutthaya_city_wall_1690",
@@ -1373,7 +1373,7 @@
       "tags": [
         "event:health.inoculation"
       ],
-      "alt": "ศาลาโล่งในหมู่บ้าน พ่อแม่อุ้มลูกเล็กนั่งรอหมอหลวงที่มาปลูกฝี เด็กบางคนกอดแม่แน่นอย่างกลัว",
+      "alt": "ศาลาโล่งในหมู่บ้าน พ่อแม่อุ้มลูกเล็กนั่งรอหมอหลวงที่มาปลูกฝี เด็กเล็กนั่งนิ่งบนตักแม่",
       "subject": "Set in early Bangkok times (about 1840), not Ayutthaya. An open-sided wooden sala with a thatched roof at the edge of a village, dry-season daylight: an older man of some standing, the royal physician, seated cross-legged on a mat at the far end with a closed cloth bundle beside him, speaking calmly to a father; in the foreground several mothers and fathers sitting on the floor waiting their turn with small children on their laps, one child clinging to his mother's neck in fear, another looking curiously toward the physician; villagers watching from outside. The procedure itself is not shown: no blades, no wounds, no needles. Hair: Every Siamese adult, man or woman, including small background figures, crops the hair short all over, only an inch or two long and standing up like a brush; men keep a round patch about four inches across on the crown where it is only slightly longer, women a smaller such patch, all in the same upright brush-like texture; no shaved sides under a longer top, never tied up, no one bald except Buddhist monks; small children have shaved heads with a small topknot. Avoid: an undercut, high fade, slicked-back or combed-back hair, a pompadour, a bun or any tied-up hair on adults, long hair, a fully shaved bald head on laymen.",
       "loreRefs": [
         "health.smallpox_endemic",
@@ -1855,7 +1855,7 @@
         "event:barge.rowing",
         "event:barge.levy"
       ],
-      "alt": "กลางลำเรือดั้งยาว ฝีพายนั่งขัดสมาธิเป็นคู่จ้วงพายพร้อมกัน คนหัวเรือยกพายโห่",
+      "alt": "กลางลำเรือดั้งยาว ฝีพายนั่งเป็นคู่จ้วงพายพร้อมกัน คนหัวเรือยกพายโห่",
       "subject": "Morning on a wide brown river in Siam: view from inside a very long narrow dugout escort barge, carved from a single tree, rowers seated cross-legged in pairs side by side filling the width of the hull, all dipping short hand-held paddles (not fixed to the gunwale) into the water at the same instant, a single rower alone at the high prow raising his paddle high to call the stroke, the steersman standing at the stern with a very long paddle. Other long barges in two lines ahead; crowds on the riverbank and in small boats bowing low. Effort, rhythm, spray. No king or royal figure visible anywhere; the canopy of any royal barge is far away and empty-looking or curtained; mouths closed.",
       "loreRefs": [
         "ritual.royal_balons_1680s",
