@@ -18,6 +18,9 @@ test('คำสั้นบนแถบสภาพ', () => {
   assert.equal(shortWord({ id: 'money', word: '1,200 ตำลึง' }), '1,200');
   assert.equal(shortWord({ id: 'family', word: 'ต้องดูแล 2 คน' }), 'ดูแล 2');
   assert.equal(shortWord({ id: 'body', word: 'แข็งแรงดี' }), 'แข็งแรง');
+  assert.equal(shortWord({ id: 'office', word: 'พ่อ แม่' }), 'พ่อ แม่');
+  assert.equal(shortWord({ id: 'office', word: 'พี่ชาย พี่สาว' }), 'พี่ชาย +1');
+  assert.equal(shortWord({ id: 'office', word: 'หลานสาว หลานชาย' }), '2 คน');
 });
 
 test('ไอคอนบ้านเมืองตามป้าย', () => {

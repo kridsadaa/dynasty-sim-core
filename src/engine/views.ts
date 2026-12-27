@@ -298,10 +298,7 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
     livelihood,
     skills: skillsView(ctx, ch),
     craftSkills: choreSkills(ctx, ch),
-    portraitTags: portraitArtTags({
-      sex: ch.sex, age, topknotCut: ch.topknotCutYear !== undefined,
-      estate: ch.social.estate, roles: characterRoles(ctx, ch, node), rank: officeTier(ctx, ch), year: yearOf(ctx, ch.deathDay ?? ctx.state.meta.day),
-    }),
+    portraitTags: personTags(ctx, ch),
   };
 }
 
@@ -501,6 +498,23 @@ function lifestyleAtHome(ctx: Ctx, ch: Character, text: TextTable): { lifestyle:
   };
 }
 
+/** tag ภาพของคนที่ยังอยู่ในสถานะเกม ใช้ที่เดียวกันทั้งการ์ด หน้าต่างเหตุการณ์ และหน้าประวัติ — คนเดิมต้องได้ภาพเดิม */
+function personTags(ctx: Ctx, c: Character): string[] {
+  const node = ctx.state.familyNodes[c.familyNodeId];
+  const day = c.deathDay ?? ctx.state.meta.day;
+  return portraitArtTags({
+    sex: c.sex, age: ageOf(ctx, c, day), topknotCut: c.topknotCutYear !== undefined, estate: c.social.estate,
+    roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c), year: yearOf(ctx, day),
+  });
+}
+
+/** ส่วนของการ์ดคนที่ญาติกับคนนอกใช้เหมือนกัน */
+const cardOf = (ctx: Ctx, me: Character, c: Character) => ({
+  portraitTags: personTags(ctx, c),
+  feeling: ageOf(ctx, c) < 3 ? null : opinionWord(opinion(ctx, c.id, me.id)),
+  care: careNeed(ctx, c),
+});
+
 /** ญาติเรียกกันว่าอะไร (มองจากผู้เล่น) */
 function kinTies(ctx: Ctx, me: Character): Map<Character, string> {
   const out = new Map<Character, string>();
@@ -558,7 +572,7 @@ export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
       id: c.id, nodeId: c.familyNodeId, name: c.name, age: ageOf(ctx, c), tie, kin: true, inHousehold,
       statuses: statusBadges(ctx, c, text),
       detail: inHousehold ? 'อยู่เรือนเดียวกัน' : 'อยู่คนละเรือน',
-      actions: [], focus: false,
+      actions: [], focus: false, ...cardOf(ctx, me, c),
     };
   });
   const helper = canServe(me) ? nobleFriend(ctx, me) : undefined;
@@ -572,7 +586,7 @@ export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
         tie: me.betrothal?.toId === c.id ? 'คู่หมั้น' : me.eloped?.withId === c.id ? 'อยู่ด้วยกัน (ยังไม่ได้แต่ง)'
           : relationStrength(ctx, me.id, c.id, 'friend') >= 0.5 ? 'เพื่อนสนิท' : 'คนรู้จัก',
         kin: false, inHousehold: false,
-        statuses: statusBadges(ctx, c, text),
+        statuses: [...(current?.targetId === c.id ? [{ label: `กำลัง${text[ctx.content.intents[current.kind]?.textKey ?? ''] ?? 'ผูกมิตร'}`, tone: 'good' as const }] : []), ...statusBadges(ctx, c, text)],
         detail: [localOrigin(ctx, c), DISTANCE_TH[c.local!.distance], status, closeness(familiarity(ctx, me.id, c.id)),
           c.sex !== me.sex && isSingle(ctx, c) && familiarity(ctx, me.id, c.id) >= 0.25 ? familyTalk(ctx, c) : null,
           c.id === helper?.id ? 'ช่วยพูดให้ในราชการ' : null].filter(Boolean).join(' · '),
@@ -581,6 +595,7 @@ export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
           .filter((def) => !targetProblem(ctx, def, me, c) && !(current?.targetId === c.id && current.kind === def.id))
           .map((def) => ({ kind: def.id, label: text[def.textKey] ?? def.id })),
         focus: c.id === current?.targetId || c.id === me.betrothal?.toId || c.id === me.eloped?.withId,
+        ...cardOf(ctx, me, c),
       };
     });
   return [...kin, ...locals];
@@ -963,13 +978,9 @@ function castOf(ctx: Ctx, p: PreparedEvent, template: string): EventCast[] {
     const c = ctx.state.characters[id];
     if (!c || c === me || seen.has(c.id) || !template.includes(`{${role}}`)) return [];
     seen.add(c.id);
-    const node = ctx.state.familyNodes[c.familyNodeId];
     return [{
       nodeId: c.familyNodeId, name: c.name, tie: tieWord(ctx, me, c, kin.get(c) ?? (c.familyNodeId === mine?.fatherId ? 'พ่อ' : c.familyNodeId === mine?.motherId ? 'แม่' : undefined) ?? (role === 'deceased' && late ? ctx.tags.label(late) : undefined)),
-      portraitTags: portraitArtTags({
-        sex: c.sex, age: ageOf(ctx, c), topknotCut: c.topknotCutYear !== undefined || !!c.local, estate: c.social.estate,
-        roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c), year: yearOf(ctx, c.deathDay ?? ctx.state.meta.day),
-      }),
+      portraitTags: personTags(ctx, c),
     }];
   }).slice(0, 3);
 }
@@ -1245,10 +1256,7 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
     statuses: statusBadges(ctx, ch, text),
     facts, sections, links,
     ...(isAlive(ch) && ch.id !== S.meta.playerCharacterId ? { characterId: ch.id } : {}),
-    portraitTags: portraitArtTags({
-      sex: ch.sex, age: charAge, topknotCut: ch.topknotCutYear !== undefined,
-      estate: ch.social.estate, roles: characterRoles(ctx, ch, node), rank: officeTier(ctx, ch), year: yearOf(ctx, ch.deathDay ?? ctx.state.meta.day),
-    }),
+    portraitTags: personTags(ctx, ch),
   };
 }
 
@@ -1566,7 +1574,7 @@ export function matchView(ctx: Ctx, mode: MatchView['mode'], people: Character[]
       return {
         id: c.id, nodeId: c.familyNodeId, name: c.name, age: ageOf(ctx, c),
         detail,
-        portraitTags: portraitArtTags({ sex: c.sex, age: ageOf(ctx, c), topknotCut: true, estate: c.social.estate, roles: [], year: yearOf(ctx, ctx.state.meta.day) }),
+        portraitTags: personTags(ctx, c),
       };
     }),
   };

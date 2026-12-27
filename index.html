@@ -265,8 +265,8 @@
       .cast > div { display: flex; align-items: center; gap: 8px; }
       .cast small { display: block; color: var(--muted); font-size: 13px; }
       .face { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
-      .face.cut { position: relative; }
-      .face.cut img { position: absolute; max-width: none; }
+      .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .face.infant .ic { width: 60%; height: 60%; }
       #event.scene .opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; min-height: 44px; margin-top: 8px; padding: 8px 10px; }
       #event.scene .opt:hover:not(:disabled), #event.scene .opt:focus-visible { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
       #event.scene .opt:disabled { opacity: 1; color: var(--muted); border-style: dashed; background: none; }
@@ -460,12 +460,44 @@
       .intent .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
       .intent button, #known .acts button { padding: 2px 10px; font-size: 13px; }
       #known { flex: 1; min-height: 0; }
-      #known details { margin-top: 8px; }
-      #known details > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-      #known .person { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
-      #known .person.focus { border-left: 3px solid var(--accent); padding-left: 8px; }
-      #known .tie { color: var(--accent); }
-      #known .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      #tab-known > * { max-width: 1400px; }
+      .grp { margin-bottom: 14px; }
+      .grp > summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--muted); padding: 6px 0; }
+      .grp > summary .ic { width: 20px; height: 20px; vertical-align: -4px; margin: 0 6px 0 2px; }
+      .grp.g-care > summary { color: var(--accent); }
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(268px, 100%), 1fr)); gap: 10px; }
+      .card { display: grid; grid-template-columns: 68px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 2px 12px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; }
+      .card.focus { border-color: var(--good); }
+      .card.ill { border-color: var(--accent); }
+      .card > .face { width: 68px; height: 68px; grid-row: span 2; overflow: visible; position: relative; }
+      .card > .face img { border-radius: 50%; }
+      .card.ill > .face, .home-faces .ill { border: 2px solid var(--accent); }
+      .card.tend > .face, .home-faces .tend { border: 2px solid var(--good); }
+      .card .mark { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1px solid currentColor; background: var(--panel); color: var(--good); }
+      .card.ill .mark { color: var(--accent); }
+      .card .mark .ic { width: 17px; height: 17px; }
+      .card b { font-size: 17px; line-height: 1.45; }
+      .card .c-who .muted { line-height: 1.45; }
+      .c-state { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; align-content: flex-start; }
+      .feel { display: inline-flex; align-items: center; gap: 4px; margin-right: 4px; }
+      .feel .ic { width: 17px; height: 17px; color: var(--accent); }
+      .c-acts { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 8px; }
+      .c-acts button { min-height: 36px; padding: 0 10px; font-size: 14px; }
+      .c-acts button:first-child { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+      .c-acts .ic { width: 18px; height: 18px; }
+      .home-faces { grid-column: 2 / -1; justify-self: start; display: flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 0; border: 0; background: none; font-size: 13px; color: var(--muted); }
+      .home-faces .face { width: 34px; height: 34px; }
+      .home-faces .face + .face { margin-left: -12px; } /* ซ้อนกันเล็กน้อย หกหน้ากับ +N พอดีแผงที่แคบที่สุด (272 px) */
+      /* จอกลางที่เตี้ย: บีบระยะให้หกแถวเห็นครบ */
+      @media (min-width: 820px) and (max-width: 1599px) and (max-height: 800px) {
+        .me-head .face { width: 56px; height: 56px; }
+        #player { padding-top: 6px; }
+        #player .vitals { margin-top: 4px; }
+        #player .vitals > li { padding-block: 3px; }
+        .home-faces { margin-top: 0; }
+        .home-faces .face { width: 30px; height: 30px; }
+      }
+      #known .tie { color: var(--accent); font-weight: 600; }
       #event .approach strong { display: block; }
       #event .factors { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
       #event .factors .up { color: var(--good); }

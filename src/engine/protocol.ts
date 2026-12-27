@@ -450,6 +450,12 @@ export interface KnownPersonView {
   actions: Array<{ kind: string; label: string }>;
   /** เป็นเป้าของความตั้งใจที่ทำอยู่ */
   focus: boolean;
+  /** ใช้เลือกหน้าวงกลมบนการ์ด */
+  portraitTags: string[];
+  /** คำบอกความรู้สึกที่คนนี้มีต่อผู้เล่น — เป็นคำเท่านั้น ไม่ส่งตัวเลข · เด็กเล็กไม่มี */
+  feeling: string | null;
+  /** ต้องดูแลตอนนี้ (เกณฑ์เดียวกับแถวครอบครัว) */
+  care: { why: string; bad: boolean } | null;
 }
 
 export interface OddsFactorView {

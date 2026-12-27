@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
+
 // ตำแหน่งหน้าในภาพคนแต่ละภาพ — ใช้ตัดหน้าวงกลม (แถบสภาพ แผงตัวเรา คนในเหตุการณ์)
 //  [กลางหน้าแนวนอน %, กลางหน้าแนวตั้ง %, ขนาดช่องตัด % ของความสูงภาพ]
-//  เพิ่มภาพคนใหม่ต้องเพิ่มบรรทัดที่นี่ด้วย (faces.test.ts เช็ก) แล้วดูผลด้วย npm run art:faces
+//  เพิ่มภาพคนใหม่ต้องเพิ่มบรรทัดที่นี่ด้วย (faces.test.ts เช็ก) แล้วรัน npm run art:faces ตัดเป็นไฟล์ (เครื่องมือเท่านั้น เกมไม่โหลดไฟล์นี้)
 export type FaceSpot = readonly [x: number, y: number, size: number];
 
 const PALACE: FaceSpot = [48, 22, 40];
@@ -74,3 +76,6 @@ export function faceBox(id: string, width: number, height: number): { left: numb
   const fit = (center: number, max: number) => Math.min(Math.max(center - side / 2, 0), max - side);
   return { left: fit((width * x) / 100, width), top: fit((height * y) / 100, height), side };
 }
+
+/** ลายนิ้วมือของหน้าที่ตัดแล้ว: ภาพต้นฉบับหรือจุดตัดเปลี่ยน = ต้องตัดใหม่ (art/faces.lock.json) */
+export const faceKey = (id: string, source: Buffer): string => createHash('sha256').update(source).update(JSON.stringify(FACES[id] ?? null)).digest('hex').slice(0, 16);

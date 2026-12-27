@@ -12,7 +12,7 @@ import { $, button, el, errorText, prefs } from './ui/dom';
 import { changePieces, eventWindow, GUARD_MS, nameWindow, optionForKey, resultWindow, speedKey, summaryToast, type EventHost } from './ui/event';
 import { eraBarEl, renderDates } from './ui/era';
 import { buildMenus, menuPage, pagesShown, realmIcon, realmShort, sizeOf, type Page } from './ui/menu';
-import { faceBox } from './art/faces';
+import { homeFaces, peopleGroups, type GroupId, type PeopleHost } from './ui/people';
 import { icon, type IconId } from './ui/icons';
 import { changeOf, changeText, remember, settle, shortWord, type VitalsMemory } from './ui/vitals';
 import { loadNarration, stopNarration } from './narration';
@@ -47,7 +47,10 @@ let size = sizeOf(window.innerWidth);
 const menus = buildMenus($('menu'), $('tabs'), (page) => showTab(page));
 
 function showTab(next: Page) {
-  if (!$('sheet').hidden) closeInspect();
+  if (!$('sheet').hidden) {
+    inspectBack = null; // ไปหน้าอื่น โฟกัสอยู่ที่เมนูที่กด ไม่ย้อนไปแถวของหน้าเดิม
+    closeInspect();
+  }
   tab = next;
   showPages();
   log.scrollTop = log.scrollHeight;
@@ -818,6 +821,7 @@ function vitalRow(li: HTMLElement, r: VitalRow, v: CharacterView) {
   }
   if (r.detail) li.append(el('div', r.detail, 'd'));
   if (r.id === 'aim') li.append(...aimControls(v));
+  if (r.id === 'family') li.append(...[homeFaces(known, peopleHost, () => showTab('known'))].flatMap((f) => f ?? []));
   // จอกลาง: รายละเอียดเต็มของกายกับใจอยู่หน้าตัวเรา แตะทั้งแถวเพื่อเปิด
   if (r.id === 'body' || r.id === 'mind') {
     const more = button('', () => showTab('player'), 'row-open');
@@ -873,7 +877,8 @@ function renderVitals(v: CharacterView) {
   v.vitals.forEach((r, i) => {
     const li = vitalList.children[i] as HTMLElement;
     li.dataset.vit = r.id;
-    const extra = r.id === 'aim' ? [v.intent, v.livelihood?.goal, canPickGoal(v)] : null;
+    const extra = r.id === 'aim' ? [v.intent, v.livelihood?.goal, canPickGoal(v)]
+      : r.id === 'family' ? known.filter((p) => p.kin && p.inHousehold).map((p) => [p.name, p.tie, p.care, p.portraitTags]) : null;
     drawIfChanged(li, [r, changeOf(vitalsMemory!, r.id), extra], () => vitalRow(li, r, v));
   });
 }
@@ -998,52 +1003,19 @@ function renderPlayerRest(v: CharacterView, pills: StatusBadge[]) {
   for (const line of v.marriage) box.append(el('div', line, 'intent'));
 }
 
-// ---------------- คนที่รู้จัก (แท็บแยก): คนในเรือน / ญาติต่างเรือน / คนนอกบ้าน พร้อมป้ายสถานะ ----------------
-let houseKinOpen = true;
-let otherKinOpen = true;
+// ---------------- คนที่รู้จัก (การ์ดอยู่ใน ui/people.ts) ----------------
+const closedGroups = new Set<GroupId>();
+let known: KnownPersonView[] = [];
+const peopleHost: PeopleHost = { face: faceOf, artReady: () => !!artManifest, act: (id) => void openActions(id), open: (nodeId) => void inspect(nodeId) };
 
-function personRow(p: KnownPersonView): HTMLElement {
-  const row = el('div', undefined, `person${p.focus ? ' focus' : ''}`);
-  row.dataset.key = p.id;
-  const who = el('div');
-  who.append(button(p.name, () => void inspect(p.nodeId), 'who'), document.createTextNode(` ${p.age} ปี · `), el('span', p.tie, 'tie'));
-  const more = button('⋯', () => void openActions(p.id), 'more');
-  more.title = `ทำอะไรกับ${p.name}`;
-  more.setAttribute('aria-label', more.title);
-  who.append(more);
-  row.append(who, ...statusPills(p.statuses), el('div', p.detail, 'muted'));
-  return row;
-}
-
-const showKnown = (people: KnownPersonView[]) => drawIfChanged($('known'), people, () => renderKnown(people));
-
-function renderKnown(people: KnownPersonView[]) {
-  const box = $('known');
-  const head = el('div', undefined, 'panelhead');
-  head.append(el('h2', people.length ? `คนที่รู้จัก (${people.length})` : 'คนที่รู้จัก'), button('หาคู่', () => void openMatches()));
-  box.replaceChildren(head);
-  const inHouse = people.filter((p) => p.kin && p.inHousehold);
-  const outKin = people.filter((p) => p.kin && !p.inHousehold);
-  const others = people.filter((p) => !p.kin);
-  if (inHouse.length) {
-    const d = el('details') as HTMLDetailsElement;
-    d.open = houseKinOpen;
-    d.ontoggle = () => (houseKinOpen = d.open);
-    d.append(el('summary', `คนในเรือนเดียวกัน (${inHouse.length})`), ...inHouse.map(personRow));
-    box.append(d);
-  }
-  if (outKin.length) {
-    const d = el('details') as HTMLDetailsElement;
-    d.open = otherKinOpen;
-    d.ontoggle = () => (otherKinOpen = d.open);
-    d.append(el('summary', `ญาติต่างเรือน (${outKin.length})`), ...outKin.map(personRow));
-    box.append(d);
-  }
-  const extHead = el('h2', `คนนอกบ้าน (${others.length})`);
-  extHead.style.marginTop = '12px';
-  box.append(extHead);
-  if (!others.length) box.append(el('div', 'ยังไม่รู้จักใครนอกบ้าน', 'muted'));
-  box.append(...others.map(personRow));
+function showKnown(people: KnownPersonView[]) {
+  known = people;
+  drawIfChanged($('known'), people, () => {
+    const head = el('div', undefined, 'panelhead');
+    head.append(el('h2', people.length ? `คนที่รู้จัก (${people.length})` : 'คนที่รู้จัก'), button('หาคู่', () => void openMatches()));
+    $('known').replaceChildren(head, ...peopleGroups(people, closedGroups, peopleHost));
+  });
+  if (latestPlayer) renderVitals(latestPlayer); // แถวครอบครัวมีหน้าคนในเรือน
 }
 
 /** เมนู ⋯: สิ่งที่ทำกับคนนี้ได้ (ทำไม่ได้ก็บอกเหตุผล) — หยุดเวลาไว้ระหว่างเลือก */
@@ -1674,14 +1646,15 @@ function faceOf(tags: readonly string[]): HTMLElement {
   const a = tags.includes('age:baby') ? null : pickArt(artManifest, 'portrait', tags);
   if (a) {
     const img = el('img') as HTMLImageElement;
-    Object.assign(img, { src: a.file, alt: '', decoding: 'async' });
-    // ตัดเฉพาะหน้า: ขยายภาพให้ช่องตัดเท่าวงกลมพอดีแล้วเลื่อนมาตรงกลาง
-    const cut = faceBox(a.id, a.width, a.height);
-    const pc = (px: number) => `${(px / cut.side) * 100}%`;
-    Object.assign(img.style, { width: pc(a.width), height: pc(a.height), left: pc(-cut.left), top: pc(-cut.top) });
-    box.classList.add('cut');
+    // ภาพหน้า 160 px ที่ตัดไว้แล้ว (npm run art:faces) — ไม่ต้องโหลดภาพเต็มของทุกคนในหน้าผู้คน
+    Object.assign(img, { src: `art/faces/${a.id}.webp`, alt: '', width: 160, height: 160, decoding: 'async' });
     box.append(img);
-  } else box.append(icon('me'));
+  } else {
+    // เด็กเล็กยังไม่มีภาพของวัยนี้ จึงเป็นเปล ไม่ใช่หน้าเด็กโต
+    const baby = tags.includes('age:baby');
+    box.classList.toggle('infant', baby);
+    box.append(icon(baby ? 'baby' : 'me'));
+  }
   return box;
 }
 

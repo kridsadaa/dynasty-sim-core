@@ -105,5 +105,6 @@ export function portraitArtTags(p: PortraitSpec): string[] {
   const estate = p.estate === 'royal' ? 'noble' : p.estate;
   // พระเณรนุ่งห่มเหมือนเดิมทุกยุค และเด็กยังใช้ภาพชุดเดิม
   const late = (p.year ?? 0) >= LATE_DRESS_FROM && ageTag !== 'age:child' && !p.roles?.some((r) => r === 'monk' || r === 'novice');
-  return [...(late ? ['dress:late'] : []), `sex:${p.sex}`, ageTag, `estate:${estate}`, ...(p.roles ?? []).map((r) => `role:${r}`), ...(p.rank ? [`rank:${p.rank}`] : [])];
+  // ต่ำกว่า 3 ขวบไม่มีภาพของวัยนี้ — หน้าวงกลมใช้ไอคอนเปลแทนหน้าเด็กโต
+  return [...(late ? ['dress:late'] : []), `sex:${p.sex}`, ageTag, ...(p.age < 3 ? ['age:baby'] : []), `estate:${estate}`, ...(p.roles ?? []).map((r) => `role:${r}`), ...(p.rank ? [`rank:${p.rank}`] : [])];
 }
