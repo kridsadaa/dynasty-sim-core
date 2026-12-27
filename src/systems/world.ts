@@ -1,4 +1,5 @@
 import { DAYS_PER_YEAR } from '../core/calendar';
+import { tallyYear } from './tally';
 import { ageOf, dayOfYear, isAlive, lunarOf, must, yearOf, yearsBetween, type Ctx } from '../core/ctx';
 import type { Character, GameEventDef, TagId } from '../core/types';
 import { tickWounds, woundOrigin, woundText, type WoundOutcome } from './body';
@@ -591,6 +592,7 @@ export function deliverBirths(
       ...(mother.wifeRank === 'minor' ? { parentage: (mother.social.estate === 'that' ? 'slave_wife' : 'minor_wife') as 'slave_wife' | 'minor_wife' } : {}),
     });
     kid.birthDay = day;
+    tallyYear(ctx, 'born');
     // ทาสหญิงที่มีบุตรกับนาย พ้นจากความเป็นทาส (lore: social.slavery_as_strategy)
     if (mother.social.estate === 'that' && father.social.estate !== 'that') {
       mother.social.estate = 'phrai_som';

@@ -1,4 +1,5 @@
 import { campaignShockExempt } from './campaign';
+import { tallyYear } from './tally';
 import { DAYS_PER_YEAR } from '../core/calendar';
 import { ageOf, isAlive, must, newId, yearOf, type Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
@@ -66,6 +67,7 @@ export const isGraced = (ctx: Ctx, ch: Character) => ch.deathGraceUntil !== unde
 export function markDead(ctx: Ctx, ch: Character, cause: TagId): void {
   ch.deathDay = ctx.state.meta.day;
   ch.deathCause = cause;
+  if (cause !== CAPTIVE_TAG) tallyYear(ctx, 'died'); // ถูกกวาดต้อน ไม่มีใครรู้ว่าตาย
   snapshotToNode(ctx, ch);
   // ความตั้งใจของคนตายจบลงทันที — ถ้าตระกูลสิ้นสายจะไม่มีรอบรายเดือนมาเก็บกวาดให้
   for (const i of Object.values(ctx.state.intents)) if (i.actorId === ch.id) delete ctx.state.intents[i.id];

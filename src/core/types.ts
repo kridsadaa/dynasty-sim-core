@@ -1768,6 +1768,8 @@ export interface GameState {
     customNames?: Array<{ name: string; sex: 'm' | 'f' }>;
     /** เรื่องจบเมื่อถึง 1 ม.ค. ปีนี้ — ฉากเริ่มเป็นคนกำหนด (เซฟเก่าไม่มี → END_YEAR ใน scenario.ts) */
     endYear?: number;
+    /** ยอดเกิดและตายของปีนี้กับปีก่อน สำหรับหัวปีในบันทึก (systems/tally.ts · เซฟเก่าไม่มี) */
+    tally?: Array<{ year: number; born: number; died: number }>;
     /** โหมดเล่นต่อหลัง 2489: ปีนัดจั่วเหตุการณ์ถัดไป สำรับที่เหลือ และที่จั่วไปล่าสุด (เซฟเก่าไม่มี) */
     fiction?: { next: number; bag: string[]; recent: Array<{ tag: string; year: number }> };
     /** สถานะศึกพม่า 2308–2310 — ไม่มี = ยังไม่เริ่ม/ยังไม่ได้ตัดสินใจอะไร (เซฟเก่าไม่มี) */

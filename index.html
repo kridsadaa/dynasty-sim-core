@@ -109,18 +109,37 @@
       section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
       h2 { font-size: 15px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
       #log { flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; }
-      #log p { margin: 2px 0; max-width: 68ch; }
-      #log .year { color: var(--accent); font-weight: 600; margin-top: 8px; }
-      #log .handover { border-left: 3px solid var(--accent); padding-left: 8px; }
-      #log .handover-head { font-weight: 600; }
-      #log .system { color: var(--muted); }
+      #log p { margin: 0; max-width: 68ch; }
+      #log .yr { max-width: 860px; margin: 0 0 18px; padding: 0; border: 0; }
+      #log .yr > h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 4px 0; font-size: 17px; line-height: 1.45; color: var(--accent); background: var(--panel); border-bottom: 1px solid var(--line); }
+      #log .yr > h3 small { font-size: 14px; font-weight: 400; color: var(--muted); }
+      #log .ent { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 10px; padding: 5px 2px; }
+      #log .ent > .ic, #log .fold .ic { width: 22px; height: 22px; color: var(--muted); }
+      #log .ent.death > .ic, #log .ent.skill > .ic { color: var(--accent); }
+      #log .ent.skill p { font-weight: 600; }
+      #log .ent.system { color: var(--muted); }
+      #log .story { background: var(--bg); border-left: 3px solid var(--accent); padding: 6px 12px 8px; }
+      #log .story .q { font-weight: 600; }
+      #log .story .a .ic { width: 17px; height: 17px; vertical-align: -3px; margin-right: 6px; color: var(--good); }
+      #log .story .failed { color: var(--accent); }
+      #log .story .fxs { margin-top: 4px; }
+      #log .fold { padding: 5px 2px; }
+      #log .fold summary { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--muted); }
+      #log .fold summary::after { content: "▸"; }
+      #log .fold[open] summary::after { content: "▾"; }
+      #log .fold ul { margin: 4px 0 0 34px; padding-left: 16px; max-width: 68ch; }
+      #log .fold li { margin: 3px 0; }
+      #log .older { display: block; margin: 0 0 12px; }
       [hidden] { display: none !important; }
 
       /* วิชาพร้อมปลดล็อก (ความเห็นผู้เล่น 2026-11-07) — ตัวเลขที่เมนู ปุ่ม และบรรทัดในบันทึก */
       button.ready { color: var(--accent); font-weight: 600; border-color: var(--accent); }
-      #log p[data-kind="skill"] { border-left: 3px solid var(--accent); padding-left: 8px; font-weight: 600; }
       .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--muted); margin-bottom: 8px; flex-shrink: 0; }
-      .chips label { cursor: pointer; white-space: nowrap; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      #filters { gap: 6px; }
+      #filters button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 2px 10px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+      #filters button[aria-pressed="true"] { color: var(--fg); font-weight: 600; border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+      #filters .ic { width: 19px; height: 19px; }
 
       /* ป้ายสถานะตัวละคร (ป่วย ท้อง แผลลึก ใจหนัก) */
       .statuses { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 0; }
@@ -412,7 +431,7 @@
         button, select, input:not([type="checkbox"]) { min-height: 44px !important; }
         button { min-width: 44px; }
         .who { display: inline-flex; align-items: center; }
-        .chips label, .history summary, .about-links a, .install-never { min-height: 44px; display: inline-flex; align-items: center; }
+        #log .fold summary, .history summary, .about-links a, .install-never { min-height: 44px; display: inline-flex; align-items: center; }
         summary { min-height: 44px; align-content: center; }
         .era-arrow { width: 44px; }
         input[type="checkbox"] { width: 20px; height: 20px; }
@@ -575,8 +594,8 @@
         <div id="readyBar" role="status" hidden></div>
         <div class="pages">
         <section class="tab" id="tab-log">
-          <div class="chips" id="filters"></div>
-          <div id="log"></div>
+          <div class="chips" id="filters" role="group" aria-label="เลือกเรื่องที่จะอ่าน"></div>
+          <div id="log" tabindex="0" role="region" aria-label="บันทึก"></div>
         </section>
         <section class="tab" id="tab-player" hidden>
           <h2>ตัวเรา</h2>

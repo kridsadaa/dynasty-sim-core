@@ -18,6 +18,7 @@ import { livingWives } from '../systems/wives';
 import { goalOdds, goalOffers, goalTitle, occupationOf, occupationProblem, ricePrice, workTrades, yearlyIncome, type WorkTrade } from '../systems/livelihood';
 import { husbandInOffice } from '../systems/homelife';
 import { ACHIEVEMENTS, lifeEpithet } from '../systems/achievements';
+import { yearHead } from './lines';
 import { estateHeirs, heirCandidates, PARENTAGE_TH, RELATION_TH } from '../systems/handover';
 import { choreSkills } from '../systems/chores';
 import { funds, marriageHint, marriageStatus, npcSinsot, purse } from '../systems/marriage';
@@ -276,6 +277,7 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
     nodeId: ch.familyNodeId,
     age,
     year: yearOf(ctx, ctx.state.meta.day),
+    head: yearHead(ctx, yearOf(ctx, ctx.state.meta.day)),
     solar: formatSolar(solarOf(ctx)),
     lunar: formatLunar(lunarOf(ctx)),
     estate: estateLabel(ctx, ch.social.estate),

@@ -18,7 +18,7 @@
     "art:sheet": "tsx src/art/sheet.ts",
     "art:faces": "tsx src/art/faces-cut.ts",
     "art:ingest": "tsx src/art/ingest.ts",
-    "test": "tsx --test src/engine/persistence.test.ts src/art/select.test.ts src/art/faces.test.ts src/art/ingest-plan.test.ts src/release.test.ts src/narration.test.ts src/ui/vitals.test.ts src/ui/event.test.ts src/ui/menu.test.ts src/ui/people.test.ts src/systems/looks.test.ts src/engine/worker.test.ts && npm run sim:check -- 60"
+    "test": "tsx --test src/engine/persistence.test.ts src/art/select.test.ts src/art/faces.test.ts src/art/ingest-plan.test.ts src/release.test.ts src/narration.test.ts src/ui/vitals.test.ts src/ui/event.test.ts src/ui/menu.test.ts src/ui/people.test.ts src/ui/log.test.ts src/engine/lines.test.ts src/systems/looks.test.ts src/engine/worker.test.ts && npm run sim:check -- 60"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

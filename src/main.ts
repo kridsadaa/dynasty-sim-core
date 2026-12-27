@@ -2,6 +2,7 @@ import { EngineClient, requestPersistentStorage } from './engine/client';
 import type {
   AchievementView, CharacterView, Command, LivelihoodView, ChoiceResult, ChronicleCard, ClockState, DeathNotice, DynastyView, HouseholdView, InteractionView, MatchView, EndingView, EventView, InspectView, IntentPlanView, KnownPersonView, LogKind, SaveSlotInfo,
   SkillsView, SkillTrackView, StatusBadge, TreeView, VitalRow,
+  Push,
 } from './engine/protocol';
 import { inBaht, usesBaht } from './engine/money';
 import { drawCard, saveCard, shareCard } from './card';
@@ -12,6 +13,7 @@ import { $, button, el, errorText, prefs } from './ui/dom';
 import { changePieces, eventWindow, GUARD_MS, nameWindow, optionForKey, resultWindow, speedKey, summaryToast, type EventHost } from './ui/event';
 import { eraBarEl, renderDates } from './ui/era';
 import { buildMenus, menuPage, pagesShown, realmIcon, realmShort, sizeOf, type Page } from './ui/menu';
+import { GROUPS, makeLog, type LogGroup, type Story } from './ui/log';
 import { homeFaces, peopleGroups, type GroupId, type PeopleHost } from './ui/people';
 import { icon, type IconId } from './ui/icons';
 import { changeOf, changeText, remember, settle, shortWord, type VitalsMemory } from './ui/vitals';
@@ -36,7 +38,6 @@ function artFigure(style: ArtStyle, tags: readonly string[] | undefined, seed?: 
 }
 const log = $('log');
 const status = $('status');
-let lastYear = 0;
 let hasGame = false;
 let clock: ClockState = { playing: false, speed: 2, maxSpeed: 5, ended: false, resumeAfter: false };
 
@@ -53,7 +54,7 @@ function showTab(next: Page) {
   }
   tab = next;
   showPages();
-  log.scrollTop = log.scrollHeight;
+  logView.restore();
 }
 
 function showPages() {
@@ -64,20 +65,6 @@ function showPages() {
   if (open.includes('tree') && hasGame) void refreshTree();
   if (open.includes('saves')) void refreshSlots();
   if (open.includes('realm')) drawRealm();
-}
-
-/** บรรทัดแรกที่อ่านค้างอยู่ในบันทึก (null = อยู่ท้ายสุด ตามบรรทัดใหม่) — จำไว้กลับมาที่เดิมเมื่อขนาดจอเปลี่ยนแล้วบรรทัดตัดใหม่ */
-let logPlace: { line: HTMLElement; above: number } | null = null;
-log.addEventListener('scroll', () => {
-  if (!log.clientHeight) return;
-  if (log.scrollHeight - log.scrollTop - log.clientHeight < 40) return void (logPlace = null);
-  const top = log.getBoundingClientRect().top;
-  const line = [...log.querySelectorAll<HTMLElement>('p')].find((p) => p.getBoundingClientRect().bottom > top);
-  logPlace = line ? { line, above: line.getBoundingClientRect().top - top } : null;
-});
-function restoreLogPlace() {
-  if (!logPlace?.line.isConnected) log.scrollTop = log.scrollHeight;
-  else log.scrollTop += logPlace.line.getBoundingClientRect().top - log.getBoundingClientRect().top - logPlace.above;
 }
 
 /** ย้ายส่วนที่อยู่คนละที่ตามขนาดจอ — ใช้ชิ้นเดิม ไม่สร้างซ้ำ โฟกัสและสถานะเปิดปิดจึงอยู่ครบ */
@@ -125,7 +112,7 @@ window.addEventListener('resize', () => {
     coverUnder();
     if (at instanceof HTMLElement && at.isConnected) at.focus({ preventScroll: true });
   }
-  restoreLogPlace();
+  logView.restore();
   fitWindows();
 });
 
@@ -145,97 +132,17 @@ function statusPills(badges: readonly StatusBadge[] | undefined): HTMLElement[] 
   return [wrap];
 }
 
-// ---------------- บันทึก (log): แยกเป็นก้อนรายปี กรองตามหมวดได้ ----------------
-const KIND_TH: Record<LogKind, string> = {
-  family: 'ครอบครัว',
-  death: 'การตาย',
-  inherit: 'มรดก/สืบทอด',
-  body: 'ร่างกาย',
-  household: 'เรือน/ปม',
-  daily: 'งานบ้าน',
-  skill: 'วิชา',
-  people: 'ผู้คน',
-  career: 'ราชการ',
-  history: 'บ้านเมือง',
-  choice: 'การตัดสินใจ',
-};
-const KINDS = Object.keys(KIND_TH) as LogKind[];
-// เก็บหมวดที่ซ่อน ไม่ใช่หมวดที่แสดง — หมวดที่เพิ่มทีหลังจะแสดงเองแม้ผู้เล่นเคยตั้งตัวกรองไว้
-const shown = new Set<LogKind>(KINDS.filter((k) => !prefs.get<LogKind[]>('logHidden', []).includes(k)));
-const counts = new Map<LogKind, number>();
-const countLabels = new Map<LogKind, HTMLElement>();
-let yearBlock: HTMLElement | null = null;
-
-for (const k of KINDS) {
-  const label = el('label');
-  const box = el('input') as HTMLInputElement;
-  box.type = 'checkbox';
-  box.checked = shown.has(k);
-  box.onchange = () => {
-    if (box.checked) shown.add(k);
-    else shown.delete(k);
-    prefs.set('logHidden', KINDS.filter((x) => !shown.has(x)));
-    applyFilter();
-  };
-  const count = el('span', '', 'muted');
-  countLabels.set(k, count);
-  label.append(box, ` ${KIND_TH[k]} `, count);
-  $('filters').append(label);
-}
-
-const lineVisible = (p: HTMLElement) => {
-  const k = p.dataset.kind as LogKind | 'system' | undefined;
-  return !k || k === 'system' || shown.has(k);
-};
-
-/** ก้อนปีที่ไม่มีบรรทัดไหนผ่านตัวกรอง → ซ่อนหัว พ.ศ. ด้วย */
-function updateBlock(block: HTMLElement) {
-  if (!block.classList.contains('yr')) return;
-  block.hidden = ![...block.querySelectorAll<HTMLElement>('[data-kind]')].some(lineVisible);
-}
-
-function applyFilter() {
-  for (const p of log.querySelectorAll<HTMLElement>('[data-kind]')) p.hidden = !lineVisible(p);
-  for (const b of log.querySelectorAll<HTMLElement>('.yr')) updateBlock(b);
-}
-
-function clearLog() {
-  log.replaceChildren();
-  yearBlock = null;
-  lastYear = 0;
-  counts.clear();
-  for (const c of countLabels.values()) c.textContent = '';
-}
-
-function startYear(year: number) {
-  if (year === lastYear && yearBlock) return;
-  lastYear = year;
-  yearBlock = el('div', undefined, 'yr');
-  yearBlock.append(el('p', `พ.ศ. ${year}`, 'year'));
-  log.append(yearBlock);
-}
-
-function write(text: string, kind: LogKind | 'system', cls?: string, artTags?: readonly string[]) {
-  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
-  const target = yearBlock ?? log;
-  // ภาพเหนือบรรทัด (หัวเหตุการณ์บ้านเมือง) — ซ่อน/แสดงตามตัวกรองเดียวกับบรรทัด
-  for (const fig of artFigure('chronicle', artTags)) {
-    fig.dataset.kind = kind;
-    fig.hidden = !lineVisible(fig);
-    target.append(fig);
-  }
-  const p = el('p', text, cls ?? (kind === 'system' ? 'system' : undefined));
-  p.dataset.kind = kind;
-  p.hidden = !lineVisible(p);
-  target.append(p);
-  updateBlock(target);
-  if (kind !== 'system') {
-    counts.set(kind, (counts.get(kind) ?? 0) + 1);
-    countLabels.get(kind)!.textContent = `(${counts.get(kind)})`;
-  }
-  // เลื่อนตามเฉพาะตอนผู้เล่นอยู่ท้ายบันทึก — ไม่ดึงกลับถ้ากำลังเลื่อนอ่านย้อนหลัง
-  if (atBottom) log.scrollTop = log.scrollHeight;
-}
+// ---------------- บันทึก (ui/log.ts) ----------------
+const savedGroup = prefs.get<LogGroup>('logGroup', 'all');
+const logView = makeLog(log, $('filters'), {
+  group: GROUPS.some((g) => g.id === savedGroup) ? savedGroup : 'all',
+  onGroup: (g) => prefs.set('logGroup', g),
+  art: (tags) => artFigure('chronicle', tags),
+});
+/** บรรทัดเดียวจากคำสั่งที่ไม่ใช่เหตุการณ์ (ซื้อที่นา เลือกอาชีพ) */
+const write = (text: string, kind: LogKind | 'system') => logView.add({ type: 'line', kind, text });
+/** การตัดสินใจหนึ่งครั้ง = กล่องเดียว */
+const tell = (story: Story, kind: LogKind = 'choice') => logView.add({ type: 'story', kind, story });
 
 // ---------------- นาฬิกา: เวลาเดินเองใน worker, UI แค่สั่งเดิน/หยุด/ปรับความเร็ว ----------------
 const modalOpen = () => !$('backdrop').hidden;
@@ -950,6 +857,7 @@ function renderSideHouse(h: HouseholdView | undefined) {
 function renderPlayer(v: CharacterView) {
   bahtUi = usesBaht(v.year);
   latestPlayer = v;
+  logView.setHead(v.head);
   // ป้ายที่มีแถวสภาพบอกแล้วไม่ต้องขึ้นซ้ำ
   const pills = v.statuses.filter((s) => !s.row);
   drawIfChanged(playerHead, [v.portraitTags, v.title, v.name, v.nodeId, v.age, v.year, v.estate, !v.vitals.length], () => {
@@ -972,7 +880,7 @@ function renderPlayer(v: CharacterView) {
   renderSkillsAndLegacies();
   playerNodeId = v.nodeId;
   // ค่าที่ขยับทุกวันแต่ส่วนล่างไม่ได้แสดง ไม่ต้องทำให้วาดใหม่
-  const { vitals: _v, solar: _s, lunar: _l, purse: _p, wealth: _w, intent: _i, livelihood: _j, statuses: _t, household: _h, conditions: _c, eraBar: _e, eraPins: _n, eraNote: _o, ...shown } = v;
+  const { vitals: _v, solar: _s, lunar: _l, purse: _p, wealth: _w, intent: _i, livelihood: _j, statuses: _t, household: _h, conditions: _c, eraBar: _e, eraPins: _n, eraNote: _o, head: _d, ...shown } = v;
   drawIfChanged(playerRest, [shown, pills], () => renderPlayerRest(v, pills));
 }
 
@@ -1175,8 +1083,7 @@ async function openPlan(targetId: string, kind: string, playingBefore?: boolean)
       try {
         const r = await engine.request({ type: 'startIntent', targetId, kind, approach: a.id });
         closeModal();
-        write(`→ ตั้งใจ${plan.title}: ${a.label}`, 'choice');
-        for (const l of r.lines) write(l, 'choice');
+        tell({ title: `ตั้งใจ${plan.title}`, did: a.label, lines: r.lines });
         await refresh();
         resume();
       } catch (e) {
@@ -1594,12 +1501,16 @@ async function choose(ev: EventView, o: EventView['options'][number], name?: str
   stopNarration();
   hintVitals([]);
   vitalsMemory = settle(vitalsMemory); // เครื่องหมาย "เพิ่งเปลี่ยน" ค้างไว้ถึงการตัดสินใจครั้งถัดไป
+  heldLog = [];
   try {
     const r = await engine.request({ type: 'choose', instanceId: ev.instanceId, optionId: o.id, name });
-    write(`→ ${o.text}`, 'choice');
-    for (const l of r.lines) write(l, 'choice');
-    const changed = r.result ? changePieces(r.result) : [];
-    if (changed.length) write(`เปลี่ยนไป: ${changed.map((c) => c.text).join(' · ')}`, 'choice');
+    // เลือกผู้สืบ: ผลคือการสืบทอด อยู่ในกล่องเดียวกับคำถาม
+    const passed = r.result ? undefined : heldLog.find((p) => p.type === 'handover');
+    if (passed) {
+      heldLog.splice(heldLog.indexOf(passed), 1);
+      tell({ title: ev.title, did: o.text, lines: [passedTo(passed), ...passed.lines] }, 'inherit');
+    } else tell({ title: ev.title, did: o.text, lines: r.lines, failed: !!r.result?.outcome?.failed, changes: r.result ? changePieces(r.result) : [] });
+    releaseLog();
     if (r.result?.stop && !deathNoticeOpen) {
       showResult(r.result); // ขึ้นแทนที่ในหน้าต่างเดิม เวลาหยุดรอจนกดไปต่อ
       await refresh();
@@ -1615,6 +1526,7 @@ async function choose(ev: EventView, o: EventView['options'][number], name?: str
     await showPending();
     modal.append(el('p', errorText(e), 'error'));
   } finally {
+    releaseLog();
     choosing = false;
   }
 }
@@ -1840,6 +1752,23 @@ async function showPending() {
   }
 }
 
+type LogPush = Extract<Push, { type: 'log' | 'yearEnd' | 'progress' | 'handover' }>;
+/** ระหว่างรอผลของตัวเลือก เวลาอาจเดินต่อแล้ว — พักเรื่องใหม่ไว้จนเขียนกล่องของตัวเลือกก่อน ผลจึงไม่ขึ้นก่อนคำถาม */
+let heldLog: LogPush[] | null = null;
+const passedTo = (p: Extract<Push, { type: 'handover' }>) => `สิ้น${p.deceased} — ${p.heir} สืบทอดตระกูล`;
+function toLog(p: LogPush) {
+  if (heldLog) heldLog.push(p);
+  else if (p.type === 'log') logView.addLines(p.lines, p.year, p.heads);
+  else if (p.type === 'yearEnd') logView.setHead(p.head);
+  else if (p.type === 'progress') logView.setYear(p.head);
+  else tell({ title: passedTo(p), lines: p.lines }, 'inherit');
+}
+function releaseLog() {
+  const held = heldLog ?? [];
+  heldLog = null;
+  held.forEach(toLog);
+}
+
 engine.onPush((p) => {
   switch (p.type) {
     case 'ready':
@@ -1847,10 +1776,11 @@ engine.onPush((p) => {
       void refreshSlots();
       break;
     case 'log':
-      startYear(p.year);
-      for (const l of p.lines) write(l.text, l.kind, undefined, l.artTags);
+    case 'yearEnd':
+      toLog(p);
       break;
     case 'progress':
+      toLog(p);
       renderDates(p.solar, p.lunar);
       refreshSoon();
       break;
@@ -1874,8 +1804,7 @@ engine.onPush((p) => {
       onAchievements(p.items);
       break;
     case 'handover':
-      write(`สิ้น${p.deceased} — ${p.heir} สืบทอดตระกูล`, 'inherit', 'handover-head');
-      for (const l of p.lines) write(l, 'inherit', 'handover');
+      toLog(p);
       break;
     case 'error':
       say(p.message, true);
@@ -1888,14 +1817,14 @@ async function start(from: 'new' | string, heroName?: string) {
     const v = from === 'new'
       ? await engine.request({ type: 'newGame', seed: Math.floor(Math.random() * 2 ** 31), heroName })
       : await engine.request({ type: 'load', slot: from });
-    clearLog();
+    logView.clear();
     closeModal();
     closeInspect();
     endingShown = false;
     deathNoticeOpen = false;
     collapsed.clear();
     vitalsMemory = null;
-    startYear(v.year);
+    logView.setYear(v.head);
     write(from === 'new' ? `เริ่มชีวิตใหม่ในฐานะ${v.name}` : `โหลดเซฟ "${from}": ${v.name}`, 'system');
     renderPlayer(v);
     showKnown(await engine.request({ type: 'viewKnown' }));

@@ -1,6 +1,7 @@
 import { must, yearOf, type Ctx } from '../core/ctx';
 import { lifeEpithet } from '../systems/achievements';
 import { heirCandidates, performHandover } from '../systems/handover';
+import { pushLines } from './lines';
 import type { LogLine, Push } from './protocol';
 import { deathNotice } from './views';
 
@@ -21,7 +22,7 @@ export function settlePlayerDeath(c: Ctx, lines: LogLine[], push: (p: Push) => v
     push({ type: 'playerDied', notice: deathNotice(c, dead, undefined, true) });
     return 'extinct';
   }
-  if (lines.length) push({ type: 'log', year: yearOf(c, c.state.meta.day), lines: lines.splice(0) });
+  pushLines(c, lines, push);
   // มีผู้สืบได้หลายคน → หยุดให้ผู้เล่นเลือก (heirChoiceView); คนเดียวก็ไม่ต้องถาม
   if (cands.length > 1) {
     push({ type: 'playerDied', notice: deathNotice(c, dead, undefined, false) });

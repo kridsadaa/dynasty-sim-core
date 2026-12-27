@@ -17,6 +17,7 @@ import { advanceDay } from '../systems/world';
 import { settlePlayerDeath } from './death';
 import { bahtNow, moneyWords } from './money';
 import { deleteSlot, listSlots, loadState, saveState } from './persistence';
+import { pushLines, yearHead } from './lines';
 import type { ClockState, Command, EndReason, LogLine, Push, ReplyData, Request, WorkerMessage } from './protocol';
 import { abandonIntent, startIntent } from '../systems/intent';
 import {
@@ -159,10 +160,17 @@ function step(c: Ctx, days: number, lines: LogLine[]): 'done' | 'event' | 'heir'
   for (let i = 0; i < days; i++) {
     if (c.state.meta.day >= endDayOf(c)) return 'end';
     let stop: 'done' | 'event' | 'heir' = 'done';
-    for (const sig of advanceDay(c)) {
-      if (sig.type === 'log') lines.push({ kind: sig.kind, text: sig.line, ...(sig.art ? { artTags: sig.art } : {}) });
-      else if (sig.type === 'habit') for (const line of habitLines(c, sig.prepared, sig.report, text, sig.usual)) lines.push({ kind: 'choice', text: line });
-      else if (sig.type === 'event') {
+    const was = yearOf(c, c.state.meta.day);
+    const sigs = advanceDay(c);
+    // ก่อนส่งต่อผู้สืบด้านล่าง — อายุสิ้นปีเก่าเป็นของคนเก่า
+    if (yearOf(c, c.state.meta.day) !== was) push({ type: 'yearEnd', head: yearHead(c, was) });
+    for (const sig of sigs) {
+      const year = yearOf(c, c.state.meta.day);
+      if (sig.type === 'log') lines.push({ kind: sig.kind, text: sig.line, year, ...(sig.art ? { artTags: sig.art } : {}) });
+      else if (sig.type === 'habit') {
+        const [head = '', ...more] = habitLines(c, sig.prepared, sig.report, text, sig.usual);
+        lines.push({ kind: 'choice', text: head, year, routine: true, ...(more.length ? { more } : {}) });
+      } else if (sig.type === 'event') {
         pending.set(sig.prepared.instance.id, sig.prepared);
         stop = 'event';
       } else {
@@ -185,7 +193,7 @@ function pendingViews(c: Ctx) {
 
 function pushProgress(c: Ctx) {
   const day = c.state.meta.day;
-  push({ type: 'progress', day, year: yearOf(c, day), solar: formatSolar(solarOf(c, day)), lunar: formatLunar(lunarOf(c, day)) });
+  push({ type: 'progress', day, head: yearHead(c, yearOf(c, day)), solar: formatSolar(solarOf(c, day)), lunar: formatLunar(lunarOf(c, day)) });
 }
 
 async function runClock(c: Ctx): Promise<void> {
@@ -199,7 +207,7 @@ async function runClock(c: Ctx): Promise<void> {
       const days = Math.floor(carry);
       carry -= days;
       const stop = days ? step(c, days, lines) : 'done';
-      if (lines.length) push({ type: 'log', year: yearOf(c, c.state.meta.day), lines: lines.splice(0) });
+      pushLines(c, lines, push);
       pushProgress(c);
       if (stop === 'event' || stop === 'heir') {
         playing = false;

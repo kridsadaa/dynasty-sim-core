@@ -37,7 +37,7 @@ export const changePieces = (r: ChoiceResult): Piece[] => [
   ...r.relations.map((x) => ({ icon: 'talk' as const, text: `${x.who} ${x.word}`, good: x.after >= x.before })),
 ];
 
-const chip = (id: IconId, text: string, tone: string) => {
+export const chip = (id: IconId, text: string, tone: string) => {
   const c = el('span', undefined, `fx ${tone}`);
   c.append(icon(id), el('span', text));
   return c;

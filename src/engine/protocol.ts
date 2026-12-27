@@ -207,9 +207,11 @@ export type Reply = { id: number; ok: true; data: unknown } | { id: number; ok: 
 
 export type Push =
   | { type: 'ready' }
-  | { type: 'log'; year: number; lines: LogLine[] }
+  | { type: 'log'; year: number; lines: LogLine[]; heads: YearHead[] }
   /** solar: วันที่สุริยคติสำหรับผู้เล่น · lunar: วันจันทรคติแบบที่คนในเรื่องใช้ */
-  | { type: 'progress'; day: number; year: number; solar: string; lunar: string }
+  | { type: 'progress'; day: number; head: YearHead; solar: string; lunar: string }
+  /** ขึ้นปีใหม่: หัวของปีที่เพิ่งจบ (อายุ ณ สิ้นปี) */
+  | { type: 'yearEnd'; head: YearHead }
   | { type: 'clock'; clock: ClockState }
   | { type: 'pendingEvent'; event: EventView }
   /** ผู้เล่นตาย — หน้าแจ้งสาเหตุขึ้นก่อนเลือกผู้สืบ (เวลาหยุดรอจนผู้เล่นรับทราบ) */
@@ -226,6 +228,20 @@ export interface LogLine {
   text: string;
   /** tag เลือกภาพจิตรกรรม (chronicle) แสดงเหนือบรรทัดนี้ */
   artTags?: string[];
+  /** ปีที่เกิดเรื่อง (ไม่มี = ปีของ push) */
+  year?: number;
+  /** งานประจำปีที่ทำให้เองโดยไม่ถาม — บันทึกพับรวมไว้ · more: ผลของงานนั้น */
+  routine?: boolean;
+  more?: string[];
+}
+
+/** หัวปีในบันทึก */
+export interface YearHead {
+  year: number;
+  age: number;
+  /** คนที่เกิดและตายในปีนั้น (ทุกคนที่เกมรู้จัก ไม่เฉพาะคนในตระกูล) */
+  born: number;
+  died: number;
 }
 
 /** ผลหนึ่งชิ้นที่บอกก่อนเลือก */
@@ -392,6 +408,7 @@ export interface CharacterView {
   nodeId: string; // เปิดหน้าดูตัวละคร/ผังตระกูลจากชื่อผู้เล่น
   age: number;
   year: number;
+  head: YearHead;
   /** วันที่สุริยคติ / จันทรคติ ณ ตอนนี้ (แถบวันที่) */
   solar: string;
   lunar: string;
