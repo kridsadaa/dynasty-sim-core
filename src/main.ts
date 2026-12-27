@@ -2075,7 +2075,7 @@ function showAbout() {
     Object.assign(a, { href, target: '_blank', rel: 'noopener noreferrer' });
     return a;
   };
-  links.append(link('โค้ดบน GitHub', REPO_URL), link('ประวัติการแก้ไข (git)', `${REPO_URL}/commits/main`), link('แจ้งปัญหา/เสนอไอเดีย', `${REPO_URL}/issues`));
+  links.append(link('โค้ดบน GitHub', REPO_URL), link('ประวัติการแก้ไข (git)', `${REPO_URL}/commits/main`), link('แจ้งปัญหา/เสนอไอเดีย', `${REPO_URL}/issues`), link('สัญญาอนุญาตฟอนต์ Sarabun', `${import.meta.env.BASE_URL}OFL-Sarabun.txt`));
   const dl = el('dl');
   dl.append(
     el('dt', 'รุ่น'), el('dd', APP_VERSION),

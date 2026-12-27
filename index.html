@@ -8,23 +8,16 @@
     <meta property="og:title" content="หนึ่งตระกูล" />
     <meta property="og:description" content="เกมจำลองตระกูลขุนนางชั้นผู้น้อย ปลายอยุธยาถึงหลังสงครามโลก เล่นต่อกันหลายรุ่นจนถึง พ.ศ. 2489" />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#8a3b12" />
+    <meta name="theme-color" content="#5e1a12" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="หนึ่งตระกูล" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238a3b12'/%3E%3Ctext x='16' y='24' font-size='22' text-anchor='middle' fill='%23f6f1e7' font-family='serif'%3E%E0%B9%91%3C/text%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%235e1a12'/%3E%3Ctext x='16' y='24' font-size='22' text-anchor='middle' fill='%23f6e3b4' font-family='serif'%3E%E0%B9%91%3C/text%3E%3C/svg%3E" />
     <style>
-      :root { --bg: #f6f1e7; --fg: #2b2118; --muted: #7a6a58; --line: #d9ccb6; --accent: #8a3b12; --panel: #fffaf0; --good: #3f7a3a; --sel: #f1e2c8; }
-      @media (prefers-color-scheme: dark) {
-        :root { --bg: #1b1713; --fg: #eee3d2; --muted: #a8977f; --line: #3a3128; --accent: #e08a52; --panel: #241f1a; --good: #9ccc8a; --sel: #3a2c20; }
-      }
       * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 "Sarabun", system-ui, sans-serif; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 "Sarabun", "Noto Sans Thai", "Leelawadee UI", Thonburi, system-ui, sans-serif; }
       /* โครงหน้า (docs/design-ui-overhaul.md ข้อ 2.1 — ตัวเลขต้องตรงกับ sizeOf ใน src/ui/menu.ts)
          หน้าไม่เลื่อนทั้งหน้า แต่ละช่องเลื่อนของตัวเอง แถบบน เมนู และแถบสภาพจึงอยู่กับที่ */
       html, body { height: 100%; overflow: hidden; }
@@ -155,7 +148,7 @@
       .era-bar { display: flex; margin: 6px 0; font-size: 12px; }
       .era-seg { flex: 1 1 0; margin: 0 1px; padding: 4px; border: 1px solid var(--line); border-radius: 4px; text-align: center; overflow: hidden; min-width: 0; color: var(--muted); }
       .era-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-      .era-years { font-size: 11px; font-weight: 400; color: var(--muted); }
+      .era-years { font-size: 12px; font-weight: 400; color: var(--muted); }
       .era-seg.past { background: var(--bg); }
       .era-seg.now { border-color: var(--accent); color: var(--fg); font-weight: 600; }
       .era-seg.future { border-style: dashed; }
@@ -170,8 +163,8 @@
       .era-pin.past.warn, .era-pin.now.warn { background: var(--muted); border-color: var(--muted); }
       .era-pin.now { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--accent); }
       .era-pin.future { border-style: dashed; }
-      .era-wrap .era-note { font-size: 11px; margin-top: 2px; }
-      .pill { display: inline-block; font-size: 12px; line-height: 1.3; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+      .era-wrap .era-note { font-size: 12px; margin-top: 2px; }
+      .pill { display: inline-block; font-size: 12px; line-height: 1.45; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
       .pill.bad { border-color: var(--accent); color: var(--accent); font-weight: 600; }
       .pill.warn { border-color: var(--muted); color: var(--fg); }
       .pill.good { border-color: var(--good); color: var(--good); font-weight: 600; }
@@ -271,7 +264,7 @@
       /* หน้าต่างเหตุการณ์และหน้าผล */
       #event.scene { width: min(1000px, 100%); padding-top: 0; }
       .ev-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 -12px 10px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
-      #event .ev-head h2 { margin: 0; font-size: 20px; line-height: 1.4; }
+      #event .ev-head h2 { margin: 0; font-size: 20px; line-height: 1.45; }
       .hold { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; }
       .hold small { min-width: 2em; color: var(--muted); }
       .hold[aria-pressed="true"] { border-color: var(--accent); background: var(--sel); }
@@ -566,7 +559,7 @@
         .intro-faces .face { width: 56px; height: 56px; }
       }
       #startBox { max-width: 560px; margin-bottom: 20px; text-align: center; }
-      #startBox h2 { font-size: 30px; line-height: 1.4; margin: 8px 0 4px; color: var(--accent); }
+      #startBox h2 { font-size: 30px; line-height: 1.45; margin: 8px 0 4px; color: var(--accent); }
       #startBox p { margin: 4px 0 12px; }
       #startBox .big { display: flex; width: 100%; min-height: 60px; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px; font-size: 18px; font-weight: 600; }
       #startBox .big.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
@@ -592,14 +585,14 @@
       .root-node.unlocked .face { border-color: var(--good); }
       .root-node.ready .face { border-color: var(--accent); }
       .root-node.picked .face { outline: 2px solid var(--fg); outline-offset: 2px; }
-      .root-node .label { font-size: 11px; line-height: 1.3; padding: 1px 0; max-width: 100%; overflow-wrap: anywhere; border-radius: 4px; background: var(--panel); color: var(--fg); }
+      .root-node .label { font-size: 12px; line-height: 1.45; padding: 1px 0; max-width: 100%; overflow-wrap: anywhere; border-radius: 4px; background: var(--panel); color: var(--fg); }
       .root-node .mark { position: absolute; top: -6px; left: calc(50% + 14px); width: 20px; height: 20px; border-radius: 50%; font-size: 12px; line-height: 20px; background: var(--good); color: var(--panel); }
       .root-node.ready .mark { background: var(--accent); }
       .root-detail { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: var(--panel); font-size: 14px; max-width: 720px; position: sticky; top: 4px; z-index: 2; }
       @media (max-width: 819px) { #skills, #legacy { display: flex; flex-direction: column; } .root-detail { order: 1; top: auto; bottom: 8px; } }
       .skill-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; max-width: 720px; }
-      .skill-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; font-size: 13px; line-height: 1.35; text-align: center; }
-      .skill-tabs small { color: var(--muted); font-size: 11px; font-weight: 400; }
+      .skill-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; font-size: 13px; line-height: 1.45; text-align: center; }
+      .skill-tabs small { color: var(--muted); font-size: 12px; font-weight: 400; }
       .skill-tabs button.on { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
       .skill-train { margin-top: 10px; max-width: 720px; font-size: 14px; }
       .skill-train progress { width: 100%; height: 8px; accent-color: var(--accent); margin: 6px 0 0; }
@@ -617,6 +610,7 @@
       .root-detail .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
       .house-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--bg); }
     </style>
+    <link rel="stylesheet" href="/src/ui/theme.css" />
   </head>
   <body>
     <main>
@@ -681,8 +675,10 @@
             <input id="slotName" maxlength="40" required placeholder="ชื่อช่องเซฟ" value="เซฟ 1" aria-label="ชื่อช่องเซฟ" />
             <button id="saveBtn" type="submit" disabled>บันทึกลงช่องนี้</button>
           </form>
-          <h2 id="slotsHead" hidden>เซฟทั้งหมด</h2>
-          <div id="slots"></div>
+          <div id="slotsBox">
+            <h2 id="slotsHead" hidden>เซฟทั้งหมด</h2>
+            <div id="slots"></div>
+          </div>
         </section>
         </div>
       </div>

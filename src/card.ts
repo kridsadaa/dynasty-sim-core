@@ -32,9 +32,9 @@ export async function drawCard(card: ChronicleCard): Promise<HTMLCanvasElement> 
   c.height = H;
   const g = c.getContext('2d')!;
   const font = (px: number, weight = 400) => (g.font = `${weight} ${px}px Sarabun, sans-serif`);
-  g.fillStyle = '#f6f1e7';
+  g.fillStyle = '#fbf5e8';
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#8a3b12';
+  g.strokeStyle = '#8a2f14';
   g.lineWidth = 6;
   g.strokeRect(36, 36, W - 72, H - 72);
   g.lineWidth = 2;
@@ -50,17 +50,17 @@ export async function drawCard(card: ChronicleCard): Promise<HTMLCanvasElement> 
       y += gap;
     }
   };
-  center(card.kicker, 32, '#7a6a58', 400, 1, 96);
+  center(card.kicker, 32, '#5f503e', 400, 1, 96);
   center(card.title, 68, '#2b2118', 700, 2, 88);
-  center(card.epithet, 42, '#8a3b12', 700, 2, 60);
-  center(card.years, 34, '#7a6a58', 400, 1, 44);
-  g.fillStyle = '#d9ccb6';
+  center(card.epithet, 42, '#8a2f14', 700, 2, 60);
+  center(card.years, 34, '#5f503e', 400, 1, 44);
+  g.fillStyle = '#d3c3a4';
   g.fillRect(PAD, y, W - PAD * 2, 2);
   y += 66;
   for (const [k, v] of card.facts.slice(0, 5)) {
     font(34);
     g.textAlign = 'left';
-    g.fillStyle = '#7a6a58';
+    g.fillStyle = '#5f503e';
     g.fillText(k, PAD, y);
     g.textAlign = 'right';
     g.fillStyle = '#2b2118';
@@ -75,7 +75,7 @@ export async function drawCard(card: ChronicleCard): Promise<HTMLCanvasElement> 
     g.fillStyle = '#2b2118';
     const lines = wrap(g, item, W - PAD * 2 - 34, 2);
     if (y + lines.length * 46 > H - 150) break;
-    g.fillStyle = '#8a3b12';
+    g.fillStyle = '#8a2f14';
     g.fillText('•', PAD, y);
     g.fillStyle = '#2b2118';
     for (const l of lines) {
@@ -86,7 +86,7 @@ export async function drawCard(card: ChronicleCard): Promise<HTMLCanvasElement> 
   }
   g.textAlign = 'center';
   font(28);
-  g.fillStyle = '#7a6a58';
+  g.fillStyle = '#5f503e';
   g.fillText(card.footer, W / 2, H - 90);
   return c;
 }
