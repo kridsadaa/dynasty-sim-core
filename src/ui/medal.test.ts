@@ -28,6 +28,15 @@ test('เหรียญเหตุการณ์ทุกอันมีเ�
   for (const id of ['marriage.divorce', 'marriage.refused', 'marriage.wife_jealousy']) assert.notEqual(eventMedal([`event:${id}`], 2300), 'state.wedding', id);
   assert.equal(eventMedal(['event:marriage.wedding'], 2300), 'state.wedding');
   assert.equal(eventMedal(undefined, 2300), null);
+  // เรื่องแต่งงานทุกเรื่อง: ตัวเลือกที่ตอบไม่แต่งไม่ขึ้นพวงมาลัย ตัวเลือกใหม่ต้องจัดเข้าฝั่งใดฝั่งหนึ่ง
+  const content = JSON.parse(readFileSync('public/content/events.json', 'utf8')) as Record<string, { options: { id: string }[] }>;
+  const options = Object.fromEntries(events.filter((e) => eventMedal([`event:${e}`], 2300) === 'state.wedding').map((e) => [e, content[e]!.options.map((o) => `${o.id}${eventMedal([`event:${e}`], 2300, o.id) ? '' : ' ไม่แต่ง'}`)]));
+  assert.deepEqual(options, {
+    'marriage.wedding': ['wed', 'serve', 'break ไม่แต่ง'],
+    'marriage.wedding_f': ['wed', 'break ไม่แต่ง'],
+    'family.child_wedding': ['bless', 'feast', 'refuse ไม่แต่ง'],
+    'marriage2478.register': ['go', 'fine ไม่แต่ง'],
+  });
   // ตะเกียงงานศพเฉพาะเรื่องที่มีคนตายแล้ว — คนตกน้ำช่วยขึ้นมาได้
   assert.deepEqual(events.filter((e) => eventMedal([`event:${e}`], 2300) === 'state.funeral').sort(), ['family.death', 'family.death_bad']);
   assert.equal(eventMedal(['event:career.promotion'], 2300), 'event.career');

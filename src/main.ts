@@ -1012,7 +1012,7 @@ async function openActions(targetId: string) {
     };
     return b;
   });
-  const back = button('ปิด', () => {
+  const back = leave('ปิด', () => {
     closeModal();
     resume();
   });
@@ -1139,7 +1139,7 @@ async function openPlan(targetId: string, kind: string, playingBefore?: boolean)
     };
     return b;
   });
-  const back = button('ย้อนกลับ', () => {
+  const back = leave('ย้อนกลับ', () => {
     closeModal();
     resume();
   });
@@ -1413,7 +1413,10 @@ $('sheet').onclick = (e) => {
   if (e.target === $('sheet')) closeInspect();
 };
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !$('sheet').hidden && $('backdrop').hidden) closeInspect();
+  if (e.key !== 'Escape' || e.isComposing || e.repeat) return;
+  // หน้าต่างข้อมูล: เท่ากับกดปุ่มปิดหรือย้อนกลับของหน้าต่างนั้น · หน้าต่างที่ต้องเลือกไม่มีปุ่มแบบนี้ Esc จึงไม่ทำอะไร
+  if (modalOpen()) return void ('ev' in scene || 'next' in scene ? null : modal.querySelector<HTMLButtonElement>('button[data-esc]'))?.click();
+  if (!$('sheet').hidden) closeInspect();
 });
 
 // ---------------- เซฟ/โหลด ----------------
@@ -1491,6 +1494,12 @@ const openModal = (...children: Node[]) => {
   // ฟอร์มและหน้าที่มีปุ่มหลักย้ายโฟกัสต่อเอง (queueMicrotask หลังเปิด)
   title?.focus({ preventScroll: true });
 };
+/** ปุ่มที่ Esc กดแทนได้ */
+const leave = (text: string, onclick: () => void) => {
+  const b = button(text, onclick);
+  b.dataset.esc = '';
+  return b;
+};
 const closeModal = () => {
   const was = modalOpen();
   scene = {};
@@ -1499,7 +1508,10 @@ const closeModal = () => {
   renderClock();
   if (was) giveBack?.();
   giveBack = null;
-  queueMicrotask(maybeSuggestInstall); // หน้าต่างแนะนำติดตั้งรอจนไม่มีหน้าต่างอื่นค้าง
+  queueMicrotask(() => {
+    if (endingDue) return endIfOver();
+    maybeSuggestInstall(); // หน้าต่างแนะนำติดตั้งรอจนไม่มีหน้าต่างอื่นค้าง
+  });
 };
 
 /** ฟอร์มพิมพ์ชื่อ — ตรวจแบบเดียวกับ worker (อักษรไทย 1–20 ตัว) */
@@ -1516,7 +1528,7 @@ function nameForm(label: string, value: string, submitText: string, onSubmit: (n
   const form = el('form') as HTMLFormElement;
   const input = nameInput(label, value);
   const ok = el('button', submitText) as HTMLButtonElement;
-  const cancel = button('ย้อนกลับ', onCancel);
+  const cancel = leave('ย้อนกลับ', onCancel);
   const row = el('div', undefined, 'row');
   row.append(cancel, ok);
   form.append(el('label', label), input, row);
@@ -1565,7 +1577,7 @@ async function choose(ev: EventView, o: EventView['options'][number], name?: str
     if (passed) {
       heldLog.splice(heldLog.indexOf(passed), 1);
       tell({ title: ev.title, did: o.text, lines: [passedTo(passed), ...passed.lines], medal: 'page.legacy' }, 'inherit');
-    } else tell({ title: ev.title, did: o.text, lines: r.lines, failed: !!r.result?.outcome?.failed, changes: r.result ? changePieces(r.result) : [], medal: eventMedal(ev.artTags, latestPlayer?.year ?? 0) });
+    } else tell({ title: ev.title, did: o.text, lines: r.lines, failed: !!r.result?.outcome?.failed, changes: r.result ? changePieces(r.result) : [], medal: eventMedal(ev.artTags, latestPlayer?.year ?? 0, o.id) });
     releaseLog();
     if (r.result?.stop && !deathNoticeOpen) {
       showResult(r.result); // ขึ้นแทนที่ในหน้าต่างเดิม เวลาหยุดรอจนกดไปต่อ
@@ -1577,8 +1589,6 @@ async function choose(ev: EventView, o: EventView['options'][number], name?: str
     if (r.result) showSummary(r.result);
     await refresh();
     if (!deathNoticeOpen) await showPending(); // event ต่อเนื่อง (ถ้ามี) — ไม่มีแล้ว worker เดินเวลาต่อเอง
-    // เวลาเดินถึงวันจบเรื่องก่อนหน้าต่างนี้ปิด — ตอนนั้นหน้าสรุปขึ้นไม่ได้ จึงเช็กอีกที
-    if (clock.ended && !endingShown && !modalOpen()) await showEnding();
   } catch (e) {
     // event ยังค้างอยู่ใน worker → แสดงใหม่ให้เลือกอีกครั้ง แทนที่จะปล่อยให้ปุ่มค้าง
     await showPending();
@@ -1586,6 +1596,7 @@ async function choose(ev: EventView, o: EventView['options'][number], name?: str
   } finally {
     releaseLog();
     choosing = false;
+    endIfOver();
   }
 }
 
@@ -1696,7 +1707,7 @@ async function showCard(card: ChronicleCard, back: () => void) {
     row.append(
       button('บันทึกเป็นรูป', () => run(() => saveCard(canvas, name))),
       ...(share ? [button('แชร์', () => run(share))] : []),
-      button('กลับ', back),
+      leave('กลับ', back),
     );
     openModal(el('h2', 'การ์ดสรุป'), canvas, note, row);
   } catch (e) {
@@ -1736,14 +1747,21 @@ async function showAchievements() {
     ul.append(li);
   }
   const got = all.filter((a) => known.has(a.id) || a.year !== undefined).length;
-  openModal(el('h2', `ความสำเร็จ ${got}/${all.length}`), ul, button('ปิด', closeModal));
+  openModal(el('h2', `ความสำเร็จ ${got}/${all.length}`), ul, leave('ปิด', closeModal));
 }
 
 // ---------------- หน้าสรุปตอนจบ: ถึงปีจบของเรื่อง หรือตระกูลสิ้นสาย ----------------
 let endingShown = false;
+/** ผู้เล่นยังไม่ได้ออกจากหน้าสรุปเอง (มีหน้าต่างอื่นเปิดค้างหรือเปิดมาทับ) — ปิดหน้าต่างนั้นแล้วหน้าสรุปขึ้น */
+let endingDue = false;
+function endIfOver() {
+  if (!clock.ended || (endingShown && !endingDue) || modalOpen() || choosing) return;
+  void showEnding();
+}
 
 async function showEnding() {
   endingShown = true;
+  endingDue = false;
   let v: EndingView;
   try {
     v = await engine.request({ type: 'viewEnding' });
@@ -1770,6 +1788,7 @@ async function showEnding() {
   const right = el('div', undefined, 'row');
   right.append(
     button('ดูผังตระกูล', () => {
+      endingDue = false;
       closeModal();
       showTab('tree');
     }),
@@ -1779,6 +1798,7 @@ async function showEnding() {
   );
   row.append(button('☕ เลี้ยงน้ำร้อนน้ำชา', () => showDonate(() => openModal(...parts, row))), right);
   openModal(...parts, row);
+  endingDue = true;
 }
 
 /** ยืนยันก่อนเล่นต่อหลังปีจบ — บอกชัดว่าจากนี้ไม่ใช่ประวัติศาสตร์จริง */
@@ -1786,7 +1806,7 @@ function confirmContinue(v: EndingView, parts: Node[], row: HTMLElement) {
   const go = button('เล่นต่อ', async () => {
     try {
       await engine.request({ type: 'continueEra' });
-      endingShown = false;
+      endingShown = endingDue = false;
       closeModal();
       say('เข้าสู่ยุคสมมติ กดเดินเวลาเพื่อเล่นต่อ');
     } catch (e) {
@@ -1794,7 +1814,7 @@ function confirmContinue(v: EndingView, parts: Node[], row: HTMLElement) {
     }
   });
   go.classList.add('opt');
-  const back = button('กลับไปหน้าสรุป', () => openModal(...parts, row));
+  const back = leave('กลับไปหน้าสรุป', () => openModal(...parts, row));
   openModal(
     el('h2', 'เล่นต่อหลังจบเรื่อง'),
     el('p', `ตระกูลของคุณจะอยู่ต่อไปถึง พ.ศ. ${v.continueTo}`),
@@ -1852,7 +1872,8 @@ engine.onPush((p) => {
     case 'clock':
       clock = p.clock;
       renderClock();
-      if (clock.ended && !endingShown && !modalOpen()) void showEnding();
+      if (clock.ended && !endingShown) endingDue = true;
+      endIfOver();
       if (!clock.playing) {
         void refresh().catch(() => {});
         if (tab === 'saves') void refreshSlots(); // หยุดแล้วเพิ่ง autosave
@@ -1886,6 +1907,7 @@ async function start(from: 'new' | string, heroName?: string) {
     eraSeen = null;
     // ตัวละครแรกของทุกเกมใช้ id เดียวกัน — ชีวิตใหม่ไม่รับ "ไว้ก่อน" ของชีวิตก่อน
     if (from === 'new') for (const k of ['nowSnooze', 'focusSnooze']) prefs.set(k, null);
+    endingDue = false; // ของชีวิตก่อน
     closeModal();
     closeInspect();
     endingShown = false;
@@ -1995,7 +2017,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function showTerms() {
-  const ok = button('ปิด', closeModal);
+  const ok = leave('ปิด', closeModal);
   const row = el('div', undefined, 'row');
   row.append(ok);
   openModal(el('h2', 'ศัพท์เก่าในเรื่อง'), termList(), row);
@@ -2004,14 +2026,14 @@ function showTerms() {
 
 // ---------------- เรตและข้อควรทราบก่อนเล่น ----------------
 // เรตที่ผู้ทำประเมินเอง (ไม่ใช่เรตทางการ) — เปลี่ยนข้อความแล้วต้องขึ้นเลขเวอร์ชัน เพื่อให้ผู้เล่นเดิมเห็นอีกครั้ง
-const NOTICE_VERSION = 2;
+const NOTICE_VERSION = 3;
 const NOTICE_TOPICS = [
   'ทางเลือกสายมืด เช่น เล่นชู้ (เล่าแบบตัดฉาก) ใส่ร้าย ขายข่าวให้ข้าศึก ฆ่าคน และโทษประหาร รวมทั้งการทิ้งระเบิดในสงครามโลก — ข้ามได้ทุกทาง',
   'ความตายของคนในตระกูลทุกวัย รวมทั้งเด็กทารก การตายตอนคลอดลูก โรคระบาด (ไข้ทรพิษ อหิวาต์) และการตายในศึกสงคราม',
   'ความรุนแรงระดับกลาง เช่น การลอบทำร้าย ชกต่อย การเฆี่ยนลงโทษ และการกวาดล้างตอนผลัดแผ่นดิน — บรรยายเป็นข้อความ ไม่มีภาพบาดแผลหรือเลือด',
   'ระบบทาสและไพร่ตามสังคมสมัยนั้น ตัวละครถูกซื้อขาย ใช้งาน และสืบทอดเป็นทรัพย์สิน',
   'เรื่องคู่ครองและครอบครัวตามธรรมเนียมเก่า เช่น แต่งงานตั้งแต่อายุน้อย ผู้ใหญ่จัดการสู่ขอ มีเมียหลายคน ความหึงหวง การหย่า — ไม่มีฉากเชิงเพศ',
-  'ภาพประกอบแสดงการแต่งกายตามยุค เช่น ชายสามัญและเด็กไม่สวมเสื้อ หญิงสูงอายุบางภาพไม่ห่มผ้าปิดอก',
+  'ภาพประกอบแสดงการแต่งกายตามยุค เช่น ชายและเด็กมักไม่สวมเสื้อ หญิงส่วนใหญ่ห่มผ้าแถบหรือสไบแทนเสื้อ',
   'ความเชื่อเรื่องผี ลางสังหรณ์ และโหราศาสตร์ ที่เป็นของจริงในโลกของเกม',
 ];
 function showNotice(first: boolean) {
@@ -2021,7 +2043,7 @@ function showNotice(first: boolean) {
   head.append(el('b', RATING), el('span', `เหมาะสำหรับผู้เล่นอายุ ${RATING.replace('+', ' ปีขึ้นไป')}`));
   const row = el('div', undefined, 'row');
   row.append(
-    button(first ? 'เข้าใจแล้ว เริ่มเล่น' : 'ปิด', () => {
+    (first ? button : leave)(first ? 'เข้าใจแล้ว เริ่มเล่น' : 'ปิด', () => {
       // ผู้เล่นใหม่ยังไม่รู้จักรุ่นก่อน ไม่ต้องอ่านว่ารุ่นนี้เปลี่ยนอะไร
       if (first && !prefs.get<number>('noticeAck', 0) && !slots.length) prefs.set('releaseAck', APP_VERSION);
       prefs.set('noticeAck', NOTICE_VERSION);
@@ -2060,7 +2082,7 @@ function showReleaseIfNew() {
   const notes = releaseNotes(APP_VERSION);
   if (!notes) return;
   const first = prefs.get<string>('releaseAck', '') === '';
-  const ok = button('รับทราบ', () => {
+  const ok = leave('รับทราบ', () => {
     prefs.set('releaseAck', APP_VERSION);
     closeModal();
   });
@@ -2084,7 +2106,7 @@ function showDonate(back: () => void) {
     el('p', 'ไม่สนับสนุนก็ไม่เป็นไรเลย — แค่คุณได้ใช้เวลากับตระกูลของคุณสักพักก็ดีใจมากแล้ว ☕', 'muted'),
   );
   const row = el('div', undefined, 'row');
-  row.append(button('กลับ', back));
+  row.append(leave('กลับ', back));
   openModal(el('h2', 'เลี้ยงน้ำร้อนน้ำชาผู้พัฒนา'), box, row);
 }
 
@@ -2111,7 +2133,7 @@ function showAbout() {
   const row = el('div', undefined, 'row split');
   const right = el('div', undefined, 'row');
   if (installOffered(prefs.get('pwaInstalled', false))) right.append(button('📲 ติดตั้งเป็นแอป', () => void installNow(showAbout)));
-  right.append(button('ปิด', closeModal));
+  right.append(leave('ปิด', closeModal));
   row.append(button('☕ เลี้ยงน้ำร้อนน้ำชาผู้พัฒนา', () => showDonate(showAbout)), right);
   openModal(
     el('h2', 'หนึ่งตระกูล'),
@@ -2138,7 +2160,7 @@ function showHistory() {
   const history = el('div', undefined, 'history');
   CHANGELOG.forEach((e, i) => history.append(releaseDetails(e, i === 0)));
   const row = el('div', undefined, 'row');
-  row.append(button('กลับ', showAbout), button('ปิด', closeModal));
+  row.append(button('กลับ', showAbout), leave('ปิด', closeModal));
   openModal(el('h2', 'ประวัติการอัปเดต'), history, row);
 }
 
@@ -2164,7 +2186,7 @@ async function installNow(back: () => void) {
     return;
   }
   const row = el('div', undefined, 'row');
-  row.append(button('กลับ', back));
+  row.append(leave('กลับ', back));
   openModal(el('h2', 'ติดตั้งเป็นแอป'), el('p', 'เบราว์เซอร์นี้ให้ติดตั้งเองจากเมนู:'), manualInstallSteps(), row);
 }
 
@@ -2181,7 +2203,7 @@ function maybeSuggestInstall() {
     if (never.checked) prefs.set('installNever', true);
   };
   const row = el('div', undefined, 'row');
-  const later = button('ไว้ทีหลัง', () => {
+  const later = leave('ไว้ทีหลัง', () => {
     done();
     closeModal();
   });

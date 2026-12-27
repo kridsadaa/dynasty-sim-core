@@ -83,8 +83,12 @@ const EVENT_MEDALS: ReadonlyArray<[RegExp, MedalId]> = [
   [/^(feud|riot2391|boworadet2476)\.|^family\.(heir_slighted|inlaw_friction)$/, 'event.feud'],
   [/^(dark|scheme)\.|^family\.(legend_truth|hidden_estate)$/, 'event.secret'],
 ];
-export const eventMedal = (artTags: readonly string[] | undefined, year: number): MedalId | null => {
+/** ตอบว่าไม่แต่ง (marriage.wedding, wedding_f, family.child_wedding, marriage2478.register) */
+const NO_WEDDING = new Set(['break', 'refuse', 'fine']);
+/** option = ตัวเลือกที่ผู้เล่นตอบ (ยังไม่ตอบไม่ต้องส่ง) */
+export const eventMedal = (artTags: readonly string[] | undefined, year: number, option?: string): MedalId | null => {
   const id = artTags?.find((t) => t.startsWith('event:'))?.slice(6);
   const m = (id && EVENT_MEDALS.find(([re]) => re.test(id))?.[1]) || null;
+  if (m === 'state.wedding' && option && NO_WEDDING.has(option)) return null;
   return m === 'event.career' && year >= 2454 ? 'event.court' : m; // ข้าราชการแต่งชุดขาวแล้ว ไม่ใช้ลอมพอก
 };
