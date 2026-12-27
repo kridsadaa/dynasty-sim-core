@@ -8,7 +8,7 @@
 3. [docs/SYSTEM-NOTES.md](docs/SYSTEM-NOTES.md) — แผนที่ระบบ→ไฟล์ · [docs/PARKED.md](docs/PARKED.md) — ที่พักไว้/ไม่ทำ · [WRITING.md](WRITING.md) — แนวเขียนข้อความถึงผู้เล่น (ภาษาไทย)
 
 ## สถานะ ณ 2026-12-27
-- รุ่น 0.11.0 คอมมิตแล้วบน `main` ในเครื่อง ยังไม่ push และไม่ได้ติด tag · งานรุ่น **0.12.0** (เรื่องยาวถึงสิ้น 2489, ทางสายมืด, เสียงเล่า, ผังวิชามีภาพ) อยู่ในเครื่องยังไม่คอมมิต รอผู้ใช้สั่ง
+- รุ่น **0.13.0** (ผังวิชาแตกแขนง, เกษียณและเบี้ยบำนาญ, หน่วยบาทตั้งแต่ 2441, ภาพตามยุค) push ขึ้น `main` แล้ว ยังไม่ได้ติด tag
 - อ่านก่อนแก้: [docs/design-2489.md](docs/design-2489.md) [docs/design-dark-paths.md](docs/design-dark-paths.md) · เสียงเล่าดูแถว `src/narration.ts` ใน SYSTEM-NOTES
 - แก้ข้อความ event ที่มีเสียงแล้ว `npm test` จะล้ม ต้องอัดใหม่หรือลบออกจาก `public/audio/manifest.json`
 
