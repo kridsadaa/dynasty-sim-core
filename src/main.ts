@@ -12,6 +12,7 @@ import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releas
 import { $, button, el, errorText, prefs } from './ui/dom';
 import { changePieces, eventWindow, GUARD_MS, nameWindow, optionForKey, resultWindow, speedKey, summaryToast, type EventHost } from './ui/event';
 import { eraBarEl, renderDates } from './ui/era';
+import { eraMedal, eventMedal, medal, medalHead } from './ui/medal';
 import { buildMenus, menuPage, pagesShown, realmIcon, realmShort, sizeOf, type Page } from './ui/menu';
 import { doable, doList, MAX_ITEMS, snoozed, type DoId, type Snoozed } from './ui/actions';
 import { termList, termRow } from './ui/glossary';
@@ -134,6 +135,13 @@ function statusPills(badges: readonly StatusBadge[] | undefined): HTMLElement[] 
   for (const s of badges) wrap.append(el('span', s.label, `pill ${s.tone}`));
   return [wrap];
 }
+
+for (const [head, id] of [['meHead', 'page.me'], ['slotsHead', 'page.save']] as const) {
+  $(head).classList.add('medal-head');
+  $(head).prepend(medal(id));
+}
+
+$('treeInfo').before(medal('page.tree'));
 
 // ---------------- บันทึก (ui/log.ts) ----------------
 const savedGroup = prefs.get<LogGroup>('logGroup', 'all');
@@ -267,10 +275,10 @@ function livelihoodBox(l: LivelihoodView): HTMLElement {
 function renderHouse(h: HouseholdView | undefined) {
   const box = $('house');
   if (!h) {
-    box.replaceChildren(el('h2', 'เรือน'), el('div', 'ไม่ได้สังกัดเรือน', 'muted'));
+    box.replaceChildren(medalHead('page.house', 'เรือน'), el('div', 'ไม่ได้สังกัดเรือน', 'muted'));
     return;
   }
-  box.replaceChildren(el('h2', `${h.title} — ${h.tierName}`));
+  box.replaceChildren(medalHead('page.house', `${h.title} — ${h.tierName}`));
   box.append(...artFigure('reality', [`house:${h.tier}`]));
   box.append(el('div', h.tierDesc, 'muted'));
   if (h.crowded) {
@@ -593,7 +601,7 @@ function skillPanel(s: SkillsView): HTMLElement[] {
     card.append(go);
   }
   return [
-    el('h2', 'วิชาและความชำนาญ'),
+    medalHead('page.skill', 'วิชาและความชำนาญ'),
     el('div', !s.canFocus
       ? 'ยังตั้งใจฝึกวิชาไม่ได้ (ต้องอายุ 12 ปีขึ้นไปและไม่ได้อยู่ในสมณเพศ)'
       : coin(`ฝึกได้ทีละสาย ค่าครูเดือนละ ${s.monthlyCost} ตำลึง`), 'muted'),
@@ -666,7 +674,7 @@ function renderSkillsAndLegacies() {
       })),
     }));
     $('legacy').replaceChildren(
-      el('h2', `มรดกตระกูล${d.name}`),
+      medalHead('page.legacy', `มรดกตระกูล${d.name}`),
       el('div', `บารมีตระกูล ${d.prestige} · ขั้นถัดไปใช้ ${d.nextLegacyCost} · มรดกติดตัวลูกหลานทุกรุ่น${d.isHead ? '' : ' · เฉพาะผู้นำตระกูลจารึกได้'}`, 'muted'),
       ...rootTree('legacy', d.name, tracks, (t, n) => {
         const out: HTMLElement[] = [el('div', t.note, 'muted')];
@@ -846,9 +854,15 @@ function renderStrip(v: CharacterView) {
   });
 }
 
+/** ลำดับยุคที่เห็นล่าสุดในชีวิตที่เปิดอยู่ */
+let eraSeen: number | null = null;
 /** ปุ่มบ้านเมืองที่แถบบน และหลอดยุค (คอลัมน์ขวา หรือหน้าบ้านเมือง) */
 function renderRealm(v: CharacterView) {
-  const era = v.eraBar.find((g) => g.state === 'now');
+  const eraAt = v.eraBar.findIndex((g) => g.state === 'now');
+  const era = v.eraBar[eraAt];
+  // ข้ามยุคระหว่างเล่น: การ์ดในบันทึก (เปิดเซฟหรือเริ่มชีวิตใหม่ไม่นับ — ล้าง eraSeen)
+  if (era?.name && eraSeen !== null && eraAt > eraSeen) tell({ title: `เข้าสู่ยุค${era.name}`, lines: [`พ.ศ. ${era.from}–${era.to}`], medal: eraMedal(eraAt) }, 'history');
+  if (eraAt >= 0) eraSeen = eraAt;
   drawIfChanged($('realm'), [v.conditions, era?.name], () => {
     const [first, ...rest] = v.conditions;
     const words = el('span');
@@ -951,7 +965,7 @@ function showKnown(people: KnownPersonView[]) {
   known = people;
   drawIfChanged($('known'), people, () => {
     const head = el('div', undefined, 'panelhead');
-    head.append(el('h2', people.length ? `คนที่รู้จัก (${people.length})` : 'คนที่รู้จัก'), button('หาคู่', () => void openMatches()));
+    head.append(medalHead('page.people', people.length ? `คนที่รู้จัก (${people.length})` : 'คนที่รู้จัก'), button('หาคู่', () => void openMatches()));
     $('known').replaceChildren(head, ...peopleGroups(people, closedGroups, peopleHost));
   });
   if (latestPlayer) renderVitals(latestPlayer); // แถวครอบครัวมีหน้าคนในเรือน
@@ -1549,8 +1563,8 @@ async function choose(ev: EventView, o: EventView['options'][number], name?: str
     const passed = r.result ? undefined : heldLog.find((p) => p.type === 'handover');
     if (passed) {
       heldLog.splice(heldLog.indexOf(passed), 1);
-      tell({ title: ev.title, did: o.text, lines: [passedTo(passed), ...passed.lines] }, 'inherit');
-    } else tell({ title: ev.title, did: o.text, lines: r.lines, failed: !!r.result?.outcome?.failed, changes: r.result ? changePieces(r.result) : [] });
+      tell({ title: ev.title, did: o.text, lines: [passedTo(passed), ...passed.lines], medal: 'page.legacy' }, 'inherit');
+    } else tell({ title: ev.title, did: o.text, lines: r.lines, failed: !!r.result?.outcome?.failed, changes: r.result ? changePieces(r.result) : [], medal: eventMedal(ev.artTags, latestPlayer?.year ?? 0) });
     releaseLog();
     if (r.result?.stop && !deathNoticeOpen) {
       showResult(r.result); // ขึ้นแทนที่ในหน้าต่างเดิม เวลาหยุดรอจนกดไปต่อ
@@ -1614,6 +1628,7 @@ function faceOf(tags: readonly string[]): HTMLElement {
 function renderEvent(ev: EventView) {
   const host: EventHost = {
     hold: holdBtn,
+    year: latestPlayer?.year ?? 0,
     art: (tags, seed) => artFigure('reality', tags, seed),
     face: faceOf,
     hint: hintVitals,
@@ -1651,6 +1666,7 @@ function showDeathNotice(n: DeathNotice) {
   });
   ok.classList.add('opt');
   openModal(
+    medal('state.funeral'),
     el('h2', `${n.name}สิ้นชีวิต`),
     el('p', `พ.ศ. ${n.year} อายุ ${n.age} ปี`, 'muted'),
     el('p', `สาเหตุ: ${n.cause}`),
@@ -1807,7 +1823,7 @@ function toLog(p: LogPush) {
   else if (p.type === 'log') logView.addLines(p.lines, p.year, p.heads);
   else if (p.type === 'yearEnd') logView.setHead(p.head);
   else if (p.type === 'progress') logView.setYear(p.head);
-  else tell({ title: passedTo(p), lines: p.lines }, 'inherit');
+  else tell({ title: passedTo(p), lines: p.lines, medal: 'page.legacy' }, 'inherit');
 }
 function releaseLog() {
   const held = heldLog ?? [];
@@ -1864,6 +1880,7 @@ async function start(from: 'new' | string, heroName?: string) {
       ? await engine.request({ type: 'newGame', seed: Math.floor(Math.random() * 2 ** 31), heroName })
       : await engine.request({ type: 'load', slot: from });
     logView.clear();
+    eraSeen = null;
     // ตัวละครแรกของทุกเกมใช้ id เดียวกัน — ชีวิตใหม่ไม่รับ "ไว้ก่อน" ของชีวิตก่อน
     if (from === 'new') for (const k of ['nowSnooze', 'focusSnooze']) prefs.set(k, null);
     closeModal();

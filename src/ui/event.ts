@@ -2,6 +2,7 @@ import type { ChoiceResult, EventEffect, EventView } from '../engine/protocol';
 import { narrationFor, playNarration, stopNarration } from '../narration';
 import { button, el, prefs } from './dom';
 import { termRow } from './glossary';
+import { eventMedal, medal } from './medal';
 import { icon, type IconId } from './icons';
 
 // ============================================================================
@@ -79,6 +80,8 @@ function head(title: string, hold: HTMLElement): HTMLElement {
 
 export interface EventHost {
   hold: HTMLElement;
+  /** ปีในเกมตอนนี้ */
+  year: number;
   art: (tags: readonly string[] | undefined, seed: string) => HTMLElement[];
   face: (tags: readonly string[]) => HTMLElement;
   /** ชี้หรือโฟกัสที่ตัวเลือก: แถวสภาพที่อาจเปลี่ยน */
@@ -89,7 +92,8 @@ export interface EventHost {
 /** เรื่องและภาพ — ใช้ทั้งตอนเลือกและตอนพิมพ์ชื่อ */
 export function eventParts(ev: EventView, host: EventHost): { top: HTMLElement; side: HTMLElement; story: HTMLElement } {
   const side = el('div', undefined, 'ev-side');
-  side.append(...host.art(ev.artTags, ev.instanceId));
+  const art = host.art(ev.artTags, ev.instanceId);
+  side.append(...art);
   if (ev.cast?.length) {
     const cast = el('div', undefined, 'cast');
     for (const c of ev.cast) {
@@ -105,7 +109,10 @@ export function eventParts(ev: EventView, host: EventHost): { top: HTMLElement; 
   story.append(el('p', ev.text, 'story'), ...narrationRow(ev));
   story.append(...termRow([ev.title, ev.text, ...ev.options.map((o) => o.text)].join(' ')));
   if (ev.triggered.length) story.append(el('p', `ใจสั่นขึ้นมา… (${ev.triggered.join(', ')})`, 'triggered'));
-  return { top: head(ev.title, host.hold), side, story };
+  const top = head(ev.title, host.hold);
+  const id = art.length ? null : eventMedal(ev.artTags, host.year); // ไม่มีภาพฉาก
+  if (id) top.prepend(medal(id));
+  return { top, side, story };
 }
 
 const columns = (side: HTMLElement, main: HTMLElement) => {

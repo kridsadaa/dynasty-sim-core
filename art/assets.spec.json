@@ -4755,6 +4755,1143 @@
         "attire.hair_1680s",
         "ritual.yu_fai_placenta"
       ]
+    },
+    {
+      "id": "portrait.m.youth_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "ชายหนุ่ม หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young man of twenty, plain white cotton shirt; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.youth_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "ชายหนุ่ม หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young man of twenty, plain white cotton shirt; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.youth_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "ชายหนุ่ม หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young man of twenty, plain white cotton shirt; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.youth_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "ชายหนุ่ม คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young man of twenty, plain white cotton shirt; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.youth_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "หญิงสาวผมสั้น หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young woman of twenty, short straight hair, white short-sleeved blouse; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.youth_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "หญิงสาวผมสั้น หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young woman of twenty, short straight hair, white short-sleeved blouse; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.youth_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "หญิงสาวผมสั้น หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young woman of twenty, short straight hair, white short-sleeved blouse; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.youth_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "หญิงสาวผมสั้น คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a young woman of twenty, short straight hair, white short-sleeved blouse; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "ชายชาวบ้านวัยกลางคน หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village man of forty, faded collarless short-sleeved cotton shirt; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "ชายชาวบ้านวัยกลางคน หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village man of forty, faded collarless short-sleeved cotton shirt; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "ชายชาวบ้านวัยกลางคน หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village man of forty, faded collarless short-sleeved cotton shirt; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.commoner_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "ชายชาวบ้านวัยกลางคน คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village man of forty, faded collarless short-sleeved cotton shirt; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.commoner_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "หญิงชาวบ้านวัยกลางคน ผมสั้นแค่หู หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village woman of forty, hair cut at the ears, plain short-sleeved cotton blouse; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.commoner_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "หญิงชาวบ้านวัยกลางคน ผมสั้นแค่หู หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village woman of forty, hair cut at the ears, plain short-sleeved cotton blouse; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.commoner_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "หญิงชาวบ้านวัยกลางคน ผมสั้นแค่หู หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village woman of forty, hair cut at the ears, plain short-sleeved cotton blouse; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.commoner_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "หญิงชาวบ้านวัยกลางคน ผมสั้นแค่หู คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village woman of forty, hair cut at the ears, plain short-sleeved cotton blouse; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "ชายมีฐานะวัยกลางคน เสื้อขาวคอตั้ง หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok man of forty, plain white high-collared jacket, no insignia; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "ชายมีฐานะวัยกลางคน เสื้อขาวคอตั้ง หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok man of forty, plain white high-collared jacket, no insignia; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "ชายมีฐานะวัยกลางคน เสื้อขาวคอตั้ง หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok man of forty, plain white high-collared jacket, no insignia; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.adult.noble_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "ชายมีฐานะวัยกลางคน เสื้อขาวคอตั้ง คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok man of forty, plain white high-collared jacket, no insignia; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "หญิงมีฐานะวัยกลางคน เสื้อลูกไม้ หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok woman of forty, short bobbed hair, pale blouse with a little lace, thin necklace; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "หญิงมีฐานะวัยกลางคน เสื้อลูกไม้ หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok woman of forty, short bobbed hair, pale blouse with a little lace, thin necklace; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "หญิงมีฐานะวัยกลางคน เสื้อลูกไม้ หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok woman of forty, short bobbed hair, pale blouse with a little lace, thin necklace; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.adult.noble_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "หญิงมีฐานะวัยกลางคน เสื้อลูกไม้ คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do Bangkok woman of forty, short bobbed hair, pale blouse with a little lace, thin necklace; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "ชายชราชาวบ้านพาดผ้าขาวม้า หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandfather, faded cotton shirt, checked cloth over one shoulder; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "ชายชราชาวบ้านพาดผ้าขาวม้า หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandfather, faded cotton shirt, checked cloth over one shoulder; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "ชายชราชาวบ้านพาดผ้าขาวม้า หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandfather, faded cotton shirt, checked cloth over one shoulder; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.commoner_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "ชายชราชาวบ้านพาดผ้าขาวม้า คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandfather, faded cotton shirt, checked cloth over one shoulder; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:1"
+      ],
+      "alt": "หญิงชราชาวบ้านผมสั้นสีเทา หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandmother, short grey hair, plain long-sleeved cotton blouse; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:2"
+      ],
+      "alt": "หญิงชราชาวบ้านผมสั้นสีเทา หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandmother, short grey hair, plain long-sleeved cotton blouse; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:3"
+      ],
+      "alt": "หญิงชราชาวบ้านผมสั้นสีเทา หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandmother, short grey hair, plain long-sleeved cotton blouse; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.commoner_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "estate:that",
+        "look:4"
+      ],
+      "alt": "หญิงชราชาวบ้านผมสั้นสีเทา คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a village grandmother, short grey hair, plain long-sleeved cotton blouse; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "ชายชรามีฐานะ เสื้อขาวคอตั้ง หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandfather, short grey hair, plain white high-collared jacket, no insignia; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "ชายชรามีฐานะ เสื้อขาวคอตั้ง หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandfather, short grey hair, plain white high-collared jacket, no insignia; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "ชายชรามีฐานะ เสื้อขาวคอตั้ง หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandfather, short grey hair, plain white high-collared jacket, no insignia; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.m.elder.noble_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "ชายชรามีฐานะ เสื้อขาวคอตั้ง คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandfather, short grey hair, plain white high-collared jacket, no insignia; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble_late.1",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:1"
+      ],
+      "alt": "หญิงชรามีฐานะ เสื้อลูกไม้ขาว หน้ากลม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandmother, short grey hair, white long-sleeved blouse with a little lace; round full face, small button nose, wide-set eyes.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble_late.2",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:2"
+      ],
+      "alt": "หญิงชรามีฐานะ เสื้อลูกไม้ขาว หน้ายาวผอม หูกาง",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandmother, short grey hair, white long-sleeved blouse with a little lace; long narrow face, thin eyebrows, protruding ears.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble_late.3",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:3"
+      ],
+      "alt": "หญิงชรามีฐานะ เสื้อลูกไม้ขาว หน้าเหลี่ยม คิ้วหนา",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandmother, short grey hair, white long-sleeved blouse with a little lace; square jaw, thick eyebrows, broad nose.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "portrait.f.elder.noble_late.4",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "look:4"
+      ],
+      "alt": "หญิงชรามีฐานะ เสื้อลูกไม้ขาว คางเล็ก ตาโต มีไฝที่แก้ม",
+      "subject": "Head and shoulders portrait, one panel of a four-panel sheet, Siam about 1915 to 1940: a well-to-do grandmother, short grey hair, white long-sleeved blouse with a little lace; small pointed chin, large eyes, darker skin, mole on the left cheek.",
+      "loreRefs": [
+        "attire.late_siam_1911_1946"
+      ]
+    },
+    {
+      "id": "icon.page.log",
+      "style": "icon",
+      "tags": [
+        "icon:page.log"
+      ],
+      "alt": "สมุดข่อยเปิดอยู่",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an open folding paper book.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.page.me",
+      "style": "icon",
+      "tags": [
+        "icon:page.me"
+      ],
+      "alt": "คันฉ่องตั้งบนฐาน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a small standing mirror on a wooden base.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.page.people",
+      "style": "icon",
+      "tags": [
+        "icon:page.people"
+      ],
+      "alt": "หมอนสามเหลี่ยมหันหน้าเข้าหากัน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: two triangular cushions facing each other with a woven tray.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.page.house",
+      "style": "icon",
+      "tags": [
+        "icon:page.house"
+      ],
+      "alt": "เรือนไทยใต้ถุนสูง",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a raised timber house with a thatched roof.",
+      "loreRefs": [
+        "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "icon.page.skill",
+      "style": "icon",
+      "tags": [
+        "icon:page.skill"
+      ],
+      "alt": "สมุดเปล่ากับปากกา",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a blank open book with a pen.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.page.legacy",
+      "style": "icon",
+      "tags": [
+        "icon:page.legacy"
+      ],
+      "alt": "กล่องรักสีดำ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a black lacquer box.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.page.tree",
+      "style": "icon",
+      "tags": [
+        "icon:page.tree"
+      ],
+      "alt": "ต้นไม้ใหญ่รากแผ่",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a large spreading tree with wide roots."
+    },
+    {
+      "id": "icon.page.save",
+      "style": "icon",
+      "tags": [
+        "icon:page.save"
+      ],
+      "alt": "หีบไม้เหล็กคาด",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an iron-bound wooden chest.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.state.birth",
+      "style": "icon",
+      "tags": [
+        "icon:state.birth"
+      ],
+      "alt": "เปลผ้า",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an empty cloth cradle hung by ropes.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.state.wedding",
+      "style": "icon",
+      "tags": [
+        "icon:state.wedding"
+      ],
+      "alt": "พวงมาลัยบนพาน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a garland on a footed tray.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.state.illness",
+      "style": "icon",
+      "tags": [
+        "icon:state.illness"
+      ],
+      "alt": "ครกยากับสมุนไพร",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a stone mortar and pestle with herbs.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.state.funeral",
+      "style": "icon",
+      "tags": [
+        "icon:state.funeral"
+      ],
+      "alt": "ตะเกียงดินกับดอกไม้ขาว",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a small clay oil lamp with white flowers.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.event.career",
+      "style": "icon",
+      "tags": [
+        "icon:event.career"
+      ],
+      "alt": "ลอมพอกบนตั่ง",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a tall white conical official hat on a stand.",
+      "loreRefs": [
+        "attire.officials_1680s"
+      ]
+    },
+    {
+      "id": "icon.event.war",
+      "style": "icon",
+      "tags": [
+        "icon:event.war"
+      ],
+      "alt": "ดาบไขว้ในฝัก",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: two sheathed swords crossed."
+    },
+    {
+      "id": "icon.event.festival",
+      "style": "icon",
+      "tags": [
+        "icon:event.festival"
+      ],
+      "alt": "โคมกระดาษ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a paper lantern on a bamboo pole."
+    },
+    {
+      "id": "icon.event.temple",
+      "style": "icon",
+      "tags": [
+        "icon:event.temple"
+      ],
+      "alt": "บาตรพระ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an alms bowl with a lid and strap."
+    },
+    {
+      "id": "icon.event.trade",
+      "style": "icon",
+      "tags": [
+        "icon:event.trade"
+      ],
+      "alt": "ตราชั่ง",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a hand balance scale with silver.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.event.farm",
+      "style": "icon",
+      "tags": [
+        "icon:event.farm"
+      ],
+      "alt": "รวงข้าวกับเคียว",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a sheaf of rice with a sickle."
+    },
+    {
+      "id": "icon.event.court",
+      "style": "icon",
+      "tags": [
+        "icon:event.court"
+      ],
+      "alt": "ม้วนกระดาษผูกเชือก",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a tied paper scroll."
+    },
+    {
+      "id": "icon.event.journey",
+      "style": "icon",
+      "tags": [
+        "icon:event.journey"
+      ],
+      "alt": "เรือประทุน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a small boat with a woven cover.",
+      "loreRefs": [
+        "material.boats_1680s"
+      ]
+    },
+    {
+      "id": "icon.event.feud",
+      "style": "icon",
+      "tags": [
+        "icon:event.feud"
+      ],
+      "alt": "หม้อดินแตก",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a broken clay pot.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.event.secret",
+      "style": "icon",
+      "tags": [
+        "icon:event.secret"
+      ],
+      "alt": "บานประตูแง้มมีแสงลอด",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a door ajar with light behind.",
+      "loreRefs": [
+        "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "icon.event.plague",
+      "style": "icon",
+      "tags": [
+        "icon:event.plague"
+      ],
+      "alt": "ใบไม้แขวนหน้าประตู",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a bundle of leaves hung in a doorway.",
+      "loreRefs": [
+        "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "icon.event.flood",
+      "style": "icon",
+      "tags": [
+        "icon:event.flood"
+      ],
+      "alt": "น้ำท่วมถึงใต้ถุนเรือน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: flood water under a raised house.",
+      "loreRefs": [
+        "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "icon.era.01",
+      "style": "icon",
+      "tags": [
+        "icon:era.01"
+      ],
+      "alt": "กำแพงกรุงฉาบปูนริมน้ำ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a pale plastered city wall with a bastion beside a river.",
+      "loreRefs": [
+        "place.ayutthaya_city_wall_1690",
+        "place.ayutthaya_city_wall_look"
+      ]
+    },
+    {
+      "id": "icon.era.02",
+      "style": "icon",
+      "tags": [
+        "icon:era.02"
+      ],
+      "alt": "กำแพงกรุงพัง",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: the plastered city wall broken open with thin smoke.",
+      "loreRefs": [
+        "event.fall_of_ayutthaya_2310"
+      ]
+    },
+    {
+      "id": "icon.era.03",
+      "style": "icon",
+      "tags": [
+        "icon:era.03"
+      ],
+      "alt": "ป้อมริมน้ำ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a small riverside fort with a boat.",
+      "loreRefs": [
+        "place.chao_phraya_corridor",
+        "event.thonburi_succession_2325"
+      ]
+    },
+    {
+      "id": "icon.era.04",
+      "style": "icon",
+      "tags": [
+        "icon:era.04"
+      ],
+      "alt": "กำแพงอิฐกำลังก่อ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a brick city wall half built with scaffolding.",
+      "loreRefs": [
+        "event.bangkok_construction_2326"
+      ]
+    },
+    {
+      "id": "icon.era.05",
+      "style": "icon",
+      "tags": [
+        "icon:era.05"
+      ],
+      "alt": "สำเภาจีน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a Chinese trading junk under sail.",
+      "loreRefs": [
+        "social.junk_monsoon_cycle_2365"
+      ]
+    },
+    {
+      "id": "icon.era.06",
+      "style": "icon",
+      "tags": [
+        "icon:era.06"
+      ],
+      "alt": "เรือใบฝรั่งกับกระสอบข้าว",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a Western sailing ship with rice sacks.",
+      "loreRefs": [
+        "event.bowring_treaty_2398",
+        "social.rice_export_price_rise_2399"
+      ]
+    },
+    {
+      "id": "icon.era.07",
+      "style": "icon",
+      "tags": [
+        "icon:era.07"
+      ],
+      "alt": "หนังสือกับขวดหมึก",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a stack of blank books with inkwell and dip pen.",
+      "loreRefs": [
+        "event.palace_school_2425"
+      ]
+    },
+    {
+      "id": "icon.era.08",
+      "style": "icon",
+      "tags": [
+        "icon:era.08"
+      ],
+      "alt": "รถจักรไอน้ำ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a steam locomotive.",
+      "loreRefs": [
+        "event.railway_2440"
+      ]
+    },
+    {
+      "id": "icon.era.09",
+      "style": "icon",
+      "tags": [
+        "icon:era.09"
+      ],
+      "alt": "สมุดทะเบียนกับตราประทับ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a blank register book with a wooden stamp.",
+      "loreRefs": [
+        "naming.surname_act_2456"
+      ]
+    },
+    {
+      "id": "icon.era.10",
+      "style": "icon",
+      "tags": [
+        "icon:era.10"
+      ],
+      "alt": "โต๊ะทำงานว่าง",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a bare office desk with an empty chair.",
+      "loreRefs": [
+        "event.retrenchment_2469_2474"
+      ]
+    },
+    {
+      "id": "icon.era.11",
+      "style": "icon",
+      "tags": [
+        "icon:era.11"
+      ],
+      "alt": "ใบทะเบียนกับปากกา",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a blank certificate with a fountain pen.",
+      "loreRefs": [
+        "social.marriage_registration_2478"
+      ]
+    },
+    {
+      "id": "icon.era.12",
+      "style": "icon",
+      "tags": [
+        "icon:era.12"
+      ],
+      "alt": "ตะเกียงคลุมผ้าดำ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an oil lamp shaded with dark cloth beside a night window.",
+      "loreRefs": [
+        "event.bangkok_bombing_2485_2488"
+      ]
     }
   ]
 }

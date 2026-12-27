@@ -2,6 +2,7 @@ import type { LogKind, LogLine, YearHead } from '../engine/protocol';
 import { button, el } from './dom';
 import { chip, type Piece } from './event';
 import { icon, type IconId } from './icons';
+import { medal, type MedalId } from './medal';
 
 // ============================================================================
 // บันทึก: จัดเป็นปี การตัดสินใจหนึ่งครั้งเป็นกล่องเดียว งานประจำปีพับรวม
@@ -43,6 +44,7 @@ export interface Story {
   /** ตัวเลือกเสี่ยงที่พลาด */
   failed?: boolean;
   changes?: readonly Piece[];
+  medal?: MedalId | null;
 }
 export type Entry =
   | { type: 'line'; kind: LogKind | 'system'; text: string; artTags?: readonly string[] }
@@ -107,7 +109,8 @@ export function makeLog(box: HTMLElement, filters: HTMLElement, host: LogHost): 
     // ปุ่มหายไปเมื่อไม่มีปีเก่าแล้ว โฟกัสไม่หลุดไปที่ต้นหน้า
     if (!older.isConnected) box.focus({ preventScroll: true });
   }, 'older');
-  const empty = el('p', 'ยังไม่มีเรื่องในหมวดนี้', 'muted');
+  const empty = el('div', undefined, 'empty');
+  empty.append(medal('page.log'), el('p', 'ยังไม่มีเรื่องในหมวดนี้', 'muted'));
 
   /** ที่ที่อ่านค้างอยู่ (null = อยู่ท้ายสุด ตามเรื่องใหม่) */
   let place: { what: Drawn; year: Year; above: number } | null = null;
@@ -196,6 +199,7 @@ export function makeLog(box: HTMLElement, filters: HTMLElement, host: LogHost): 
       body.append(el('p', e.title, 'q'), all);
     } else {
       body.classList.add('story');
+      if (e.story.medal) body.append(medal(e.story.medal));
       body.append(el('p', e.story.title, 'q'));
       if (e.story.did) {
         const did = el('p', undefined, 'a');

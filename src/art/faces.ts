@@ -14,8 +14,10 @@ const ELDER_HAT: FaceSpot = [50, 24, 40];
 const sheet = (id: string, spot: FaceSpot): Record<string, FaceSpot> => Object.fromEntries([1, 2, 3, 4].map((n) => [`${id}.${n}`, spot]));
 const SHEETS = ['m', 'f'].flatMap((sex) => ['noble', 'commoner'].flatMap((estate) => ['child', 'youth', 'adult', 'elder'].map((age) => sheet(`portrait.${sex}.${age}.${estate}`, [50, 39, 76]))));
 
+const LATE = ['m', 'f'].flatMap((sex) => ['youth', 'adult.commoner', 'adult.noble', 'elder.commoner', 'elder.noble'].map((who) => sheet(`portrait.${sex}.${who}_late`, [50, 43, 80])));
+
 export const FACES: Record<string, FaceSpot> = {
-  ...Object.assign({}, ...SHEETS),
+  ...Object.assign({}, ...SHEETS, ...LATE),
   ...sheet('portrait.f.pregnant.noble', [50, 27, 46]),
   ...sheet('portrait.f.pregnant.commoner', [50, 25, 46]),
   'portrait.f.adult.commoner': [50, 34, 64],

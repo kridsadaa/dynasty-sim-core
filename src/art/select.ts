@@ -2,7 +2,8 @@
 //   ภาพแต่ละภาพมี tag; สถานการณ์ส่ง tag ที่อยากได้มา → ให้คะแนนตาม tag ที่ตรง เลือกคะแนนสูงสุด
 //   ไม่มีภาพที่ตรงเลย → null (UI ไม่แสดงช่องภาพ) — เกมต้องเล่นได้ครบแม้ไม่มีภาพสักภาพ
 
-export type ArtStyle = 'reality' | 'chronicle' | 'portrait';
+/** icon = เหรียญวาด (src/ui/medal.ts เรียกตาม id ไม่ผ่าน pickArt) */
+export type ArtStyle = 'reality' | 'chronicle' | 'portrait' | 'icon';
 
 export interface ArtImage {
   id: string;

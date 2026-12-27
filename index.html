@@ -147,6 +147,20 @@
       .era-back[hidden] { display: none; }
       .era-bar { display: flex; margin: 6px 0; font-size: 12px; }
       .era-seg { flex: 1 1 0; margin: 0 1px; padding: 4px; border: 1px solid var(--line); border-radius: 4px; text-align: center; overflow: hidden; min-width: 0; color: var(--muted); }
+      /* เหรียญวาด (src/ui/medal.ts) */
+      .medal { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--medal, 48px); height: var(--medal, 48px); vertical-align: middle; }
+      .medal > * { grid-area: 1 / 1; }
+      .medal img { width: 100%; height: 100%; }
+      .medal .ic { width: 100%; height: 100%; padding: 18%; border: 2px solid var(--accent); border-radius: 50%; background: var(--panel); color: var(--accent); }
+      .medal.blank { border: 1px dashed var(--line); border-radius: 50%; }
+      .medal-head:not([hidden]) { display: flex; align-items: center; gap: 10px; }
+      #event > .medal { --medal: 80px; }
+      #log .empty { display: grid; justify-items: center; gap: 8px; padding: 32px 0; --medal: 96px; }
+      #log .story .medal { --medal: 56px; float: right; margin: 0 0 4px 10px; }
+      .ev-head .medal { --medal: 64px; }
+      @media (max-width: 599px) { .ev-head .medal { --medal: 40px; } }
+      .ev-head h2 { flex: 1; }
+      .era-seg .medal { margin: 2px auto 4px; }
       .era-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       .era-years { font-size: 12px; font-weight: 400; color: var(--muted); }
       .era-seg.past { background: var(--bg); }
@@ -641,7 +655,7 @@
           <div id="log" tabindex="0" role="region" aria-label="บันทึก"></div>
         </section>
         <section class="tab" id="tab-player" hidden>
-          <h2>ตัวเรา</h2>
+          <h2 id="meHead">ตัวเรา</h2>
           <div id="mePage"></div>
         </section>
         <section class="tab" id="tab-realm" hidden>

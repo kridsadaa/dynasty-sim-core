@@ -1,4 +1,5 @@
 import type { CharacterView } from '../engine/protocol';
+import { eraMedal, medal } from './medal';
 import { $, button, el } from './dom';
 
 // วันที่บนแถบบน และหลอดยุคสมัย
@@ -54,8 +55,10 @@ export function eraBarEl(segs: CharacterView['eraBar'], year: number, pins: Char
   strip.style.setProperty('--n', String(segs.length));
   const bar = el('div', '', 'era-bar');
   const nowAt = Math.max(0, segs.findIndex((g) => g.state === 'now') >= 0 ? segs.findIndex((g) => g.state === 'now') : segs.length - 1);
-  for (const g of segs) {
+  for (const [i, g] of segs.entries()) {
     const seg = el('div', '', 'era-seg ' + g.state);
+    const coin = g.name ? eraMedal(i) : null;
+    seg.append(coin ? medal(coin) : el('span', '', 'medal blank'));
     seg.append(el('div', g.name ?? '?', 'era-name'), el('div', g.name ? `${g.from}–${g.to}` : ' ', 'era-years'));
     seg.title = g.name ? g.name + ' (พ.ศ. ' + g.from + '–' + g.to + ')' : 'ยุคที่ยังมาไม่ถึง';
     if (g.state === 'now') seg.style.setProperty('--pos', String(Math.round(((year - g.from) / (g.to - g.from)) * 100)) + '%');

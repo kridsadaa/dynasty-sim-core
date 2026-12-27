@@ -102,7 +102,9 @@ test('ตั้งแต่ พ.ศ. 2454 ผู้ใหญ่และคน�
     if (roles.includes('official') && (sex === 'f' || estate !== 'noble')) continue;
     const spec = { sex, age, estate, roles, topknotCut: true, ...(roles.includes('official') ? { rank: 'head' as const } : {}) };
     assert.match(late({ ...spec, year: 2460 }), /_late$/, JSON.stringify(spec));
-    assert.doesNotMatch(late({ ...spec, year: 2453 }), /_late$/, JSON.stringify(spec));
+    assert.doesNotMatch(late({ ...spec, year: 2453 }), /_late/, JSON.stringify(spec));
+    // ห้าแบบหน้าเหมือนยุคก่อน (ข้าราชการมีชุดราชการแบบเดียว)
+    if (!roles.includes('official')) assert.deepEqual([1, 2, 3, 4].map((look) => late({ ...spec, year: 2460, look }).match(/_late\.(\d)$/)?.[1]), ['1', '2', '3', '4'], JSON.stringify(spec));
   }
   assert.equal(late({ sex: 'm', age: 45, estate: 'noble', roles: ['official', 'official_patrol'], rank: 'mid', year: 2460 }), 'portrait.m.adult.official_late');
   assert.equal(late({ sex: 'm', age: 45, estate: 'noble', roles: [], year: 2460 }), 'portrait.m.adult.noble_late');
@@ -154,6 +156,7 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
   for (const n of nodes) assert.ok(spec.images.some((i) => i.tags.includes(n)), `${n} ยังไม่มีภาพ`);
   for (const i of spec.images) {
     for (const t of i.tags) {
+      if (t === i.id.replace('icon.', 'icon:')) continue; // เหรียญเรียกตาม id
       const ok = t === 'legend:any' || /^house:[1-4]$/.test(t) || /^look:[0-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
         || (t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
       assert.ok(ok, `${i.id}: tag ${t} ไม่มีอยู่จริง`);

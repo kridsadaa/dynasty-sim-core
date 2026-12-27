@@ -291,15 +291,15 @@ Row 3: (9) a broken clay pot; (10) a closed wooden door with a thin line of ligh
 Avoid: people, faces, hands, blood, text, letters, numbers, Buddha images, royal regalia, modern objects, watermark, texture or shadow or grid lines in the background, medallions touching each other or the image edge.
 ```
 
-**แผ่น C**
+**แผ่น C** (ปรับช่อง 1–4, 6, 7, 9–11 ให้ตรงกับเรื่องที่มีหลักฐานใน `lore/` — ที่มาของแต่ละช่องอยู่ที่ `loreRefs` ใน `art/assets.spec.json`)
 ```
 A single sheet of 12 round medallion icons for a historical game, arranged in a strict 4 columns by 3 rows grid. 16:9 landscape image.
 Layout: every cell is the same size. One circular medallion exactly centered in each cell, same diameter in all cells, filling about 80% of the cell height. Wide empty margin around each circle. The background is one flat plain pale grey (#D9D9D9).
 Style: muted earthy watercolor and ink on textured paper, soft natural daylight, restrained palette of ochre, indigo, rust and off-white, grounded documentary feeling. Each medallion has the same thin dark-red lacquer rim with a fine gold line and a pale cream paper field inside. One bold, simple scene or object per medallion, large, with a clear silhouette and strong contrast, readable when shrunk to 48 pixels.
 Contents show Siam from the 1740s to the 1940s in time order, left to right, top to bottom:
-Row 1: (1) a brick city wall beside a calm river, 1750s; (2) a broken brick wall with thin smoke, 1767; (3) a riverside fort with a small boat, 1770s; (4) new wooden posts and stacked bricks for building a town, 1780s.
-Row 2: (5) a Chinese trading junk under sail, 1830s; (6) a paddle steamer on a river, 1850s; (7) a straight new canal with wooden houses, 1870s; (8) a steam locomotive, 1890s.
-Row 3: (9) an early school building with a bell, 1910s; (10) a row of brick shophouses with one closed shutter, 1930; (11) a printing press with blank paper, 1930s; (12) an oil lamp shaded with dark cloth beside a window, 1940s.
+Row 1: (1) a pale grey-white plastered city wall with one low round bastion beside a calm river, 1750s; (2) the same pale plastered city wall broken open, with thin smoke, 1767; (3) a small riverside fort with one small boat, 1770s; (4) a new brick city wall half built, with stacked bricks and bamboo scaffolding, 1780s.
+Row 2: (5) a Chinese trading junk under sail, 1830s; (6) a three-masted Western sailing ship at anchor with rice sacks in the foreground, 1850s; (7) a stack of plain blank books with an inkwell and dip pen, 1880s; (8) a steam locomotive, 1890s.
+Row 3: (9) a large open blank register book with a wooden hand stamp, 1910s; (10) a bare wooden office desk with an empty chair, 1930; (11) a blank certificate paper with a fountain pen lying across it, 1930s; (12) an oil lamp shaded with dark cloth beside a night window, 1940s.
 Avoid: people, faces, flags, emblems, text, letters, numbers, Buddha images, royal regalia, watermark, texture or shadow or grid lines in the background, medallions touching each other or the image edge.
 ```
 
