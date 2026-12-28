@@ -1011,7 +1011,8 @@ export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventVie
     const reason = fill(text[`will.reason.${r.reasonKey}`] ?? r.reasonKey, { who: r.role ? vars[r.role] ?? r.role : '' });
     return fill(text[p.locked.get(id) === 'will' ? 'will.lock' : 'will.strain'] ?? '{reason}', { reason });
   };
-  const template = text[variantKey(ctx, p, text)] ?? p.def.textKey;
+  const textKey = variantKey(ctx, p, text);
+  const template = text[textKey] ?? p.def.textKey;
   const effects = new Map(p.options.map((o) => [o, optionEffects(ctx, p, o, text, vars, template)]));
   return {
     instanceId: p.instance.id,
@@ -1029,7 +1030,7 @@ export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventVie
       effects: effects.get(o)!,
     })),
     triggered: [...new Set(p.hits.map((h) => describeTrait(ctx, h.trait)))],
-    artTags: eventArtTags(p.def.id, ctx.tags.expand(p.instance.resolvedTags)),
+    artTags: eventArtTags(p.def.id, ctx.tags.expand(p.instance.resolvedTags), textKey, ctx.state.characters[p.instance.bindings['actor']!]?.sex),
   };
 }
 

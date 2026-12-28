@@ -148,6 +148,7 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
   const spec = JSON.parse(readFileSync('art/assets.spec.json', 'utf8')) as { images: Array<{ id: string; tags: string[] }> };
   const tags = new Set((JSON.parse(readFileSync('public/content/tags.json', 'utf8')) as Array<{ id: string }>).map((t) => t.id));
   const events = Object.keys(JSON.parse(readFileSync('public/content/events.json', 'utf8')) as Record<string, unknown>);
+  const texts = new Set(Object.keys(JSON.parse(readFileSync('public/content/text.th.json', 'utf8')) as Record<string, string>));
   const groups = new Set(events.map((e) => e.split('.')[0]));
   const history = (JSON.parse(readFileSync('public/content/rules.json', 'utf8')) as { history: Array<{ kind: string }> }).history;
   const kinds = new Set(history.map((h) => h.kind));
@@ -158,7 +159,7 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
     for (const t of i.tags) {
       if (t === i.id.replace('icon.', 'icon:')) continue; // เหรียญเรียกตาม id
       const ok = t === 'legend:any' || /^house:[1-4]$/.test(t) || /^look:[0-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
-        || (t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
+        || (t.startsWith('text:') ? texts.has(t.slice(5)) : t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
       assert.ok(ok, `${i.id}: tag ${t} ไม่มีอยู่จริง`);
     }
   }
@@ -177,15 +178,34 @@ test('งานบ้านแต่ละหมวดได้ภาพขอ�
   assert.equal(pickArt(all, 'reality', eventArtTags('temple.other', []))?.id, 'scene.temple_holy_day');
 });
 
-test('เหตุการณ์ประวัติศาสตร์ทุกชนิดได้ภาพจิตรกรรมของชนิดนั้น (ผลัดแผ่นดินได้ history.succession)', () => {
+test('ภาพฉากตรงกับข้อความแบบที่ขึ้นและเพศของตัวเอก ไม่ตรงจึงใช้ภาพกลาง', () => {
+  const spec = JSON.parse(readFileSync('art/assets.spec.json', 'utf8')) as { images: Array<{ id: string; style: ArtImage['style']; tags: string[] }> };
+  const all: ArtManifest = { styleVersion: 'spec', images: spec.images.map((i) => img(i.id, i.style, i.tags)) };
+  const scene = (event: string, text: string, sex: 'm' | 'f', context: string[] = []) => pickArt(all, 'reality', eventArtTags(event, context, text, sex), 'ev1')?.id;
+  assert.equal(scene('career.page_mistake', 'event.page_mistake', 'm', ['place:court']), 'scene.page_mistake');
+  for (const v of ['v2', 'v3']) assert.equal(scene('career.page_mistake', `event.page_mistake.${v}`, 'm', ['place:court']), 'scene.palace_pages');
+  assert.equal(scene('family.inlaw_friction', 'event.inlaw_friction', 'm', ['place:kitchen']), 'scene.curry_friction');
+  assert.equal(scene('family.inlaw_friction', 'event.inlaw_friction.v2', 'm'), 'scene.kitchen_yard');
+  assert.equal(scene('family.inlaw_friction', 'event.inlaw_friction', 'f'), 'scene.kitchen_yard');
+  assert.equal(scene('body.wound_infected', 'event.wound_infected', 'm', ['situation:illness']), 'scene.wound_care');
+  assert.equal(scene('body.wound_infected', 'event.wound_infected', 'f', ['situation:illness']), 'scene.sickbed');
+  assert.equal(scene('intent.court.rejected', 'x', 'm'), 'scene.courtship_refused');
+  assert.equal(scene('intent.court.rejected', 'x', 'f'), 'scene.courtship');
+});
+
+test('เหตุการณ์ประวัติศาสตร์ได้ภาพของตัวเองก่อน ไม่มีจึงใช้ภาพกลางของชนิดเดียวกัน', () => {
   const spec = JSON.parse(readFileSync('art/assets.spec.json', 'utf8')) as { images: Array<{ id: string; style: ArtImage['style']; tags: string[] }> };
   const all: ArtManifest = { styleVersion: 'spec', images: spec.images.map((i) => img(i.id, i.style, i.tags)) };
   const history = (JSON.parse(readFileSync('public/content/rules.json', 'utf8')) as { history: Array<{ tag: string; kind: string }> }).history;
   for (const h of history) {
     const picked = pickArt(all, 'chronicle', [h.tag, `historykind:${h.kind}`])?.id;
-    if (h.kind === 'succession') assert.equal(picked, 'history.succession', h.tag);
-    else assert.ok(picked?.startsWith('history.'), `${h.tag} ได้ ${picked}`);
+    const own = spec.images.find((i) => i.style === 'chronicle' && i.tags.includes(h.tag))?.id;
+    const shared = spec.images.find((i) => i.style === 'chronicle' && i.tags.includes(`historykind:${h.kind}`))?.id;
+    assert.ok(own ?? shared, `${h.tag} ไม่มีภาพ`);
+    assert.equal(picked, own ?? shared, h.tag);
   }
+  for (const [tag, kind] of [['paknam_2436', 'war'], ['revolution_2475', 'succession'], ['influenza_2461', 'plague']] as const) assert.equal(pickArt(all, 'chronicle', [`history:${tag}`, `historykind:${kind}`])?.id, `history.${tag}`);
+  assert.equal(pickArt(all, 'chronicle', ['history:rama5_death', 'historykind:succession'])?.id, 'history.mourning_late');
   assert.equal(pickArt(all, 'chronicle', ['history:fall_of_ayutthaya', 'historykind:war'])?.id, 'history.fall_of_ayutthaya');
   assert.equal(pickArt(all, 'chronicle', ['history:cholera_2363', 'historykind:plague'])?.id, 'history.plague');
 });

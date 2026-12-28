@@ -8,13 +8,11 @@
       "tags": [
         "group:family",
         "event:family.legend_truth",
-        "event:family.adopt_child",
         "place:domestic",
         "event:husband.office_offer",
-        "event:husband.gift_for_wife",
-        "event:women.kin_loan",
-        "event:women.cargo_boat",
-        "event:slaves2417.children"
+        "event:family.adopt_child",
+        "event:family.hidden_estate",
+        "event:marriage.divorce"
       ],
       "alt": "เรือนหมู่ไม้จริงของขุนนางผู้น้อย มีชานแล่น โรงครัว เรือนบ่าวไพร่ในรั้วไผ่ริมคลองตะเคียน",
       "width": 1024,
@@ -72,8 +70,7 @@
         "chore:craft",
         "event:family.teach_child",
         "event:goal.setback",
-        "event:goal.trade_done",
-        "event:women.embroidery_order"
+        "event:goal.trade_done"
       ],
       "alt": "หญิงชรานั่งสานเสื่อบนชานเรือน เด็กหญิงนั่งหัดเย็บปักผ้าอยู่ข้างๆ",
       "width": 1024,
@@ -146,8 +143,8 @@
       "tags": [
         "event:family.parent_illness",
         "event:body.grave_illness",
-        "event:body.wound_infected",
-        "situation:illness"
+        "situation:illness",
+        "event:body.wound_infected"
       ],
       "alt": "ผู้เฒ่านอนป่วยบนเสื่อ ลูกนั่งเฝ้าข้างกาย",
       "width": 1024,
@@ -172,11 +169,7 @@
       "tags": [
         "group:marriage",
         "event:family.arranged_match",
-        "event:intent.court.accepted_formal",
-        "event:marriage.refused",
-        "event:marriage.refused_f",
-        "event:marriage.milk_claim",
-        "event:marriage.milk_claim_f"
+        "event:intent.court.accepted_formal"
       ],
       "alt": "ผู้ใหญ่สองฝ่ายนั่งเจรจาสู่ขอ มีพานหมากอยู่ตรงกลาง",
       "width": 1024,
@@ -189,7 +182,6 @@
       "tags": [
         "event:marriage.wedding",
         "event:marriage.wedding_f",
-        "event:marriage.minor_wife",
         "event:family.child_wedding"
       ],
       "alt": "พิธีแต่งงาน เจ้าบ่าวเจ้าสาวนั่งเคียงกันรับน้ำสังข์จากผู้ใหญ่",
@@ -201,12 +193,11 @@
       "file": "art/scene.courtship.webp",
       "style": "reality",
       "tags": [
-        "event:intent.court.trial",
-        "event:intent.court.gossip",
         "event:intent.court.accepted",
-        "event:intent.court.rejected",
         "event:intent.court.meet",
-        "event:marriage.divorce"
+        "event:intent.court.trial",
+        "event:intent.court.rejected",
+        "event:intent.court.gossip"
       ],
       "alt": "หนุ่มสาวคุยกันที่ท่าน้ำ ฝ่ายหญิงถือหม้อน้ำ",
       "width": 1024,
@@ -235,11 +226,11 @@
         "group:career",
         "place:court",
         "event:career.page_duty",
-        "event:career.page_mistake",
         "event:career.page_found_out",
         "event:career.punished_page",
         "event:career.present_page",
-        "event:career.assign_department"
+        "event:career.assign_department",
+        "event:career.page_mistake"
       ],
       "alt": "มหาดเล็กหนุ่มนั่งเรียงรอรับใช้ในลานพระราชวัง",
       "width": 1024,
@@ -250,12 +241,9 @@
       "file": "art/scene.audience_hall.webp",
       "style": "reality",
       "tags": [
-        "event:thonburi.succession_side",
         "event:career.audience_late",
-        "event:career.recall",
         "event:war2376.muster",
-        "event:rama3.old_retainers",
-        "event:princes2301.night"
+        "event:rama3.old_retainers"
       ],
       "alt": "ขุนนางสวมลอมพอกหมอบเฝ้าเป็นแถวในท้องพระโรง",
       "width": 1024,
@@ -283,8 +271,7 @@
         "event:festival.holy_day",
         "event:ritual.elder_precepts",
         "group:temple",
-        "event:ritual.late_ordination",
-        "event:newyear2484.january"
+        "event:ritual.late_ordination"
       ],
       "alt": "ชาวบ้านนำของไปถวายพระที่วัดในวันพระ",
       "width": 1024,
@@ -1046,8 +1033,7 @@
       "tags": [
         "event:war.news_tenasserim",
         "event:war2328.news",
-        "place:market",
-        "event:rama5.accession_news"
+        "place:market"
       ],
       "alt": "ข่าวศึกที่ท่าน้ำและตลาด",
       "width": 1024,
@@ -1074,11 +1060,9 @@
         "event:war2330.levy",
         "event:war2336.levy",
         "event:war2376.levy",
-        "event:city2326.levy",
         "event:war2352.levy",
         "event:war2369.levy",
-        "event:war2384.levy",
-        "event:draft.call"
+        "event:war2384.levy"
       ],
       "alt": "การเกณฑ์ไพร่พลที่ศาลาว่าการแขวง",
       "width": 1024,
@@ -1089,8 +1073,7 @@
       "file": "art/scene.war_bury.webp",
       "style": "reality",
       "tags": [
-        "event:war.prepare",
-        "event:family.hidden_estate"
+        "event:war.prepare"
       ],
       "alt": "ฝังเงินทองและของมีค่าใต้ถุนเรือนตอนกลางคืน",
       "width": 1024,
@@ -1124,7 +1107,6 @@
       "file": "art/scene.war_hunger.webp",
       "style": "reality",
       "tags": [
-        "event:thonburi.rice_dole",
         "event:war.rice_gone",
         "event:war2328.rice_dear"
       ],
@@ -1205,8 +1187,7 @@
       "style": "reality",
       "tags": [
         "event:career.punished",
-        "event:career.removed",
-        "event:husband.punished"
+        "event:career.removed"
       ],
       "alt": "ขุนนางถูกใส่คานั่งก้มหน้าอยู่หน้ากำแพงที่ทำการ",
       "width": 1024,
@@ -1542,7 +1523,6 @@
       "style": "reality",
       "tags": [
         "event:war2336.march",
-        "event:war2369.front",
         "event:war2384.siege"
       ],
       "alt": "ค่ายทหารกลางป่าระหว่างเดินทัพไปทวาย ทหารผอมโซต้มหน่อไม้ในหม้อดิน คนหนึ่งนอนจับไข้บนใบไม้",
@@ -1626,9 +1606,7 @@
       "style": "reality",
       "tags": [
         "event:novice.lessons",
-        "event:goal.school_done",
-        "event:monk.kuti",
-        "event:family.palace_school"
+        "event:goal.school_done"
       ],
       "alt": "พระอาจารย์สอนเณรน้อยสามรูปอ่านเขียนหน้ากุฏิ",
       "width": 1024,
@@ -5333,6 +5311,483 @@
       "alt": "ตะเกียงคลุมผ้าดำ",
       "width": 256,
       "height": 256
+    },
+    {
+      "id": "scene.city_celebration",
+      "file": "art/scene.city_celebration.webp",
+      "style": "reality",
+      "tags": [
+        "event:festival.city_celebration"
+      ],
+      "alt": "ชาวเมืองยืนดูงานสมโภชพระนครยามค่ำ พระสงฆ์นั่งสวดอยู่บนกำแพงเมืองที่จุดไฟเรียงราย",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.rice_dole",
+      "file": "art/scene.rice_dole.webp",
+      "style": "reality",
+      "tags": [
+        "event:thonburi.rice_dole"
+      ],
+      "alt": "ชาวบ้านผอมโซต่อแถวยาวริมน้ำรอรับข้าวแจกจากเรือ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.two_factions",
+      "file": "art/scene.two_factions.webp",
+      "style": "reality",
+      "tags": [
+        "event:thonburi.succession_side",
+        "event:princes2301.night"
+      ],
+      "alt": "คืนที่ขุนนางแตกเป็นสองฝ่าย คนถือคบไฟสองกลุ่มยืนคนละฟากหน้าเรือน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.wound_care",
+      "file": "art/scene.wound_care.webp",
+      "style": "reality",
+      "tags": [
+        "event:body.wound_infected",
+        "sex:m"
+      ],
+      "alt": "หญิงชราแกะผ้าพันแผลที่แขนของชายที่เป็นไข้ ข้างกันมีหม้อต้มยาสมุนไพร",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.second_wife_talk",
+      "file": "art/scene.second_wife_talk.webp",
+      "style": "reality",
+      "tags": [
+        "event:marriage.minor_wife"
+      ],
+      "alt": "พ่อแม่ของหญิงสาวมานั่งคุยกับหัวเรือน เมียหลวงในครัวหยุดตำหมากฟังอยู่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.pier_news_2411",
+      "file": "art/scene.pier_news_2411.webp",
+      "style": "reality",
+      "tags": [
+        "event:rama5.accession_news"
+      ],
+      "alt": "คนในศาลาท่าน้ำคุยข่าวแผ่นดินใหม่กันเบา ๆ ผู้เฒ่านั่งพิงเสาฟังอยู่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.recall_cloth",
+      "file": "art/scene.recall_cloth.webp",
+      "style": "reality",
+      "tags": [
+        "event:career.recall"
+      ],
+      "alt": "อดีตขุนนางคลี่ผ้านุ่งเข้าเฝ้าผืนเก่าออกดูในเพิงไม้ไผ่ ริมแม่น้ำมีคนปลูกเรือนใหม่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.city_dig",
+      "file": "art/scene.city_dig.webp",
+      "style": "reality",
+      "tags": [
+        "event:city2326.levy"
+      ],
+      "alt": "ชายฉกรรจ์ขุดคูและขนอิฐก่อกำแพงพระนครใหม่ เรือบรรทุกอิฐเก่าจอดเทียบท่า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.gift_for_wife",
+      "file": "art/scene.gift_for_wife.webp",
+      "style": "reality",
+      "tags": [
+        "event:husband.gift_for_wife"
+      ],
+      "alt": "หญิงชาวบ้านวางผ้าไหมกับถุงเงินตรงหน้าแม่เรือน แม่เรือนยังไม่แตะของ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.kin_loan",
+      "file": "art/scene.kin_loan.webp",
+      "style": "reality",
+      "tags": [
+        "event:women.kin_loan"
+      ],
+      "alt": "ญาติห่าง ๆ มาขอยืมเงิน หญิงเจ้าของเรือนวางมือบนถุงเงินที่เอว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.cargo_boat",
+      "file": "art/scene.cargo_boat.webp",
+      "style": "reality",
+      "tags": [
+        "event:women.cargo_boat"
+      ],
+      "alt": "หญิงหม้ายเจ้าของเรือชี้ที่ว่างในเรือให้เพื่อนหญิงดูก่อนขึ้นหัวเมือง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.slave_children_2417",
+      "file": "art/scene.slave_children_2417.webp",
+      "style": "reality",
+      "tags": [
+        "event:slaves2417.children"
+      ],
+      "alt": "เด็กเล่นกันใต้ถุนเรือน หญิงที่กวาดลานหยุดมือยืนฟังเรื่องกฎหมายใหม่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.orphan_arrives",
+      "file": "art/scene.orphan_arrives.webp",
+      "style": "reality",
+      "tags": [
+        "event:family.adopt_child",
+        "sex:m"
+      ],
+      "alt": "แม่ค้าเรือผักพาเด็กกำพร้ากอดห่อผ้ามานั่งที่หัวบันไดเรือนของคนที่อยู่คนเดียว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.husband_missing",
+      "file": "art/scene.husband_missing.webp",
+      "style": "reality",
+      "tags": [
+        "event:husband.punished"
+      ],
+      "alt": "เพื่อนในกรมมาบอกข่าวยามดึก ภรรยาถือตะเกียงยืนฟังอยู่บนนอกชาน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.new_year_2484",
+      "file": "art/scene.new_year_2484.webp",
+      "style": "reality",
+      "tags": [
+        "event:newyear2484.january"
+      ],
+      "alt": "คนแก่นับนิ้วเรื่องวันขึ้นปีใหม่ ลูกหลานยิ้มอยู่ข้างปฏิทินแขวนผนัง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.bridal_tray_returned",
+      "file": "art/scene.bridal_tray_returned.webp",
+      "style": "reality",
+      "tags": [
+        "event:marriage.refused",
+        "event:marriage.refused_f"
+      ],
+      "alt": "ขบวนขันหมากหามของกลับ เด็กที่วิ่งตามมาหยุดยืนมองเงียบ ๆ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.fresh_dig",
+      "file": "art/scene.fresh_dig.webp",
+      "style": "reality",
+      "tags": [
+        "event:family.hidden_estate",
+        "sex:m"
+      ],
+      "alt": "รอยดินขุดใหม่ใต้ถุนเรือนยามค่ำ คนถือตะเกียงก้มดู",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.embroidery_order",
+      "file": "art/scene.embroidery_order.webp",
+      "style": "reality",
+      "tags": [
+        "event:women.embroidery_order"
+      ],
+      "alt": "หญิงช่างปักลูบผ้าไหมผืนงามที่คนจากเรือนใหญ่นำมาวาง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.probation",
+      "file": "art/scene.probation.webp",
+      "style": "reality",
+      "tags": [
+        "event:career.probation"
+      ],
+      "alt": "เจ้ากรมสูงวัยภาคทัณฑ์ขุนนางหนุ่มที่ก้มพนมมือ เสมียนสองคนก้มหน้าเขียนงาน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.war_hills",
+      "file": "art/history.war_hills.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:tha_din_daeng",
+        "history:tavoy_campaign"
+      ],
+      "alt": "ภาพจิตรกรรม: กองทัพกับช้างบรรทุกเสบียงเดินข้ามเขาไปชายแดน มีค่ายไม้ริมแม่น้ำ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.war_northeast",
+      "file": "art/history.war_northeast.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:anuwong_revolt"
+      ],
+      "alt": "ภาพจิตรกรรม: ไพร่พลตั้งค่ายไม้กลางทุ่งนอกพระนคร ครอบครัวกับเกวียนเดินทางหนีศึกลงมา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.paknam_2436",
+      "file": "art/history.paknam_2436.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:paknam_2436"
+      ],
+      "alt": "ภาพจิตรกรรม: เรือปืนสองลำแล่นผ่านป้อมที่ปากแม่น้ำ ชาวบ้านยืนดูจากชายเลน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.rail_2476",
+      "file": "art/history.rail_2476.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:boworadet_2476"
+      ],
+      "alt": "ภาพจิตรกรรม: รถไฟบรรทุกทหารหยุดหน้าแนวกระสอบทราย ชาวบ้านยืนดูอยู่ห่าง ๆ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.landing_2484",
+      "file": "art/history.landing_2484.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:japanese_landing_2484"
+      ],
+      "alt": "ภาพจิตรกรรม: เรือลำเลียงทหารเข้าหาหาดก่อนรุ่งสาง ชาวบ้านชายทะเลตื่นมาชี้ดู",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.raids_2487",
+      "file": "art/history.raids_2487.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:bangkok_raids_2487"
+      ],
+      "alt": "ภาพจิตรกรรม: ฝูงเครื่องบินเหนือพระนคร ชาวบ้านพาลูกหลานเข้าหลุมหลบภัยริมคลอง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.flood_2485",
+      "file": "art/history.flood_2485.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:bangkok_flood_2485"
+      ],
+      "alt": "ภาพจิตรกรรม: น้ำท่วมถนนในพระนคร รถรางจอดนิ่ง คนพายเรือไปตามถนน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.influenza_2461",
+      "file": "art/history.influenza_2461.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:influenza_2461"
+      ],
+      "alt": "ภาพจิตรกรรม: คนป่วยไข้หวัดใหญ่นอนพักในเรือนเรียงกัน ญาติป้อนน้ำ หมอลงจากเรือ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.revolution_2475",
+      "file": "art/history.revolution_2475.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:revolution_2475"
+      ],
+      "alt": "ภาพจิตรกรรม: ทหารยืนแถวยามเช้า คนหนึ่งอ่านประกาศ ข้าราชการกับชาวบ้านหยุดฟัง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.mourning_late",
+      "file": "art/history.mourning_late.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:rama5_death",
+        "history:rama6_death",
+        "history:rama8_death"
+      ],
+      "alt": "ภาพจิตรกรรม: ชาวเมืองในชุดดำและขาวนั่งพนมมือสองข้างถนนที่ว่างเปล่า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "history.chachoengsao_2391",
+      "file": "art/history.chachoengsao_2391.webp",
+      "style": "chronicle",
+      "tags": [
+        "history:tua_hia_chachoengsao"
+      ],
+      "alt": "ภาพจิตรกรรม: เรือทหารชุมนุมหน้าเมืองริมน้ำ ชาวบ้านไทยจีนพากันลงเรือหนี",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.divorce_packing",
+      "file": "art/scene.divorce_packing.webp",
+      "style": "reality",
+      "tags": [
+        "event:marriage.divorce",
+        "sex:m"
+      ],
+      "alt": "ภรรยาคุกเข่าพับผ้าลงหีบ สามีนั่งก้มหน้าอยู่อีกฝั่งของเสื่อ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.courtship_trial",
+      "file": "art/scene.courtship_trial.webp",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.trial",
+        "sex:m"
+      ],
+      "alt": "ชายหนุ่มฟาดรวงข้าวกลางแดด พ่อฝ่ายหญิงนั่งดูอยู่บนแคร่ใต้ชายคา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.landing_gossip",
+      "file": "art/scene.landing_gossip.webp",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.gossip",
+        "sex:m"
+      ],
+      "alt": "ชาวบ้านซักผ้าที่ท่าน้ำสุมหัวซุบซิบ มองตามคนที่เดินผ่านไป",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.courtship_refused",
+      "file": "art/scene.courtship_refused.webp",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.rejected",
+        "sex:m"
+      ],
+      "alt": "ชายหนุ่มเดินคนเดียวบนคันนายามเย็น เรือนของฝ่ายหญิงอยู่ไกลลิบ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.page_mistake",
+      "file": "art/scene.page_mistake.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.page_mistake"
+      ],
+      "alt": "พานหมากทองตกกลิ้งอยู่เชิงเสา มหาดเล็กหนุ่มยืนตัวแข็ง คนอื่นมองเงียบ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.milk_claim",
+      "file": "art/scene.milk_claim.webp",
+      "style": "reality",
+      "tags": [
+        "event:marriage.milk_claim",
+        "event:marriage.milk_claim_f"
+      ],
+      "alt": "พ่อแม่ฝ่ายหญิงยืนที่เชิงบันไดไม่ยอมขึ้นเรือน แม่เช็ดน้ำตา หนุ่มสาวคุกเข่าอยู่บนชาน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.craft_passed",
+      "file": "art/scene.craft_passed.webp",
+      "style": "reality",
+      "tags": [
+        "event:goal.trade_done",
+        "sex:m"
+      ],
+      "alt": "ครูช่างชราพลิกดูหีบไม้แกะ ศิษย์นั่งพนมมือรออยู่ตรงหน้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.kuti_leak",
+      "file": "art/scene.kuti_leak.webp",
+      "style": "reality",
+      "tags": [
+        "event:monk.kuti"
+      ],
+      "alt": "ฝนรั่วลงกองสมุดข่อยในกุฏิ พระชราถือขันรองน้ำ พระหนุ่มสองรูปมองหลังคา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.curry_friction",
+      "file": "art/scene.curry_friction.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.inlaw_friction",
+        "sex:m"
+      ],
+      "alt": "แม่ผัวเทแกงคืนลงหม้อ ลูกสะใภ้นั่งหั่นผักก้มหน้าไม่พูด",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.palace_school_2425",
+      "file": "art/scene.palace_school_2425.webp",
+      "style": "reality",
+      "tags": [
+        "event:family.palace_school"
+      ],
+      "alt": "ครูยืนหน้ากระดาน เด็กผมจุกนั่งถือกระดานชนวน พ่อจูงลูกมายืนดูที่ประตู",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.draft_2448",
+      "file": "art/scene.draft_2448.webp",
+      "style": "reality",
+      "tags": [
+        "event:draft.call"
+      ],
+      "alt": "กำนันอ่านรายชื่อที่ศาลาวัด ชายหนุ่มยืนเข้าแถวรอตรวจเลือก แม่ยืนมองอยู่ท้ายแถว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.plateau_dawn",
+      "file": "art/scene.plateau_dawn.webp",
+      "style": "reality",
+      "tags": [
+        "event:war2369.front"
+      ],
+      "alt": "ไพร่พลก่อไฟและรัดผ้าคาดเอวก่อนฟ้าสาง มีคนตีกลองศึก ค่ายข้าศึกอยู่ลิบ ๆ",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

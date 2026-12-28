@@ -47,6 +47,9 @@
 16. ภาพศึก 6 ภาพยังไม่มี `loreRefs`: `scene.war_news` `war_refugees` `war_levy` `war_bury` `war_leave` `war_hunger`
 
 ## จ. ภาพเฉพาะ event ที่ยืมภาพอื่นอยู่ (ไม่ด่วน — เห็นน้อย)
+
+> ข้อ 17–20 มีภาพของตัวเองแล้ว (2026-12-28) พร้อมภาพฉากอื่นที่เคยยืม รวม 31 ภาพ และป้ายบ้านเมืองเฉพาะเรื่อง 11 ภาพ (ศึก 2329–2336, อนุวงศ์, ตั้วเหี่ย, ปากน้ำ, ไข้หวัดใหญ่ 2461, 2475, 2476, ยกพลขึ้นบก, น้ำท่วม 2485, ทิ้งระเบิด, ไว้ทุกข์ปลาย ร.5/ร.6/ร.8)
+
 17. `thonburi.rice_dole` ข้าวแจกที่ธนบุรี — ใช้ `scene.war_hunger` (ยุ้งข้าวว่าง) ไม่ใช่ภาพต่อแถวรับข้าวแจก (0.3%)
 18. `thonburi.succession_side` ขุนนางแตกเป็นสองฝ่าย — ใช้ท้องพระโรง ไม่ใช่การรบกลางกรุง (0.2%)
 19. `body.wound_infected` แผลอักเสบ — ใช้ภาพผู้เฒ่านอนป่วย (0.3%)
@@ -54,7 +57,8 @@
 
 - ~~เหตุการณ์ 2453–2489 ที่ยังไม่มีภาพ~~ ทำแล้ว 2026-12-27 ทุกเรื่อง (`AWAITING_ART` ใน `src/art/select.test.ts` ว่าง) พร้อมภาพทางสายมืด และภาพแยกของเรื่องที่เคยใช้ `scene.war_news` กับ `scene.war_levy` ร่วมกัน
 - **ภาพผังวิชาและมรดกตระกูล** (`skill:*` 16 ภาพ `legacy:*` 20 ภาพ) ตัดจากแผ่นสี่ช่อง `art/generated/grid.*.jpg` — ภาพ `legacy.kin_2` มีหญิงสองคนผมยาวกว่าทรงสมัยนั้น เห็นในวงกลมเล็ก ทำใหม่ได้ถ้ามีโควตา
-- ยังยืมภาพอยู่: `city2326.wall`, `city2326.levy`, `rama5.accession_news`, `career.recall`
+- ~~ยังยืมภาพอยู่: `city2326.wall`, `city2326.levy`, `rama5.accession_news`, `career.recall`~~ ทำแล้ว 2026-12-28
+- ยังใช้ภาพกลาง: ป้าย `chau_doc_2384` (ศึก), `rama7_abdication` (ผลัดแผ่นดิน) และ event `husband.office_offer` `goal.setback` `career.assign_department` `war2376.muster`
 
 ## ฉ. ภาพที่งานในอนาคตจะต้องใช้ (ยังไม่ต้องทำ)
 - **เรือเดินทางไกล** (event เลือกเส้นทาง 2026-12-26: `family.parent_illness_away` `family.kin_illness_away` ยืม `scene.sickbed`, `plague.flee_where` ยืม `scene.plague_news`) — เรือแจวลำเดียวกลางคลอง แวะศาลาวัดริมน้ำตอนค่ำ (lore `place.western_canal_route`, `material.boats_1680s`)

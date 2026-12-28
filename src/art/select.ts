@@ -25,6 +25,8 @@ export interface ArtManifest {
 const weightOf = (tag: string) =>
   tag === 'dress:late' ? 20 // ช่วง 2454 เป็นต้นไป การแต่งกายตามยุคสำคัญกว่าบทบาทย่อย (เมียเอก ขั้นยศ)
     : tag === 'role:pregnant' ? 8
+    : tag.startsWith('history:') || tag.startsWith('fiction:') ? 4 // ภาพของเหตุการณ์นั้นมาก่อนภาพกลางของชนิดเดียวกัน (historykind:)
+    : tag.startsWith('text:') ? 20 // ภาพของข้อความแบบนั้นโดยเฉพาะ มาก่อนภาพกลางของ event เดียวกัน
     : tag.startsWith('look:') ? 0.5 // แบบหน้าใช้ตัดสินเฉพาะภาพที่ตรงอย่างอื่นเท่ากัน
     : tag.startsWith('role:') ? 6
       : tag.startsWith('rank:') ? 5
@@ -50,7 +52,9 @@ export function pickArt(manifest: ArtManifest | null, style: ArtStyle, wanted: r
     // ภาพที่ติดขั้นยศใช้เฉพาะคนที่ยศขั้นนั้น — ไม่มีภาพขั้นนั้นก็ถอยไปใช้ภาพของบทบาทเดียวกันที่ไม่ติดขั้นยศ
     const imgRanks = img.tags.filter((t) => t.startsWith('rank:'));
     if (imgRanks.length && !imgRanks.some((t) => want.has(t))) continue;
-    const score = img.tags.reduce((s, t) => s + (want.has(t) ? weightOf(t) : 0), 0);
+    let score = img.tags.reduce((s, t) => s + (want.has(t) ? weightOf(t) : 0), 0);
+    // ภาพฉากที่ติดเพศตัวเอกต้องตรงเรื่องด้วย (เพศอย่างเดียวไม่นับ) ตรงแล้วมาก่อนภาพกลางของเรื่องเดียวกัน
+    if (style !== 'portrait' && wantSex && img.tags.includes(wantSex)) score = score > weightOf(wantSex) ? score + 20 : 0;
     if (score > bestScore) [best, bestScore] = [[img], score];
     else if (score && score === bestScore) best.push(img);
   }
@@ -77,9 +81,10 @@ function portraitFits(img: ArtImage, want: ReadonlySet<string>): boolean {
   return !roles.length || roles.some((t) => want.has(t));
 }
 
-/** tag ภาพของ event: id ของ event, หมวด (ส่วนหน้าของ id) และ tag ฉากที่ event ใช้ (รวมบรรพบุรุษของ tag) */
-export function eventArtTags(defId: string, contextTags: Iterable<string>): string[] {
-  return [`event:${defId}`, `group:${defId.split('.')[0]}`, ...contextTags];
+/** tag ภาพของ event: id ของ event, หมวด (ส่วนหน้าของ id) และ tag ฉากที่ event ใช้ (รวมบรรพบุรุษของ tag)
+ *  textKey = ข้อความแบบที่ขึ้นจริง, sex = เพศของตัวเอก (ภาพที่ติด sex: ใช้เฉพาะเพศนั้น) */
+export function eventArtTags(defId: string, contextTags: Iterable<string>, textKey?: string, sex?: 'm' | 'f'): string[] {
+  return [`event:${defId}`, `group:${defId.split('.')[0]}`, ...(textKey ? [`text:${textKey}`] : []), ...(sex ? [`sex:${sex}`] : []), ...contextTags];
 }
 
 /** ขั้นยศเชิงภาพ: มหาดเล็ก → หมื่น (low) → ขุน (mid) → ขั้นระหว่างขุนกับเจ้ากรม (high) → เจ้ากรม (head) */

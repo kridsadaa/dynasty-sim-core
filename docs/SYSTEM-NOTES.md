@@ -98,7 +98,7 @@
 | `src/engine/money.ts` | เปลี่ยน "N ตำลึง" เป็นบาทในข้อความที่ออกจาก worker ตั้งแต่ 2441 — ตัวเลขต้องอยู่ติดหน้าคำว่าตำลึง ข้อความที่ UI ต่อเองใช้ `coin()` ใน main.ts |
 | `src/engine/persistence.test.ts`, `src/art/select.test.ts`, `src/release.test.ts` | เทสต์หน่วย (node:test ผ่าน `tsx --test`) — รายชื่อไฟล์เขียนตายตัวใน script `test` ของ package.json เพิ่มไฟล์ใหม่ต้องเติมที่นั่นด้วย |
 | `src/lore/` | `validate.ts` (`npm run lore:check` — ตรวจคลัง lore และการเชื่อมกับ content; error ทำ build ล้ม), `compile.ts` (`npm run lore:compile` — สร้าง `public/content/names.json` ห้ามแก้มือ), `types.ts` (schema ของ lore) |
-| `src/art/` | `select.ts` (เลือกภาพจากคลังด้วย tag — ส่วนเดียวที่เกมใช้ตอนรัน), `spec.ts` (อ่าน `art/assets.spec.json`), `prompts.ts` (`npm run art:prompts` → `art/prompts.md`), `ingest.ts` (`npm run art:ingest` → `public/art/*.webp` + `manifest.json`) — ดู `art/README.md` · tag `dress:late` = ชุดตั้งแต่ 2454, `house:1–4` = ภาพเรือนตามขั้น |
+| `src/art/` | `select.ts` (เลือกภาพจากคลังด้วย tag — ส่วนเดียวที่เกมใช้ตอนรัน), `spec.ts` (อ่าน `art/assets.spec.json`), `prompts.ts` (`npm run art:prompts` → `art/prompts.md`), `ingest.ts` (`npm run art:ingest` → `public/art/*.webp` + `manifest.json`) — ดู `art/README.md` · tag `history:<เหตุการณ์>` หนักกว่า `historykind:<ชนิด>` ป้ายบ้านเมืองจึงได้ภาพของเหตุการณ์นั้นก่อนภาพกลางของชนิดเดียวกัน · tag `text:<textKey>` = ภาพของข้อความแบบเดียวใน event ที่มีหลายแบบ, `sex:m`/`sex:f` บนภาพฉาก = ใช้เมื่อตัวเอกเพศนั้น ไม่ตรงถอยไปภาพที่มี `event:` เดียวกัน · tag `dress:late` = ชุดตั้งแต่ 2454, `house:1–4` = ภาพเรือนตามขั้น |
 
 ### เอกสารออกแบบ (`docs/design-*.md`)
 | เอกสาร | เรื่อง |

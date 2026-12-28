@@ -28,13 +28,11 @@
       "tags": [
         "group:family",
         "event:family.legend_truth",
-        "event:family.adopt_child",
         "place:domestic",
         "event:husband.office_offer",
-        "event:husband.gift_for_wife",
-        "event:women.kin_loan",
-        "event:women.cargo_boat",
-        "event:slaves2417.children"
+        "event:family.adopt_child",
+        "event:family.hidden_estate",
+        "event:marriage.divorce"
       ],
       "alt": "เรือนหมู่ไม้จริงของขุนนางผู้น้อย มีชานแล่น โรงครัว เรือนบ่าวไพร่ในรั้วไผ่ริมคลองตะเคียน",
       "subject": "Wide view of a minor Siamese official's compound (ruean mu) by a canal: a main cluster of raised teak-wood pavilions with traditional recessed-panelled timber walls (fa pakon), open sitting hall (ho nang), and a separate semi-open kitchen house at the back, all linked by a broad raised wooden deck (chan laen) on stout timber posts; inside the surrounding bamboo compound fence stand two smaller woven-bamboo houses for minor wives and household slaves; shaded by betel-nut palms, banana clusters, and a large takian tree by a wooden canal landing with a moored boat; earthenware water jars, servants pound rice and carry water under the high stilts, an elderly woman seated on the veranda, a child with a topknot playing in the yard; morning light.",
@@ -102,8 +100,7 @@
         "chore:craft",
         "event:family.teach_child",
         "event:goal.setback",
-        "event:goal.trade_done",
-        "event:women.embroidery_order"
+        "event:goal.trade_done"
       ],
       "alt": "หญิงชรานั่งสานเสื่อบนชานเรือน เด็กหญิงนั่งหัดเย็บปักผ้าอยู่ข้างๆ",
       "subject": "Medium view of a shaded veranda of a house: an old woman seated on the floor plaiting a reed mat, strips of dried reed fanned out around her and a half-finished mat across her lap; beside her a girl of about ten, head bent, sewing a small piece of cotton cloth with a needle and thread, a flat basket of thread and cloth between them; afternoon light, a younger child playing in the shade under the house below.",
@@ -190,8 +187,8 @@
       "tags": [
         "event:family.parent_illness",
         "event:body.grave_illness",
-        "event:body.wound_infected",
-        "situation:illness"
+        "situation:illness",
+        "event:body.wound_infected"
       ],
       "alt": "ผู้เฒ่านอนป่วยบนเสื่อ ลูกนั่งเฝ้าข้างกาย",
       "subject": "Interior of a house in dim daylight: an old man lying ill on a reed mat under a thin cotton cloth, a grown son kneeling beside him holding an earthenware bowl of herbal medicine, a bundle of dried roots and leaves on a tray; quiet, worried mood.",
@@ -219,11 +216,7 @@
       "tags": [
         "group:marriage",
         "event:family.arranged_match",
-        "event:intent.court.accepted_formal",
-        "event:marriage.refused",
-        "event:marriage.refused_f",
-        "event:marriage.milk_claim",
-        "event:marriage.milk_claim_f"
+        "event:intent.court.accepted_formal"
       ],
       "alt": "ผู้ใหญ่สองฝ่ายนั่งเจรจาสู่ขอ มีพานหมากอยู่ตรงกลาง",
       "subject": "Interior of a timber house: two groups of middle-aged adults seated on reed mats facing each other, between them three bowls of betel nut and betel leaves on footed trays, the elders talking seriously; a young woman half-hidden behind a doorway listening.",
@@ -238,7 +231,6 @@
       "tags": [
         "event:marriage.wedding",
         "event:marriage.wedding_f",
-        "event:marriage.minor_wife",
         "event:family.child_wedding"
       ],
       "alt": "พิธีแต่งงาน เจ้าบ่าวเจ้าสาวนั่งเคียงกันรับน้ำสังข์จากผู้ใหญ่",
@@ -253,12 +245,11 @@
       "id": "scene.courtship",
       "style": "reality",
       "tags": [
-        "event:intent.court.trial",
-        "event:intent.court.gossip",
         "event:intent.court.accepted",
-        "event:intent.court.rejected",
         "event:intent.court.meet",
-        "event:marriage.divorce"
+        "event:intent.court.trial",
+        "event:intent.court.rejected",
+        "event:intent.court.gossip"
       ],
       "alt": "หนุ่มสาวคุยกันที่ท่าน้ำ ฝ่ายหญิงถือหม้อน้ำ",
       "subject": "A wooden landing on a canal in late afternoon: a young woman wearing a lower cloth and a breast-cloth wrapped around her chest covering both breasts, ends thrown back over both shoulders, holding an earthenware water jar on her hip, and a young man standing a few steps away speaking to her; other villagers bathing far off in the water.",
@@ -290,11 +281,11 @@
         "group:career",
         "place:court",
         "event:career.page_duty",
-        "event:career.page_mistake",
         "event:career.page_found_out",
         "event:career.punished_page",
         "event:career.present_page",
-        "event:career.assign_department"
+        "event:career.assign_department",
+        "event:career.page_mistake"
       ],
       "alt": "มหาดเล็กหนุ่มนั่งเรียงรอรับใช้ในลานพระราชวัง",
       "subject": "A paved palace courtyard beside a pavilion with tiered roofs: a row of young royal pages under twenty-five in white muslin over-shirts and silk lower cloths kneeling and sitting in order, one holding a lacquered betel box, an older official in a tall white conical hat with gold bands watching them. No king or royal figure visible.",
@@ -307,12 +298,9 @@
       "id": "scene.audience_hall",
       "style": "reality",
       "tags": [
-        "event:thonburi.succession_side",
         "event:career.audience_late",
-        "event:career.recall",
         "event:war2376.muster",
-        "event:rama3.old_retainers",
-        "event:princes2301.night"
+        "event:rama3.old_retainers"
       ],
       "alt": "ขุนนางสวมลอมพอกหมอบเฝ้าเป็นแถวในท้องพระโรง",
       "subject": "Interior of a palace audience hall seen from behind the officials: rows of Siamese officials in open-front white muslin over-shirts and tall white conical hats with gold bands prostrating on the floor in strict order, betel boxes beside them, tall red columns; the throne area is off-frame. No king or royal figure visible.",
@@ -344,8 +332,7 @@
         "event:festival.holy_day",
         "event:ritual.elder_precepts",
         "group:temple",
-        "event:ritual.late_ordination",
-        "event:newyear2484.january"
+        "event:ritual.late_ordination"
       ],
       "alt": "ชาวบ้านนำของไปถวายพระที่วัดในวันพระ",
       "subject": "A temple compound on a holy day: villagers in clean lower cloths carrying fruit, cloth and rice in baskets toward a monastery hall, older people in white sitting on mats listening to a monk preaching from a raised seat while holding a palm-leaf fan, candles lit; whitewashed brick hall with a tiled roof, bodhi tree.",
@@ -1244,8 +1231,7 @@
       "tags": [
         "event:war.news_tenasserim",
         "event:war2328.news",
-        "place:market",
-        "event:rama5.accession_news"
+        "place:market"
       ],
       "alt": "ข่าวศึกที่ท่าน้ำและตลาด",
       "subject": "A busy river landing and market at midday: a travelling boatman, still standing in his boat, speaking urgently to a small crowd of merchants, porters and women who have stopped their trading; baskets of fruit and fish forgotten on the ground, one old man with a hand over his mouth, a child holding a woman's lower cloth; covered boats and a canal lined with raised houses behind. The mood is uneasy murmuring, not panic.",
@@ -1274,11 +1260,9 @@
         "event:war2330.levy",
         "event:war2336.levy",
         "event:war2376.levy",
-        "event:city2326.levy",
         "event:war2352.levy",
         "event:war2369.levy",
-        "event:war2384.levy",
-        "event:draft.call"
+        "event:war2384.levy"
       ],
       "alt": "การเกณฑ์ไพร่พลที่ศาลาว่าการแขวง",
       "subject": "Morning in the open yard of a pillared hall at a district office: a row of village men in plain lower cloths and head cloths standing in line, bare-chested, some with spears or long knives; a clerk seated on a mat writing names in a palm-leaf register with a stylus, an officer in a plain white lower cloth and a simple sash standing over him pointing along the line; wives and mothers watching quietly from beyond a bamboo fence. No crowns, no gold regalia.",
@@ -1291,8 +1275,7 @@
       "id": "scene.war_bury",
       "style": "reality",
       "tags": [
-        "event:war.prepare",
-        "event:family.hidden_estate"
+        "event:war.prepare"
       ],
       "alt": "ฝังเงินทองและของมีค่าใต้ถุนเรือนตอนกลางคืน",
       "subject": "Night under a raised timber house: by the light of a single clay oil lamp held by a woman, a man digging in the packed earth between the house posts with a short hoe, a sealed clay jar with a wax-and-cloth cover beside the hole, sacks of rice stacked against a post; shadows large on the underside of the floorboards, a child asleep on a mat in the background. Quiet, secretive mood, small intimate scene.",
@@ -1334,7 +1317,6 @@
       "id": "scene.war_hunger",
       "style": "reality",
       "tags": [
-        "event:thonburi.rice_dole",
         "event:war.rice_gone",
         "event:war2328.rice_dear"
       ],
@@ -1431,8 +1413,7 @@
       "style": "reality",
       "tags": [
         "event:career.punished",
-        "event:career.removed",
-        "event:husband.punished"
+        "event:career.removed"
       ],
       "alt": "ขุนนางถูกใส่คานั่งก้มหน้าอยู่หน้ากำแพงที่ทำการ",
       "subject": "A packed-earth yard outside the whitewashed wall of a government compound: a middle-aged official without his over-shirt, bare-chested, no shirt, in a silk lower cloth, sits on the ground with a heavy flat wooden cangue, a large square board locked around his neck, his head bowed; two other men in cangues sit near him in a loose circle; a guard with a rattan cane stands nearby, and passers-by glance and look away. No blood, no visible wounds; sober, humiliating mood; mouths closed. Hair: Every man wears the traditional old Siamese men's hairstyle (ทรงผมไทยโบราณ, the Mahatthai cut): a round patch of short dark hair about 2 to 3 cm long on top of the head like a small cap, the sides and back below it shaved close; not a bald head and not an undercut. Everyone else in the scene, including small background figures, also wears traditional old Siamese hairstyles (ทรงผมไทยโบราณ): no one has a bun, topknot or tied-up hair except small children, and no adult is bald except Buddhist monks; background women wear only a breast-cloth or nothing above the waist, never sleeves or a jacket. Avoid: an undercut, slicked-back or combed-back hair, a quiff, pompadour or high fade, a fully shaved bald head on laymen, a bun, man-bun, ponytail or any tied-up hair on adults, a tall flat-topped or block-shaped crest.",
@@ -1830,7 +1811,6 @@
       "style": "reality",
       "tags": [
         "event:war2336.march",
-        "event:war2369.front",
         "event:war2384.siege"
       ],
       "alt": "ค่ายทหารกลางป่าระหว่างเดินทัพไปทวาย ทหารผอมโซต้มหน่อไม้ในหม้อดิน คนหนึ่งนอนจับไข้บนใบไม้",
@@ -1929,9 +1909,7 @@
       "style": "reality",
       "tags": [
         "event:novice.lessons",
-        "event:goal.school_done",
-        "event:monk.kuti",
-        "event:family.palace_school"
+        "event:goal.school_done"
       ],
       "alt": "พระอาจารย์สอนเณรน้อยสามรูปอ่านเขียนหน้ากุฏิ",
       "subject": "Morning on the open veranda of a simple wooden monastery dwelling in Siam: an older Buddhist monk with a shaved head and shaved eyebrows, in a patched ochre-yellow robe leaving the right shoulder bare, sits cross-legged and points to letters he has written on a board, while three small novices sit in a row on a mat before him — boys of eight to ten, each with a completely shaved head and shaved eyebrows (no topknot, no hair at all), wearing a small patched ochre-yellow robe leaving the right shoulder bare and a yellow waist sash — one copying the letters carefully, one reciting with palms together, one drowsy and glancing up at birds in a large bodhi tree beside the veranda. Quiet, warm, unhurried; mouths closed.",
@@ -5891,6 +5869,519 @@
       "subject": "Round medallion, one cell of a 4 by 3 sheet: an oil lamp shaded with dark cloth beside a night window.",
       "loreRefs": [
         "event.bangkok_bombing_2485_2488"
+      ]
+    },
+    {
+      "id": "scene.city_celebration",
+      "style": "reality",
+      "tags": [
+        "event:festival.city_celebration"
+      ],
+      "alt": "ชาวเมืองยืนดูงานสมโภชพระนครยามค่ำ พระสงฆ์นั่งสวดอยู่บนกำแพงเมืองที่จุดไฟเรียงราย",
+      "subject": "Bangkok, 1785, dusk, celebration of the finished city. A long new whitewashed brick city wall with leaf-shaped battlements recedes into the distance; small Buddhist monks in ochre robes sit one by one along the wall-walk, chanting, each beside a small oil lamp. Below, townspeople seen mostly from behind look up: an old man leaning on a stick, a mother holding a child's hand, families on mats; a bamboo almsgiving pavilion with pots of rice glows at the left. Quiet wonder, warm lamplight.",
+      "loreRefs": [
+        "event.bangkok_celebration_2328",
+        "event.bangkok_celebration_options"
+      ]
+    },
+    {
+      "id": "scene.rice_dole",
+      "style": "reality",
+      "tags": [
+        "event:thonburi.rice_dole"
+      ],
+      "alt": "ชาวบ้านผอมโซต่อแถวยาวริมน้ำรอรับข้าวแจกจากเรือ",
+      "subject": "Thonburi riverbank, 1768, after the fall of the old capital, hazy morning. A very long queue of thin, tired villagers with empty baskets, coconut-shell bowls and clay pots waits along the muddy bank; at the front two men scoop husked rice from open sacks beside a moored wooden boat into a mother's basket; her small child looks at the rice. Half-built bamboo huts behind. Patient, hungry, hopeful mood; nobody dead or dying.",
+      "loreRefs": [
+        "event.famine_2310_2313"
+      ]
+    },
+    {
+      "id": "scene.two_factions",
+      "style": "reality",
+      "tags": [
+        "event:thonburi.succession_side",
+        "event:princes2301.night"
+      ],
+      "alt": "คืนที่ขุนนางแตกเป็นสองฝ่าย คนถือคบไฟสองกลุ่มยืนคนละฟากหน้าเรือน",
+      "subject": "Siam, 18th century, night. The front yard of a raised timber house: on the left a small group of men with torches and sheathed swords, on the right another small group of men with torches and spears, standing some paces apart and not looking at each other; between them on the house steps one official in a plain lower cloth and an open-front white jacket stands alone, seen from behind, hesitating. Dark houses with every lamp out. Tense silence, no fighting, no blood.",
+      "loreRefs": [
+        "event.thonburi_succession_2325",
+        "event.three_princes_2301"
+      ]
+    },
+    {
+      "id": "scene.wound_care",
+      "style": "reality",
+      "tags": [
+        "event:body.wound_infected",
+        "sex:m"
+      ],
+      "alt": "หญิงชราแกะผ้าพันแผลที่แขนของชายที่เป็นไข้ ข้างกันมีหม้อต้มยาสมุนไพร",
+      "subject": "Inside a Siamese bamboo house, 18th century, evening. A feverish man in his thirties sits leaning against a post, sweat on his forehead, his forearm wrapped in cloth resting on a cushion; an old woman healer carefully loosens the end of the bandage and frowns; the wound itself is not visible. Beside them a clay pot of herbs simmers on a small stove, a mortar with crushed leaves, clean folded cloth, a bowl of water. No blood, no open wound visible.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.second_wife_talk",
+      "style": "reality",
+      "tags": [
+        "event:marriage.minor_wife"
+      ],
+      "alt": "พ่อแม่ของหญิงสาวมานั่งคุยกับหัวเรือน เมียหลวงในครัวหยุดตำหมากฟังอยู่",
+      "subject": "Veranda of a well-to-do Siamese timber house, 18th century, afternoon. A middle-aged couple sit on a mat talking politely with the master of the house, a man in his forties, across a betel tray; in the kitchen doorway behind, his wife, an adult woman in her late thirties, sits with a betel mortar in her lap, her hand stopped in mid-air, listening, her face still. Only these four adults in the picture. Awkward, quiet mood.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.pier_news_2411",
+      "style": "reality",
+      "tags": [
+        "event:rama5.accession_news"
+      ],
+      "alt": "คนในศาลาท่าน้ำคุยข่าวแผ่นดินใหม่กันเบา ๆ ผู้เฒ่านั่งพิงเสาฟังอยู่",
+      "subject": "Bangkok, 1868. A wooden riverside pavilion at a canal landing, grey morning: five or six townspeople sit close together speaking in low voices; an old man leans against a post a little apart, looking at the water; a boatwoman has stopped her small boat at the steps to listen. Steam launch far away on the river. Men have hair cropped short and brush-like; women wear a plain white long-sleeved cotton jacket or a cloth across the chest. Subdued, uncertain mood.",
+      "loreRefs": [
+        "event.rama5_accession_2411",
+        "event.rama5_options"
+      ]
+    },
+    {
+      "id": "scene.recall_cloth",
+      "style": "reality",
+      "tags": [
+        "event:career.recall"
+      ],
+      "alt": "อดีตขุนนางคลี่ผ้านุ่งเข้าเฝ้าผืนเก่าออกดูในเพิงไม้ไผ่ ริมแม่น้ำมีคนปลูกเรือนใหม่",
+      "subject": "Thonburi, 1768. Inside a small rough bamboo hut, a former official of about forty, bare-chested in a worn lower cloth, kneels and unfolds an old patterned silk court cloth with a scorched edge from a bundle, holding it to the light; through the open side, men raise the posts of new houses beside a wide river in the morning sun. Memory and quiet hope.",
+      "loreRefs": [
+        "event.famine_2310_2313"
+      ]
+    },
+    {
+      "id": "scene.city_dig",
+      "style": "reality",
+      "tags": [
+        "event:city2326.levy"
+      ],
+      "alt": "ชายฉกรรจ์ขุดคูและขนอิฐก่อกำแพงพระนครใหม่ เรือบรรทุกอิฐเก่าจอดเทียบท่า",
+      "subject": "Bangkok, 1783, building the new capital. Rows of bare-chested workmen dig a wide canal trench with hoes and carry baskets of earth on shoulder poles; others unload old weathered bricks from a wooden barge and pass them hand to hand toward a half-built brick city wall with bamboo scaffolding; a foreman with a palm-leaf list stands on the bank. Hot, dusty, hard work; no violence, no chains.",
+      "loreRefs": [
+        "event.bangkok_construction_2326",
+        "event.bangkok_construction_options"
+      ]
+    },
+    {
+      "id": "scene.gift_for_wife",
+      "style": "reality",
+      "tags": [
+        "event:husband.gift_for_wife"
+      ],
+      "alt": "หญิงชาวบ้านวางผ้าไหมกับถุงเงินตรงหน้าแม่เรือน แม่เรือนยังไม่แตะของ",
+      "subject": "Veranda of an official's timber house by a canal, Siam, 18th century, morning. An anxious village woman of about fifty kneels and sets down folded silk and a small cloth purse on a tray; facing her sits the mistress of the house, a composed woman of about thirty-five, hands still in her lap, not touching the gifts. A small paddle boat is tied at the steps. Quiet moral tension.",
+      "loreRefs": [
+        "event.household_life_options"
+      ]
+    },
+    {
+      "id": "scene.kin_loan",
+      "style": "reality",
+      "tags": [
+        "event:women.kin_loan"
+      ],
+      "alt": "ญาติห่าง ๆ มาขอยืมเงิน หญิงเจ้าของเรือนวางมือบนถุงเงินที่เอว",
+      "subject": "Shaded veranda of a modest Siamese bamboo house, 18th century, late afternoon. A thin older woman relative sits on a mat with lowered eyes beside an empty water bowl; opposite her the woman of the house, about forty, rests one hand on a small cloth money pouch tied at her waist, thinking. A few chickens in the yard. Embarrassed, kindly mood.",
+      "loreRefs": [
+        "event.women_work_options",
+        "kinship.women_labor_1680s"
+      ]
+    },
+    {
+      "id": "scene.cargo_boat",
+      "style": "reality",
+      "tags": [
+        "event:women.cargo_boat"
+      ],
+      "alt": "หญิงหม้ายเจ้าของเรือชี้ที่ว่างในเรือให้เพื่อนหญิงดูก่อนขึ้นหัวเมือง",
+      "subject": "A Siamese canal landing, 18th century, bright morning. A sturdy widow of about fifty, owner of a covered wooden cargo boat, stands in the boat and points to the empty half of the hold beside jars, mats and bundles of cloth; on the landing another woman of about thirty-five counts silver bullet coins in her palm and considers. A boatman ties a rope behind. Busy, practical mood.",
+      "loreRefs": [
+        "event.women_work_options",
+        "kinship.women_labor_1680s"
+      ]
+    },
+    {
+      "id": "scene.slave_children_2417",
+      "style": "reality",
+      "tags": [
+        "event:slaves2417.children"
+      ],
+      "alt": "เด็กเล่นกันใต้ถุนเรือน หญิงที่กวาดลานหยุดมือยืนฟังเรื่องกฎหมายใหม่",
+      "subject": "Bangkok, 1874. The yard of a large raised timber house: three small children with topknots, bare-chested in knee-length cloths, play with coconut shells in the shade under the house; a servant woman in a white long-sleeved cotton jacket and dark lower cloth has stopped sweeping, broom in hand, and listens from a distance toward the veranda, where the master reads aloud from a printed sheet to his wife. Held breath, cautious hope. The sheet shows no readable writing.",
+      "loreRefs": [
+        "social.slave_children_2417",
+        "event.rama5_options"
+      ]
+    },
+    {
+      "id": "scene.orphan_arrives",
+      "style": "reality",
+      "tags": [
+        "event:family.adopt_child",
+        "sex:m"
+      ],
+      "alt": "แม่ค้าเรือผักพาเด็กกำพร้ากอดห่อผ้ามานั่งที่หัวบันไดเรือนของคนที่อยู่คนเดียว",
+      "subject": "Top of the steps of a quiet Siamese timber house, 18th century, evening light. A vegetable-boat woman of about fifty stands with a hand on the shoulder of an eight-year-old boy with a topknot, bare-chested in a knee-length cloth, who sits hugging a cloth bundle tightly and looks at a meal tray laid for only one person; an elderly man sits beside the tray looking back at the child gently. Tender, lonely mood.",
+      "loreRefs": [
+        "social.inheritance_by_mother_status"
+      ]
+    },
+    {
+      "id": "scene.husband_missing",
+      "style": "reality",
+      "tags": [
+        "event:husband.punished"
+      ],
+      "alt": "เพื่อนในกรมมาบอกข่าวยามดึก ภรรยาถือตะเกียงยืนฟังอยู่บนนอกชาน",
+      "subject": "Night, veranda of an official's timber house, Siam, 18th century. A man in an open-front white jacket has hurried up the steps and speaks urgently in a low voice; the wife of the house, about thirty-five, stands holding a small open clay oil lamp, frightened but steady; behind her an untouched covered meal tray and an empty mat. No punishment shown.",
+      "loreRefs": [
+        "event.household_life_options"
+      ]
+    },
+    {
+      "id": "scene.new_year_2484",
+      "style": "reality",
+      "tags": [
+        "event:newyear2484.january"
+      ],
+      "alt": "คนแก่นับนิ้วเรื่องวันขึ้นปีใหม่ ลูกหลานยิ้มอยู่ข้างปฏิทินแขวนผนัง",
+      "subject": "A modest wooden Bangkok house, the first of January 1941, cool bright morning. A grandmother with cropped grey hair, in a white long-sleeved blouse, sits on the floor counting on her fingers with a stubborn doubtful look; her adult son in a white shirt and her daughter-in-law in a simple 1940s blouse and skirt with short waved hair smile beside her; a schoolboy points at a plain wall calendar whose page is blank. Breakfast tray, thermos flask, louvred window. Gentle humour.",
+      "loreRefs": [
+        "event.calendar_act_2483",
+        "event.late_options"
+      ]
+    },
+    {
+      "id": "scene.bridal_tray_returned",
+      "style": "reality",
+      "tags": [
+        "event:marriage.refused",
+        "event:marriage.refused_f"
+      ],
+      "alt": "ขบวนขันหมากหามของกลับ เด็กที่วิ่งตามมาหยุดยืนมองเงียบ ๆ",
+      "subject": "A village path beside raised bamboo houses, Siam, 18th century, late morning. A small wedding-gift procession walks away from a house toward the viewer: men carry trays of betel, fruit and folded cloth back again; a young man of about twenty-two at the front looks at the ground, an older male relative's hand on his back; behind them two children with topknots have stopped singing and stare; the house door above is shut. Embarrassed silence.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.fresh_dig",
+      "style": "reality",
+      "tags": [
+        "event:family.hidden_estate",
+        "sex:m"
+      ],
+      "alt": "รอยดินขุดใหม่ใต้ถุนเรือนยามค่ำ คนถือตะเกียงก้มดู",
+      "subject": "Night, under a raised Siamese timber house, 18th century. A man crouches with a small open clay oil lamp and looks at a patch of freshly turned earth between the house posts, a digging hoe leaning on a post nearby; above, through the floor gap, faint light. An empty clay jar lies on its side. Suspicion and unease; only one person in the picture.",
+      "loreRefs": [
+        "event.household_life_options"
+      ]
+    },
+    {
+      "id": "scene.embroidery_order",
+      "style": "reality",
+      "tags": [
+        "event:women.embroidery_order"
+      ],
+      "alt": "หญิงช่างปักลูบผ้าไหมผืนงามที่คนจากเรือนใหญ่นำมาวาง",
+      "subject": "Bright veranda of a Siamese wooden house, 18th century. A skilled embroiderer, a woman of about thirty, runs her fingertips over a length of fine deep-red silk just laid out before her, her needle, coloured threads and a half-finished gold floral border on a small wooden frame beside her; an older maidservant from a great house sits opposite, waiting for her answer. Pride and concentration.",
+      "loreRefs": [
+        "event.women_work_options",
+        "material.crafts_1680s"
+      ]
+    },
+    {
+      "id": "scene.probation",
+      "style": "reality",
+      "tags": [
+        "event:career.probation"
+      ],
+      "alt": "เจ้ากรมสูงวัยภาคทัณฑ์ขุนนางหนุ่มที่ก้มพนมมือ เสมียนสองคนก้มหน้าเขียนงาน",
+      "subject": "A government office hall of old Siam, 18th century: a stern elderly department chief on a low platform warns a young official who bows low with palms together; two clerks behind keep writing. No punishment shown.",
+      "loreRefs": [
+        "social.official_probation_first_offence"
+      ]
+    },
+    {
+      "id": "history.war_hills",
+      "style": "chronicle",
+      "tags": [
+        "history:tha_din_daeng",
+        "history:tavoy_campaign"
+      ],
+      "alt": "ภาพจิตรกรรม: กองทัพกับช้างบรรทุกเสบียงเดินข้ามเขาไปชายแดน มีค่ายไม้ริมแม่น้ำ",
+      "subject": "A Siamese army of the 1780s crossing forested mountains toward a frontier river, pack elephants with rice, a stockade camp by the river; no fighting.",
+      "loreRefs": [
+        "event.tha_din_daeng_2329",
+        "event.tavoy_campaign_2336"
+      ]
+    },
+    {
+      "id": "history.war_northeast",
+      "style": "chronicle",
+      "tags": [
+        "history:anuwong_revolt"
+      ],
+      "alt": "ภาพจิตรกรรม: ไพร่พลตั้งค่ายไม้กลางทุ่งนอกพระนคร ครอบครัวกับเกวียนเดินทางหนีศึกลงมา",
+      "subject": "Siam, 1827: soldiers build a palisade camp across rice fields outside the capital while families with ox carts come away from the war; no fighting.",
+      "loreRefs": [
+        "event.anuwong_revolt_2369"
+      ]
+    },
+    {
+      "id": "history.paknam_2436",
+      "style": "chronicle",
+      "tags": [
+        "history:paknam_2436"
+      ],
+      "alt": "ภาพจิตรกรรม: เรือปืนสองลำแล่นผ่านป้อมที่ปากแม่น้ำ ชาวบ้านยืนดูจากชายเลน",
+      "subject": "July 1893, the river mouth: two foreign steam gunboats sail in past a white fort whose guns smoke; fishermen watch from the mangroves.",
+      "loreRefs": [
+        "event.paknam_2436"
+      ]
+    },
+    {
+      "id": "history.rail_2476",
+      "style": "chronicle",
+      "tags": [
+        "history:boworadet_2476"
+      ],
+      "alt": "ภาพจิตรกรรม: รถไฟบรรทุกทหารหยุดหน้าแนวกระสอบทราย ชาวบ้านยืนดูอยู่ห่าง ๆ",
+      "subject": "October 1933: a troop train waits behind sandbags on a flat plain, soldiers on guard, villagers watch; no fighting.",
+      "loreRefs": [
+        "event.boworadet_2476"
+      ]
+    },
+    {
+      "id": "history.landing_2484",
+      "style": "chronicle",
+      "tags": [
+        "history:japanese_landing_2484"
+      ],
+      "alt": "ภาพจิตรกรรม: เรือลำเลียงทหารเข้าหาหาดก่อนรุ่งสาง ชาวบ้านชายทะเลตื่นมาชี้ดู",
+      "subject": "Southern coast before dawn, December 1941: landing boats head for the beach, a fishing village wakes; no fighting.",
+      "loreRefs": [
+        "event.japanese_landing_2484"
+      ]
+    },
+    {
+      "id": "history.raids_2487",
+      "style": "chronicle",
+      "tags": [
+        "history:bangkok_raids_2487"
+      ],
+      "alt": "ภาพจิตรกรรม: ฝูงเครื่องบินเหนือพระนคร ชาวบ้านพาลูกหลานเข้าหลุมหลบภัยริมคลอง",
+      "subject": "Bangkok, June 1944: aeroplanes above the city, far smoke over railway sheds, townspeople enter an earth shelter beside a canal; nobody is hurt.",
+      "loreRefs": [
+        "event.bangkok_bombing_2485_2488"
+      ]
+    },
+    {
+      "id": "history.flood_2485",
+      "style": "chronicle",
+      "tags": [
+        "history:bangkok_flood_2485"
+      ],
+      "alt": "ภาพจิตรกรรม: น้ำท่วมถนนในพระนคร รถรางจอดนิ่ง คนพายเรือไปตามถนน",
+      "subject": "Bangkok, October 1942: flooded streets between shophouses, a stranded tram, people in small boats, a noodle seller in a boat.",
+      "loreRefs": [
+        "event.bangkok_flood_2485"
+      ]
+    },
+    {
+      "id": "history.influenza_2461",
+      "style": "chronicle",
+      "tags": [
+        "history:influenza_2461"
+      ],
+      "alt": "ภาพจิตรกรรม: คนป่วยไข้หวัดใหญ่นอนพักในเรือนเรียงกัน ญาติป้อนน้ำ หมอลงจากเรือ",
+      "subject": "Bangkok, late 1918: people rest ill in a row of open houses, relatives bring water, a doctor steps from a boat; market closed.",
+      "loreRefs": [
+        "event.influenza_2461"
+      ]
+    },
+    {
+      "id": "history.revolution_2475",
+      "style": "chronicle",
+      "tags": [
+        "history:revolution_2475"
+      ],
+      "alt": "ภาพจิตรกรรม: ทหารยืนแถวยามเช้า คนหนึ่งอ่านประกาศ ข้าราชการกับชาวบ้านหยุดฟัง",
+      "subject": "Bangkok, a June dawn in 1932: soldiers stand in rows, one man reads from a sheet, civil servants and townspeople listen at a distance; no recognizable person.",
+      "loreRefs": [
+        "event.revolution_2475"
+      ]
+    },
+    {
+      "id": "history.mourning_late",
+      "style": "chronicle",
+      "tags": [
+        "history:rama5_death",
+        "history:rama6_death",
+        "history:rama8_death"
+      ],
+      "alt": "ภาพจิตรกรรม: ชาวเมืองในชุดดำและขาวนั่งพนมมือสองข้างถนนที่ว่างเปล่า",
+      "subject": "Bangkok, early twentieth century: townspeople in black or white sit with bowed heads on both sides of an empty avenue; no procession, no coffin.",
+      "loreRefs": [
+        "event.rama5_death_2453",
+        "event.rama6_death_2468",
+        "event.rama8_death_2489"
+      ]
+    },
+    {
+      "id": "history.chachoengsao_2391",
+      "style": "chronicle",
+      "tags": [
+        "history:tua_hia_chachoengsao"
+      ],
+      "alt": "ภาพจิตรกรรม: เรือทหารชุมนุมหน้าเมืองริมน้ำ ชาวบ้านไทยจีนพากันลงเรือหนี",
+      "subject": "April 1848, a walled riverside town: government boats gather, Siamese and Chinese families leave together by boat; no fighting.",
+      "loreRefs": [
+        "event.tua_hia_chachoengsao_2391"
+      ]
+    },
+    {
+      "id": "scene.divorce_packing",
+      "style": "reality",
+      "tags": [
+        "event:marriage.divorce",
+        "sex:m"
+      ],
+      "alt": "ภรรยาคุกเข่าพับผ้าลงหีบ สามีนั่งก้มหน้าอยู่อีกฝั่งของเสื่อ",
+      "subject": "A wife folds cloths into a wooden chest while her husband sits apart by the doorway; quiet sadness.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.courtship_trial",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.trial",
+        "sex:m"
+      ],
+      "alt": "ชายหนุ่มฟาดรวงข้าวกลางแดด พ่อฝ่ายหญิงนั่งดูอยู่บนแคร่ใต้ชายคา",
+      "subject": "A young man threshes rice in the sun while the father of the girl he courts watches from a bench under the eaves.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.landing_gossip",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.gossip",
+        "sex:m"
+      ],
+      "alt": "ชาวบ้านซักผ้าที่ท่าน้ำสุมหัวซุบซิบ มองตามคนที่เดินผ่านไป",
+      "subject": "Villagers washing at a landing whisper and glance after a person walking away on the path.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.courtship_refused",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.rejected",
+        "sex:m"
+      ],
+      "alt": "ชายหนุ่มเดินคนเดียวบนคันนายามเย็น เรือนของฝ่ายหญิงอยู่ไกลลิบ",
+      "subject": "A young man walks home alone along a rice dyke at dusk, the girl’s stilt house far behind him.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.page_mistake",
+      "style": "reality",
+      "tags": [
+        "text:event.page_mistake"
+      ],
+      "alt": "พานหมากทองตกกลิ้งอยู่เชิงเสา มหาดเล็กหนุ่มยืนตัวแข็ง คนอื่นมองเงียบ",
+      "subject": "A golden betel tray lies fallen by a pillar, a young page stands frozen, three kneeling pages look on.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.milk_claim",
+      "style": "reality",
+      "tags": [
+        "event:marriage.milk_claim",
+        "event:marriage.milk_claim_f"
+      ],
+      "alt": "พ่อแม่ฝ่ายหญิงยืนที่เชิงบันไดไม่ยอมขึ้นเรือน แม่เช็ดน้ำตา หนุ่มสาวคุกเข่าอยู่บนชาน",
+      "subject": "Parents of an eloped daughter stand at the foot of the stair and refuse to come up; the couple kneels on the veranda.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.craft_passed",
+      "style": "reality",
+      "tags": [
+        "event:goal.trade_done",
+        "sex:m"
+      ],
+      "alt": "ครูช่างชราพลิกดูหีบไม้แกะ ศิษย์นั่งพนมมือรออยู่ตรงหน้า",
+      "subject": "An old craft teacher examines a finished carved box while the pupil waits with palms together.",
+      "loreRefs": [
+        "event.livelihood_options"
+      ]
+    },
+    {
+      "id": "scene.kuti_leak",
+      "style": "reality",
+      "tags": [
+        "event:monk.kuti"
+      ],
+      "alt": "ฝนรั่วลงกองสมุดข่อยในกุฏิ พระชราถือขันรองน้ำ พระหนุ่มสองรูปมองหลังคา",
+      "subject": "Rain drips through a monk cell roof onto manuscripts; an old monk holds a bowl, two young monks look up.",
+      "loreRefs": [
+        "event.late_life_options"
+      ]
+    },
+    {
+      "id": "scene.curry_friction",
+      "style": "reality",
+      "tags": [
+        "text:event.inlaw_friction",
+        "sex:m"
+      ],
+      "alt": "แม่ผัวเทแกงคืนลงหม้อ ลูกสะใภ้นั่งหั่นผักก้มหน้าไม่พูด",
+      "subject": "A mother-in-law tips curry back into the pot; the daughter-in-law looks down at her chopping board.",
+      "loreRefs": [
+        "event.household_life_options"
+      ]
+    },
+    {
+      "id": "scene.palace_school_2425",
+      "style": "reality",
+      "tags": [
+        "event:family.palace_school"
+      ],
+      "alt": "ครูยืนหน้ากระดาน เด็กผมจุกนั่งถือกระดานชนวน พ่อจูงลูกมายืนดูที่ประตู",
+      "subject": "Bangkok, early 1880s: a government school for boys, topknotted pupils with slates, a father and son at the doorway; boards blank.",
+      "loreRefs": [
+        "event.palace_school_2425"
+      ]
+    },
+    {
+      "id": "scene.draft_2448",
+      "style": "reality",
+      "tags": [
+        "event:draft.call"
+      ],
+      "alt": "กำนันอ่านรายชื่อที่ศาลาวัด ชายหนุ่มยืนเข้าแถวรอตรวจเลือก แม่ยืนมองอยู่ท้ายแถว",
+      "subject": "Siam, about 1906: a headman reads names in a temple pavilion, an officer at a table, young men in line, a mother watches.",
+      "loreRefs": [
+        "social.conscription_2448"
+      ]
+    },
+    {
+      "id": "scene.plateau_dawn",
+      "style": "reality",
+      "tags": [
+        "event:war2369.front"
+      ],
+      "alt": "ไพร่พลก่อไฟและรัดผ้าคาดเอวก่อนฟ้าสาง มีคนตีกลองศึก ค่ายข้าศึกอยู่ลิบ ๆ",
+      "subject": "Siam, 1827: soldiers prepare by campfires before dawn, a war drum sounds, an enemy palisade far ahead; no fighting.",
+      "loreRefs": [
+        "event.anuwong_revolt_2369"
       ]
     }
   ]
