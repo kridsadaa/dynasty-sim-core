@@ -325,8 +325,14 @@ export interface Character {
   chores?: Record<string, { joined: boolean; tasks: string[]; askAfter?: Day }>;
   /** สายวิชาที่กำลังฝึกยามว่าง (ดู systems/skills.ts) */
   focus?: SkillTrackId;
-  /** แต้มความชำนาญสะสมต่อสายวิชา (0..100 ครบ 100 ปลดล็อกขั้นถัดไปได้) */
+  /** ความชำนาญในหลอดต่อสายวิชา — ครบราคาแล้วเป็นแต้ม (systems/skillxp.ts) */
   skillXp?: Partial<Record<SkillTrackId, number>>;
+  /** แต้มวิชาที่เก็บไว้ยังไม่ได้ใช้ต่อสาย */
+  skillPoints?: Partial<Record<SkillTrackId, number>>;
+  /** ความชำนาญจากการกระทำที่ตรงสายในปีนี้ (มีเพดานต่อปี) */
+  practice?: { year: number; xp: Partial<Record<SkillTrackId, number>> };
+  /** สายที่เพิ่งได้แต้มนอกรอบฝึก ยังไม่ได้ขึ้นบันทึก */
+  skillNews?: SkillTrackId[];
   /** ขั้นวิชาที่ปลดล็อกแล้ว (เช่น 'martial_1', 'diplomacy_2') */
   perks?: string[];
 }
@@ -740,8 +746,16 @@ export type Condition =
   | { type: 'noOffice' }
   /** เคยเลือกตัวเลือกที่จด op 'mark' คีย์นี้ (absent = ต้องยังไม่เคย) — ผูกกับตัวผู้เล่นคนที่เลือก */
   | { type: 'mark'; key: string; absent?: true }
-  /** ทักษะอย่างน้อย min (เช่น อ่านออกเขียนได้ literacy) */
-  | { type: 'skill'; skill: string; min: number; /** ไม่ระบุ = ผู้เล่น */ role?: string }
+  /** ทักษะอยู่ในช่วงนี้ (เช่น อ่านออกเขียนได้ literacy) */
+  | { type: 'skill'; skill: string; min?: number; max?: number; /** ไม่ระบุ = ผู้เล่น */ role?: string }
+  /** กำลังเรียนวิชาสายนี้ และยังสะสมแต้มในสายได้ (systems/skillxp.ts) */
+  | { type: 'studying'; track: SkillTrackId }
+  /** ลงแรงได้: ไม่ท้อง ปีนี้ไม่ได้ป่วยหนัก ไม่มีแผลหนัก แขนขาใช้การได้ */
+  | { type: 'fit' }
+  /** เรือนที่อยู่มีที่นา */
+  | { type: 'land' }
+  /** หน้าฝน (เดือน 7–11 ทางจันทรคติ — ช่วงของเกม) */
+  | { type: 'rainy' }
   /** ตระกูลมีตำราประจำตระกูล (Item.teaches) */
   | { type: 'manual' }
   /** ความหนักใจของ actor อยู่ในช่วงนี้ (0..1) */
@@ -814,6 +828,8 @@ export type Effect =
    */
   | { op: 'chore'; role: string; action: 'join' | 'learn' | 'decline'; teacher?: string; factor?: number }
   | { op: 'skill'; role: string; skill: string; delta: number }
+  /** เพิ่มหรือลดความชำนาญของสายที่กำลังเรียน — ใช้ได้เฉพาะ event ที่ requires studying สายเดียวกัน (content.ts ตรวจ) */
+  | { op: 'train'; role: string; track: SkillTrackId; delta: number }
   /** สอนวิชาให้ role — ไม่เกินระดับที่ teacher มี หรือเรียนจากตำราประจำตระกูล (manual) — systems/homelife.ts */
   | { op: 'teach'; role: string; skill: string; teacher?: string; manual?: true }
   /** เป้าหมายหลายปี: ทุ่มเพิ่ม เลิก หรือขอเวลาอีกปี (systems/livelihood.ts) */
@@ -1243,6 +1259,8 @@ export interface Balance {
     parentGain: number; teachMin: number; teachAges: [number, number]; teachEveryYears: number; teachChance: Unit; teachGain: number; manualCap: number;
   };
   epochYear: number;
+  /** แต้มวิชา (systems/skillxp.ts): แต้มแรกของสาย แต้มถัดไปแพงขึ้นทีละ pointStep · practice = ความชำนาญจากการกระทำที่ตรงสาย */
+  skills: { firstPoint: number; pointStep: number; practiceShare: number; practiceYearCap: number; practiceAct: number };
   trauma: {
     memoryThreshold: Unit;
     formativeThreshold: Unit;

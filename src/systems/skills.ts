@@ -2,11 +2,10 @@ import { ageOf, isAlive, must, type Ctx } from '../core/ctx';
 import type { Character, Dynasty, LegacyTrackId, SkillTrackId } from '../core/types';
 import { purse, spend } from './marriage';
 import { hasPerk, openPerks, perkById, perkState, perkSum, SKILL_TRACKS } from './perks';
-
-/** อายุที่เริ่มเลือกสายฝึกวิชาได้ */
-export const FOCUS_AGE = 12;
+import { addSkillXp, FOCUS_AGE, pointLine, skillPoints } from './skillxp';
 
 export { hasPerk, SKILL_TRACKS } from './perks';
+export { FOCUS_AGE } from './skillxp';
 
 /** ค่าครูสอนและจ้างคนทำงานแทนระหว่างฝึกวิชา ต่อเดือน (ตำลึง) */
 export const FOCUS_MONTHLY_COST = 0.5;
@@ -16,8 +15,9 @@ export const focusCost = (ch: Character): number => FOCUS_MONTHLY_COST * (1 - pe
 // วิชาประจำตัว (4 สายวิชา — ปรับจาก CK3 Lifestyle) และมรดกตระกูล (5 สาย — ปรับจาก CK3 Dynasty Legacies)
 //
 //  ผู้เล่นอายุ 12 ปีขึ้นไปเลือก "การฝึกฝนยามว่าง" (focus) ได้ครั้งละ 1 สาย:
-//   - ทุกเดือนได้ทั้งทักษะพื้นฐาน (combat, speech, stewardship, literacy/medicine) และแต้มความชำนาญ (skillXp 0..100)
-//   - แต้มครบ 100 เลือกเรียนวิชา (perk) ที่เปิดอยู่ในผังของสายนั้นได้ 1 วิชา (ผังอยู่ใน perks.ts)
+//   - ทุกเดือนได้ทั้งทักษะพื้นฐาน (combat, speech, stewardship, literacy/medicine) และความชำนาญ (skillXp)
+//   - ความชำนาญครบราคาแล้วเป็นแต้มเก็บไว้ (skillPoints) แต้มถัดไปแพงขึ้น — กติกาอยู่ใน skillxp.ts
+//   - 1 แต้มเรียนวิชา (perk) ที่เปิดอยู่ในผังของสายนั้นได้ 1 วิชา (ผังอยู่ใน perks.ts)
 //  ผู้นำตระกูลใช้บารมีตระกูล (prestige) ปลดล็อก "มรดกตระกูล" (legacies) ซึ่งส่งผลถาวรต่อลูกหลานทุกรุ่น
 // ============================================================================
 
@@ -116,7 +116,7 @@ export function setSkillFocus(ctx: Ctx, ch: Character, focus: SkillTrackId | nul
   return `${ch.name}เริ่มตั้งใจ${track.focusLabel}`;
 }
 
-/** เรียนวิชาที่เลือกในผัง ใช้แต้มความชำนาญของสายนั้น 100 */
+/** เรียนวิชาที่เลือกในผัง ใช้แต้มวิชาของสายนั้น 1 แต้ม */
 export function unlockPerk(ch: Character, perkId: string): string {
   const track = must(SKILL_TRACKS.find((t) => t.perks.some((p) => p.id === perkId)), perkId);
   const perk = must(perkById(perkId), perkId);
@@ -124,9 +124,9 @@ export function unlockPerk(ch: Character, perkId: string): string {
   if (state === 'owned') throw new Error('ได้วิชานี้แล้ว');
   if (state === 'closed') throw new Error(`เลือก "${perkById(perk.excludes!)!.name}" ไปแล้ว จึงเรียนวิชานี้ไม่ได้`);
   if (state === 'locked') throw new Error('ยังขาดวิชาที่ต้องได้ก่อน');
-  const xp = ch.skillXp?.[track.id] ?? 0;
-  if (xp < 100) throw new Error(`ความชำนาญยังไม่พอ (มี ${Math.floor(xp)}/100)`);
-  ch.skillXp = { ...ch.skillXp, [track.id]: xp - 100 };
+  const points = skillPoints(ch, track.id);
+  if (points < 1) throw new Error(`ยังไม่มีแต้มวิชาของสาย${track.name}`);
+  ch.skillPoints = { ...ch.skillPoints, [track.id]: points - 1 };
   ch.perks = [...(ch.perks ?? []), perk.id];
   for (const [sk, bonus] of Object.entries(perk.skillBonus)) {
     ch.skills[sk] = Math.min(100, (ch.skills[sk] ?? 0) + bonus);
@@ -212,12 +212,12 @@ export function skillsYearTick(ctx: Ctx): string[] {
 }
 
 /** ทุก 30 วัน: ตัวละครที่เลือกฝึกวิชาจะได้ทักษะและสะสมแต้มความชำนาญ */
-/** ready: บรรทัด "ฝึกจนพร้อมสำเร็จวิชา" — UI แสดงเด่นในหมวดวิชา (ความเห็นผู้เล่น 2026-11-07: เพลินจนไม่รู้ว่าวิชาขึ้น) */
+/** ready: บรรทัด "ได้แต้มวิชา" — UI แสดงเด่นในหมวดวิชา (ความเห็นผู้เล่น 2026-11-07: เพลินจนไม่รู้ว่าวิชาขึ้น) */
 export function skillsMonthTick(ctx: Ctx): { lines: string[]; ready: string[] } {
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
   const log: string[] = [];
   const ready: string[] = [];
-  if (!isAlive(player) || ageOf(ctx, player) < 12) return { lines: log, ready };
+  if (!isAlive(player) || ageOf(ctx, player) < FOCUS_AGE) return { lines: log, ready };
   // โบนัสมรดกตระกูลเมื่อเข้าวัยผู้ใหญ่ครั้งแรก
   if (ageOf(ctx, player) >= 14) {
     if (legacyLevel(ctx, player, 'warrior') >= 2 && !(player.seen?.['legacy.warrior_2'] ?? 0)) {
@@ -249,16 +249,6 @@ export function skillsMonthTick(ctx: Ctx): { lines: string[]; ready: string[] } 
     player.skills[sk] = Math.min(100, Math.round(((player.skills[sk] ?? 0) + add) * 10) / 10);
   }
 
-  const open = openPerks(player, track);
-  if (open.length) {
-    const prev = player.skillXp?.[track.id] ?? 0;
-    const next = Math.min(100, Math.round((prev + xpGain) * 10) / 10);
-    player.skillXp = { ...player.skillXp, [track.id]: next };
-    if (prev < 100 && next >= 100) {
-      ready.push(open.length === 1
-        ? `${player.name}ฝึกฝนจนพร้อมสำเร็จวิชา "${open[0]!.name}" (เปิดหน้าวิชาเพื่อเรียน)`
-        : `${player.name}ฝึก${track.name}จนชำนาญ เลือกเรียนได้ ${open.length} วิชา (เปิดหน้าวิชาเพื่อเลือก)`);
-    }
-  }
+  for (let n = addSkillXp(ctx, player, track.id, xpGain); n > 0; n--) ready.push(pointLine(player, track.id));
   return { lines: log, ready };
 }

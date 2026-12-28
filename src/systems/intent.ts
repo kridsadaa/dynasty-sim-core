@@ -10,6 +10,7 @@ import { livingWives, minorWifeProblem } from './wives';
 import { officeLabor } from './career';
 import { serviceLabor } from './marriage';
 import { hasPerk, perkSum } from './perks';
+import { practice } from './skillxp';
 import { adjustBond } from './will';
 import { whereabouts } from './whereabouts';
 
@@ -278,6 +279,7 @@ export function tickIntents(ctx: Ctx): { lines: string[]; events: PreparedEvent[
       delete S.intents[i.id];
       const { odds: o } = odds(ctx, def, ap, actor, target, i.bonus);
       const won = ctx.rng.chance(o);
+      if (won) practice(ctx, actor, 'diplomacy', ctx.content.balance.skills.practiceAct);
       const wife = def.target === 'court' && won ? livingWives(ctx, actor).find((w) => w.wifeRank !== 'minor') : undefined;
       // มีเมียหลวงอยู่แล้ว → หญิงที่เกี้ยวได้ใจมาเป็นเมียน้อย (เมียหลวงย่อมไม่พอใจ)
       if (wife) events.push(prepareEvent(ctx, 'marriage.minor_wife', { actor: actor.id, spouse: wife.id, other: target.id }));

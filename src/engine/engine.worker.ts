@@ -11,6 +11,7 @@ import { cleanName, emptyState, pickName, rememberCustomName } from '../systems/
 import { dropGoal, setOccupation, startGoal } from '../systems/livelihood';
 import { newAchievements } from '../systems/achievements';
 import { heirCandidates, performHandover } from '../systems/handover';
+import { LOOKS } from '../systems/looks';
 import { bootstrapScenario, END_YEAR, START_YEAR } from '../systems/scenario';
 import { describeTrait } from '../systems/traits';
 import { advanceDay } from '../systems/world';
@@ -268,8 +269,9 @@ async function handle(cmd: Command): Promise<unknown> {
       endReason = null;
       const heroName = cmd.heroName === undefined ? undefined : cleanName(cmd.heroName);
       if (heroName === null) throw new Error('ชื่อต้องเป็นอักษรไทย 1–20 ตัว ไม่มีช่องว่าง');
+      if (cmd.look !== undefined && !(Number.isInteger(cmd.look) && cmd.look >= 0 && cmd.look < LOOKS)) throw new Error('ไม่มีแบบหน้านี้');
       ctx = makeCtx(emptyState(cmd.seed), must(content, 'content'));
-      const hero = bootstrapScenario(ctx, heroName);
+      const hero = bootstrapScenario(ctx, heroName, cmd.look);
       if (heroName) rememberCustomName(ctx, heroName, hero.sex);
       pending.clear();
       deathNotifiedFor = null;

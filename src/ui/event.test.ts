@@ -72,7 +72,7 @@ test('ทุกครั้งที่เลือกมีผลกลับ�
       assert.ok(got.title && got.did);
       for (const c of got.changes) {
         assert.ok(c.word, c.key);
-        if (c.key !== 'wealth') assert.doesNotMatch(c.word, /\d/, 'คำบอกผลมีตัวเลขเฉพาะเงิน');
+        if (c.key !== 'wealth' && !c.key.startsWith('xp:')) assert.doesNotMatch(c.word, /\d/, 'คำบอกผลมีตัวเลขเฉพาะเงินกับความชำนาญ');
       }
       for (const x of got.relations) assert.doesNotMatch(x.word, /\d/);
       assert.equal(changePieces(got).length, got.changes.length + got.relations.length);

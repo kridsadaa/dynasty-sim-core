@@ -116,7 +116,7 @@ function setPost(ctx: Ctx, ch: Character, post: OfficePostDef, dept = deptOf(ctx
 /** กรมที่ ch เลือกได้ตอนพ้นมหาดเล็ก */
 export function eligibleDepartments(ctx: Ctx, ch: Character): DepartmentDef[] {
   return ctx.content.offices.departments.filter((d) =>
-    (d.requires ?? []).every((c) => c.type !== 'skill' || (ch.skills[c.skill] ?? 0) >= c.min));
+    (d.requires ?? []).every((c) => c.type !== 'skill' || (ch.skills[c.skill] ?? 0) >= (c.min ?? 0)));
 }
 
 function addPrestige(ctx: Ctx, ch: Character, delta: number): void {

@@ -1,9 +1,9 @@
 import { inBaht } from './money';
 import { DAYS_PER_YEAR, formatLunar, formatSolar } from '../core/calendar';
 import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, type Ctx } from '../core/ctx';
-import type { CapabilityId, Character, FamilyNode, Item, Parentage, Personality, Trait, Wound, WoundStage } from '../core/types';
+import type { CapabilityId, Character, FamilyNode, Item, Parentage, Personality, SkillTrackId, Trait, Wound, WoundStage } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
-import { capability } from '../systems/body';
+import { capability, seriousWound } from '../systems/body';
 import type { EventReport, PreparedEvent } from '../systems/events';
 import { displayName, livingChildren, livingParents, livingSpouse, singleLabel } from '../systems/factory';
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
@@ -32,6 +32,7 @@ import {
   houseTierOf, landCap, landCost, landOf, loyaltyText, servantsText, slaveCapacity, SLAVE_TASK_TH,
 } from '../systems/servants';
 import { openPerks, perkById, perkState } from '../systems/perks';
+import { canProgress, pointPrice, practiceGain, skillPoints, totalXp, trackOfSkill, trainGain } from '../systems/skillxp';
 import { FOCUS_AGE, focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
 import { interactionsFor, slaveConcubineProblem } from '../systems/interactions';
 import { lookOf } from '../systems/looks';
@@ -136,7 +137,7 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
 function skillsView(ctx: Ctx, ch: Character): SkillsView {
   const age = ageOf(ctx, ch);
   const canFocus = age >= FOCUS_AGE && ch.social.estate !== 'monk';
-  const trainable = SKILL_TRACKS.filter((tr) => openPerks(ch, tr).length);
+  const trainable = SKILL_TRACKS.filter((tr) => canProgress(ch, tr.id));
   const monthlyCost = focusCost(ch);
   const idle = !canFocus || !trainable.length || purse(ctx, ch) < monthlyCost ? null
     : !ch.focus ? 'none' : trainable.some((tr) => tr.id === ch.focus) ? null : 'done';
@@ -147,7 +148,6 @@ function skillsView(ctx: Ctx, ch: Character): SkillsView {
     idle,
     currentFocus: ch.focus ?? null,
     tracks: SKILL_TRACKS.map((tr) => {
-      const xp = Math.round(ch.skillXp?.[tr.id] ?? 0);
       const canTrain = trainable.includes(tr);
       return {
         id: tr.id,
@@ -155,8 +155,10 @@ function skillsView(ctx: Ctx, ch: Character): SkillsView {
         focusLabel: tr.focusLabel,
         focusDesc: tr.focusDesc,
         focused: ch.focus === tr.id,
-        xp,
-        canUnlock: canTrain && (ch.skillXp?.[tr.id] ?? 0) >= 100,
+        xp: Math.floor(ch.skillXp?.[tr.id] ?? 0),
+        price: pointPrice(ctx, ch, tr.id),
+        points: skillPoints(ch, tr.id),
+        canUnlock: skillPoints(ch, tr.id) > 0 && openPerks(ch, tr).length > 0,
         canTrain,
         perks: tr.perks.map((p) => ({
           id: p.id,
@@ -324,7 +326,6 @@ const BODY_WELL = 6;
 
 const woundsOf = (ctx: Ctx, ch: Character) =>
   ch.woundIds.flatMap((id) => ctx.state.wounds[id] ?? []).sort((a, b) => WOUND_RANK[a.stage] - WOUND_RANK[b.stage] || b.severity - a.severity);
-const seriousWound = (w: Wound) => w.stage === 'infected' || w.stage === 'festering' || w.severity >= 0.45;
 const illNow = (ctx: Ctx, ch: Character) => ch.illYear === yearOf(ctx, ctx.state.meta.day);
 
 function bodyRow(ctx: Ctx, ch: Character, text: TextTable): VitalRow {
@@ -512,13 +513,16 @@ function lifestyleAtHome(ctx: Ctx, ch: Character, text: TextTable): { lifestyle:
   };
 }
 
+/** ขั้นยศเชิงภาพของคนที่เหลือแต่บรรดาศักดิ์ ไม่มีตำแหน่ง (พ่อในฉากเริ่ม) — ไม่ระบุแล้วจะได้ภาพขุนนางรวมซึ่งมีหน้าเดียว */
+const titleTier = (title: string | null | undefined) => (!title ? undefined : title.startsWith('หมื่น') ? 'low' : title.startsWith('ขุน') ? 'mid' : 'high');
+
 /** tag ภาพของคนที่ยังอยู่ในสถานะเกม ใช้ที่เดียวกันทั้งการ์ด หน้าต่างเหตุการณ์ และหน้าประวัติ — คนเดิมต้องได้ภาพเดิม */
 function personTags(ctx: Ctx, c: Character): string[] {
   const node = ctx.state.familyNodes[c.familyNodeId];
   const day = c.deathDay ?? ctx.state.meta.day;
   return portraitArtTags({
     sex: c.sex, age: ageOf(ctx, c, day), topknotCut: c.topknotCutYear !== undefined, estate: c.social.estate,
-    roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c), year: yearOf(ctx, day),
+    roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c) ?? titleTier(c.social.title), year: yearOf(ctx, day),
     ...(node ? { look: lookOf(node) } : {}),
   });
 }
@@ -690,6 +694,8 @@ function nameInput(ctx: Ctx, p: PreparedEvent): { default: string; label: string
 }
 
 type Effects = PreparedEvent['options'][number]['effects'];
+const signed = (n: number): string => `${n > 0 ? '+' : '−'}${+Math.abs(n).toFixed(1)}`;
+const trackName = (id: SkillTrackId): string => SKILL_TRACKS.find((t) => t.id === id)!.name;
 
 const fx = (icon: EventEffect['icon'], text: string, tone: EventEffect['tone'] = 'info', chance?: number): EventEffect =>
   ({ icon, text, tone, ...(chance === undefined ? {} : { chance: Math.round(chance * 100) }) });
@@ -720,7 +726,7 @@ function written(icon: EventEffect['icon'], hint: string): EventEffect[] {
  *  เรื่องในบ้าน: ใจต่อผู้ใหญ่ ความหนักใจ บุญบาป หน้าตาของตระกูล — priced: ข้อความตัวเลือกบอกราคาแล้ว จึงไม่บอกเงินซ้ำ
  */
 function effectList(ctx: Ctx, p: PreparedEvent, effects: Effects, vars: Record<string, string>, text: TextTable, priced: boolean, tellsGain: boolean): EventEffect[] {
-  const skills = skillEffects(ctx, effects, vars, text);
+  const skills = skillEffects(ctx, p.actor, effects, vars, text);
   if (!p.def.id.startsWith('career.') && !p.def.id.startsWith('husband.')) {
     // ของกำนัลตามศักดินา → เป็นจำนวนเงินจริง
     effects = effects.map((e) => (e.op === 'wealth' && e.role === 'actor' && e.perSakdina
@@ -780,15 +786,24 @@ function othersFeel(effects: Effects, vars: Record<string, string>, said: string
 }
 
 /**
- * ได้ฝึกวิชา: "ได้ฝึกเพลงมวยและเพลงอาวุธ" / "{child}ได้ฝึกงานบุญ" — ไม่บอกตัวเลข (ตัวละครรู้แค่ว่าได้ฝึก)
+ * ได้ฝึกวิชา: "ได้ฝึกเพลงมวยและเพลงอาวุธ" / "{child}ได้ฝึกงานบุญ" — ไม่บอกตัวเลขของทักษะ (ตัวละครรู้แค่ว่าได้ฝึก)
+ * ความชำนาญของสายวิชาบอกเป็นตัวเลขที่จะได้จริง เพราะผู้เล่นเห็นหลอดเป็นตัวเลขอยู่แล้ว
  * วิชาที่ไม่มีชื่อให้ผู้เล่นอ่าน (เช่น stoicism) ไม่บอก
  */
-function skillEffects(ctx: Ctx, effects: Effects, vars: Record<string, string>, text: TextTable): EventEffect[] {
+function skillEffects(ctx: Ctx, me: Character, effects: Effects, vars: Record<string, string>, text: TextTable): EventEffect[] {
   const out: EventEffect[] = [];
   for (const e of effects) {
+    if (e.op === 'train') {
+      const d = trainGain(ctx, me, e.track, e.delta);
+      if (d) out.push(fx('skill', `ความชำนาญสาย${trackName(e.track)} ${signed(d)}`, goodIf(d > 0)));
+      continue;
+    }
     if ((e.op !== 'skill' || e.delta <= 0) && e.op !== 'teach') continue;
     const label = ctx.content.chores.skillLabels[e.skill] ?? text[`skill.${e.skill}`];
-    if (label) out.push(fx('skill', `${e.role === 'actor' ? '' : (vars[e.role] ?? e.role)}ได้ฝึก${label}`, 'good'));
+    const teaches = e.op === 'teach' && e.role !== 'actor' && !e.manual && (e.teacher ?? 'actor') === 'actor';
+    const xp = e.op === 'skill' && e.role === 'actor' ? practiceGain(ctx, me, trackOfSkill(e.skill), e.delta)
+      : teaches ? practiceGain(ctx, me, trackOfSkill(e.skill), ctx.content.balance.skills.practiceAct) : 0;
+    if (label) out.push(fx('skill', `${e.role === 'actor' ? '' : (vars[e.role] ?? e.role)}ได้ฝึก${label}${xp ? ` (${teaches ? 'ความชำนาญของเรา' : 'ความชำนาญ'} ${signed(xp)})` : ''}`, 'good'));
   }
   return once(out);
 }
@@ -884,7 +899,7 @@ function riskEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][num
   if (!o.risk) return [];
   const who = (role: string) => ctx.state.characters[p.instance.bindings[role] ?? ('' as Character['id'])];
   const chance = Math.round(riskChance(ctx, p.actor, o.risk, who) * 20) / 20; // ปัดทีละ 5% — เดาได้แค่คร่าวๆ
-  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true), ...othersFeel(o.risk.fail.effects, vars, said)];
+  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true), ...othersFeel(o.risk.fail.effects, vars, said), ...skillEffects(ctx, p.actor, o.risk.fail.effects, vars, text)];
   return [{ ...fx('risk', fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params }), 'warn', chance), ...(fail.length ? { fail } : {}) }];
 }
 
@@ -1203,7 +1218,7 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
       facts, sections, links,
       portraitTags: portraitArtTags({
         sex: node.sex, age: prunedAge, topknotCut: prunedAge >= 13,
-        estate: sm?.estate ?? 'noble', roles: prunedRoles, look: lookOf(node), ...(deathYear ? { year: deathYear } : {}),
+        estate: sm?.estate ?? 'noble', roles: prunedRoles, look: lookOf(node), rank: titleTier(sm?.title), ...(deathYear ? { year: deathYear } : {}),
       }),
     };
   }
@@ -1502,6 +1517,7 @@ export function choiceSnapshot(ctx: Ctx, p: PreparedEvent, payers?: Array<Charac
   const stats: Record<string, number> = { merit: a.merit, stress: a.stress, wealth, prestige: dyn?.prestige ?? 0 };
   if (a.office) stats['favor'] = a.office.favor;
   for (const [k, v] of Object.entries(a.skills)) stats[`skill:${k}`] = v;
+  for (const t of SKILL_TRACKS) stats[`xp:${t.id}`] = totalXp(ctx, a, t.id);
   const opinions: Record<string, number> = {};
   for (const [role, id] of Object.entries(p.instance.bindings)) {
     if (role === 'actor' || id === a.id) continue;
@@ -1539,12 +1555,12 @@ export function choiceResult(
   const changes: ChoiceResult['changes'] = [];
   for (const [k, v] of Object.entries(after.stats)) {
     const d = v - (before.stats[k] ?? 0);
-    const [label, scale, digits, up] = STAT_LABEL[k]
+    const [label, scale, digits, up] = STAT_LABEL[k] ?? (k.startsWith('xp:') ? [`ความชำนาญสาย${trackName(k.slice(3) as SkillTrackId)}`, 1, 1, true] as const : undefined)
       ?? [ctx.content.chores.skillLabels[k.slice(6)] ?? t(text, 'skill', k.slice(6)), 1, 0, true];
     const shown = d * scale;
     if (Math.abs(shown) < (digits ? 0.05 : 0.5)) continue;
     const amount = `${shown > 0 ? '+' : '−'}${Math.abs(shown).toFixed(digits)}`;
-    changes.push({ key: k, label, word: changeWord(k, label, shown), delta: k === 'wealth' ? `${amount} ตำลึง` : amount, good: (shown > 0) === up });
+    changes.push({ key: k, label, word: k.startsWith('xp:') ? `${label} ${signed(shown)}` : changeWord(k, label, shown), delta: k === 'wealth' ? `${amount} ตำลึง` : amount, good: (shown > 0) === up });
   }
   const relations: Array<ChoiceResult['relations'][number] & { role: string }> = [];
   for (const [key, v] of Object.entries(after.opinions)) {

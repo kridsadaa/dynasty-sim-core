@@ -105,3 +105,13 @@ test('ตายจากตัวเลือกที่ไม่ขึ้น�
   assert.equal(died(), 1);
   assert.equal(running(), false);
 });
+
+test('เริ่มเกมใหม่ใช้หน้าที่ผู้เล่นเลือก ไม่เลือกก็ตาม seed และไม่รับหน้าที่ไม่มี', async () => {
+  await import('./engine.worker');
+  const look = async (cmd: { seed: number; look?: number }) => (await send({ type: 'newGame', heroName: 'ทดสอบ', ...cmd })).portraitTags!.find((t) => t.startsWith('look:'));
+  for (let l = 0; l < 5; l++) assert.equal(await look({ seed: 42, look: l }), `look:${l}`);
+  const bySeed = new Set<string | undefined>();
+  for (let seed = 1; seed <= 12; seed++) bySeed.add(await look({ seed }));
+  assert.ok(bySeed.size > 1);
+  for (const bad of [5, -1, 1.5]) await assert.rejects(look({ seed: 42, look: bad }));
+});

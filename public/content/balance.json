@@ -1,5 +1,6 @@
 {
   "epochYear": 2280,
+  "skills": { "firstPoint": 100, "pointStep": 50, "practiceShare": 3, "practiceYearCap": 8, "practiceAct": 2 },
   "trauma": {
     "memoryThreshold": 0.2,
     "formativeThreshold": 0.4,

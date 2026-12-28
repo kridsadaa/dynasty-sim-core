@@ -23,7 +23,7 @@ export function doable({ player: p, dynasty, known }: DoState): DoItem[] {
   const grow = h?.expand?.canAfford ? h.expand : undefined;
   if (h?.crowded && grow) out.push({ id: 'crowded', icon: 'house', page: 'house', title: 'ขยายเรือนที่แน่นเกิน', detail: `อยู่กัน ${h.members} คน จุได้ ${h.capacity} คน ใช้ ${grow.cost} ตำลึง` });
   const perks = s.tracks.filter((t) => t.canUnlock);
-  if (perks.length) out.push({ id: 'perk', icon: 'star', page: 'skills', title: 'เรียนวิชาที่ฝึกจนพร้อมแล้ว', detail: `สาย${perks.map((t) => t.name).join(' ')}` });
+  if (perks.length) out.push({ id: 'perk', icon: 'star', page: 'skills', title: 'ใช้แต้มวิชาที่เก็บไว้', detail: perks.map((t) => `สาย${t.name} ${t.points} แต้ม`).join(' · ') });
   if (dynasty?.legacies.some((l) => l.canUnlock)) out.push({ id: 'legacy', icon: 'legacy', page: 'legacy', title: 'จารึกมรดกตระกูล', detail: 'บารมีของตระกูลพอแล้ว' });
   if (!p.intent && !p.livelihood?.goal) {
     if (p.livelihood?.goals.some((g) => !g.problem)) out.push({ id: 'aim', icon: 'aim', page: 'house', title: 'เลือกเป้าหมายชีวิต', detail: 'ตอนนี้ยังไม่ได้ตั้งใจทำอะไร' });

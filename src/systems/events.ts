@@ -1,12 +1,12 @@
 import { comingPlagueYear } from './epidemic';
 import { travelOptions } from './travel';
-import { ageOf, must, newId, yearOf, type Ctx, isAlive } from '../core/ctx';
+import { ageOf, lunarOf, must, newId, yearOf, type Ctx, isAlive } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type {
   Character, Condition, Effect, EventInstance, EventOption, GameEventDef, Percept,
   TagId, Trait, VarRef, WoundId, LegendId,
 } from '../core/types';
-import { capability, inflictWound, selectPart } from './body';
+import { capability, inflictWound, selectPart, seriousWound } from './body';
 import { cleanName, livingSpouse, pickNameFor, rememberCustomName, renameCharacter, wed } from './factory';
 import { adjustFavor, applyCareer, offenceMultiple, officeRank } from './career';
 import { applyChore } from './chores';
@@ -28,7 +28,8 @@ import { disrobeNovice, markNursing, markTopknot } from './lifeEvents';
 import { eraAt } from './eras';
 import { enlist } from './draft';
 import { takeSurname } from './surname';
-import { freeAllSlaves } from './servants';
+import { freeAllSlaves, landOf } from './servants';
+import { practice, studying, trackOfSkill, train } from './skillxp';
 
 // ============================================================================
 // Contextual Event Injection
@@ -210,8 +211,23 @@ function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return officeRank(ctx, ch) === undefined;
     case 'mark':
       return (ch.marks?.[c.key] !== undefined) === !c.absent;
-    case 'skill':
-      return ((c.role ? ctx.state.characters[bindings[c.role]!] : ch)?.skills[c.skill] ?? 0) >= c.min;
+    case 'skill': {
+      const v = (c.role ? ctx.state.characters[bindings[c.role]!] : ch)?.skills[c.skill] ?? 0;
+      return v >= (c.min ?? 0) && v <= (c.max ?? Infinity);
+    }
+    case 'fit':
+      return !(ch.pregnantUntilDay !== undefined && ctx.state.meta.day <= ch.pregnantUntilDay) && ch.illYear !== yearOf(ctx, ctx.state.meta.day)
+        && !ch.woundIds.some((id) => ctx.state.wounds[id] && seriousWound(ctx.state.wounds[id]!)) && capability(ctx, ch, 'mobility') >= 0.6 && capability(ctx, ch, 'manipulation.gross') >= 0.6;
+    case 'land': {
+      const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
+      return !!hh && landOf(ctx, hh) > 0;
+    }
+    case 'rainy': {
+      const m = lunarOf(ctx).month;
+      return m >= 7 && m <= 11;
+    }
+    case 'studying':
+      return studying(ch, c.track);
     case 'manual':
       return !!familyManual(ctx, ch);
     case 'stress':
@@ -436,12 +452,18 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       }
       case 'teach': {
-        const line = teach(ctx, ch, e.manual ? undefined : who(e.teacher ?? 'actor'), e.skill);
+        const teacher = e.manual ? undefined : who(e.teacher ?? 'actor');
+        const line = teach(ctx, ch, teacher, e.skill);
         if (line) report.notes.push(line);
+        if (teacher && teacher !== ch) practice(ctx, teacher, trackOfSkill(e.skill), ctx.content.balance.skills.practiceAct);
         break;
       }
       case 'skill':
         ch.skills[e.skill] = Math.min(100, Math.max(0, (ch.skills[e.skill] ?? 0) + e.delta));
+        practice(ctx, ch, trackOfSkill(e.skill), e.delta);
+        break;
+      case 'train':
+        train(ctx, ch, e.track, e.delta);
         break;
       case 'merit':
         ch.merit += e.delta;

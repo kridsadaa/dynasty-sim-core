@@ -68,6 +68,7 @@ const EVENT_MEDALS: ReadonlyArray<[RegExp, MedalId]> = [
   [/^(family\.child_wedding$|marriage\.wedding|marriage2478\.)/, 'state.wedding'],
   [/^(family\.(parent_illness|kin_illness_away|parent_illness_away|child_grave_illness|hard_to_raise)$|body\.|health\.)/, 'state.illness'],
   [/^family\.(death|death_bad)$/, 'state.funeral'], // เฉพาะเรื่องที่มีคนตายจริง (life.drowning ช่วยขึ้นมาได้)
+  [/^study\./, 'page.skill'],
   [/^(plague|cholera2416|flu2461)\./, 'event.plague'],
   [/^flood2485\./, 'event.flood'],
   [/^(siren2485|raid2487)\./, 'era.12'], // ยุคพรางไฟหนีเครื่องบิน

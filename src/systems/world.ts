@@ -20,6 +20,7 @@ import { endSlaveEstate, householdMonthTick, servantsYearTick } from './servants
 import { draftCallEvent, draftToday } from './draft';
 import { surnameYearTick } from './surname';
 import { skillsMonthTick, skillsYearTick } from './skills';
+import { pointLine } from './skillxp';
 import { drowningEvent, elderPreceptsEvent, kinIllnessAwayEvent, parentIllnessEvent, topknotEvent, kinYearTick } from './lifeEvents';
 import { tickChores, tickOutings } from './chores';
 import { habitOption, routineOption, tickFestivals } from './festivals';
@@ -112,6 +113,12 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   //  เรื่องสุ่มกรองตาม trigger.at ใน pickEvent (เณรได้เรื่องที่วัด)
   const where = player && isAlive(player) ? whereabouts(ctx, player) : 'home';
   const atHome = where === 'home';
+
+  // แต้มวิชาที่ได้จากตัวเลือกหรือการกระทำเมื่อวาน (รอบฝึกประจำเดือนขึ้นบรรทัดเองข้างล่าง)
+  if (player?.skillNews) {
+    for (const track of player.skillNews) out.push({ type: 'log', kind: 'skill', line: pointLine(player, track) });
+    delete player.skillNews;
+  }
 
   // รายวัน: แผล
   const wounded = new Set(Object.values(S.wounds).map((w) => w.characterId));

@@ -10,7 +10,7 @@ import type { LogKind } from '../systems/world';
 export type { LogKind };
 
 export type Command =
-  | { type: 'newGame'; seed: number; heroName?: string }
+  | { type: 'newGame'; seed: number; heroName?: string; /** แบบหน้า 0–4 — ไม่ส่ง = ตาม seed */ look?: number }
   /** ชื่อตัวเอกที่สุ่มจากคลังชื่อ ไว้เติมในช่องตอนเริ่มเกมใหม่ */
   | { type: 'suggestName' }
   | { type: 'load'; slot: string }
@@ -321,9 +321,14 @@ export interface SkillTrackView {
   focusLabel: string;
   focusDesc: string;
   focused: boolean;
+  /** ความชำนาญในหลอด และราคาแต้มถัดไป */
   xp: number;
+  price: number;
+  /** แต้มที่เก็บไว้ */
+  points: number;
+  /** มีแต้มและมีวิชาที่เรียนได้เลย */
   canUnlock: boolean;
-  /** ยังมีวิชาที่เรียนต่อได้ (ไม่มี = ครบแล้ว หรือที่เหลือต้องอาศัยสายอื่น) */
+  /** ฝึกต่อแล้วยังได้แต้มที่ใช้ได้ (ไม่ = แต้มพอเรียนวิชาที่เหลือครบแล้ว) */
   canTrain: boolean;
   perks: PerkView[];
 }

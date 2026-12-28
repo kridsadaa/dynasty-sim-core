@@ -6,6 +6,8 @@
       "file": "art/scene.compound.webp",
       "style": "reality",
       "tags": [
+        "event:study.diplomacy_fence",
+        "event:study.stewardship_roof",
         "group:family",
         "event:family.legend_truth",
         "place:domestic",
@@ -38,6 +40,7 @@
       "file": "art/scene.kitchen_yard.webp",
       "style": "reality",
       "tags": [
+        "event:study.stewardship_count",
         "place:kitchen",
         "situation:kitchen_work",
         "group:chore",
@@ -116,6 +119,7 @@
       "file": "art/scene.court_feast.webp",
       "style": "reality",
       "tags": [
+        "event:study.diplomacy_slip",
         "event:adult.court_feast",
         "event:husband.superior_visits"
       ],
@@ -337,6 +341,9 @@
       "file": "art/scene.muay_sparring.webp",
       "style": "reality",
       "tags": [
+        "event:study.martial_wrist",
+        "event:study.martial_rival",
+        "event:study.martial_juniors",
         "event:skill.muay_sparring"
       ],
       "alt": "ชายหนุ่มสองคนพันเชือกที่มือซ้อมมวยกันที่ลานใต้ต้นไม้ มีเพื่อนบ้านยืนดู",
@@ -386,6 +393,7 @@
       "file": "art/scene.heavy_heart.webp",
       "style": "reality",
       "tags": [
+        "event:study.learning_lamp",
         "event:adult.heavy_heart",
         "event:family.demoted_home",
         "event:goal.failed",
@@ -648,7 +656,8 @@
         "age:youth",
         "age:adult",
         "estate:noble",
-        "role:page"
+        "role:page",
+        "look:0"
       ],
       "alt": "มหาดเล็กหนุ่มสวมเสื้อมัสลินขาวผ่าหน้า หมอบรับใช้ในวัง",
       "width": 1024,
@@ -663,7 +672,8 @@
         "age:youth",
         "age:adult",
         "estate:monk",
-        "role:monk"
+        "role:monk",
+        "look:0"
       ],
       "alt": "พระภิกษุหนุ่มครองจีวรเหลือง",
       "width": 1024,
@@ -709,7 +719,8 @@
         "age:adult",
         "estate:noble",
         "role:official",
-        "role:official_patrol"
+        "role:official_patrol",
+        "look:0"
       ],
       "alt": "ขุนนางกรมกองกระเวนสวมเสื้อมัสลินและลอมพอก",
       "width": 1024,
@@ -724,7 +735,8 @@
         "age:adult",
         "estate:noble",
         "role:official",
-        "role:official_palace"
+        "role:official_palace",
+        "look:0"
       ],
       "alt": "ขุนนางกรมชาวที่สวมลอมพอก ข้างพานเครื่องทอง",
       "width": 1024,
@@ -739,7 +751,8 @@
         "age:adult",
         "estate:noble",
         "role:official",
-        "role:official_scholar"
+        "role:official_scholar",
+        "look:0"
       ],
       "alt": "ขุนนางกรมราชบัณฑิตยสวมลอมพอก ข้างสมุดไทยดำ",
       "width": 1024,
@@ -784,7 +797,12 @@
         "sex:m",
         "age:elder",
         "estate:noble",
-        "role:official"
+        "role:official",
+        "rank:low",
+        "rank:mid",
+        "rank:high",
+        "rank:head",
+        "look:0"
       ],
       "alt": "ขุนนางอาวุโสวัยชราสวมเสื้อมัสลินและลอมพอก",
       "width": 1024,
@@ -798,7 +816,8 @@
         "sex:m",
         "age:elder",
         "estate:monk",
-        "role:monk"
+        "role:monk",
+        "look:0"
       ],
       "alt": "พระเถระชราครองจีวรเหลือง ถือตาลปัตร",
       "width": 1024,
@@ -909,7 +928,8 @@
         "estate:noble",
         "estate:phrai_luang",
         "estate:phrai_som",
-        "role:minor_wife"
+        "role:minor_wife",
+        "look:0"
       ],
       "alt": "เมียกลางนอกห่มผ้าพาดสองไหล่ นั่งพับเพียบสำรวม",
       "width": 1024,
@@ -924,7 +944,8 @@
         "age:adult",
         "estate:noble",
         "estate:merchant",
-        "role:household_head"
+        "role:household_head",
+        "look:0"
       ],
       "alt": "เจ้าเรือนหญิงผู้นำตระกูล นั่งข้างหีบไม้และเชี่ยนหมาก",
       "width": 1024,
@@ -1005,7 +1026,8 @@
         "age:elder",
         "estate:noble",
         "estate:merchant",
-        "role:household_head"
+        "role:household_head",
+        "look:0"
       ],
       "alt": "แม่เรือนสูงวัยผู้นำตระกูล นั่งตัวตรงข้างหีบไม้และเชี่ยนหมาก",
       "width": 1024,
@@ -1020,7 +1042,8 @@
         "age:youth",
         "estate:noble",
         "estate:merchant",
-        "role:household_head"
+        "role:household_head",
+        "look:0"
       ],
       "alt": "หญิงสาวที่ต้องขึ้นเป็นเจ้าเรือน นั่งข้างหีบไม้และเชี่ยนหมาก สีหน้าจริงจัง",
       "width": 1024,
@@ -1237,7 +1260,12 @@
         "age:elder",
         "estate:noble",
         "role:official",
-        "role:official_patrol"
+        "role:official_patrol",
+        "rank:low",
+        "rank:mid",
+        "rank:high",
+        "rank:head",
+        "look:0"
       ],
       "alt": "ขุนนางกรมกระเวนสูงวัย ดาบวางบนที่วางข้างตัว",
       "width": 1024,
@@ -1252,7 +1280,12 @@
         "age:elder",
         "estate:noble",
         "role:official",
-        "role:official_palace"
+        "role:official_palace",
+        "rank:low",
+        "rank:mid",
+        "rank:high",
+        "rank:head",
+        "look:0"
       ],
       "alt": "ขุนนางกรมชาวที่สูงวัย ข้างพานเครื่องทอง",
       "width": 1024,
@@ -1267,7 +1300,12 @@
         "age:elder",
         "estate:noble",
         "role:official",
-        "role:official_scholar"
+        "role:official_scholar",
+        "rank:low",
+        "rank:mid",
+        "rank:high",
+        "rank:head",
+        "look:0"
       ],
       "alt": "ราชบัณฑิตสูงวัย ข้างสมุดไทยดำและเครื่องเขียน",
       "width": 1024,
@@ -1351,7 +1389,8 @@
         "estate:noble",
         "role:official",
         "role:official_patrol",
-        "rank:low"
+        "rank:low",
+        "look:0"
       ],
       "alt": "ขุนนางกรมกองกระเวนขั้นหมื่น: ลอมพอกไม่มีวง ผ้าลายพิมพ์ธรรมดา",
       "width": 1024,
@@ -1367,7 +1406,8 @@
         "estate:noble",
         "role:official",
         "role:official_patrol",
-        "rank:mid"
+        "rank:mid",
+        "look:0"
       ],
       "alt": "ขุนนางกรมกองกระเวนขั้นขุน: ลอมพอกวงเงินหนึ่งวง ผ้าลายละเอียดมีขอบ",
       "width": 1024,
@@ -1383,7 +1423,8 @@
         "estate:noble",
         "role:official",
         "role:official_patrol",
-        "rank:head"
+        "rank:head",
+        "look:0"
       ],
       "alt": "ขุนนางกรมกองกระเวนขั้นเจ้ากรม: ลอมพอกวงทองหลายวง เสื้อต่วนปักทอง ผ้าลายอย่างพระราชทาน",
       "width": 1024,
@@ -1399,7 +1440,8 @@
         "estate:noble",
         "role:official",
         "role:official_palace",
-        "rank:low"
+        "rank:low",
+        "look:0"
       ],
       "alt": "ขุนนางกรมชาวที่ขั้นหมื่น: ลอมพอกไม่มีวง ผ้าลายพิมพ์ธรรมดา",
       "width": 1024,
@@ -1415,7 +1457,8 @@
         "estate:noble",
         "role:official",
         "role:official_palace",
-        "rank:mid"
+        "rank:mid",
+        "look:0"
       ],
       "alt": "ขุนนางกรมชาวที่ขั้นขุน: ลอมพอกวงเงินหนึ่งวง ผ้าลายละเอียดมีขอบ",
       "width": 1024,
@@ -1431,7 +1474,8 @@
         "estate:noble",
         "role:official",
         "role:official_palace",
-        "rank:high"
+        "rank:high",
+        "look:0"
       ],
       "alt": "ขุนนางกรมชาวที่ขั้นขั้นกลาง: ลอมพอกวงทองสองวง ผ้าไหมขอบทอง",
       "width": 1024,
@@ -1447,7 +1491,8 @@
         "estate:noble",
         "role:official",
         "role:official_palace",
-        "rank:head"
+        "rank:head",
+        "look:0"
       ],
       "alt": "ขุนนางกรมชาวที่ขั้นเจ้ากรม: ลอมพอกวงทองหลายวง เสื้อต่วนปักทอง ผ้าลายอย่างพระราชทาน",
       "width": 1024,
@@ -1463,7 +1508,8 @@
         "estate:noble",
         "role:official",
         "role:official_scholar",
-        "rank:low"
+        "rank:low",
+        "look:0"
       ],
       "alt": "ขุนนางกรมราชบัณฑิตขั้นหมื่น: ลอมพอกไม่มีวง ผ้าลายพิมพ์ธรรมดา",
       "width": 1024,
@@ -1479,7 +1525,8 @@
         "estate:noble",
         "role:official",
         "role:official_scholar",
-        "rank:mid"
+        "rank:mid",
+        "look:0"
       ],
       "alt": "ขุนนางกรมราชบัณฑิตขั้นขุน: ลอมพอกวงเงินหนึ่งวง ผ้าลายละเอียดมีขอบ",
       "width": 1024,
@@ -1495,7 +1542,8 @@
         "estate:noble",
         "role:official",
         "role:official_scholar",
-        "rank:high"
+        "rank:high",
+        "look:0"
       ],
       "alt": "ขุนนางกรมราชบัณฑิตขั้นขั้นกลาง: ลอมพอกวงทองสองวง ผ้าไหมขอบทอง",
       "width": 1024,
@@ -1511,7 +1559,8 @@
         "estate:noble",
         "role:official",
         "role:official_scholar",
-        "rank:head"
+        "rank:head",
+        "look:0"
       ],
       "alt": "ขุนนางกรมราชบัณฑิตขั้นเจ้ากรม: ลอมพอกวงทองหลายวง เสื้อต่วนปักทอง ผ้าลายอย่างพระราชทาน",
       "width": 1024,
@@ -1594,7 +1643,8 @@
         "sex:m",
         "age:child",
         "age:youth",
-        "role:novice"
+        "role:novice",
+        "look:0"
       ],
       "alt": "เณรน้อยหัวโกนห่มจีวรเหลือง",
       "width": 1024,
@@ -2085,6 +2135,7 @@
       "file": "art/scene.dispensary_2416.webp",
       "style": "reality",
       "tags": [
+        "event:study.learning_herb",
         "event:cholera2416.dispensary"
       ],
       "alt": "เรือนขุนนางเปิดแจกยา ชาวบ้านนั่งรอห่าง ๆ กันในลาน",
@@ -2951,7 +3002,8 @@
         "sex:m",
         "age:adult",
         "estate:noble",
-        "role:official"
+        "role:official",
+        "look:0"
       ],
       "alt": "ข้าราชการสวมเสื้อขาวคอตั้งห้ากระดุม",
       "width": 1024,
@@ -2966,7 +3018,8 @@
         "sex:m",
         "age:elder",
         "estate:noble",
-        "role:official"
+        "role:official",
+        "look:0"
       ],
       "alt": "ข้าราชการสูงวัยสวมแว่นกลม เสื้อขาวคอตั้ง",
       "width": 1024,
@@ -5418,6 +5471,7 @@
       "file": "art/scene.kin_loan.webp",
       "style": "reality",
       "tags": [
+        "event:study.diplomacy_errand",
         "event:women.kin_loan"
       ],
       "alt": "ญาติห่าง ๆ มาขอยืมเงิน หญิงเจ้าของเรือนวางมือบนถุงเงินที่เอว",
@@ -5429,6 +5483,7 @@
       "file": "art/scene.cargo_boat.webp",
       "style": "reality",
       "tags": [
+        "event:study.stewardship_seed",
         "event:women.cargo_boat"
       ],
       "alt": "หญิงหม้ายเจ้าของเรือชี้ที่ว่างในเรือให้เพื่อนหญิงดูก่อนขึ้นหัวเมือง",
@@ -5726,6 +5781,7 @@
       "file": "art/scene.craft_passed.webp",
       "style": "reality",
       "tags": [
+        "event:study.learning_rain",
         "event:goal.trade_done",
         "sex:m"
       ],
@@ -5786,6 +5842,1182 @@
         "event:war2369.front"
       ],
       "alt": "ไพร่พลก่อไฟและรัดผ้าคาดเอวก่อนฟ้าสาง มีคนตีกลองศึก ค่ายข้าศึกอยู่ลิบ ๆ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth.page.1",
+      "file": "art/portrait.m.youth.page.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "role:page",
+        "look:1"
+      ],
+      "alt": "มหาดเล็กหนุ่มสวมเสื้อมัสลินขาว หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth.page.2",
+      "file": "art/portrait.m.youth.page.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "role:page",
+        "look:2"
+      ],
+      "alt": "มหาดเล็กหนุ่มสวมเสื้อมัสลินขาว หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth.page.3",
+      "file": "art/portrait.m.youth.page.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "role:page",
+        "look:3"
+      ],
+      "alt": "มหาดเล็กหนุ่มสวมเสื้อมัสลินขาว กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth.page.4",
+      "file": "art/portrait.m.youth.page.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "role:page",
+        "look:4"
+      ],
+      "alt": "มหาดเล็กหนุ่มสวมเสื้อมัสลินขาว คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.child.novice.1",
+      "file": "art/portrait.m.child.novice.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "age:youth",
+        "role:novice",
+        "look:1"
+      ],
+      "alt": "เณรน้อยโกนหัวห่มจีวร หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.child.novice.2",
+      "file": "art/portrait.m.child.novice.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "age:youth",
+        "role:novice",
+        "look:2"
+      ],
+      "alt": "เณรน้อยโกนหัวห่มจีวร หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.child.novice.3",
+      "file": "art/portrait.m.child.novice.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "age:youth",
+        "role:novice",
+        "look:3"
+      ],
+      "alt": "เณรน้อยโกนหัวห่มจีวร กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.child.novice.4",
+      "file": "art/portrait.m.child.novice.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:child",
+        "age:youth",
+        "role:novice",
+        "look:4"
+      ],
+      "alt": "เณรน้อยโกนหัวห่มจีวร คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth.monk.1",
+      "file": "art/portrait.m.youth.monk.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "age:adult",
+        "estate:monk",
+        "role:monk",
+        "look:1"
+      ],
+      "alt": "พระภิกษุหนุ่มครองจีวร หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth.monk.2",
+      "file": "art/portrait.m.youth.monk.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "age:adult",
+        "estate:monk",
+        "role:monk",
+        "look:2"
+      ],
+      "alt": "พระภิกษุหนุ่มครองจีวร หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth.monk.3",
+      "file": "art/portrait.m.youth.monk.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "age:adult",
+        "estate:monk",
+        "role:monk",
+        "look:3"
+      ],
+      "alt": "พระภิกษุหนุ่มครองจีวร กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.youth.monk.4",
+      "file": "art/portrait.m.youth.monk.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:youth",
+        "age:adult",
+        "estate:monk",
+        "role:monk",
+        "look:4"
+      ],
+      "alt": "พระภิกษุหนุ่มครองจีวร คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.monk.1",
+      "file": "art/portrait.m.elder.monk.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:monk",
+        "role:monk",
+        "look:1"
+      ],
+      "alt": "พระภิกษุชราครองจีวร หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.monk.2",
+      "file": "art/portrait.m.elder.monk.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:monk",
+        "role:monk",
+        "look:2"
+      ],
+      "alt": "พระภิกษุชราครองจีวร หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.monk.3",
+      "file": "art/portrait.m.elder.monk.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:monk",
+        "role:monk",
+        "look:3"
+      ],
+      "alt": "พระภิกษุชราครองจีวร กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.monk.4",
+      "file": "art/portrait.m.elder.monk.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:monk",
+        "role:monk",
+        "look:4"
+      ],
+      "alt": "พระภิกษุชราครองจีวร คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_low.1",
+      "file": "art/portrait.m.adult.official_low.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:low",
+        "look:1"
+      ],
+      "alt": "ขุนนางขั้นหมื่น ลอมพอกไม่มีวง หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_low.2",
+      "file": "art/portrait.m.adult.official_low.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:low",
+        "look:2"
+      ],
+      "alt": "ขุนนางขั้นหมื่น ลอมพอกไม่มีวง หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_low.3",
+      "file": "art/portrait.m.adult.official_low.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:low",
+        "look:3"
+      ],
+      "alt": "ขุนนางขั้นหมื่น ลอมพอกไม่มีวง กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_low.4",
+      "file": "art/portrait.m.adult.official_low.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:low",
+        "look:4"
+      ],
+      "alt": "ขุนนางขั้นหมื่น ลอมพอกไม่มีวง คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_mid.1",
+      "file": "art/portrait.m.adult.official_mid.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:mid",
+        "look:1"
+      ],
+      "alt": "ขุนนางขั้นขุน ลอมพอกวงเงินหนึ่งวง หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_mid.2",
+      "file": "art/portrait.m.adult.official_mid.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:mid",
+        "look:2"
+      ],
+      "alt": "ขุนนางขั้นขุน ลอมพอกวงเงินหนึ่งวง หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_mid.3",
+      "file": "art/portrait.m.adult.official_mid.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:mid",
+        "look:3"
+      ],
+      "alt": "ขุนนางขั้นขุน ลอมพอกวงเงินหนึ่งวง กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_mid.4",
+      "file": "art/portrait.m.adult.official_mid.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:mid",
+        "look:4"
+      ],
+      "alt": "ขุนนางขั้นขุน ลอมพอกวงเงินหนึ่งวง คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_high.1",
+      "file": "art/portrait.m.adult.official_high.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:high",
+        "look:1"
+      ],
+      "alt": "ขุนนางขั้นสูง ลอมพอกวงทองสองวง หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_high.2",
+      "file": "art/portrait.m.adult.official_high.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:high",
+        "look:2"
+      ],
+      "alt": "ขุนนางขั้นสูง ลอมพอกวงทองสองวง หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_high.3",
+      "file": "art/portrait.m.adult.official_high.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:high",
+        "look:3"
+      ],
+      "alt": "ขุนนางขั้นสูง ลอมพอกวงทองสองวง กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_high.4",
+      "file": "art/portrait.m.adult.official_high.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:high",
+        "look:4"
+      ],
+      "alt": "ขุนนางขั้นสูง ลอมพอกวงทองสองวง คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_head.1",
+      "file": "art/portrait.m.adult.official_head.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:head",
+        "look:1"
+      ],
+      "alt": "เจ้ากรม ลอมพอกวงทองหลายวง เสื้อปักทอง หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_head.2",
+      "file": "art/portrait.m.adult.official_head.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:head",
+        "look:2"
+      ],
+      "alt": "เจ้ากรม ลอมพอกวงทองหลายวง เสื้อปักทอง หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_head.3",
+      "file": "art/portrait.m.adult.official_head.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:head",
+        "look:3"
+      ],
+      "alt": "เจ้ากรม ลอมพอกวงทองหลายวง เสื้อปักทอง กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_head.4",
+      "file": "art/portrait.m.adult.official_head.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:head",
+        "look:4"
+      ],
+      "alt": "เจ้ากรม ลอมพอกวงทองหลายวง เสื้อปักทอง คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official.1",
+      "file": "art/portrait.m.elder.official.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:mid",
+        "look:1"
+      ],
+      "alt": "ขุนนางชราขั้นขุน ลอมพอกวงเงินหนึ่งวง หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official.2",
+      "file": "art/portrait.m.elder.official.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:mid",
+        "look:2"
+      ],
+      "alt": "ขุนนางชราขั้นขุน ลอมพอกวงเงินหนึ่งวง หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official.3",
+      "file": "art/portrait.m.elder.official.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:mid",
+        "look:3"
+      ],
+      "alt": "ขุนนางชราขั้นขุน ลอมพอกวงเงินหนึ่งวง กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official.4",
+      "file": "art/portrait.m.elder.official.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:mid",
+        "look:4"
+      ],
+      "alt": "ขุนนางชราขั้นขุน ลอมพอกวงเงินหนึ่งวง คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_late.1",
+      "file": "art/portrait.m.adult.official_late.1.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "look:1"
+      ],
+      "alt": "ข้าราชการสวมเสื้อขาวคอตั้ง หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_late.2",
+      "file": "art/portrait.m.adult.official_late.2.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "look:2"
+      ],
+      "alt": "ข้าราชการสวมเสื้อขาวคอตั้ง หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_late.3",
+      "file": "art/portrait.m.adult.official_late.3.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "look:3"
+      ],
+      "alt": "ข้าราชการสวมเสื้อขาวคอตั้ง กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.adult.official_late.4",
+      "file": "art/portrait.m.adult.official_late.4.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:adult",
+        "estate:noble",
+        "role:official",
+        "look:4"
+      ],
+      "alt": "ข้าราชการสวมเสื้อขาวคอตั้ง คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_late.1",
+      "file": "art/portrait.m.elder.official_late.1.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "look:1"
+      ],
+      "alt": "ข้าราชการสูงวัยสวมแว่นกลม หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_late.2",
+      "file": "art/portrait.m.elder.official_late.2.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "look:2"
+      ],
+      "alt": "ข้าราชการสูงวัยสวมแว่นกลม หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_late.3",
+      "file": "art/portrait.m.elder.official_late.3.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "look:3"
+      ],
+      "alt": "ข้าราชการสูงวัยสวมแว่นกลม กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_late.4",
+      "file": "art/portrait.m.elder.official_late.4.webp",
+      "style": "portrait",
+      "tags": [
+        "dress:late",
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "look:4"
+      ],
+      "alt": "ข้าราชการสูงวัยสวมแว่นกลม คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.head.1",
+      "file": "art/portrait.f.adult.head.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:1"
+      ],
+      "alt": "เจ้าเรือนหญิงผู้นำตระกูล หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.head.2",
+      "file": "art/portrait.f.adult.head.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:2"
+      ],
+      "alt": "เจ้าเรือนหญิงผู้นำตระกูล หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.head.3",
+      "file": "art/portrait.f.adult.head.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:3"
+      ],
+      "alt": "เจ้าเรือนหญิงผู้นำตระกูล กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.head.4",
+      "file": "art/portrait.f.adult.head.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:adult",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:4"
+      ],
+      "alt": "เจ้าเรือนหญิงผู้นำตระกูล คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.minor_wife.1",
+      "file": "art/portrait.f.adult.minor_wife.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "role:minor_wife",
+        "look:1"
+      ],
+      "alt": "เมียกลางนอกในเรือนไม้ไผ่ หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.minor_wife.2",
+      "file": "art/portrait.f.adult.minor_wife.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "role:minor_wife",
+        "look:2"
+      ],
+      "alt": "เมียกลางนอกในเรือนไม้ไผ่ หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.minor_wife.3",
+      "file": "art/portrait.f.adult.minor_wife.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "role:minor_wife",
+        "look:3"
+      ],
+      "alt": "เมียกลางนอกในเรือนไม้ไผ่ กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.adult.minor_wife.4",
+      "file": "art/portrait.f.adult.minor_wife.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "age:adult",
+        "estate:noble",
+        "estate:phrai_luang",
+        "estate:phrai_som",
+        "role:minor_wife",
+        "look:4"
+      ],
+      "alt": "เมียกลางนอกในเรือนไม้ไผ่ คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.elder.head.1",
+      "file": "art/portrait.f.elder.head.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:1"
+      ],
+      "alt": "แม่เรือนสูงวัยผู้นำตระกูล หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.elder.head.2",
+      "file": "art/portrait.f.elder.head.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:2"
+      ],
+      "alt": "แม่เรือนสูงวัยผู้นำตระกูล หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.elder.head.3",
+      "file": "art/portrait.f.elder.head.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:3"
+      ],
+      "alt": "แม่เรือนสูงวัยผู้นำตระกูล กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.elder.head.4",
+      "file": "art/portrait.f.elder.head.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:elder",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:4"
+      ],
+      "alt": "แม่เรือนสูงวัยผู้นำตระกูล คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_low.1",
+      "file": "art/portrait.m.elder.official_low.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:low",
+        "look:1"
+      ],
+      "alt": "ขุนนางชราขั้นหมื่น ลอมพอกไม่มีวง หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_high.1",
+      "file": "art/portrait.m.elder.official_high.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:high",
+        "rank:head",
+        "look:1"
+      ],
+      "alt": "ขุนนางชราขั้นสูง ลอมพอกวงทองสองวง หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.youth.head.1",
+      "file": "art/portrait.f.youth.head.1.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:1"
+      ],
+      "alt": "เจ้าเรือนหญิงวัยสาวผู้นำตระกูล หน้ากลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_low.2",
+      "file": "art/portrait.m.elder.official_low.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:low",
+        "look:2"
+      ],
+      "alt": "ขุนนางชราขั้นหมื่น ลอมพอกไม่มีวง หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_high.2",
+      "file": "art/portrait.m.elder.official_high.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:high",
+        "rank:head",
+        "look:2"
+      ],
+      "alt": "ขุนนางชราขั้นสูง ลอมพอกวงทองสองวง หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.youth.head.2",
+      "file": "art/portrait.f.youth.head.2.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:2"
+      ],
+      "alt": "เจ้าเรือนหญิงวัยสาวผู้นำตระกูล หน้ายาว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_low.3",
+      "file": "art/portrait.m.elder.official_low.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:low",
+        "look:3"
+      ],
+      "alt": "ขุนนางชราขั้นหมื่น ลอมพอกไม่มีวง กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_high.3",
+      "file": "art/portrait.m.elder.official_high.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:high",
+        "rank:head",
+        "look:3"
+      ],
+      "alt": "ขุนนางชราขั้นสูง ลอมพอกวงทองสองวง กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.youth.head.3",
+      "file": "art/portrait.f.youth.head.3.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:3"
+      ],
+      "alt": "เจ้าเรือนหญิงวัยสาวผู้นำตระกูล กรามเหลี่ยม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_low.4",
+      "file": "art/portrait.m.elder.official_low.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:low",
+        "look:4"
+      ],
+      "alt": "ขุนนางชราขั้นหมื่น ลอมพอกไม่มีวง คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.m.elder.official_high.4",
+      "file": "art/portrait.m.elder.official_high.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:m",
+        "age:elder",
+        "estate:noble",
+        "role:official",
+        "role:official_patrol",
+        "role:official_palace",
+        "role:official_scholar",
+        "rank:high",
+        "rank:head",
+        "look:4"
+      ],
+      "alt": "ขุนนางชราขั้นสูง ลอมพอกวงทองสองวง คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "portrait.f.youth.head.4",
+      "file": "art/portrait.f.youth.head.4.webp",
+      "style": "portrait",
+      "tags": [
+        "sex:f",
+        "age:youth",
+        "estate:noble",
+        "estate:merchant",
+        "role:household_head",
+        "look:4"
+      ],
+      "alt": "เจ้าเรือนหญิงวัยสาวผู้นำตระกูล คางแหลม",
       "width": 1024,
       "height": 576
     }

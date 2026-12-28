@@ -16,8 +16,14 @@ const SHEETS = ['m', 'f'].flatMap((sex) => ['noble', 'commoner'].flatMap((estate
 
 const LATE = ['m', 'f'].flatMap((sex) => ['youth', 'adult.commoner', 'adult.noble', 'elder.commoner', 'elder.noble'].map((who) => sheet(`portrait.${sex}.${who}_late`, [50, 43, 80])));
 
+/** บทบาทที่มีครบทุกแบบหน้า — ขุนนางสวมลอมพอกตัวเล็กกว่า จึงตัดชิดหน้าและเห็นวงบนหมวก */
+const ROLES = ['m.youth.page', 'm.child.novice', 'm.youth.monk', 'm.elder.monk', 'm.adult.official_late', 'm.elder.official_late', 'f.youth.head', 'f.adult.head', 'f.adult.minor_wife', 'f.elder.head'].map((id) => sheet(`portrait.${id}`, [50, 39, 76]));
+const HATS = ['adult.official_low', 'adult.official_mid', 'adult.official_high', 'adult.official_head', 'elder.official'].map((id) => sheet(`portrait.m.${id}`, [50, 38, 50]));
+/** แผ่นขุนนางชราขั้นหมื่นและขั้นสูงวาดไกลกว่าแผ่นอื่น */
+const ELDER_RANKS = ['low', 'high'].map((r) => sheet(`portrait.m.elder.official_${r}`, [50, 37, 38]));
+
 export const FACES: Record<string, FaceSpot> = {
-  ...Object.assign({}, ...SHEETS, ...LATE),
+  ...Object.assign({}, ...SHEETS, ...LATE, ...ROLES, ...HATS, ...ELDER_RANKS),
   ...sheet('portrait.f.pregnant.noble', [50, 27, 46]),
   ...sheet('portrait.f.pregnant.commoner', [50, 25, 46]),
   'portrait.f.adult.commoner': [50, 34, 64],

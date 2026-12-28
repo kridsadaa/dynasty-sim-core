@@ -247,6 +247,32 @@ test('แบบหน้าเลือกเฉพาะภาพที่ต�
     assert.equal(new Set(ids).size, 5, `${sex} ${estate} ${age}`);
     ids.forEach((id, look) => assert.equal(id?.endsWith(`.${look}`), look > 0, id));
   }
+  // บทบาทเปลี่ยนแล้วหน้าไม่เปลี่ยน
+  const roleCases: Array<Omit<Parameters<typeof portraitArtTags>[0], 'look'>> = [
+    { sex: 'm', age: 9, estate: 'noble', roles: ['novice'] },
+    { sex: 'm', age: 19, estate: 'noble', roles: ['page'], rank: 'page' },
+    { sex: 'm', age: 24, estate: 'monk', roles: ['monk'] },
+    { sex: 'm', age: 65, estate: 'monk', roles: ['monk'] },
+    ...(['patrol', 'palace', 'scholar'] as const).flatMap((d) => [
+      ...(['low', 'mid', 'high', 'head'] as const).filter((r) => d !== 'patrol' || r !== 'high' /* กรมกองกระเวนไม่มีขั้นนี้ */).map((rank) => ({ sex: 'm' as const, age: 40, estate: 'noble', roles: ['official', `official_${d}`], rank })),
+      ...(['low', 'mid', 'high', 'head'] as const).map((rank) => ({ sex: 'm' as const, age: 65, estate: 'noble', roles: ['official', `official_${d}`], rank })),
+    ]),
+    { sex: 'm', age: 40, estate: 'noble', roles: ['official', 'official_patrol'], year: 2465 },
+    { sex: 'm', age: 65, estate: 'noble', roles: ['official', 'official_patrol'], year: 2465 },
+    { sex: 'f', age: 20, estate: 'noble', roles: ['household_head'] },
+    { sex: 'f', age: 40, estate: 'noble', roles: ['household_head'] },
+    { sex: 'f', age: 65, estate: 'noble', roles: ['household_head'] },
+    { sex: 'f', age: 26, estate: 'phrai_som', roles: ['minor_wife'] },
+  ];
+  for (const spec of roleCases) {
+    const imgs = [0, 1, 2, 3, 4].map((look) => pickArt(real, 'portrait', portraitArtTags({ ...spec, look })));
+    const label = JSON.stringify(spec);
+    imgs.slice(1).forEach((img, n) => assert.ok(img?.id.endsWith(`.${n + 1}`), `${label} แบบ ${n + 1} ได้ ${img?.id}`));
+    assert.ok(!/\.[1-4]$/.test(imgs[0]?.id ?? '.1'), `${label} แบบ 0 ได้ ${imgs[0]?.id}`);
+    // ภาพที่วาดขั้นยศไว้ต้องตรงขั้นของคน ขุนนางแก่ขึ้นแล้ววงบนลอมพอกไม่หาย (แบบหน้า 0 วัยชรามีภาพเดียวใช้ทุกขั้น)
+    if (spec.rank && spec.rank !== 'page') for (const img of imgs.slice(1)) assert.ok(img!.tags.includes(`rank:${spec.rank}`), `${label} ได้ภาพขั้นอื่น ${img!.id}`);
+    for (const img of imgs) assert.ok(img!.tags.some((t) => t.startsWith('role:')), `${label} ได้ภาพไม่มีบทบาท`);
+  }
   // ตำแหน่งสำคัญกว่าแบบหน้า
   const official = pickArt(real, 'portrait', portraitArtTags({ sex: 'm', age: 40, estate: 'noble', roles: ['official', 'official_patrol'], look: 3 }));
   assert.ok(official?.tags.includes('role:official_patrol'));

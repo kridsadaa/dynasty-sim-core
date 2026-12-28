@@ -1,5 +1,5 @@
 import { DAYS_PER_YEAR, fullYears, yearStartDay } from '../core/calendar';
-import type { GameState } from '../core/types';
+import type { GameState, SkillTrackId } from '../core/types';
 import type { PendingEventSnapshot } from '../systems/events';
 import type { SaveSlotInfo } from './protocol';
 import { fillLooks } from '../systems/looks';
@@ -19,7 +19,7 @@ import { fillLooks } from '../systems/looks';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 7;
+export const CURRENT_SCHEMA = 8;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -56,6 +56,17 @@ const migrations: Record<number, (s: GameState) => void> = {
   6: (s) => {
     for (const ch of Object.values(s.characters)) {
       if (ch.deathDay === null && fullYears(2280, ch.birthDay, s.meta.day) > 100) ch.centuryExempt = true;
+    }
+  },
+  // ความชำนาญเต็มหลอดแล้วเป็นแต้มเก็บไว้ (systems/skillxp.ts): หลอดเก่าที่เต็ม 100 = แต้มที่ได้แล้ว ที่ยังไม่เต็มเก็บไว้เท่าเดิม
+  //  ราคาแต้มถัดไปนับจากวิชาที่เรียนแล้วเอง จึงไม่ต้องจดอะไรเพิ่ม
+  7: (s) => {
+    for (const ch of Object.values(s.characters)) {
+      for (const [track, xp] of Object.entries(ch.skillXp ?? {}) as Array<[SkillTrackId, number]>) {
+        if (xp < 100) continue;
+        ch.skillPoints = { ...ch.skillPoints, [track]: 1 };
+        ch.skillXp = { ...ch.skillXp, [track]: xp - 100 };
+      }
     }
   },
 };

@@ -103,6 +103,23 @@ test('เซฟ schema 4 ที่จบเรื่อง 2400 เดินต�
   await deleteSlot('old4');
 });
 
+test('เซฟ schema 7: หลอดวิชาที่เต็มแล้วเป็นแต้มเก็บไว้ ที่ยังไม่เต็มและวิชาที่เรียนแล้วอยู่ครบ', async () => {
+  const s = emptyState(7);
+  s.meta.schemaVersion = 7;
+  const id = 'chr_x' as Character['id'];
+  s.characters[id] = { id, name: 'ก', birthDay: 0, deathDay: null, perks: ['martial_1', 'martial_2'], skillXp: { martial: 100, learning: 62.4 } } as unknown as Character;
+  await saveState('old7', { state: s, pending: [] }, info);
+  const got = (await loadState('old7'))!.state;
+  assert.equal(got.meta.schemaVersion, CURRENT_SCHEMA);
+  const ch = got.characters[id]!;
+  assert.deepEqual([ch.perks, ch.skillPoints, ch.skillXp], [['martial_1', 'martial_2'], { martial: 1 }, { martial: 0, learning: 62.4 }]);
+  // โหลดซ้ำไม่แปลงซ้ำ
+  ch.skillXp!.martial = 120;
+  await saveState('old7', { state: got, pending: [] }, info);
+  assert.deepEqual((await loadState('old7'))!.state.characters[id]!.skillPoints, { martial: 1 });
+  await deleteSlot('old7');
+});
+
 test('เซฟ schema 6: คนที่เกินร้อยอยู่แล้วใช้กฎความตายเดิมจนตาย · คนอื่นไม่ได้ และเซฟรุ่นใหม่ไม่ได้เพิ่ม', async () => {
   const day = yearStartDay(2280, 2430) + 100;
   const born = (age: number, more = 0) => yearStartDay(2280, 2430 - age) + 100 + more;

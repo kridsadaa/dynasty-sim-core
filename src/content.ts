@@ -43,6 +43,12 @@ export function buildContentDB(raw: {
     const lethalIds = ev.options.filter((o) => lethal(o.risk?.fail.effects ?? []).length || lethal(o.effects).length);
     if (lethalIds.length && lethalIds.length === ev.options.length && !ev.perilous) throw new Error(`event ${ev.id}: ทุกตัวเลือกตายได้ — ต้องมีทางปลอดภัยอย่างน้อย 1 ตัว`);
   }
+  // effect train แก้หลอดของสายที่กำลังเรียนเท่านั้น — event ต้องเกิดเฉพาะตอนเรียนสายนั้น
+  for (const ev of Object.values(raw.events)) {
+    for (const f of ev.options.flatMap((o) => [...o.effects, ...(o.risk?.fail.effects ?? [])])) {
+      if (f.op === 'train' && !ev.trigger.requires?.some((c) => c.type === 'studying' && c.track === f.track)) throw new Error(`event ${ev.id}: train ${f.track} ต้องมี requires studying สายเดียวกัน`);
+    }
+  }
   for (const d of raw.chores.domains) {
     known(`chore ${d.id}`, d.tag);
     for (const t of d.tasks) {

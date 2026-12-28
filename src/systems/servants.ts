@@ -6,6 +6,7 @@ import { purse, spend } from './marriage';
 import { houseEconomy } from './livelihood';
 import { perkSum } from './perks';
 import { hasPerk, legacyLevel } from './skills';
+import { practice } from './skillxp';
 import { institutionActive } from './eras';
 
 // ============================================================================
@@ -154,6 +155,7 @@ export function expandHousehold(ctx: Ctx, me: Character): string {
   spend(ctx, me, cost);
   hh.tier = (hh.tier ?? 1) + 1;
   const next = houseTierOf(hh);
+  practice(ctx, me, 'stewardship', ctx.content.balance.skills.practiceAct);
   return `${me.name}ปลูกขยายเรือนเป็น "${next.name}" จ่ายไป ${cost} ตำลึง (รองรับคนในเรือนได้ ${houseCapacity(ctx, hh)} คน)`;
 }
 
@@ -166,6 +168,7 @@ export function buyHouseholdLand(ctx: Ctx, me: Character): string {
   if (purse(ctx, me) < cost) throw new Error(`เงินในเรือนไม่พอ (ต้องใช้ ${cost} ตำลึง)`);
   spend(ctx, me, cost);
   hh.land = landOf(ctx, hh) + 1;
+  practice(ctx, me, 'stewardship', ctx.content.balance.skills.practiceAct);
   return `${me.name}ซื้อที่นาและสวนเพิ่มอีก 1 แปลง เป็นเงิน ${cost} ตำลึง (รวมมีที่ดิน ${hh.land} แปลง)`;
 }
 

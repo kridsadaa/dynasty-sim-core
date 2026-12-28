@@ -581,6 +581,16 @@
       #startBox .newgame label { display: block; text-align: left; font-weight: 600; }
       #startBox .row { display: flex; gap: 8px; margin: 4px 0; }
       #startBox .row input { flex: 1; min-width: 0; min-height: 44px; padding: 4px 12px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+      .faces-pick { border: 0; margin: 12px 0 4px; padding: 0; min-width: 0; text-align: left; }
+      .faces-pick legend { padding: 0; font-weight: 600; }
+      .faces-pick .faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+      .faces-pick label { position: relative; display: block; padding: 6px 2px; border: 2px solid var(--line); border-radius: 8px; cursor: pointer; }
+      .faces-pick label:has(:checked) { border-color: var(--accent); background: var(--bg); }
+      .faces-pick label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .faces-pick input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+      .faces-pick label > span { display: grid; justify-items: center; gap: 6px; }
+      .faces-pick .face { width: min(64px, 100%); height: auto; aspect-ratio: 1; }
+      .faces-pick p { margin: 4px 0 12px; font-size: 14px; }
       .start-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
       .start-links button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
       /* ผังรากไม้ของวิชาและมรดกตระกูล */
@@ -603,13 +613,15 @@
       .root-node .mark { position: absolute; top: -6px; left: calc(50% + 14px); width: 20px; height: 20px; border-radius: 50%; font-size: 12px; line-height: 20px; background: var(--good); color: var(--panel); }
       .root-node.ready .mark { background: var(--accent); }
       .root-detail { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: var(--panel); font-size: 14px; max-width: 720px; position: sticky; top: 4px; z-index: 2; }
-      @media (max-width: 819px) { #skills, #legacy { display: flex; flex-direction: column; } .root-detail { order: 1; top: auto; bottom: 8px; } }
+      @media (max-width: 819px) { #skills, #legacy { display: flex; flex-direction: column; } .root-detail { order: 1; position: static; } .root-detail.picked { position: sticky; top: auto; bottom: 8px; } }
       .skill-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; max-width: 720px; }
       .skill-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; font-size: 13px; line-height: 1.45; text-align: center; }
       .skill-tabs small { color: var(--muted); font-size: 12px; font-weight: 400; }
       .skill-tabs button.on { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
       .skill-train { margin-top: 10px; max-width: 720px; font-size: 14px; }
       .skill-train progress { width: 100%; height: 8px; accent-color: var(--accent); margin: 6px 0 0; }
+      .skill-train .points { margin-top: 4px; }
+      .skill-train .points.on { color: var(--accent); font-weight: 600; }
       .skill-train .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
       .skill-tree { max-width: 560px; }
       .roots path.way { stroke: var(--muted); }

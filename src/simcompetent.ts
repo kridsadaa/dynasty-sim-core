@@ -18,10 +18,11 @@ import { interactionsFor, performInteraction } from './systems/interactions';
 import { occupationProblem, setOccupation, workTrades, yearlyIncome } from './systems/livelihood';
 import { purse } from './systems/marriage';
 import { dropMatches, findMatches, matchProblem } from './systems/matchmaking';
-import { hasPerk, openPerks, SKILL_TRACKS } from './systems/perks';
+import { hasPerk, openPerks, perkById, perkState, SKILL_TRACKS } from './systems/perks';
 import { bootstrapScenario } from './systems/scenario';
 import { buyHouseholdLand, canManage, expandHouseCost, expandHousehold, houseCapacity, houseMembersCount, landCap, landCost, landOf } from './systems/servants';
 import { FOCUS_AGE, LEGACY_TRACKS, legacyCost, legacyLevel, setSkillFocus, unlockDynastyLegacy, unlockPerk } from './systems/skills';
+import { canProgress, pointPrice, skillPoints } from './systems/skillxp';
 import { livingWives } from './systems/wives';
 import { advanceDay } from './systems/world';
 
@@ -62,6 +63,7 @@ function worth(effects: Effects | undefined): number {
       case 'stress': sum -= (self ? 25 : 5) * d; break;
       case 'wealth': sum += 0.15 * d; break;
       case 'merit': case 'skill': sum += 0.2 * d; break;
+      case 'train': sum += 0.15 * d; break;
       case 'prestige': sum += 2.5 * d; break;
       case 'favor': sum += 8 * d; break;
       case 'bond': sum += 4 * ((e.affection ?? 0) - (e.awe ?? 0)); break;
@@ -83,7 +85,7 @@ function pick(p: PreparedEvent) {
   return [...open].sort((a, b) => score(b) - score(a))[0];
 }
 
-/** วิชาที่ช่วยให้อายุยืนมาก่อน ตามทางในผัง (ตำรายาก่อน เพราะ "รู้ยารู้แผล" ต้องใช้) แล้วจึงเรียนที่เหลือ */
+/** วิชาที่ช่วยให้อายุยืนมาก่อน ตามทางในผัง (ตำรายาก่อน เพราะ "รู้ยารู้แผล" ต้องใช้) แล้วจึงฝึกสายที่แต้มถัดไปถูกที่สุด */
 const LONG_LIFE: Array<[SkillTrackId, string]> = [
   ['learning', 'learning_1'], ['learning', 'learning_2'],
   ['martial', 'martial_1'], ['martial', 'martial_2'], ['martial', 'martial_guard'], ['martial', 'martial_medic'], ['martial', 'martial_4'],
@@ -91,14 +93,17 @@ const LONG_LIFE: Array<[SkillTrackId, string]> = [
 
 function train(ctx: Ctx, me: Character): void {
   if (ageOf(ctx, me) < FOCUS_AGE) return;
-  let next = LONG_LIFE.find(([, id]) => !hasPerk(me, id));
-  if (!next) {
-    const track = SKILL_TRACKS.find((t) => openPerks(me, t).length);
-    if (!track) return;
-    next = [track.id, openPerks(me, track)[0]!.id];
+  // แต้มที่มีใช้ทันที: วิชาอายุยืนก่อน ไม่งั้นวิชาแรกที่เปิด (สายที่ไม่ได้ฝึกก็ได้แต้มจากการกระทำ)
+  for (const t of SKILL_TRACKS) {
+    while (skillPoints(me, t.id) > 0) {
+      const open = LONG_LIFE.find(([track, id]) => track === t.id && perkState(me, perkById(id)!) === 'open')?.[1] ?? openPerks(me, t)[0]?.id;
+      if (!open) break;
+      unlockPerk(me, open);
+    }
   }
-  if (me.focus !== next[0]) setSkillFocus(ctx, me, next[0]);
-  if ((me.skillXp?.[next[0]] ?? 0) >= 100) unlockPerk(me, next[1]);
+  const next = LONG_LIFE.find(([, id]) => !hasPerk(me, id))?.[0]
+    ?? SKILL_TRACKS.filter((t) => canProgress(me, t.id)).sort((a, b) => pointPrice(ctx, me, a.id) - pointPrice(ctx, me, b.id))[0]?.id;
+  if (next && me.focus !== next) setSkillFocus(ctx, me, next);
 }
 
 function claimLegacy(ctx: Ctx, me: Character): void {
@@ -139,7 +144,7 @@ function findSpouse(ctx: Ctx, me: Character): void {
 export interface CompetentLife { from: number; age: number; perks: number; alive: boolean }
 export interface AgeSample { age: number; money: number; perks: number }
 export interface CompetentGame { lives: CompetentLife[]; samples: AgeSample[]; extinct: boolean }
-const SAMPLE_AGES = [60, 80];
+const SAMPLE_AGES = [20, 60, 80];
 
 /** เล่นหนึ่งเกมจนจบเรื่องหรือสิ้นสาย */
 export function playCompetent(content: ContentDB, seed: number): CompetentGame {
@@ -194,7 +199,7 @@ export function playCompetent(content: ContentDB, seed: number): CompetentGame {
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? NaN;
 
-export interface CompetentSummary { games: number; adults: number; maxAge: number; medianDeath: number; reach: (age: number) => number; lines: string[] }
+export interface CompetentSummary { games: number; adults: number; maxAge: number; medianDeath: number; reach: (age: number) => number; perksAt: (age: number) => number; maxPerks: number; lines: string[] }
 export function summarize(games: CompetentGame[]): CompetentSummary {
   const adults = games.flatMap((g) => g.lives).filter((l) => l.age >= 15);
   const maxAge = Math.max(...adults.map((l) => l.age));
@@ -208,15 +213,19 @@ export function summarize(games: CompetentGame[]): CompetentSummary {
     return s;
   };
   const medianDeath = median(adults.filter((l) => !l.alive).map((l) => l.age));
+  const perksAt = (age: number) => median(games.flatMap((g) => g.samples).filter((s) => s.age === age).map((s) => s.perks));
+  const maxPerks = Math.max(...adults.map((l) => l.perks));
+  const learnable = SKILL_TRACKS.reduce((n, t) => n + t.perks.length - t.perks.filter((p) => p.excludes).length / 2, 0);
   const pct = (x: number) => `${(100 * x).toFixed(2)}%`;
   const lines = [
     `ผู้เล่นที่เล่นเป็น ${games.length} เกม (ผู้ใหญ่ ${adults.length} ชีวิต · สิ้นสาย ${games.filter((g) => g.extinct).length}): อายุตายมัธยฐาน ${medianDeath} สูงสุด ${maxAge} · จาก 15 ถึง 100 ${pct(reach(100))} ถึง 110 ${pct(reach(110))} ถึง 120 ${pct(reach(120))}`,
     ...SAMPLE_AGES.map((age) => {
       const at = games.flatMap((g) => g.samples).filter((s) => s.age === age);
-      return `อายุ ${age} (${at.length} คน): เงินส่วนตัวมัธยฐาน ${Math.round(median(at.map((s) => s.money)))} ตำลึง · วิชามัธยฐาน ${median(at.map((s) => s.perks))}`;
+      return `อายุ ${age} (${at.length} คน): เงินส่วนตัวมัธยฐาน ${Math.round(median(at.map((s) => s.money)))} ตำลึง · วิชามัธยฐาน ${perksAt(age)}`;
     }),
+    `วิชาต่อชีวิต: มัธยฐาน ${median(adults.map((l) => l.perks))} มากที่สุด ${maxPerks} จากที่เรียนได้ ${learnable}`,
   ];
-  return { games: games.length, adults: adults.length, maxAge, medianDeath, reach, lines };
+  return { games: games.length, adults: adults.length, maxAge, medianDeath, reach, perksAt, maxPerks, lines };
 }
 
 /** เล่น seed 1..games แยกโปรเซส (เกมละราว 3 วินาที) — ผลเรียงตาม seed เท่าเดิมไม่ว่าแบ่งกี่โปรเซส */

@@ -9,11 +9,17 @@ export const LOOKS = 5;
 
 /** คนที่ไม่มีแบบหน้าติดตัว (คนนอก เซฟเก่า): เลือกจาก id คงที่ตลอด */
 export function lookOf(node: Pick<FamilyNode, 'id' | 'look'>): number {
-  if (node.look !== undefined) return node.look;
+  return node.look ?? hashLook(node.id);
+}
+
+function hashLook(key: string): number {
   let h = 0x811c9dc5;
-  for (let i = 0; i < node.id.length; i++) h = Math.imul(h ^ node.id.charCodeAt(i), 0x01000193);
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193);
   return (h >>> 0) % LOOKS;
 }
+
+/** คนรุ่นแรกของเกมใหม่: แบบหน้าตาม seed (คำนวณจากเลข seed ไม่จับ RNG) — ลูกหลานเหมือนตาม giveLook */
+export const seedLook = (seed: number, who: string): number => hashLook(`${who}:${seed}`);
 
 /** ลูกคนแรกหน้าเหมือนพ่อ (ลูกสาวเหมือนแม่) คนต่อมาใช้แบบที่พี่น้องเพศเดียวกันยังไม่ใช้ — เรียกหลังผูกพ่อแม่แล้ว */
 export function giveLook(ctx: { state: Pick<GameState, 'familyNodes'> }, node: FamilyNode): void {

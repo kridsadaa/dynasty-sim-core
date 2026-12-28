@@ -3,6 +3,7 @@ import type { Character, ItemId, TagId } from '../core/types';
 import { setRelation, spawnLocal } from './acquaintance';
 import { createDynasty, createHousehold, marry, namesInUse, pickName, relativeNames, spawnCharacter } from './factory';
 import { snapshotToNode } from './handover';
+import { seedLook } from './looks';
 
 /**
  * ฉากเริ่มต้น (ปลายอยุธยา พ.ศ. 2288): ลูกชายคนโตวัย 7 ขวบของขุนนางชั้นผู้น้อย
@@ -18,7 +19,8 @@ import { snapshotToNode } from './handover';
 export const END_YEAR = 2490;
 export const START_YEAR = 2288;
 
-export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา'): Character {
+/** look = แบบหน้าของตัวเอกที่ผู้เล่นเลือก (พ่อหน้าเหมือนกัน) ไม่ส่ง = ตาม seed */
+export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา', look = seedLook(ctx.state.meta.seed, 'hero')): Character {
   ctx.state.meta.day = yearStart(ctx, START_YEAR);
   ctx.state.meta.endYear = END_YEAR;
   const taken = new Set(['หมื่นอิน', 'แย้ม', heroName]);
@@ -31,12 +33,18 @@ export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา'): Chara
   // ปู่ย่า ตายาย — อยู่กับลูกคนอื่น (ลูกสาวคนสุดท้องอยู่ดูแลพ่อแม่ lore: kinship.youngest_daughter_house) จึงไม่มีเรือนในฉาก
   const grandfather = elder('m', 2233);
   const grandmother = elder('f', 2239);
+  // พ่อหน้าเหมือนปู่ ตัวเอกหน้าเหมือนพ่อ แม่หน้าเหมือนยาย (looks.giveLook) จึงตั้งที่รุ่นปู่ย่าตายาย
+  const face = (ch: Character, l: number) => { ctx.state.familyNodes[ch.familyNodeId]!.look = l; };
+  face(grandfather, look);
+  face(grandmother, seedLook(ctx.state.meta.seed, 'grandmother'));
   marry(ctx, grandfather, grandmother, yearStart(ctx, 2255));
   grandfather.deathDay = yearStart(ctx, 2283) + 120;
   grandfather.deathCause = 'situation:old_age';
   snapshotToNode(ctx, grandfather);
   const maternalGrandfather = elder('m', 2239);
   const maternalGrandmother = elder('f', 2244);
+  face(maternalGrandfather, seedLook(ctx.state.meta.seed, 'maternal_grandfather'));
+  face(maternalGrandmother, seedLook(ctx.state.meta.seed, 'maternal_grandmother'));
   marry(ctx, maternalGrandfather, maternalGrandmother, yearStart(ctx, 2260));
 
   const father = spawnCharacter(ctx, {

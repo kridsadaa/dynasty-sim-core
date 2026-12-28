@@ -56,6 +56,9 @@ export function capability(ctx: Ctx, ch: Character, cap: CapabilityId): number {
   return total ? sum / total : 1;
 }
 
+/** แผลหนักหรืออักเสบ */
+export const seriousWound = (w: Wound): boolean => w.stage === 'infected' || w.stage === 'festering' || w.severity >= 0.45;
+
 /** รวม modifier จากแผลเป็นทั้งหมด ที่ active ใน context นี้ */
 export function scarModifiers(ctx: Ctx, ch: Character, context: Set<string>): Modifier[] {
   const out: Modifier[] = [];

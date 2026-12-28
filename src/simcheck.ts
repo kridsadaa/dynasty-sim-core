@@ -3168,7 +3168,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   const readyLines = Array.from({ length: 26 }, () => skillsMonthTick(ctx)).flatMap((r) => r.ready);
   if (readyLines.length !== 1) problems.push(`บรรทัดพร้อมสำเร็จวิชาควรออกครั้งเดียว ออก ${readyLines.length} ครั้ง`);
   if ((hero.skills['combat'] ?? 0) <= 0) problems.push('ฝึกวิชาต่อสู้รายเดือนแล้วค่าวิชาไม่เพิ่ม');
-  if ((hero.skillXp?.martial ?? 0) < 100) problems.push(`ฝึกวิชา 26 เดือนแต่ความก้าวหน้ายังไม่เต็ม (${hero.skillXp?.martial})`);
+  if (hero.skillPoints?.martial !== 1) problems.push(`ฝึกวิชา 26 เดือนแต่ยังไม่ได้แต้มแรก (ในหลอด ${hero.skillXp?.martial})`);
   unlockNextPerk(hero, 'martial');
   if (!hasPerk(hero, 'martial_1')) problems.push('ปลดล็อกวิชาขั้นแรกของสายต่อสู้ไม่สำเร็จ');
 
@@ -3239,7 +3239,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   const ctx = makeCtx(emptyState(91), content);
   const hero = bootstrapScenario(ctx);
   ctx.state.meta.day += yearsToDays(30);
-  const reset = (perks: string[] = []) => { hero.perks = perks; hero.skillXp = { martial: 100, diplomacy: 100, stewardship: 100, learning: 100 }; };
+  const reset = (perks: string[] = []) => { hero.perks = perks; hero.skillPoints = { martial: 1, diplomacy: 1, stewardship: 1, learning: 1 }; };
   const refuses = (id: string) => { try { unlockPerk(hero, id); return false; } catch { return true; } };
   // ทุกวิชาไปถึงได้: เดินผังทั้งสี่สายโดยเลือกแต่ละฝั่งของทางแยก
   const reached = new Set<string>();
@@ -3249,7 +3249,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
       const open = SKILL_TRACKS.flatMap((t) => openPerks(hero, t));
       const next = last ? open[open.length - 1] : open[0];
       if (!next) break;
-      hero.skillXp = { martial: 100, diplomacy: 100, stewardship: 100, learning: 100 };
+      hero.skillPoints = { martial: 1, diplomacy: 1, stewardship: 1, learning: 1 };
       unlockPerk(hero, next.id);
       reached.add(next.id);
     }
@@ -3259,7 +3259,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   // ปลายสายถึงได้โดยไม่ต้องพึ่งสายอื่น
   for (const t of SKILL_TRACKS) {
     reset();
-    for (let i = 0; i < 11 && openPerks(hero, t).length; i++) { hero.skillXp = { [t.id]: 100 }; unlockPerk(hero, openPerks(hero, t)[0]!.id); }
+    for (let i = 0; i < 11 && openPerks(hero, t).length; i++) { hero.skillPoints = { [t.id]: 1 }; unlockPerk(hero, openPerks(hero, t)[0]!.id); }
     if (!hasPerk(hero, `${t.id}_4`)) problems.push(`${t.id}: ฝึกสายเดียวไปไม่ถึงปลายสาย`);
   }
   // ทางแยก วิชาก่อนหน้า วิชาร่วม แต้ม
@@ -3267,8 +3267,9 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   if (perkState(hero, perkById('martial_back')!) !== 'closed' || !refuses('martial_back')) problems.push('เลือกทางแยกแล้วอีกทางยังเรียนได้');
   if (!refuses('martial_medic')) problems.push('เรียนวิชาร่วมได้ทั้งที่ยังไม่มีวิชาของสายอื่น');
   if (!refuses('martial_1')) problems.push('เรียนวิชาเดิมซ้ำได้');
+  hero.skillPoints = {};
   hero.skillXp = { martial: 99 };
-  if (!refuses('martial_4')) problems.push('แต้มไม่ครบแต่เรียนได้');
+  if (!refuses('martial_4')) problems.push('ไม่มีแต้มแต่เรียนได้');
   reset(['learning_1', 'learning_2', 'martial_1', 'martial_tough', 'martial_guard']);
   unlockPerk(hero, 'martial_medic');
   // เซฟเก่าที่เรียนครบ 4 ขั้นแบบเส้นตรง: ของเดิมยังอยู่ และเรียนแขนงใหม่ต่อได้

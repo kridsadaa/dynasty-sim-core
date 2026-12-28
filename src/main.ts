@@ -6,7 +6,7 @@ import type {
 } from './engine/protocol';
 import { inBaht, usesBaht } from './engine/money';
 import { drawCard, saveCard, shareCard } from './card';
-import { pickArt, type ArtManifest, type ArtStyle } from './art/select';
+import { pickArt, portraitArtTags, type ArtManifest, type ArtStyle } from './art/select';
 import { canPromptInstall, initPwa, installOffered, isIOS, promptInstall } from './pwa';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releaseNotes, thaiDate, type ChangelogEntry } from './release';
 import { $, button, el, errorText, prefs } from './ui/dom';
@@ -16,7 +16,7 @@ import { eraMedal, eventMedal, medal, medalHead } from './ui/medal';
 import { buildMenus, menuPage, pagesShown, realmIcon, realmShort, sizeOf, type Page } from './ui/menu';
 import { doable, doList, MAX_ITEMS, snoozed, type DoId, type Snoozed } from './ui/actions';
 import { termList, termRow } from './ui/glossary';
-import { endTip, resetTips, startPage, tipBox, tipSeen, whenText } from './ui/start';
+import { facePicker, endTip, resetTips, startPage, tipBox, tipSeen, whenText } from './ui/start';
 import { GROUPS, makeLog, type LogGroup, type Story } from './ui/log';
 import { homeFaces, peopleGroups, type GroupId, type PeopleHost } from './ui/people';
 import { icon, type IconId } from './ui/icons';
@@ -483,7 +483,7 @@ function rootTree(kind: 'skills' | 'legacy', crown: string, tracks: RootTrack[],
       tree.append(rootNode(n, p, n === picked.n, `${t.name} ขั้น ${n.tier}`, () => { pickedNode[kind] = n.id; redraw(kind); }));
     });
   });
-  const card = el('div', undefined, 'root-detail');
+  const card = el('div', undefined, `root-detail${pickedNode[kind] ? ' picked' : ''}`);
   const { t, n } = picked;
   card.append(el('strong', `${n.name}`), el('div', `${t.name} · ขั้น ${n.tier}${n.unlocked ? ' · ได้แล้ว' : ''}`, 'muted'), el('div', n.desc), ...detail(t, n));
   return [card, tree];
@@ -521,14 +521,14 @@ function skillPanel(s: SkillsView): HTMLElement[] {
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(t === tr));
     const owned = t.perks.filter((p) => p.state === 'owned').length;
-    b.append(el('span', `${t.name}${t.canUnlock ? ' ★' : ''}`), el('small', `${t.focused ? 'กำลังฝึก · ' : ''}ได้แล้ว ${owned}/${t.perks.length}`));
+    b.append(el('span', `${t.name}${t.canUnlock ? ' ★' : ''}`), el('small', `${t.focused ? 'กำลังฝึก · ' : ''}ได้ ${owned}/${t.perks.length}${t.points ? ` · มี ${t.points} แต้ม` : ''}`));
     tabs.append(b);
   }
 
   // การฝึกของสายนี้
   const train = el('div', undefined, 'skill-train');
   const bar = el('progress') as HTMLProgressElement;
-  Object.assign(bar, { max: 100, value: Math.min(100, tr.xp) });
+  Object.assign(bar, { max: tr.price, value: tr.canTrain ? tr.xp : tr.price });
   bar.setAttribute('aria-label', `ความชำนาญสาย${tr.name}`);
   const focus = button(tr.focused ? 'กำลังฝึกสายนี้ (กดเพื่อหยุด)' : 'ฝึกสายนี้', () => void act(async () => {
     skillTab = tr.id;
@@ -537,12 +537,13 @@ function skillPanel(s: SkillsView): HTMLElement[] {
     renderPlayer(r.player);
   }), tr.focused ? 'small on' : s.idle && tr.canTrain ? 'small ready' : 'small');
   focus.disabled = !s.canFocus;
-  const note = tr.canUnlock ? 'ชำนาญพอแล้ว เลือกเรียนวิชาที่มี ★ ได้ 1 วิชา'
-    : tr.canTrain ? `ความชำนาญ ${Math.min(100, tr.xp)}/100 ครบแล้วเลือกเรียนได้ 1 วิชา`
-    : tr.perks.some((p) => p.state === 'locked') ? 'วิชาที่เหลือในสายนี้ต้องได้วิชาจากสายอื่นก่อน' : 'เรียนครบทุกวิชาที่เลือกได้ในสายนี้แล้ว';
+  const progress = tr.canTrain ? `ความชำนาญ ${tr.xp}/${tr.price} ครบแล้วได้อีก 1 แต้ม`
+    : tr.points ? 'แต้มพอเรียนวิชาที่เหลือในสายนี้ครบแล้ว' : 'เรียนครบทุกวิชาที่เลือกได้ในสายนี้แล้ว';
+  const stored = !tr.points ? 'ยังไม่มีแต้มวิชาเก็บไว้'
+    : `มีแต้มวิชาเก็บไว้ ${tr.points} แต้ม ${tr.canUnlock ? 'ใช้เรียนวิชาที่มี ★ ได้เลย' : 'รอวิชาที่ต้องได้จากสายอื่นก่อน'}`;
   const row = el('div', undefined, 'row');
-  row.append(el('span', note, 'muted'), focus);
-  train.append(el('div', `ฝึกโดย${tr.focusLabel}`), bar, row);
+  row.append(el('span', progress, 'muted'), focus);
+  train.append(el('div', `ฝึกโดย${tr.focusLabel}`), bar, row, el('div', stored, tr.canUnlock ? 'points on' : 'points'));
 
   // ผัง
   type P = SkillTrackView['perks'][number];
@@ -581,14 +582,14 @@ function skillPanel(s: SkillsView): HTMLElement[] {
   }
 
   // รายละเอียดของวิชาที่แตะ
-  const card = el('div', undefined, 'root-detail');
+  const card = el('div', undefined, `root-detail${pickedNode.skills ? ' picked' : ''}`);
   const names = picked.needs.map((id) => `"${byId.get(id)!.name}"`);
   const need: HTMLElement[] = [];
   if (picked.state === 'locked' && !picked.needs.some((id) => byId.get(id)!.state === 'owned')) need.push(el('div', `ต้องได้ ${names.join(' หรือ ')} ก่อน`, 'muted'));
   if (picked.also && picked.state !== 'owned') need.push(el('div', `วิชาร่วม: ต้องได้ "${picked.also.name}" จากสาย${picked.also.track}ด้วย${picked.also.owned ? ' (ได้แล้ว)' : ''}`, 'muted'));
   const other = picked.excludes ? byId.get(picked.excludes)?.name : undefined;
   if (other && picked.state !== 'owned') need.push(el('div', picked.state === 'closed' ? `เลือกเรียน "${other}" ไปแล้ว จึงเรียนวิชานี้ไม่ได้` : `ทางแยก: เรียนวิชานี้แล้วจะเรียน "${other}" ไม่ได้อีก`, 'fork-note'));
-  card.append(el('strong', picked.name), el('div', { owned: 'ได้แล้ว', open: ready(picked) ? 'เรียนได้เลย' : 'เปิดให้เรียนแล้ว รอความชำนาญครบ 100', locked: 'ยังเรียนไม่ได้', closed: 'ปิดแล้ว' }[picked.state], 'muted'), el('div', picked.desc), ...need);
+  card.append(el('strong', picked.name), el('div', { owned: 'ได้แล้ว', open: ready(picked) ? 'เรียนได้เลย' : 'เปิดให้เรียนแล้ว รอแต้มวิชา', locked: 'ยังเรียนไม่ได้', closed: 'ปิดแล้ว' }[picked.state], 'muted'), el('div', picked.desc), ...need);
   if (ready(picked)) {
     const go = el('div', undefined, 'row');
     go.append(button(`เรียน: ${picked.name}`, () => void act(async () => {
@@ -604,7 +605,7 @@ function skillPanel(s: SkillsView): HTMLElement[] {
     medalHead('page.skill', 'วิชาและความชำนาญ'),
     el('div', !s.canFocus
       ? 'ยังตั้งใจฝึกวิชาไม่ได้ (ต้องอายุ 12 ปีขึ้นไปและไม่ได้อยู่ในสมณเพศ)'
-      : coin(`ฝึกได้ทีละสาย ค่าครูเดือนละ ${s.monthlyCost} ตำลึง`), 'muted'),
+      : coin(`ฝึกได้ทีละสาย ค่าครูเดือนละ ${s.monthlyCost} ตำลึง · แต้มเก็บไว้ใช้ทีหลังได้ แต้มถัดไปในสายเดิมแพงขึ้น · ทำเรื่องที่ตรงสายอื่นก็ได้ความชำนาญบ้าง`), 'muted'),
     tabs, train, card, tree,
     el('div', 'กรอบสี่เหลี่ยม = ทางแยก เลือกได้ทางเดียว · ＋ = ต้องได้วิชาจากสายอื่นด้วย', 'muted skill-key'),
   ];
@@ -1429,7 +1430,7 @@ async function refreshSlots() {
     $('slots').replaceChildren(el('p', `อ่านรายการเซฟไม่ได้: ${errorText(e)}`, 'muted'));
     return;
   }
-  drawStart(slots);
+  startView.draw(slots);
   const box = $('slots');
   $('slotsHead').hidden = !slots.length;
   if (!slots.length) {
@@ -1898,10 +1899,10 @@ engine.onPush((p) => {
   }
 });
 
-async function start(from: 'new' | string, heroName?: string) {
+async function start(from: 'new' | string, heroName?: string, look?: number) {
   try {
     const v = from === 'new'
-      ? await engine.request({ type: 'newGame', seed: Math.floor(Math.random() * 2 ** 31), heroName })
+      ? await engine.request({ type: 'newGame', seed: Math.floor(Math.random() * 2 ** 31), heroName, look })
       : await engine.request({ type: 'load', slot: from });
     logView.clear();
     eraSeen = null;
@@ -1944,11 +1945,15 @@ async function start(from: 'new' | string, heroName?: string) {
   }
 }
 
+const heroFace = (look: number, age: number) => faceOf(portraitArtTags({ sex: 'm', age, estate: 'noble', look }));
+
 async function newGame() {
   if (clock.playing) await clockCmd({ type: 'pause' });
   // เสนอชื่อสุ่มจากคลังชื่อก่อน — ไม่ชอบก็สุ่มใหม่หรือพิมพ์เอง
   const suggest = () => engine.request({ type: 'suggestName' }).catch(() => 'บุญมา');
-  const form = nameForm('ชื่อตัวละคร', await suggest(), 'เริ่ม', (name) => void start('new', name), closeModal);
+  const form = nameForm('ชื่อตัวละคร', await suggest(), 'เริ่ม', (name) => void start('new', name, faces.look()), closeModal);
+  const faces = facePicker(heroFace);
+  form.querySelector('.row')!.before(faces.box);
   const input = form.querySelector('input')!;
   form.querySelector('.row')!.prepend(button('สุ่มชื่อใหม่', async () => { input.value = await suggest(); input.select(); }));
   openModal(
@@ -1960,9 +1965,10 @@ async function newGame() {
 }
 $('new').onclick = () => void newGame();
 const RATING = '15+';
-const drawStart = startPage($('startBox'), {
+const startView = startPage($('startBox'), {
   suggest: () => engine.request({ type: 'suggestName' }).catch(() => 'บุญมา'),
-  begin: (name) => start('new', name),
+  begin: (name, look) => start('new', name, look),
+  face: heroFace,
   resume: (slot) => start(slot),
   nameInput: (value) => nameInput('ชื่อตัวละคร', value),
   links: [
@@ -1971,6 +1977,7 @@ const drawStart = startPage($('startBox'), {
     { icon: 'ach', label: 'ความสำเร็จ', run: () => void showAchievements() },
   ],
 });
+void artLoaded.then(startView.redrawFaces);
 $('play').onclick = togglePlay;
 $('slower').onclick = () => changeSpeed(-1);
 $('faster').onclick = () => changeSpeed(1);
