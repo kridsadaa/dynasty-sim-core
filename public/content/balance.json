@@ -105,6 +105,19 @@
     "strangerYears": 3,
     "elderGreetChance": 0.5
   },
+  "household": {
+    "perYear": 2, "packed": 1, "packedShare": 7, "leaveEarly": 0.25,
+    "elderAge": 60, "careDistance": 4, "orphanDistance": 5, "careBond": 0.1, "startSlaves": 2,
+    "stressBase": 0.03, "stressPer": 0.05, "stressMax": 0.1, "oldStress": 0.04,
+    "sickPer": 0.03, "sickMax": 0.05, "deathPer": 0.15, "deathMax": 0.25,
+    "handsFree": 4, "handsPerPlot": 3, "handsMax": 3,
+    "buildCost": 20, "buildTierMax": 3, "buildBond": 0.1, "buildBondTier": 0.04, "landBond": 0.05, "buildGratitude": 0.3, "buildPrestige": [1, 1.5, 2.5],
+    "giveLandMax": 2, "keepLand": 3,
+    "stayYears": 5, "stayBond": 0.45, "stayAgainHurt": 0.05, "sendHurt": 0.06, "waitHurt": 0.06, "waitYears": 2,
+    "visitCost": 1, "visitBond": 0.04, "helpMax": 10, "helpShare": 0.2, "helpBelow": 20, "helpBond": 0.35, "helpHurt": 0.04, "helpYears": 3,
+    "gatherEase": 0.02, "gatherMax": 0.04, "npcSpare": 20, "branchKeep": 60,
+    "eventYears": 3, "eventMax": 4
+  },
   "servants": {
     "estates": ["royal", "noble", "merchant"], "wealthPerSlave": 25, "maxSlaves": 12, "sakdinaPerPhrai": 40, "maxPhrai": 30,
     "memberUpkeep": { "royal": 3, "noble": 1.5, "merchant": 1.2 },

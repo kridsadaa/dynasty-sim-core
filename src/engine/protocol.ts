@@ -47,6 +47,8 @@ export type Command =
   | { type: 'setCare'; care: 'stingy' | 'normal' | 'generous' }
   | { type: 'setSlaveTask'; task: 'farm' | 'house' | 'guard' }
   | { type: 'expandHouse' }
+  /** คนในเรือนและเรือนญาติ (systems/branching.ts) — id = หัวครอบครัว หรือ id เรือน (visit/help) */
+  | { type: 'family'; act: 'build' | 'stay' | 'send' | 'keep' | 'leave' | 'visit' | 'help' | 'care'; id?: string; who?: string; tier?: number; land?: number }
   | { type: 'buyLand' }
   | { type: 'buySlave' }
   /** อาชีพนอกราชการ (null = เลิก) และเป้าหมายหลายปี — LivelihoodView */
@@ -95,6 +97,7 @@ export interface ReplyData {
   setCare: CharacterView;
   setSlaveTask: CharacterView;
   expandHouse: { line: string; player: CharacterView };
+  family: { line: string; player: CharacterView };
   buyLand: { line: string; player: CharacterView };
   buySlave: { line: string; player: CharacterView };
   setOccupation: { line: string; player: CharacterView };
@@ -284,7 +287,41 @@ export interface EventView {
 }
 
 /** เรือนที่ผู้เล่นอยู่: ขนาดเรือน ความจุ ที่นา บ่าวไพร่ รายรับรายจ่ายต่อเดือน และการจัดการ */
+/** ครอบครัวย่อยในเรือนผู้เล่น (systems/branching.ts) */
+export interface FamilyUnitView {
+  id: string;
+  nodeId: string;
+  name: string;
+  count: number;
+  /** ใครบ้างที่จะไปด้วยกัน */
+  people: string;
+  /** จะแยกเมื่อไร หรือทำไมไม่แยก */
+  note: string;
+  worried?: string;
+  leavingSoon: boolean;
+  actions: Array<{ id: 'stay' | 'send' | 'keep'; label: string; hint: string; problem?: string }>;
+  build?: { sizes: Array<{ tier: number; name: string; cost: number; hint: string; problem?: string }>; landMax: number; landNote: string };
+}
+export interface BranchHouseView {
+  id: string;
+  nodeId: string;
+  name: string;
+  note: string;
+  visit: { hint: string; problem?: string };
+  help: { hint: string; problem?: string };
+}
+
 export interface HouseholdView {
+  families: FamilyUnitView[];
+  branches: BranchHouseView[];
+  /** เรือนที่เคยแยกออกไปแล้วขาดการติดต่อหรือไม่เหลือใคร */
+  lostBranches: string[];
+  /** เรือนแน่น: ใครเดือดร้อนและทำอะไรได้ */
+  crowd?: string;
+  /** ผู้เล่นที่ไม่ใช่หัวเรือนพาครอบครัวแยกไปเอง */
+  leave?: { hint: string; warn?: string; problem?: string };
+  /** ญาติสูงวัยที่ไม่มีคนวัยทำงานอยู่ด้วย และใครในเรือนเราไปอยู่ดูแลได้ */
+  elders: Array<{ id: string; text: string; options: Array<{ who: string; label: string; hint: string }> }>;
   title: string;
   /** ขั้นของเรือน 1–4 — ใช้เลือกภาพ `house:<ขั้น>` */
   tier: number;
@@ -589,6 +626,8 @@ export interface TreeNodeView {
   motherId: string | null;
   spouseIds: string[];
   childIds: string[];
+  /** หัวเรือนญาติที่แยกออกไป — ปีที่แยก */
+  ownHouse?: number;
 }
 
 /** หน้าดูตัวละครแบบละเอียด (ใช้ debug ระบบ) — คนที่ถูก prune มีแค่ส่วน summary */

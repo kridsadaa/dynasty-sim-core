@@ -636,6 +636,16 @@
       .root-detail progress { width: 100%; height: 8px; accent-color: var(--accent); margin: 6px 0 0; }
       .root-detail .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
       .house-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--bg); }
+      .fam { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+      .fam-text { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+      .fam-act, .fam-land button, .house-box details > summary { min-height: 44px; }
+      .house-box details > summary { display: list-item; padding: 10px 0; cursor: pointer; }
+      .fam-care { flex: 1 1 100%; font-size: 14px; }
+      .fam-care button { width: 100%; }
+      .fam-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1 1 100%; font-size: 14px; }
+      .fam-acts button { width: 100%; }
+      .fam-worry { color: var(--accent); }
+      .fam-worry::before { content: '! '; font-weight: 700; }
     </style>
     <link rel="stylesheet" href="/src/ui/theme.css" />
   </head>

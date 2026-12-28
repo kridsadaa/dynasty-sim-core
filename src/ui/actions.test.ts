@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { buildContentDB } from '../content';
 import { makeCtx, yearOf, type Ctx } from '../core/ctx';
 import { dynastyView, intentPlanView, knownView, playerView } from '../engine/views';
+import { familyCommand } from '../systems/branching';
 import { chooseOption } from '../systems/events';
 import { emptyState } from '../systems/factory';
 import { heirCandidates, performHandover } from '../systems/handover';
@@ -32,6 +33,9 @@ function perform(c: Ctx, item: DoItem, v: DoState): void {
   if (item.id === 'train') return void setSkillFocus(c, me, v.player.skills.tracks.find((t) => t.canTrain)!.id);
   if (item.id === 'perk') return void unlockPerk(me, v.player.skills.tracks.find((t) => t.canUnlock)!.perks.find((p) => p.state === 'open')!.id);
   if (item.id === 'legacy') return void unlockDynastyLegacy(c, me, v.dynasty!.legacies.find((l) => l.canUnlock)!.id);
+  const fam = v.player.household?.families.filter((f) => f.build && !f.build.sizes[0]!.problem) ?? [];
+  if (item.id === 'branch') return void familyCommand(c, me, { act: 'build', id: fam.find((f) => f.leavingSoon)!.id });
+  if (item.id === 'crowded' && !v.player.household!.expand?.canAfford) return void familyCommand(c, me, { act: 'build', id: fam[0]!.id });
   if (item.id === 'crowded') return void expandHousehold(c, me);
   if (item.id === 'buy') return void (item.icon === 'rice' ? buyHouseholdLand(c, me) : expandHousehold(c, me));
   if (item.page === 'house') return void startGoal(c, me, v.player.livelihood!.goals.find((g) => !g.problem)!.id);

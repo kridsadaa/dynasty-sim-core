@@ -7,6 +7,7 @@ import { isGraced, markDead } from './handover';
 import { mortalityShield } from './skills';
 import { institutionActive } from './eras';
 import { bandEffects } from './stress';
+import { crowdDeath } from './branching';
 
 // ============================================================================
 // ความตายรายปี — ทอยทุก 1 ม.ค. ด้วยอายุตลอดปีที่เพิ่งผ่านไป (เด็กที่เกิดวันนี้ยังไม่ทอย)
@@ -77,7 +78,7 @@ export function mortalityYearTick(ctx: Ctx): string[] {
     const playerMult = isPlayer && age >= 15
       ? M.playerAdultScale * (ch.illYear === yearOf(ctx, day - 1) ? M.illMult : 1) : 1;
     const heart = age >= 15 ? bandEffects(ctx, ch).death : 1;
-    const risk = yearlyDeathRisk(ctx, age, frailty(ctx, ch), shield, playerMult * heart, ch.centuryExempt);
+    const risk = yearlyDeathRisk(ctx, age, frailty(ctx, ch), shield, playerMult * heart * crowdDeath(ctx, ch), ch.centuryExempt);
     if (isGraced(ctx, ch)) continue;
     const cause: TagId = age >= M.oldAgeCause ? 'situation:old_age' : 'situation:illness';
     // ผู้เล่นวัย 15–59: ส่วนหนึ่งของการตายด้วยไข้เปลี่ยนเป็น "ไข้หนัก" ให้ตัดสินใจรักษา (เสี่ยงรวมของผู้เล่นสุ่มคงเดิม)

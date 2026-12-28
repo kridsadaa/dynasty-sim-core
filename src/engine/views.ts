@@ -1,7 +1,7 @@
 import { inBaht } from './money';
 import { DAYS_PER_YEAR, formatLunar, formatSolar } from '../core/calendar';
-import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, type Ctx } from '../core/ctx';
-import type { CapabilityId, Character, FamilyNode, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage } from '../core/types';
+import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
+import type { CapabilityId, Character, FamilyNode, Household, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
 import { capability, seriousWound } from '../systems/body';
 import { meritEffectiveness, type EventReport, type PreparedEvent } from '../systems/events';
@@ -37,11 +37,15 @@ import { FOCUS_AGE, focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRA
 import { interactionsFor, SELF, slaveConcubineProblem } from '../systems/interactions';
 import { bandEffects, bandOf, isHeavy, meritWeight, type StressBand } from '../systems/stress';
 import { troubleText } from '../systems/worries';
+import {
+  branchHouses, buildCost, buildGain, buildProblem, careRequests, crowding, leftAlone, type Unit, helpAmount, helpProblem, keeperOf, keeperProblem, leaveHomeUnit, leavePerYear, moveProblem, readyToLeave, sendProblem,
+  spareLand, staysWhy, stayProblem, unitName, unitOf, unitsOf, visitProblem,
+} from '../systems/branching';
 import { lookOf } from '../systems/looks';
 import type {
   AchievementView, ChronicleCard, LivelihoodView,
   InteractionView,
-  HouseholdView,
+  BranchHouseView, FamilyUnitView, HouseholdView,
   MatchView,
   ChoiceResult,
   EventCast,
@@ -970,6 +974,9 @@ export function eventVars(ctx: Ctx, p: PreparedEvent): Record<string, string> {
  * ครั้งเดียวกันได้ข้อความเดิมเสมอ (โหลดเซฟแล้วไม่เปลี่ยน)
  */
 function variantKey(ctx: Ctx, p: PreparedEvent, text: TextTable): string {
+  // ระบบที่สร้างเรื่องเลือกแบบข้อความตามสถานะจริงมาแล้ว (vars.tell)
+  const told = `${p.def.textKey}.${p.instance.vars['tell'] ?? ''}`;
+  if (text[told]) return told;
   const adult = ageKey(ctx, p, p.def.textKey, text);
   if (adult !== p.def.textKey) return adult;
   const keys = [p.def.textKey];
@@ -1016,6 +1023,26 @@ const hasPrice = (template: string) => {
   return inBaht(s) !== s;
 };
 
+/** op 'house': ราคาและผลมาจากฟังก์ชันเดียวกับที่ทำจริง (branching.ts) */
+function houseEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventEffect[] {
+  const hh = p.actor.householdId ? ctx.state.households[p.actor.householdId] : undefined;
+  return effects.flatMap((e) => {
+    if (e.op !== 'house' || !hh) return [];
+    const root = ctx.state.characters[p.instance.bindings[e.role] ?? ('' as Character['id'])];
+    const pay = (n: number) => onSelf('money', fx('money', `จ่าย ${n} ตำลึง`, 'bad'));
+    const u = root && unitOf(ctx, hh, root.id);
+    const leaves = u ? [fx('people', `ย้ายออก ${u.members.length} คน เรือนเหลือ ${houseMembersCount(ctx, hh) - u.members.length}/${houseCapacity(ctx, hh)} คน`)] : [];
+    if (e.action === 'expand') {
+      const next = HOUSE_TIERS.find((t) => t.tier === houseTierOf(hh).tier + 1);
+      return next ? [pay(expandHouseCost(ctx, hh)!), fx('people', `เรือนจุได้ ${houseCapacity(ctx, hh) + next.capacity - houseTierOf(hh).capacity} คน`, 'good')] : [];
+    }
+    if (!u) return [];
+    if (e.action === 'build') return [pay(buildCost(ctx, p.actor, 1)), ...leaves, fx('talk', `${root.name}ผูกพันกับเรามากขึ้น`, 'good'), fx('legacy', 'ตระกูลได้หน้า', 'good')];
+    if (e.action === 'go') return [...leaves, ...(staysWhy(ctx, hh, u) ? [fx('talk', `${root.name}น้อยใจเรา`, 'bad')] : [])];
+    return [fx('people', `อยู่ต่ออีก ${ctx.content.balance.household.waitYears} ปี`), fx('talk', `${root.name}น้อยใจเรา`, 'bad')];
+  });
+}
+
 /** ทุกอย่างที่บอกได้ก่อนเลือก เรียงตามที่แสดง ความเสี่ยงอยู่ท้าย */
 function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][number], text: TextTable, vars: Record<string, string>, story: string): EventEffect[] {
   const own = text[ageKey(ctx, p, o.textKey, text)] ?? o.textKey;
@@ -1028,7 +1055,7 @@ function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][n
   const match = o.effects.find((e) => e.op === 'marry');
   const [child, partner] = match?.op === 'marry' ? [match.role, match.with].map((r) => ctx.state.characters[p.instance.bindings[r] ?? ('' as Character['id'])]) : [];
   const sinsot = child && partner ? npcSinsot(ctx, child, partner) : 0;
-  const sure = once([...(told ?? []), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
+  const sure = once([...(told ?? []), ...houseEffects(ctx, p, o.effects), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
     ...(o.hintKey ? [] : othersFeel(o.effects, vars, said))]);
   // จ่ายเท่ากันทั้งสำเร็จและพลาด → บอกครั้งเดียว ไม่ให้อ่านเหมือนจ่ายสองรอบ
   const paid = new Set(sure.filter((e) => e.icon === 'money').map((e) => e.text));
@@ -1150,6 +1177,7 @@ export function treeView(ctx: Ctx): TreeView {
   const ids = new Set<string>(included.map((n) => n.id));
   const inTree = (id: FamilyNode['id'] | null) => !!id && ids.has(id);
   const player = S.characters[S.meta.playerCharacterId];
+  const ownHouse = player ? new Map(branchHouses(ctx, player).filter((h) => h.branchOf).map((h) => [h.headId as string, yearOf(ctx, h.foundedDay ?? S.meta.day)])) : new Map<string, number>();
   return {
     dynastyName: dyn.name,
     founderNodeId: dyn.founderNodeId,
@@ -1164,6 +1192,7 @@ export function treeView(ctx: Ctx): TreeView {
         birthYear: n.birthYear,
         deathYear: n.deathYear ?? (ch?.deathDay != null ? yearOf(ctx, ch.deathDay) : null),
         alive: isAlive(ch),
+        ...(ch && ownHouse.has(ch.id) ? { ownHouse: ownHouse.get(ch.id) } : {}),
         pruned: !ch,
         drifted: n.driftedYear !== undefined,
         // คู่ครองคนนอก = ไม่มีพ่อแม่ในผัง และไม่ใช่ต้นตระกูล
@@ -1367,6 +1396,15 @@ function tieTo(ctx: Ctx, dead: Character, ch: Character): string {
   return `หลาน${sex} (ลูกของพี่น้อง)`;
 }
 
+/** ของที่อยู่กับเรือนของผู้ตาย ไม่ตามผู้สืบที่อยู่เรือนอื่นไป */
+function leftBehind(ctx: Ctx, dead: Character): string {
+  const hh = dead.householdId ? ctx.state.households[dead.householdId] : undefined;
+  if (!hh) return '';
+  const land = landOf(ctx, hh);
+  const r = hh.retainers;
+  return ` ${[houseTierOf(hh).name, land ? `ที่นา ${land} แปลง` : '', r?.that ? `ทาส ${r.that} คน` : '', r?.phrai ? `ไพร่ ${r.phrai} คน` : ''].filter(Boolean).join(' ')}ของเรือนนี้ไม่ตามไป`;
+}
+
 /** ผู้เล่นตายและมีผู้สืบได้มากกว่าหนึ่งคน → ให้เลือก (ตัวเลือกแรก = ตามธรรมเนียม) */
 export function heirChoiceView(ctx: Ctx): EventView | null {
   const dead = ctx.state.characters[ctx.state.meta.playerCharacterId];
@@ -1390,6 +1428,7 @@ export function heirChoiceView(ctx: Ctx): EventView | null {
         injected: false,
         effects: [
           ...(i === 0 ? [fx('key', 'ตามธรรมเนียม')] : []),
+          ch.householdId && ch.householdId === dead.householdId ? fx('people', 'อยู่เรือนเดียวกัน เล่นต่อที่เรือนนี้') : fx('people', `อยู่คนละเรือน จะไปเล่นต่อที่เรือนนั้น${leftBehind(ctx, dead)}`, 'warn'),
           fx('money', share && totalW ? `ได้มรดกราว ${pct(share.weight / totalW)}%` : 'ไม่ได้ส่วนมรดก'),
         ],
       };
@@ -1552,6 +1591,8 @@ interface ChoiceSnapshot {
   opinions: Record<string, number>;
   /** คนที่เงินนับรวมเป็นของผู้เล่นตอนก่อนเลือก — หลังเลือกนับคนชุดเดิม (แต่งงานแยกเรือนแล้วเงินพ่อไม่ได้หายไปไหน) */
   payers: Array<Character['id']>;
+  /** คนที่อยู่เรือนเดียวกันตอนก่อนเลือก — ญาติห่างก็มีความรู้สึกตั้งต้นเท่าคนใกล้ตัว ย้ายออกแล้วเทียบกับฐานเดิม */
+  housemates: Array<Character['id']>;
 }
 
 const STAT_LABEL: Record<string, [label: string, scale: number, digits: number, higherIsGood: boolean]> = {
@@ -1562,10 +1603,11 @@ const STAT_LABEL: Record<string, [label: string, scale: number, digits: number, 
   prestige: ['บารมีตระกูล', 1, 1, true],
 };
 
-export function choiceSnapshot(ctx: Ctx, p: PreparedEvent, payers?: Array<Character['id']>): ChoiceSnapshot {
+export function choiceSnapshot(ctx: Ctx, p: PreparedEvent, before?: Pick<ChoiceSnapshot, 'payers' | 'housemates'>): ChoiceSnapshot {
   const a = p.actor;
   const dyn = a.dynastyId ? ctx.state.dynasties[a.dynastyId] : undefined;
-  const who = payers ?? funds(ctx, a).map((c) => c.id);
+  const housemates = before?.housemates ?? (a.householdId ? Object.values(p.instance.bindings).filter((id) => ctx.state.characters[id]?.householdId === a.householdId) : []);
+  const who = before?.payers ?? funds(ctx, a).map((c) => c.id);
   const wealth = who.reduce((sum, id) => sum + Math.max(0, ctx.state.characters[id]?.social.wealth ?? 0), 0);
   const stats: Record<string, number> = { merit: a.merit, stress: a.stress, wealth, prestige: dyn?.prestige ?? 0 };
   if (a.office) stats['favor'] = a.office.favor;
@@ -1574,10 +1616,11 @@ export function choiceSnapshot(ctx: Ctx, p: PreparedEvent, payers?: Array<Charac
   const opinions: Record<string, number> = {};
   for (const [role, id] of Object.entries(p.instance.bindings)) {
     if (role === 'actor' || id === a.id) continue;
-    opinions[`${role}|in`] = opinion(ctx, id, a.id);
-    opinions[`${role}|out`] = opinion(ctx, a.id, id);
+    const near = housemates.includes(id) || undefined;
+    opinions[`${role}|in`] = opinion(ctx, id, a.id, near);
+    opinions[`${role}|out`] = opinion(ctx, a.id, id, near);
   }
-  return { stats, opinions, payers: who };
+  return { stats, opinions, payers: who, housemates };
 }
 
 const HOW_MUCH = (v: number, some: number, much: number) => (v < some ? 'เล็กน้อย' : v >= much ? 'มาก' : '');
@@ -1604,7 +1647,7 @@ export function choiceResult(
   ctx: Ctx, p: PreparedEvent, before: ChoiceSnapshot, report: EventReport, text: TextTable,
 ): ChoiceResult {
   const vars = eventVars(ctx, p);
-  const after = choiceSnapshot(ctx, p, before.payers);
+  const after = choiceSnapshot(ctx, p, before);
   const changes: ChoiceResult['changes'] = [];
   for (const [k, v] of Object.entries(after.stats)) {
     const d = v - (before.stats[k] ?? 0);
@@ -1666,6 +1709,106 @@ export function matchView(ctx: Ctx, mode: MatchView['mode'], people: Character[]
   };
 }
 
+/** คนสูงวัยคนนี้เป็นอะไรกับเรา */
+function elderTie(ctx: Ctx, me: Character, c: Character): string {
+  const N = ctx.state.familyNodes;
+  const n = N[me.familyNodeId];
+  const m = c.sex === 'm';
+  const id = c.familyNodeId;
+  const up = (x: FamilyNode | undefined) => [x?.fatherId, x?.motherId].filter((p): p is FamilyNode['id'] => !!p);
+  if (up(n).includes(id)) return m ? 'พ่อของเรา' : 'แม่ของเรา';
+  if (n?.fatherId && up(N[n.fatherId]).includes(id)) return m ? 'ปู่ของเรา' : 'ย่าของเรา';
+  if (n?.motherId && up(N[n.motherId]).includes(id)) return m ? 'ตาของเรา' : 'ยายของเรา';
+  for (const s of n?.spouseIds ?? []) if (up(N[s]).includes(id)) return `${m ? 'พ่อ' : 'แม่'}ของ${N[s]!.name}`;
+  if (up(N[id]).some((p) => up(n).includes(p))) return `${c.birthDay < me.birthDay ? 'พี่' : 'น้อง'}${m ? 'ชาย' : 'สาว'}ของเรา`;
+  if (up(N[id]).includes(me.familyNodeId)) return `ลูก${m ? 'ชาย' : 'สาว'}ของเรา`;
+  return 'ญาติของเรา';
+}
+
+/** คนอยู่ดูแลได้อะไรจริงตอนหัวเรือนสิ้น (handover.ts: คู่ของหัวเรือนก่อน แล้วลูกที่อยู่ดูแล) */
+function keeperGets(ctx: Ctx, me: Character, hh: Household, u: Unit): string {
+  const head = ctx.state.characters[hh.headId]!;
+  const who = head.id === me.id ? 'เรา' : head.name;
+  if (!livingChildren(ctx, head).includes(u.root)) return `ไม่ใช่ลูกของ${who} จึงไม่ได้สืบเรือนนี้`;
+  const mate = livingSpouse(ctx, head);
+  return `เรือน ที่นา และบ่าวทาสของเรือนนี้เป็นของ${u.root.name}ต่อเมื่อ${who}สิ้น${mate && mate.householdId === hh.id ? ` (ถ้า${mate.id === me.id ? 'เรา' : mate.name}ยังอยู่ เป็นหัวเรือนก่อน)` : ''}`;
+}
+
+/** ครอบครัวในเรือนและเรือนที่แยกออกไป — ปุ่มถาม ...Problem ตัวเดียวกับที่ทำจริง */
+function familiesView(ctx: Ctx, me: Character, hh: Household): Pick<HouseholdView, 'families' | 'branches' | 'lostBranches' | 'crowd' | 'leave' | 'elders'> {
+  const S = ctx.state;
+  const B = ctx.content.balance.household;
+  const keeper = keeperOf(ctx, hh);
+  const manage = canManage(ctx, me)?.id === hh.id;
+  const nextYear = yearStart(ctx, yearOf(ctx, S.meta.day) + 1);
+  const firstNewYear = (day: number) => yearOf(ctx, day) + (dayOfYear(ctx, day) === 0 ? 0 : 1); // แยกกันวันขึ้นปี
+  const queue = readyToLeave(ctx, hh, nextYear).map((u) => u.root.id); // ใครถึงคราวตอนขึ้นปีหน้า
+  const perYear = leavePerYear(ctx, hh);
+  const land = spareLand(ctx, hh);
+  const upset = (c: Character) => c.troubles?.some((t) => t.cause === 'crowded') && crowding(ctx, hh) > 0;
+  // คนที่ไปก่อนอยู่บนสุด แล้วคนที่ยังไม่ถึงคราวตามวัน คนที่ไม่แยกอยู่ท้าย
+  const order = (u: Unit) => { const at = queue.indexOf(u.root.id); const why = staysWhy(ctx, hh, u, keeper, nextYear); return at >= 0 ? at : why === 'keeper' || why === 'heir' || why === 'player' ? 1e9 : 1e4 + Math.max(0, (u.root.moveOutDay ?? 0) - S.meta.day); };
+  const families = unitsOf(ctx, hh).sort((a, b) => order(a) - order(b)).map((u): FamilyUnitView => {
+    const why = staysWhy(ctx, hh, u, keeper);
+    const own = u.members.some((m) => m.id === me.id);
+    const place = queue.indexOf(u.root.id);
+    const wait = moveProblem(ctx, hh, u);
+    const soon = place >= 0 && place < perYear;
+    const note = own && why === 'player' ? 'ครอบครัวของเรา' : why === 'keeper' ? 'อยู่ดูแลเรือนนี้ ไม่แยกไป' : why === 'heir' ? 'ผู้นำตระกูลอยู่ในครอบครัวนี้ ไม่แยกไป'
+      : wait ? `จะแยกเรือนเมื่อพร้อม (${wait})` : soon ? 'จะแยกเรือนต้นปีหน้า' : place >= 0 ? `รอแยกเรือน มีอีก ${place} ครอบครัวไปก่อน`
+        : u.couple ? `${why === 'asked' ? 'รับปากอยู่ต่อ จะ' : 'จะ'}แยกเรือนต้นปี ${firstNewYear(u.root.moveOutDay ?? S.meta.day)}` : 'อยู่ด้วยกันไปก่อน';
+    const worried = u.members.filter(upset).map((c) => c.name);
+    const act = (id: 'stay' | 'send' | 'keep', label: string, hint: string, problem: string | undefined) => ({ id, label, hint, ...(problem ? { problem } : {}) });
+    return {
+      id: u.root.id, nodeId: u.root.familyNodeId, name: unitName(ctx, hh, u), count: u.members.length, note,
+      people: u.members.map((m) => `${m.name} ${ageOf(ctx, m)} ปี`).join(' · '), leavingSoon: soon && !own && !wait,
+      ...(worried.length ? { worried: `${worried.length === 2 ? worried.join('กับ') : worried.slice(0, 3).join(' ')}${worried.length > 3 ? ` และอีก ${worried.length - 3} คน ` : worried.length === 3 ? ' ' : ''}หนักใจเรื่องเรือนแน่น` } : {}),
+      actions: !manage || own ? [] : [
+        ...(why === 'keeper' || why === 'heir' ? [] : [act('stay', 'ขอให้อยู่ต่อ', `อยู่ด้วยกันต่ออีก ${B.stayYears} ปี${u.root.askedStay ? ' · ขอซ้ำ เริ่มไม่พอใจ' : ''}`, stayProblem(ctx, me, hh, u))]),
+        act('send', 'ให้ไปตั้งเรือนเอง', why ? 'ไม่เสียเงิน · ยังไม่ถึงคราว จะน้อยใจ' : 'ไม่เสียเงิน', sendProblem(ctx, me, hh, u)),
+        ...(why === 'keeper' && keeper?.id === u.root.id ? [] : [act('keep', 'ให้อยู่ดูแลเรือนนี้', `ไม่แยกไป · ${keeperGets(ctx, me, hh, u)} · คนที่อยู่ดูแลเดิมแยกได้เมื่อถึงคราว`, keeperProblem(ctx, me, hh, u))]),
+      ],
+      ...(!manage || own ? {} : { build: {
+        landMax: land, landNote: land ? `แบ่งแล้วเป็นของเขา เรือนเราเหลืออย่างน้อย ${B.keepLand} แปลง` : `เรือนเราต้องเหลือที่นาอย่างน้อย ${B.keepLand} แปลง จึงยังแบ่งไม่ได้`,
+        sizes: HOUSE_TIERS.slice(0, B.buildTierMax).map((t) => {
+          const problem = buildProblem(ctx, me, hh, u, t.tier);
+          return { tier: t.tier, name: t.name, cost: buildCost(ctx, me, t.tier), hint: `จุ ${t.capacity} คน · ${u.root.name}ผูกพันกับเรามากขึ้น · บารมีตระกูล +${buildGain(ctx, t.tier, 0).prestige}`, ...(problem ? { problem } : {}) };
+        }),
+      } }),
+    };
+  });
+  const x = houseMembersCount(ctx, hh) - houseCapacity(ctx, hh);
+  const names = hh.memberIds.map((id) => S.characters[id]).filter(isAlive).filter(upset).map((c) => c.name);
+  const biggest = houseTierOf(hh).tier >= HOUSE_TIERS.length;
+  const out = leaveHomeUnit(ctx, me);
+  const alive = branchHouses(ctx, me);
+  const lone = out ? leftAlone(ctx, hh, out.u).map((c) => c.name) : [];
+  const mineAt = (h: Household) => h.branchOf || h.id === hh.branchOf ? undefined : h.memberIds.map((id) => S.characters[id]).find((c) => isAlive(c) && c.id !== h.headId && livingChildren(ctx, me).includes(c))?.name;
+  return {
+    families,
+    ...(x > 0 ? { crowd: `คนเกินที่จุได้ ${x} คน ${names.length ? `${names.slice(0, 4).join(' ')}${names.length > 4 ? ` และอีก ${names.length - 4} คน` : ''}กำลังหนักใจเรื่องนี้ ` : ''}ยิ่งแน่นยิ่งหนักใจและป่วยง่าย ${
+      !manage ? 'เจ้าเรือนเป็นคนตัดสินใจเรื่องนี้' : biggest ? 'เรือนใหญ่ที่สุดแล้ว ปลูกเรือนแยกให้ลูกหลานได้' : 'ขยายเรือนหรือปลูกเรือนแยกให้ลูกหลานได้'}` } : {}),
+    ...(out && hh.headId !== me.id && !manage ? { leave: { hint: `ไม่เสียเงิน · ไปกัน ${out.u.members.length} คน · ที่นาและเรือนนี้ยังเป็นของเจ้าเรือน`, ...(lone.length ? { warn: `${lone.join('กับ')}จะไม่เหลือคนวัยทำงานอยู่ดูแล` } : {}), ...(out.problem ? { problem: out.problem } : {}) } } : {}),
+    branches: alive.map((h): BranchHouseView => {
+      const head = S.characters[h.headId]!;
+      const visit = visitProblem(ctx, me, h);
+      const help = helpProblem(ctx, me, h);
+      return {
+        id: h.id, nodeId: head.familyNodeId, name: `เรือนของ${head.name}`,
+        note: `${houseMembersCount(ctx, h)} คน อยู่ที่${placeName(ctx, h.placeId)}${h.id === hh.branchOf ? ' · เรือนเดิมที่เราแยกมา' : h.foundedDay !== undefined ? ` · แยกไปปี ${yearOf(ctx, h.foundedDay)}` : ''}${mineAt(h) ? ` · ${mineAt(h)}อยู่เรือนนี้` : ''}`,
+        visit: { hint: `${B.visitCost} ตำลึง · คนในเรือนนั้นสนิทกับเราขึ้น`, ...(visit ? { problem: visit } : {}) },
+        help: { hint: `ได้ราว ${helpAmount(ctx, h)} ตำลึง`, ...(help ? { problem: help } : {}) },
+      };
+    }),
+    elders: careRequests(ctx, me).slice(0, 3).map((r) => ({
+      id: r.hh.id,
+      text: `${r.elder.name} ${elderTie(ctx, me, r.elder)} อายุ ${ageOf(ctx, r.elder)} ปี ${houseMembersCount(ctx, r.hh) > 1 ? 'ไม่มีคนวัยทำงานอยู่ด้วย' : 'อยู่เรือนคนเดียว'} ถ้าไม่ส่งใครไป ก็อยู่กันอย่างเดิม อาจมีญาติเรือนอื่นมาดูแลภายหลัง`,
+      options: r.options.slice(0, 3).map((o) => ({ who: o.who[0]!.id, label: `ให้${o.name}ไปอยู่ดูแล`, hint: `ย้ายไปอยู่เรือนนั้นเลย ${o.who.length} คน (${o.who.map((c) => `${c.name} ${ageOf(ctx, c)} ปี`).join(' · ')}) เรือนเราเหลือ ${houseMembersCount(ctx, hh) - o.who.length} คน · ${r.elder.name}ผูกพันกับเรามากขึ้น` })),
+    })),
+    lostBranches: (S.meta.branches ?? []).filter((b) => b.id !== hh.id && !alive.some((h) => h.id === b.id)).map((b) => `เรือนที่${b.name}แยกไปปี ${b.year}`),
+  };
+}
+
 /** แผงเรือนของผู้เล่น — เงินเข้าออกต่อเดือน ขยายเรือน ซื้อที่นา และสั่งงานทาสในเรือน */
 function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
@@ -1718,6 +1861,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
     members,
     capacity: cap,
     crowded,
+    ...familiesView(ctx, ch, hh),
     net: netText,
     landPlots,
     lines,

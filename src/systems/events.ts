@@ -17,6 +17,7 @@ import { adoptChild } from './adoption';
 import { applyMarriageStep, canPay, purse, settleNpcSinsot, spend } from './marriage';
 import { buryValuables, joinTaksin, leaveCity, stayInCity, warWhere } from './war';
 import { templeStayProblem } from './worries';
+import { houseAct, houseActProblem } from './branching';
 import { applyBarge } from './barge';
 import { applyJunk } from './junk';
 import { applyCampaign, campaignIs, forfeitKin } from './campaign';
@@ -224,14 +225,17 @@ function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return v >= (c.min ?? 0) && v <= (c.max ?? Infinity);
     }
     case 'fit':
-      return isFit(ctx, ch);
+      return isFit(ctx, c.role ? ctx.state.characters[bindings[c.role]!] : ch);
+    case 'house':
+      return !houseActProblem(ctx, ch, ctx.state.characters[bindings[c.role]!], c.action);
     case 'trouble': {
       const who = ctx.state.characters[bindings[c.role]!];
       return !!who?.troubles?.some((t) => c.in.includes(t.cause));
     }
     case 'templeStay': {
       const who = c.role ? ctx.state.characters[bindings[c.role]!] : ch;
-      return !!who && !templeStayProblem(ctx, who);
+      const last = c.spaced ? who?.lastActs?.['ease_self'] : undefined;
+      return !!who && !templeStayProblem(ctx, who) && (last === undefined || ctx.state.meta.day - last >= ctx.content.balance.stress.relief.days);
     }
     case 'land': {
       const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
@@ -489,6 +493,9 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       case 'mark':
         ch.marks = { ...ch.marks, [e.key]: ctx.state.meta.day };
+        break;
+      case 'house':
+        report.notes.push(houseAct(ctx, p.actor, ch, e.action));
         break;
       case 'adopt':
         report.notes.push(adoptChild(ctx, ch));

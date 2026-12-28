@@ -9,7 +9,7 @@ import { giveLook } from './looks';
 export function emptyState(seed: number): GameState {
   return {
     meta: {
-      schemaVersion: 9, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
+      schemaVersion: 10, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
       seed, rngState: seed, day: 0, nextSerial: 1,
       playerCharacterId: '' as Character['id'], playerDynastyId: '' as DynastyId,
     },
@@ -311,6 +311,7 @@ export function createHousehold(ctx: Ctx, head: Character): Household {
   const from = head.householdId ? ctx.state.households[head.householdId] : undefined;
   const hh: Household = {
     id: newId(ctx, 'hh'), headId: head.id, memberIds: [], dynastyId: head.dynastyId, placeId: from?.placeId ?? capitalAt(ctx), rules: [],
+    ...(from ? { foundedDay: ctx.state.meta.day } : {}), // เรือนที่แยกมาจากเรือนอื่น — ฉากเริ่มเกมไม่มี
   };
   ctx.state.households[hh.id] = hh;
   joinHousehold(ctx, head, hh);

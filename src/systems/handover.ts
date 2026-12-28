@@ -440,6 +440,7 @@ export function leaveHousehold(ctx: Ctx, dead: Character, preferred: Array<Chara
   const inHouse = (c: Character | undefined): c is Character => !!c && hh.memberIds.includes(c.id);
   const nextHead = [livingSpouse(ctx, dead), ...preferred].find(inHouse)
     ?? hh.memberIds.map((id) => ctx.state.characters[id]).filter(isAlive).sort((a, b) => a.birthDay - b.birthDay)[0];
+  delete hh.keeperId; // หัวเรือนคนใหม่เลือกเอง
   if (nextHead) hh.headId = nextHead.id;
   else delete ctx.state.households[hh.id];
 }
@@ -472,7 +473,10 @@ function distributeEstate(
   const share = (h: Character) => (weight.get(h.id) ?? 0) / totalW;
 
   const items = Object.values(ctx.state.items).filter((i) => i.ownerCharacterId === dead.id);
-  const caregiver = byKin ? undefined : pickCaregiverChild(heirs.filter((h) => dead.householdId && h.householdId === dead.householdId));
+  const atHome = heirs.filter((h) => dead.householdId && h.householdId === dead.householdId);
+  // ลูกที่ผู้เล่นเลือกให้อยู่ดูแล (branching.ts setKeeper) มาก่อนกติกาลูกสาวคนสุดท้อง
+  const keeperId = dead.householdId ? ctx.state.households[dead.householdId]?.keeperId : undefined;
+  const caregiver = byKin ? undefined : atHome.find((h) => h.id === keeperId) ?? pickCaregiverChild(atHome);
   const houseHeir = caregiver ?? main ?? heirs[0]!;
   const houses = items.filter((i) => i.kind === 'house');
   const counted = (i: Item) => i.kind !== 'house' || !caregiver;

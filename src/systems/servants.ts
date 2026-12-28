@@ -7,7 +7,8 @@ import { perkSum } from './perks';
 import { hasPerk, legacyLevel } from './skills';
 import { practice } from './skillxp';
 import { institutionActive } from './eras';
-import { addStress, bandEffects, easeStress } from './stress';
+import { bandEffects, easeStress } from './stress';
+import { crowdYear, ownPlots } from './branching';
 
 // ============================================================================
 // เรือน ที่ดิน และบ่าวไพร่
@@ -104,13 +105,13 @@ function retainersOf(ctx: Ctx, hh: Household) {
 }
 
 /**
- * ใครทำนา: คนในเรือนทำเอง homePlots แปลง · ทาสที่สั่งทำนาทุก slavesPerPlot คนทำได้อีกแปลง · ข้อตกลงเก่า (oldDealPlots) ยังได้เต็มอยู่ก่อน
+ * ใครทำนา: คนในเรือนทำเอง homePlots แปลง (มีผู้ใหญ่วัยทำงานหลายคนได้มากขึ้น — branching.ts ownPlots) · ทาสที่สั่งทำนาทุก slavesPerPlot คนทำได้อีกแปลง · ข้อตกลงเก่า (oldDealPlots) ยังได้เต็มอยู่ก่อน
  * ที่เหลือ (shared) ให้คนอื่นทำแล้วแบ่งข้าวกัน เรือนได้ shareRate ของผลผลิต — ตัวเลขของเกม ไม่ใช่อัตราค่าเช่านาในเอกสาร
  */
 export function landHands(ctx: Ctx, hh: Household, plots = landOf(ctx, hh)): { own: number; bySlaves: number; oldDeal: number; shared: number } {
   const B = ctx.content.balance.servants;
   const farmers = (hh.slaveTask ?? 'farm') === 'farm' ? hh.retainers?.that ?? 0 : 0;
-  const own = Math.min(plots, B.homePlots);
+  const own = Math.min(plots, ownPlots(ctx, hh));
   const bySlaves = Math.min(plots - own, Math.floor(farmers / B.slavesPerPlot));
   const oldDeal = Math.min(plots - own - bySlaves, hh.oldDealPlots ?? 0);
   return { own, bySlaves, oldDeal, shared: plots - own - bySlaves - oldDeal };
@@ -274,7 +275,9 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   const wantPhrai = institutionActive(ctx, 'corvee') ? Math.min(B.maxPhrai, Math.floor(head.social.sakdina / B.sakdinaPerPhrai)) : 0;
   // เรือนที่มีอยู่ก่อนระบบนี้ (ฉากเริ่ม เซฟเก่า) — มีบ่าวไพร่ตามฐานะอยู่แล้ว ไม่ต้องค่อยๆ ได้มา
   if (!hh.retainers) {
-    hh.retainers = { that: wantThat, phrai: wantPhrai, loyalty: care.loyalty };
+    // เรือนที่เพิ่งตั้งไม่ได้ทาสฟรีตามเงินที่ถือ (แยกเรือนแล้วได้ทาสสิบกว่าคนเปล่าๆ)
+    const start = hh.foundedDay === undefined ? wantThat : Math.min(wantThat, ctx.content.balance.household.startSlaves);
+    hh.retainers = { that: start, phrai: wantPhrai, loyalty: care.loyalty };
     return log;
   }
   const r = retainersOf(ctx, hh);
@@ -325,13 +328,10 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   // เรือนคับแคบเกินความจุ → คนในเรือนอึดอัด หนักใจขึ้น; ถ้าแบ่งทาสรับใช้ในเรือน → คนในเรือนสบายใจขึ้น
   const members = houseMembersCount(ctx, hh);
   const cap = houseCapacity(ctx, hh);
+  crowdYear(ctx, hh);
   if (members > cap) {
-    for (const id of hh.memberIds) {
-      const m = ctx.state.characters[id];
-      if (isAlive(m)) addStress(ctx, m, 0.04, 'crowded');
-    }
     if (hh.id === ctx.state.characters[ctx.state.meta.playerCharacterId]?.householdId) {
-      log.push(`เรือนของ${head.name}คับแคบ (${members}/${cap} คน) — คนในเรือนอึดอัด ควรขยายเรือน`);
+      log.push(`เรือนของ${head.name}คับแคบ (${members}/${cap} คน) — คนในเรือนอึดอัด ${houseTierOf(hh).tier < HOUSE_TIERS.length ? 'ควรขยายเรือนหรือปลูกเรือนแยก' : 'ควรปลูกเรือนแยก'}ให้ลูกหลาน`);
     }
   } else if (hh.slaveTask === 'house' && r.that > 0) {
     for (const id of hh.memberIds) {

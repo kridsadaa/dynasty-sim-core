@@ -56,6 +56,7 @@
 | `travel.ts` | เลือกเส้นทาง: `findTrips()` หาทางที่ต่างกันจริง, `travelOptions()` เติมตัวเลือกให้ event ที่มี `travel` (หนีโรค / เยี่ยมไข้ต่างเมือง) คิดผลทันที · เมืองที่ตัวละครอยู่ตอนนี้ใช้ `placeOf()` ใน `places.ts` (หนีโรคอยู่ ≠ `Household.placeId`) — [design-travel.md](design-travel.md) หัวข้อ 11 |
 | `barge.ts` | ขบวนเรือหลวงเดือน 12 (`meta.barge`) — ดูหัวข้อ "ขบวนเรือหลวงเดือน 12" ด้านล่าง และ [design-barge-procession.md](design-barge-procession.md) |
 | `homelife.ts` | เรื่องในเรือน: เลื่อน/ลดยศแล้วกลับบ้าน สอนวิชาลูก ลูกน้อยใจ ทรัพย์ซ่อน แม่ผัวลูกสะใภ้; `husbandYearTick` ราชการของสามี; `kinSkillsYearTick` วิชาของญาติโตตามวัย |
+| `branching.ts` | คนในเรือนและการแยกเรือน: ครอบครัวย่อย (`unitsOf` คนหนึ่งอยู่ได้ครอบครัวเดียว) ใครอยู่ต่อ (`staysWhy` `keeperOf`) ปลูกเรือนให้ ขอให้อยู่ ให้ไปเอง เรือนญาติ (`branchHouses`) ผลของเรือนแน่น (`crowdYear` `crowdDeath`) รอบปีทุก 1 ม.ค. (`branchYearTick`) — ทุกคำสั่งมี `...Problem` ที่ปุ่ม เงื่อนไข event และตอนทำจริงใช้ร่วมกัน · ตัวเลขอยู่ใน `balance.household` — [design-household.md](design-household.md) |
 | `livelihood.ts` | อาชีพนอกราชการ ราคาข้าว เป้าหมายหลายปี (`Character.goal`) ข่าวตามระยะ (`meta.news`) — [design-livelihood.md](design-livelihood.md) |
 | `monk.ts` | บวชไม่สึก: ฐานะ `monk` ไม่มีเรือน อาชีพ หรือตำแหน่ง (`layLife` เก็บฐานะเดิมไว้ตอนลาสิกขา); รับมรดกเป็นคนท้ายสุด; ไม่ตายจากศึกที่เกณฑ์คน |
 | `achievements.ts` + `src/card.ts` | ความสำเร็จ 16 ข้อ (`meta.achieved` ต่อเกม, localStorage ต่อเครื่อง), ฉายาชีวิต `lifeEpithet`, การ์ดภาพ 1080×1350 วาดด้วย canvas |
@@ -68,7 +69,7 @@
 | `src/engine/protocol.ts` | ชนิดข้อความ Command/Reply/Push และ view model (`CharacterView` ฯลฯ) |
 | `src/engine/views.ts` | แปลง state → view model (`playerView`, `eraConditions`, `deathNotice`, `heirChoiceView`) |
 | `src/engine/death.ts` | `settlePlayerDeath` — แจ้งการตายของผู้เล่นและส่งต่อผู้สืบ (ใช้ทั้งตายตามวัยในลูปเวลาและตายเพราะผลของตัวเลือกเสี่ยงใน event) |
-| `src/engine/persistence.ts` | IndexedDB เซฟ/โหลด และ `migrations` ราย schema (ตอนนี้ 9 — ขึ้นเลขแล้วต้องแก้ `emptyState` ใน `factory.ts` ด้วย) |
+| `src/engine/persistence.ts` | IndexedDB เซฟ/โหลด และ `migrations` ราย schema (ตอนนี้ 10 — ขึ้นเลขแล้วต้องแก้ `emptyState` ใน `factory.ts` ด้วย) |
 | `src/engine/client.ts` | `EngineClient` — ฝั่ง main thread เรียก Worker แบบ promise โดย UI ไม่ต้องรู้ว่ามี Worker |
 | `src/content.ts` | `buildContentDB` — ประกอบ `ContentDB` จาก JSON ดิบ (เว็บใช้ fetch, Node ใช้ fs) และตรวจเนื้อหาตอนโหลด |
 | `src/release.ts`, `src/changelog.json` | ข้อมูลรุ่นและหน้าต่าง "รุ่นใหม่" — เลขรุ่นจาก package.json (`release.test.ts` เช็กว่าตรงกัน) |
@@ -91,7 +92,7 @@
 ### เนื้อหาและเครื่องมือ
 | ที่อยู่ | หน้าที่ |
 |---|---|
-| `public/content/events.json` | event ทั้งหมด (123 event ณ 2026-11-10) — ผล (`effects`) ชนิดเช่น `bond` `relation` `stress` `merit` `wealth` `favor` `skill` `career` |
+| `public/content/events.json` | event ทั้งหมด (226 event ณ 2026-12-29) — ผล (`effects`) ชนิดเช่น `bond` `relation` `stress` `merit` `wealth` `favor` `skill` `career` |
 | `public/content/rules.json` | `history` (เหตุการณ์ประวัติศาสตร์ + shock; ฟิลด์ `lasts` กำหนดปีของ badge) และกติกาอื่น |
 | `public/content/balance.json` | ตัวเลขสมดุล (ตายรายปี, มรดก, เทศกาล, ราชการ ฯลฯ) |
 | `public/content/` อื่นๆ | `offices` `chores` `intents` `tags` `names` `anatomy` `traitKinds` และข้อความไทย (`text.th.json`) |
@@ -113,6 +114,7 @@
 | [design-choice-risk.md](design-choice-risk.md), [design-tradeoffs.md](design-tradeoffs.md) | ความเสี่ยงที่ผูกกับตัวเลือก; ข้อแลกเปลี่ยนได้อย่างเสียอย่างใน event |
 | [design-official-punishment.md](design-official-punishment.md), [design-rank-portraits.md](design-rank-portraits.md) | โทษขุนนางและการขออภัยโทษ; ภาพตัวละครตามขั้นยศ |
 | [design-sick-child.md](design-sick-child.md), [design-barge-procession.md](design-barge-procession.md) | ลูกไข้หนัก; ขบวนเรือหลวงเดือน 12 |
+| [design-household.md](design-household.md) | คนในเรือน การแยกเรือน ปลูกเรือนให้ลูกหลาน เรือนแน่น |
 | [design-livelihood.md](design-livelihood.md) | อาชีพ ราคาข้าว เป้าหมายหลายปี ข่าวตามระยะ |
 | [design-travel.md](design-travel.md) | เมือง สายน้ำ การเดินทาง (PLAN 4b — ทำถึงขั้น 3: ที่ตั้งเรือน โรคลามตามแผนที่ เลือกเส้นทาง) |
 
@@ -163,6 +165,11 @@
 ### ศึกหลังเสียกรุง (เก้าทัพ ท่าดินแดง)
 - **เรื่องในเรือนปีละครั้งกระจายคนละวัน = `YEARLY_HOME_EVENTS` (systems/world.ts)** เพิ่มเรื่องใหม่ที่ไม่ผูกกับวันขึ้นปีที่นี่ อย่าใส่ในรอบ 1 ม.ค. (หน้าต่างจะซ้อนกัน)
 - **ที่อยู่ตอนนี้ = `whereabouts(ctx, ch)` (systems/whereabouts.ts)** คืน `home` / `army` (atWar) / `temple` (isNovice หรือ estate monk) — ที่เดียวที่ world.ts (`atHome` งด intent แต่งงาน งานบุญ เรื่องในเรือน event ราชการ), intent.ts `awayLabor`, barge.ts, festivals.ts `companions`, views.ts แผงตัวละคร ใช้ตัดสิน · event ประกาศ `trigger.at` (ไม่ใส่ = `['home']`): `war2xxx.*` home+army, `body.*` ทุกที่, `family.death`/`family.death_bad` home+temple, `novice.*` temple — `pickEvent` กรองตาม `allowedAt` · `sim:check` [5h4h] ตรวจทุก event ที่ส่งถึงผู้เล่นใน [1] [5h4d] [5h4g] · ย้ายไปอยู่ใกล้คนที่หมายปอง (intent) ยังนับเป็น home (แรงงานคิดใน awayLabor) · **เพิ่มสถานะใหม่ (ถูกกวาดต้อน บวชตลอดชีวิต ราชการหัวเมือง):** เพิ่มชนิดใน `Whereabouts` (types.ts) + ใน `whereabouts()` แล้วใส่ `trigger.at` ให้ event ที่เกิดที่นั่นได้
+- **ย้ายครอบครัวออกจากเรือน = `foundBranch` (systems/branching.ts) ทางเดียว** — จด `branchOf` และ `meta.branches` ให้เรือนใหม่ยังเป็นญาติที่ผู้เล่นติดต่อได้ · `Character.moveOutDay` = วันที่เร็วที่สุดที่แยกได้ ไม่ใช่วันย้ายจริง (ย้ายทุก 1 ม.ค. ปีละไม่เกิน `leavePerYear`)
+- **เรื่องเดียวเล่าหลายแบบตามสถานะจริง:** ระบบที่สร้างเรื่องใส่ `vars.tell` แล้ว `variantKey` หาข้อความ `<textKey>.<tell>` ถ้าไม่มีใช้ข้อความปกติ
+- **ห้ามย้ายคนออกจากเรือนผู้เล่นเองโดยไม่บอก:** `careForElder` ข้ามเรือนผู้เล่น ผู้เล่นส่งคนไปเองผ่าน `careRequests`/`sendCare` · ทางที่ย้ายเองได้มีแค่การแยกเรือนตามกำหนดซึ่งหน้าเรือนบอกล่วงหน้าและมีบรรทัดในบันทึก
+- `Household.foundedDay` = เรือนที่แยกมาจากเรือนอื่น (`createHousehold`) ใช้จำกัดทาสปีแรก ฉากเริ่มเกมไม่มีค่านี้
+- `Household.oldCrowd` = เซฟก่อน schema 10 ที่คนล้น: ใช้ผลเรือนแน่นแบบเก่า (หนักใจ 0.04) จนกว่าคนจะพอดีเรือนครั้งแรก แล้วลบทิ้ง
 - ไปทัพเอง = `atWar(ctx, ch)` (campaign.ts) คิดจาก `meta.campaigns[key].mode === 'self'` + วัน `resolve` ในตาราง ไม่มีสถานะ "กลับแล้ว" ในเซฟ · ระหว่างนั้น `awayLabor` = 1 และ world.ts ข้าม event บ้าน — event ใหม่ที่ต้องอยู่บ้านให้ผ่านทางเดียวกัน (`home(...)` ใน advanceDay) · ศึกใหม่ต้องมีแถว `resolve` ในตาราง ไม่งั้นนับว่าไม่ได้ไปทัพ · `withArmy` นับคนที่ถูกส่งไปแทนด้วย ใช้กันเมียตั้งครรภ์ (ทอยปีละครั้ง 1 ม.ค. ศึกทุกศึกคร่อมวันนี้ จึงเสียโอกาสทั้งปี)
 - เป็นเณร = `isNovice(ctx, ch)` (core/ctx) จาก `Character.noviceUntilYear` — ตั้งใน `lifeMilestones` (world.ts) ตอนอายุ `noviceAge` อยู่ `noviceYears` ปี (ตัวเลขของเกม) แล้วลบตอน 1 ม.ค. ปีที่สึก พร้อมบรรทัด "สึกจากเณรกลับมาอยู่เรือน"; เข้าเป็นเณรนับว่าโกนจุกแล้ว (`topknotCutYear`) · ระหว่างนั้น `awayLabor` = 1 (งานบ้าน ไปเที่ยว เรื่องกับพ่อแม่/คนเลี้ยง), world.ts ข้าม `tickFestivals` และเรื่องสุ่ม `pickEvent`, `bargeToday` ไม่ให้ไปดูกระบวน, `companions` ไม่พาลูกที่เป็นเณรไปงาน · ยังเกิดได้: ป่วยของตัวเอง งานศพในตระกูล (`family.death`) · เรื่องสุ่มของเณรมาจาก event ที่ `trigger.at: ["temple"]` (`novice.*`, ดูหัวข้อที่อยู่ตอนนี้ด้านบน) · `resolveRole` ยอมให้ role caregiver/parent ของเณร (มาส่งอาหารที่วัด) แม้ awayLabor = 1 · effect `disrobe` (lifeEvents.ts `disrobeNovice`) ลาสึกก่อนกำหนด · ภาพ: แผงตัวละครเพิ่มบทบาท `novice` (views.ts `characterRoles`) → `portrait.m.child.novice`
 - ตัวเลขทุกตัวเป็นของเกม (ความเสี่ยงตาย 20%/10%, ราคาจ้างแทน 12 และ 8 ตำลึง, บ่าวกลับ 80%) — lore `event.nine_armies_options` เป็น `invented`; วันที่ฝั่งไทยออกหมายเกณฑ์ท่าดินแดงไม่มีในพงศาวดาร

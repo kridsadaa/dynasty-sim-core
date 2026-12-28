@@ -29,7 +29,7 @@ import { applyCareer, careerSkill, careerYearTick, nobleFriend, officeRank, offi
 import { companions, habitOption, ROUTINE, routineOption } from './systems/festivals';
 import { findSlaveConcubines, interactionsFor, performInteraction, takeSlaveConcubine } from './systems/interactions';
 import { dropMatches } from './systems/matchmaking';
-import { buyHouseholdLand, buyHouseholdSlave, expandHousehold, freeHouseholdSlave, houseCapacity, householdMonth, endSlaveEstate, servantsYearTick } from './systems/servants';
+import { buyHouseholdLand, buyHouseholdSlave, expandHousehold, freeHouseholdSlave, houseCapacity, householdMonth, houseMembersCount, endSlaveEstate, servantsYearTick } from './systems/servants';
 import { draftCallEvent, draftToday } from './systems/draft';
 import { openPerks, perkById, perkRiskMult, perkState, perkSum } from './systems/perks';
 import { focusCost, unlockPerk, hasPerk, legacyLevel, mortalityShield, setSkillFocus, SKILL_TRACKS, skillsMonthTick, skillsYearTick, LEGACY_TRACKS, unlockDynastyLegacy, unlockNextPerk } from './systems/skills';
@@ -144,6 +144,8 @@ const bal = {
   stress: [0, 0], // [ผลรวม, จำนวน] ความหนักใจของผู้เล่นที่มีชีวิตทุก 1 ม.ค.
   senior: [0, 0], // [ขั้น 2 ขึ้นไป (ขุนขึ้นไป), จำนวน] ผู้เล่นที่มีชีวิต — รายงานเฉยๆ ใช้ดูผลของโหมด invest
   office: [0, 0], // [มีตำแหน่ง, จำนวน] ผู้เล่นที่มีชีวิตทุก 1 ม.ค. ตั้งแต่ OFFICE_FROM_YEAR
+  /** คนในเรือนผู้เล่นทุก 1 ม.ค. · เกินความจุ · เรือนของคนอื่นที่ใหญ่สุดต่อปี (branching.ts — ก่อน 0.17.0 เรือนโตถึงหลักร้อยได้) */
+  house: [] as number[], houseOver: 0, houseBiggest: 0,
   wealthPerHead: [] as number[], // เงินเฉลี่ยต่อคนของคนในตระกูลที่ยังมีชีวิตตอนจบ (seed ที่ไม่สิ้นสาย)
 };
 const OFFICE_FROM_YEAR = 2370;
@@ -326,6 +328,13 @@ for (let seed = 1; seed <= SEEDS; seed++) {
     const me = S.characters[S.meta.playerCharacterId];
     if (dayOfYear(ctx, S.meta.day) === 0 && isAlive(me)) {
       bal.stress[0]! += me.stress;
+      const home = me.householdId ? S.households[me.householdId] : undefined;
+      if (home) {
+        const n = houseMembersCount(ctx, home);
+        bal.house.push(n);
+        if (n > houseCapacity(ctx, home)) bal.houseOver++;
+      }
+      for (const h of Object.values(S.households)) bal.houseBiggest = Math.max(bal.houseBiggest, houseMembersCount(ctx, h));
       bal.stress[1]!++;
       if (yearOf(ctx, S.meta.day) >= OFFICE_FROM_YEAR && !me.retired) { // ปีหลังออกจากราชการเพราะชราไม่นับ
         bal.senior[0]! += (officeRank(ctx, me) ?? 0) >= 2 ? 1 : 0;
@@ -375,6 +384,10 @@ function balanceCheck(): void {
     ['ความหนักใจเฉลี่ยของผู้เล่น', ratio(bal.stress), 0.05, 0.35],
     [`ผู้เล่นมีตำแหน่งราชการ (ตั้งแต่ พ.ศ. ${OFFICE_FROM_YEAR})`, ratio(bal.office), 0.15, 0.6],
     ['เงินเฉลี่ยต่อคนในตระกูลตอนจบ (ตำลึง)', median(bal.wealthPerHead), 10, 150],
+    ['คนในเรือนผู้เล่น ค่ากลาง', median(bal.house), 3, 8],
+    ['คนในเรือนผู้เล่น 1 ใน 100 ปีที่มากสุด', [...bal.house].sort((a, b) => a - b)[Math.floor(bal.house.length * 0.99)] ?? NaN, 6, 20],
+    ['ปีที่เรือนผู้เล่นแน่นเกิน', bal.houseOver / bal.house.length, 0, 0.08],
+    ['เรือนที่คนมากสุดของทุกเกม', bal.houseBiggest, 8, 30],
   ];
   const enforce = SEEDS >= BALANCE_MIN_SEEDS && !INVEST && !LONG; // โหมด invest เป็นการทดลอง ไม่นับเป็นข้อผิด
   console.log(`สมดุลของผู้เล่น (${SEEDS} seed${enforce ? '' : INVEST ? ' — โหมด invest เป็นรายงานเฉยๆ' : ` — น้อยกว่า ${BALANCE_MIN_SEEDS} จึงเป็นรายงานเฉยๆ`}):`);
@@ -3380,7 +3393,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
     if (e.id === 'family.legend_truth') continue;
     const keys = new Set<string>([e.textKey]);
     for (const o of e.options) { keys.add(o.textKey); if (o.replyKey) keys.add(o.replyKey); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
-    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(['home.kin_troubled', 'home.kin_drinks', 'home.snap'].includes(e.id) ? ['worry'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
+    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(['home.kin_troubled', 'home.kin_drinks', 'home.snap', 'home.crowded_quarrel'].includes(e.id) ? ['worry'] : []), ...(e.id === 'home.ask_leave' ? ['people'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
     for (const k of keys) {
       const t = textTh[k];
       if (t === undefined) { badText.push(`${e.id}: ไม่มีข้อความ ${k}`); continue; }
@@ -3521,13 +3534,14 @@ console.log(`  · ออกจากราชการเพราะชรา: 
       const c = makeCtx(emptyState(8000 + i), content);
       const h = bootstrapScenario(c);
       c.state.meta.day = yearStart(c, 2330);
-      h.birthDay = c.state.meta.day - 40 * 365;
+      h.birthDay = c.state.meta.day - 70 * 365;
       h.stress = stress;
       mortalityYearTick(c);
       if (!isAlive(h)) dead++;
     }
     return dead;
   };
+  // เทียบที่อายุ 40 ตายปีละไม่กี่คนในพัน — นับพันสุดท้ายแกว่งจนตกเอง จึงวัดที่อายุ 70 ซึ่งตายมากพอ (ผู้ตรวจ 0.16.0)
   const calm = yearDeaths(0.2, 3000);
   const tense = yearDeaths(0.95, 3000);
   const expectRatio = content.balance.stress.bands.breaking.death;

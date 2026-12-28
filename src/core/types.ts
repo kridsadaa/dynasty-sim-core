@@ -237,6 +237,8 @@ export interface Character {
   deathGraceUntil?: Day;
   /** วันที่คู่นี้จะแยกเรือนออกจากบ้านพ่อแม่ (ยกเว้นลูกที่อยู่ดูแลพ่อแม่) */
   moveOutDay?: Day;
+  /** ผู้เล่นขอให้อยู่ต่อมาแล้วกี่ครั้ง (branching.ts) */
+  askedStay?: number;
   /** แยกเรือนแล้วไปอยู่เมืองของคู่ครอง (คู่มาจากต่างเมือง) */
   moveOutTown?: PlaceId;
   /**
@@ -454,6 +456,14 @@ export interface Household {
   /** เมืองที่เรือนตั้งอยู่ (places.json) — เรือนใหม่อยู่เมืองเดียวกับเรือนเดิมของหัวเรือน */
   placeId: PlaceId;
   rules: HouseholdRule[];
+  /** แยกมาจากเรือนไหน เมื่อไร และใครปลูกให้ (systems/branching.ts) */
+  branchOf?: HouseholdId;
+  foundedDay?: Day;
+  builtBy?: CharacterId;
+  /** คนที่ผู้เล่นเลือกให้อยู่ดูแลหัวเรือน — ไม่มี = ตามกติกา (keeperOf) */
+  keeperId?: CharacterId;
+  /** คนล้นมาตั้งแต่เซฟก่อน schema 10 — ใช้ผลของเรือนแน่นแบบเดิมจนกว่าคนจะพอดีเรือน */
+  oldCrowd?: true;
   /** บ่าวไพร่ (systems/servants.ts) — loyalty 0..1 ใจของทาสต่อนาย · เซฟเก่าไม่มี = ยังไม่มีใคร */
   retainers?: { that: number; phrai: number; loyalty: Unit };
   /** หัวเรือน/แม่เรือนเลือกว่าจะเลี้ยงดูทาสอย่างไร — ไม่มี = ตามสมควร */
@@ -470,6 +480,7 @@ export interface Household {
   lastFreedDay?: number;
 }
 
+export type HouseAction = 'build' | 'go' | 'wait' | 'expand';
 export type SlaveCare = 'stingy' | 'normal' | 'generous';
 
 // ============================================================================
@@ -759,11 +770,13 @@ export type Condition =
   /** กำลังเรียนวิชาสายนี้ และยังสะสมแต้มในสายได้ (systems/skillxp.ts) */
   | { type: 'studying'; track: SkillTrackId }
   /** ลงแรงได้: ไม่ท้อง ปีนี้ไม่ได้ป่วยหนัก ไม่มีแผลหนัก แขนขาใช้การได้ */
-  | { type: 'fit' }
+  | { type: 'fit'; /** ไม่ระบุ = ผู้เล่น */ role?: string }
+  /** ทำเรื่องเรือนนี้ได้ตอนนี้ (systems/branching.ts) — ถามกติกาเดียวกับปุ่มในหน้าเรือน */
+  | { type: 'house'; action: HouseAction; role: string }
   /** เรื่องที่ role หนักใจอยู่มีข้อใดข้อหนึ่งในนี้ (Character.troubles) */
   | { type: 'trouble'; role: string; in: TroubleCause[] }
   /** (role = เช็กคนนั้นแทน actor) ไปนอนวัดได้: กรุงไม่ถูกล้อม ไม่ท้อง ไม่ป่วยหนัก ไม่มีแผลหนัก (worries.ts templeStayProblem) */
-  | { type: 'templeStay'; role?: string }
+  | { type: 'templeStay'; role?: string; /** ผู้เล่นใช้ทางคลายใจของปีนี้ไปแล้ว = ไปอีกไม่ได้ */ spaced?: true }
   /** เรือนที่อยู่มีที่นา */
   | { type: 'land' }
   /** หน้าฝน (เดือน 7–11 ทางจันทรคติ — ช่วงของเกม) */
@@ -799,6 +812,8 @@ export type Effect =
       panicRole?: string; witnessPanic?: Unit;
     }
   | { op: 'stress'; role: string; delta: number }
+  /** ครอบครัวของ role ในเรือนผู้เล่น: ปลูกเรือนให้ / ให้ไปตั้งเรือนเอง / ขอให้ทนไปก่อน / ขยายเรือน (branching.ts) */
+  | { op: 'house'; role: string; action: HouseAction }
   /** ความรู้สึกของ role ที่มีต่อ toward เปลี่ยน — ส่วนที่ติดลบ (ถูกดุ) แรงขึ้นตามความดุของ toward */
   | { op: 'bond'; role: string; toward: string; affection?: number; awe?: number }
   /** ต่อด้วย event ถัดไปทันที (ใช้ role/ตัวแปรชุดเดิม) ด้วยโอกาส chance */
@@ -1563,6 +1578,29 @@ export interface Balance {
   };
   /** ปุ่มหาคู่ (systems/matchmaking.ts) — ค่าของเกม */
   /** บ่าวไพร่ในเรือน (systems/servants.ts) — ค่าของเกม */
+  /** คนในเรือนและการแยกเรือน (systems/branching.ts) — ตัวเลขทั้งหมดเป็นของเกม */
+  household: {
+    /** แยกปีละกี่ครอบครัว · เกินความจุมากกว่า packed เท่า: หนึ่งในกี่ส่วนของครอบครัวในเรือน · เกินกว่า leaveEarly คู่ใหม่ไม่รอครบกำหนด */
+    perYear: number; packed: number; packedShare: number; leaveEarly: number;
+    /** หัวเรือนถึงวัยนี้ต้องมีลูกหลานอยู่ดูแล · ญาติห่างไม่เกินกี่ขั้นที่กลับมาดูแล / รับเด็กไปเลี้ยง */
+    elderAge: number; careDistance: number; orphanDistance: number; careBond: number;
+    /** เรือนที่ตั้งใหม่มีทาสมาด้วยได้ไม่เกินกี่คน — ไม่ได้มาตามเงินที่ถืออยู่ */
+    startSlaves: number;
+    /** หนักใจต่อปี = base + per × ส่วนที่เกิน ไม่เกิน max · oldStress = ของเซฟเก่าที่ล้นมาก่อน */
+    stressBase: Unit; stressPer: number; stressMax: Unit; oldStress: Unit;
+    /** โอกาสป่วยหนักต่อปี และตัวคูณความเสี่ยงตาย ตามส่วนที่เกิน */
+    sickPer: number; sickMax: Unit; deathPer: number; deathMax: number;
+    /** ผู้ใหญ่วัยทำงานเกิน handsFree คน ทุก handsPerPlot คนทำนาเองได้อีกแปลง ไม่เกิน handsMax */
+    handsFree: number; handsPerPlot: number; handsMax: number;
+    /** ปลูกเรือนให้: ฐาน (ตำลึง) + ค่าขยายถึงขนาดที่เลือก */
+    buildCost: number; buildTierMax: number; buildBond: number; buildBondTier: number; landBond: number; buildGratitude: number; buildPrestige: number[];
+    giveLandMax: number; keepLand: number;
+    stayYears: number; stayBond: Unit; stayAgainHurt: number; sendHurt: number; waitHurt: number; waitYears: number;
+    visitCost: number; visitBond: number; helpMax: number; helpShare: Unit; helpBelow: number; helpBond: Unit; helpHurt: number; helpYears: number;
+    gatherEase: Unit; gatherMax: Unit; npcSpare: number; branchKeep: number;
+    /** เหตุการณ์ทะเลาะเพราะเรือนแน่นและขอแยกเรือน: เว้นกี่ปี ต่อผู้เล่นไม่เกินกี่ครั้ง */
+    eventYears: number; eventMax: number;
+  };
   servants: {
     estates: Estate[]; wealthPerSlave: number; maxSlaves: number; sakdinaPerPhrai: number; maxPhrai: number;
     /** ค่ากินอยู่ต่อคนในเรือนต่อปี ตามชนชั้นของหัวเรือน */
@@ -1835,6 +1873,8 @@ export interface GameState {
     childIllness?: CharacterId;
     feuds?: Array<{ actorId: CharacterId; dueDay: number }>;
     plague?: { year: number; kind: 'flee' | 'home' | 'merit'; householdId: Character['householdId']; /** เมืองที่หนีไปหลบอยู่ */ placeId?: PlaceId; /** หนีไปแล้วกลับมาแล้ว */ returned?: true };
+    /** เรือนที่แยกออกจากเรือนของผู้เล่น (branching.ts) — ชื่อคนที่พาแยกและปี เก็บไว้แม้เรือนนั้นขาดการติดต่อไปแล้ว */
+    branches?: Array<{ id: HouseholdId; name: string; year: number }>;
     /** โรคที่กำลังลามตามแผนที่ (systems/epidemic.ts) — ไม่มี = ไม่มีโรคระบาดอยู่ */
     epidemic?: EpidemicState;
     /** โรคที่เซฟเก่าผ่านไปแล้วแบบลงทั้งแผ่นดิน — ไม่ให้เกิดซ้ำแบบลามตามแผนที่ */

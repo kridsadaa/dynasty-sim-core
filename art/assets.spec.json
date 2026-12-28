@@ -7894,8 +7894,8 @@
       "tags": [
         "event:home.kin_troubled"
       ],
-      "alt": "คนหนึ่งนั่งหันหลังอยู่ริมนอกชานยามบ่าย ตะกร้าที่สานค้างวางอยู่ข้างตัว",
-      "subject": "Late afternoon: an adult seen from behind sits alone at the veranda edge beside a half-woven basket.",
+      "alt": "คนหนึ่งห่มผ้านั่งหันหลังอยู่ริมนอกชานยามบ่าย ตะกร้าที่สานค้างวางอยู่ข้างตัว",
+      "subject": "Late afternoon: an adult wrapped in a plain cloth, seen from behind, sits alone at the veranda edge beside a half-woven basket.",
       "loreRefs": []
     },
     {
@@ -7904,8 +7904,8 @@
       "tags": [
         "event:home.kin_drinks"
       ],
-      "alt": "คนหนึ่งนั่งพิงเสาที่หัวบันไดกลางดึก ไหใบเล็กล้มอยู่ข้างตัว คนในห้องมองกันเงียบๆ",
-      "subject": "Late at night an adult seen from behind slumps against a post at the stair head, a small jar on its side; two people in the lit room look at each other.",
+      "alt": "คนหนึ่งห่มผ้านั่งพิงเสาที่หัวบันไดกลางดึก ไหใบเล็กล้มอยู่ข้างตัว คนในห้องมองกันข้างตะเกียงดิน",
+      "subject": "Late at night an adult wrapped in cloth, seen from behind, slumps at the stair head beside a fallen jar; two people sit by a clay lamp inside.",
       "loreRefs": []
     },
     {
@@ -7914,8 +7914,8 @@
       "tags": [
         "event:home.snap"
       ],
-      "alt": "คนหนึ่งก้มหยิบขันทองเหลืองข้างโอ่งน้ำ คนอื่นในเรือนนั่งเบือนหน้าไป",
-      "subject": "An adult bends to pick up a brass bowl beside a water jar while two others look away.",
+      "alt": "ขันทองเหลืองวางห่างโอ่งน้ำ มีน้ำหกบนพื้นกระดาน สองคนที่สานตะกร้าอยู่ด้านหลังนั่งก้มหน้าเงียบ",
+      "subject": "A brass bowl stands away from the water jar beside a small puddle; two people have stopped weaving and look down.",
       "loreRefs": []
     },
     {
@@ -7926,6 +7926,36 @@
       ],
       "alt": "กระบุงข้าวสารวางที่หัวบันไดยามเช้า ชาวบ้านยืนพนมมืออยู่ที่ลานล่าง",
       "subject": "Early morning: a basket of milled rice stands at the stair head; a villager waits below with palms together.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.home_ask_leave",
+      "style": "reality",
+      "tags": [
+        "event:home.ask_leave"
+      ],
+      "alt": "คนหนึ่งห่มผ้านั่งหันหลังอยู่กลางเรือน รอบตัวมีคนนอนบนเสื่อเต็มพื้น ข้าวของกองชิดฝา",
+      "subject": "A timber hall full of sleeping mats and bundles; one adult seen from behind sits upright among the sleepers.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.home_crowded_quarrel",
+      "style": "reality",
+      "tags": [
+        "event:home.crowded_quarrel"
+      ],
+      "alt": "มองจากในครัว หม้อยังเดือดและผักหั่นค้าง ที่ชานไกลออกไปมีคนสองคนเถียงกันกลางกองข้าวของ",
+      "subject": "Seen from a dim kitchen with a boiling pot, two distant silhouettes argue on the deck among bundles.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.home_troubled_weak",
+      "style": "reality",
+      "tags": [
+        "text:event.kin_troubled.weak"
+      ],
+      "alt": "สำรับข้าวที่เหลือเกือบเต็มชามวางอยู่บนพื้น ด้านหลังมีคนนอนหันหลังห่มผ้าอยู่บนเสื่อ",
+      "subject": "A nearly untouched rice tray on the floor; behind it an adult lies on a mat facing the wall under a blanket.",
       "loreRefs": []
     }
   ]

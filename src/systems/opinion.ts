@@ -22,9 +22,10 @@ function closeKin(ctx: Ctx, from: CharacterId, to: CharacterId): boolean {
   return !!a && !!b && (a.fatherId === b || a.motherId === b || a.childIds.includes(b) || a.spouseIds.includes(b));
 }
 
-export function opinion(ctx: Ctx, from: CharacterId, to: CharacterId): number {
+/** assumed = นับความรักใคร่ตั้งต้นด้วยแม้ยังไม่เคยจด — ใช้ตอนเทียบก่อนและหลังเลือก ค่าที่จดครั้งแรกตั้งต้นจากตรงนั้น */
+export function opinion(ctx: Ctx, from: CharacterId, to: CharacterId, assumed = closeKin(ctx, from, to)): number {
   const stored = ctx.state.relations[`${from}|${to}|affection`]?.strength;
-  let v = (stored ?? (closeKin(ctx, from, to) ? ctx.content.balance.bond.affection : 0)) * AFFECTION;
+  let v = (stored ?? (assumed ? ctx.content.balance.bond.affection : 0)) * AFFECTION;
   for (const [kind, w] of Object.entries(WEIGHT) as Array<[RelationKind, number]>) {
     v += (ctx.state.relations[`${from}|${to}|${kind}`]?.strength ?? 0) * w;
   }

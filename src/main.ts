@@ -334,6 +334,8 @@ function renderHouse(h: HouseholdView | undefined) {
   if (h.buyLand?.shared) estateActs.append(el('div', h.buyLand.shared, 'muted'));
   box.append(estateActs);
 
+  box.append(...familySections(h));
+
   // จัดการบ่าวไพร่และทาสในเรือน
   const servantBox = el('div', undefined, 'house-box');
   servantBox.append(el('h2', 'บ่าวไพร่และทาสในเรือน'));
@@ -409,6 +411,167 @@ function renderHouse(h: HouseholdView | undefined) {
     servantBox.append(el('div', h.care.options.find((o) => o.id === h.care!.current)!.note, 'muted'));
   }
   if (servantBox.childNodes.length > 1) box.append(servantBox); // หลังเลิกทาสไม่มีอะไรให้จัดการ
+}
+
+type FamilyCommand = Extract<Command, { type: 'family' }>;
+async function familyAct(cmd: FamilyCommand): Promise<void> {
+  const r = await engine.request(cmd);
+  write(r.line, 'household');
+  renderPlayer(r.player);
+}
+
+/** ครอบครัวในเรือน และเรือนญาติที่แยกออกไปแล้ว */
+function familySections(h: HouseholdView): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  const go = (cmd: FamilyCommand) => async () => {
+    try {
+      await familyAct(cmd);
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const card = (name: string, note: string, worried?: string) => {
+    const row = el('div', undefined, 'fam');
+    const text = el('div', undefined, 'fam-text');
+    text.append(el('b', name), el('div', note, 'muted'));
+    if (worried) text.append(el('div', worried, 'fam-worry'));
+    row.append(text);
+    return row;
+  };
+  /** รายการยาวพับส่วนที่เกินไว้ */
+  const list = (box: HTMLElement, rows: HTMLElement[], more: string) => {
+    box.append(...rows.slice(0, 5));
+    if (rows.length <= 5) return;
+    const d = el('details') as HTMLDetailsElement;
+    d.open = openLists.has(more);
+    d.ontoggle = () => (d.open ? openLists.add(more) : openLists.delete(more));
+    d.append(el('summary', `${more}อีก ${rows.length - 5}`), ...rows.slice(5));
+    box.append(d);
+  };
+  if (h.elders.length) {
+    const box = el('div', undefined, 'house-box');
+    box.append(el('h2', 'ญาติสูงวัยที่ไม่มีคนดูแล'));
+    for (const r of h.elders) {
+      const row = el('div', undefined, 'fam');
+      row.append(el('div', r.text, 'fam-text'));
+      for (const o of r.options) {
+        const cell = el('div', undefined, 'fam-care');
+        cell.append(button(o.label, async () => {
+          if (confirm(`${o.label}? ${o.hint}`)) await go({ type: 'family', act: 'care', id: r.id, who: o.who })();
+        }, 'fam-act'), el('div', o.hint, 'muted'));
+        row.append(cell);
+      }
+      box.append(row);
+    }
+    out.push(box);
+  }
+  if (h.families.length || h.crowd || h.leave) {
+    const box = el('div', undefined, 'house-box');
+    box.append(el('h2', 'ครอบครัวในเรือน'));
+    if (h.crowd) box.append(el('p', h.crowd, 'fam-worry'));
+    list(box, h.families.map((f) => {
+      const row = card(`${f.name} (${f.count} คน)`, f.note, f.worried);
+      if (f.actions.length || f.build) {
+        const b = button('จัดการ', () => void openFamily(f.id), 'fam-act');
+        b.setAttribute('aria-label', `จัดการครอบครัวของ${f.name}`);
+        row.append(b);
+      }
+      return row;
+    }), 'ครอบครัว');
+    if (h.leave) {
+      const b = button('พาครอบครัวแยกไปตั้งเรือนของเรา', async () => {
+        if (confirm(`แยกออกไปตั้งเรือนของตัวเอง? ${h.leave!.hint}${h.leave!.warn ? `\n\n${h.leave!.warn}` : ''}`)) await go({ type: 'family', act: 'leave' })();
+      }, 'fam-act');
+      b.disabled = !!h.leave.problem;
+      box.append(b, el('div', h.leave.problem ? `ทำไม่ได้: ${h.leave.problem}` : h.leave.hint, 'muted'));
+      if (h.leave.warn) box.append(el('div', h.leave.warn, 'fam-worry'));
+    }
+    out.push(box);
+  }
+  if (h.branches.length || h.lostBranches.length) {
+    const box = el('div', undefined, 'house-box');
+    box.append(el('h2', `เรือนญาติที่แยกออกไป (${h.branches.length})`));
+    list(box, h.branches.map((b) => {
+      const row = card(b.name, b.note);
+      const acts = el('div', undefined, 'fam-acts');
+      for (const [act, label, x] of [['visit', 'ไปเยี่ยม', b.visit], ['help', 'ขอแรงเงิน', b.help]] as const) {
+        const cell = el('div');
+        const btn = button(label, go({ type: 'family', act, id: b.id }), 'fam-act');
+        btn.disabled = !!x.problem;
+        btn.setAttribute('aria-label', `${label} ${b.name}`);
+        cell.append(btn, el('div', x.problem ?? coin(x.hint), 'muted'));
+        acts.append(cell);
+      }
+      row.append(acts);
+      return row;
+    }), 'เรือน');
+    if (h.lostBranches.length) box.append(el('div', `ไม่ได้ติดต่อกันแล้ว: ${h.lostBranches.slice(-5).join(' · ')}${h.lostBranches.length > 5 ? ` และก่อนหน้านั้นอีก ${h.lostBranches.length - 5} เรือน` : ''}`, 'muted'));
+    out.push(box);
+  }
+  return out;
+}
+const openLists = new Set<string>();
+
+/** หน้าต่างจัดการครอบครัวหนึ่ง: ปลูกเรือนให้ (ขนาดและที่นา) ขอให้อยู่ต่อ ให้ไปเอง ให้อยู่ดูแล — หยุดเวลาไว้ระหว่างเลือก */
+async function openFamily(id: string) {
+  if (modalOpen()) return;
+  const wasPlaying = clock.playing;
+  if (wasPlaying) await clockCmd({ type: 'pause' });
+  if (modalOpen()) return;
+  const resume = () => {
+    if (wasPlaying && !modalOpen()) void clockCmd({ type: 'play' });
+  };
+  const f = latestPlayer?.household?.families.find((x) => x.id === id);
+  if (!f) return resume();
+  let land = 0;
+  const option = (label: string, hint: string, problem: string | undefined, cmd: () => FamilyCommand, sure?: () => string) => {
+    const b = el('button', undefined, 'opt') as HTMLButtonElement;
+    b.append(el('strong', label), el('span', problem ? `ทำไม่ได้: ${problem}` : coin(hint), 'note'));
+    b.disabled = !!problem;
+    b.onclick = async () => {
+      if (sure && !confirm(sure())) return;
+      try {
+        await familyAct(cmd());
+        closeModal();
+        resume();
+      } catch (e) {
+        modal.append(el('p', errorText(e), 'error'));
+      }
+    };
+    return b;
+  };
+  const parts: HTMLElement[] = [el('h2', `ครอบครัวของ${f.name}`), el('p', `${f.count} คน · ${f.note}`, 'muted'), el('p', `ไปด้วยกัน: ${f.people}`)];
+  if (f.build) {
+    const g = f.build;
+    parts.push(el('h3', 'ปลูกเรือนให้แยกไปอยู่ใกล้กัน'));
+    if (g.landMax) {
+      const row = el('div', undefined, 'care fam-land');
+      row.append(el('span', 'แบ่งที่นาให้'));
+      const buttons = Array.from({ length: g.landMax + 1 }, (_, n) => {
+        const b = button(n ? `${n} แปลง` : 'ไม่แบ่ง', () => {
+          land = n;
+          buttons.forEach((x, i) => {
+            x.classList.toggle('on', i === n);
+            x.setAttribute('aria-pressed', String(i === n));
+          });
+        }, n ? undefined : 'on');
+        b.setAttribute('aria-pressed', String(!n));
+        return b;
+      });
+      row.append(...buttons);
+      parts.push(row);
+    }
+    parts.push(el('p', g.landNote, 'muted'), ...g.sizes.map((s) => option(coin(`${s.name} (${s.cost} ตำลึง)`), s.hint, s.problem, () => ({ type: 'family', act: 'build', id, tier: s.tier, land }),
+      () => coin(`ปลูก${s.name}ให้${f.name}? ใช้เงิน ${s.cost} ตำลึง${land ? ` แบ่งที่นาให้ ${land} แปลง` : ''}\n\nย้ายไป ${f.count} คน: ${f.people}`))));
+  }
+  parts.push(el('h3', 'ทางอื่น'), ...f.actions.map((a) => option(a.label, a.hint, a.problem, () => ({ type: 'family', act: a.id, id }),
+    a.id === 'send' ? () => `ให้${f.name}ไปตั้งเรือนเอง? ${a.hint}\n\nย้ายไป ${f.count} คน: ${f.people}` : undefined)));
+  const row = el('div', undefined, 'row');
+  row.append(leave('ปิด', () => {
+    closeModal();
+    resume();
+  }));
+  openModal(...parts, row);
 }
 
 let latestSkills: SkillsView | null = null;
@@ -1226,6 +1389,7 @@ function renderTree(v: TreeView) {
     frag.append(b);
     if (id === v.playerNodeId) frag.append(el('span', 'ผู้เล่น', 'badge'));
     if (id === v.headNodeId) frag.append(el('span', 'ผู้นำตระกูล', 'badge'));
+    if (n.ownHouse) frag.append(el('span', `แยกเรือนปี ${n.ownHouse}`, 'badge'));
     if (n.parentage) frag.append(el('span', ` ${n.parentage}`, 'muted'));
     if (n.pruned) frag.append(el('span', n.drifted ? ' แยกไปอยู่ที่อื่น' : ' เหลือแต่ชื่อ', 'muted'));
     return frag;

@@ -6,8 +6,8 @@ import { tickWounds, woundOrigin, woundText, type WoundOutcome } from './body';
 import { chooseOption, prepareEvent, prepareFollowUp, requirementsMet, type EventReport, type PreparedEvent } from './events';
 import { familiarity, findCourtier, forgetLocal, knownLocals, meetPeople, newCourtier, setRelation, spawnLocal } from './acquaintance';
 import {
-  createHousehold, inLawNames, joinHousehold, livingChildren, livingParents, livingSpouse, marriesThisYear, namesInUse, newbornAvoid,
-  pickCaregiverChild, pickName, spawnCharacter, spouseAgeFor, wed,
+  inLawNames, joinHousehold, livingChildren, livingParents, livingSpouse, marriesThisYear, namesInUse, newbornAvoid,
+  pickName, spawnCharacter, spouseAgeFor, wed,
 } from './factory';
 import { fictionEventsOfYear } from './fiction';
 import { appointLivingHead, applyHistoricalShocks, historyHeadline, historyOn, driftLine, heirCandidates, isGraced, markDead, performHandover, settleDeath } from './handover';
@@ -39,7 +39,8 @@ import { householdYearTick } from './socialLearning';
 import { frailty, hardToRaiseEvent, inoculationEvent, mortalityYearTick, unattendedChildIllness } from './mortality';
 import { kinDeathEvent } from './mourning';
 import { feudEvent } from './feud';
-import { neighboursHelpEvent, snapEvent, troubledKinEvent } from './troubles';
+import { askLeaveEvent, crowdedQuarrelEvent, neighboursHelpEvent, snapEvent, troubledKinEvent } from './troubles';
+import { branchYearTick, kinGather } from './branching';
 import { adoptionEvent } from './adoption';
 import { battlefieldFoeEvent, darkYearEvent } from './dark';
 
@@ -93,6 +94,8 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 270, make: (ctx) => drowningEvent(ctx) },
   { day: 60, make: (ctx) => troubledKinEvent(ctx) },
   { day: 280, make: (ctx) => snapEvent(ctx) },
+  { day: 75, make: (ctx) => askLeaveEvent(ctx) },
+  { day: 250, make: (ctx) => crowdedQuarrelEvent(ctx) },
   { day: 330, make: (ctx) => neighboursHelpEvent(ctx) },
   { day: 310, make: (ctx) => legendTruthPrepared(ctx) },
 ];
@@ -305,6 +308,8 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
       // ลูกออกเรือน: ผู้เล่นได้เห็นหน้าลูกเขย/สะใภ้และตัดสินใจ (หนึ่งคนต่อปี คนอื่นแต่งตามปกติ)
       if (!player || !isAlive(player) || !atHome || out.some((o) => o.type === 'event' && o.prepared.def.id === 'family.child_wedding')) return false;
       out.push({ type: 'event', prepared: prepareEvent(ctx, 'family.child_wedding', { actor: player.id, child: child.id, spouse: spouse.id }) });
+      const kin = kinGather(ctx, player, 'งานแต่ง');
+      if (kin) out.push({ type: 'log', kind: 'family', line: kin });
       return true;
     })) out.push({ type: 'log', kind: 'family', line });
     const inEvents = out.flatMap((o) => (o.type === 'event' ? Object.values(o.prepared.instance.bindings) : []));
@@ -320,7 +325,11 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     if (husband.event) out.push({ type: 'event', prepared: husband.event });
     // ญาติใกล้ชิดของผู้เล่นตายปีนี้ → งานศพ (คนที่ใกล้ที่สุด)
     const mourning = home(() => kinDeathEvent(ctx));
-    if (mourning) out.push({ type: 'event', prepared: mourning });
+    if (mourning) {
+      out.push({ type: 'event', prepared: mourning });
+      const kin = player && kinGather(ctx, player, 'งานศพ');
+      if (kin) out.push({ type: 'log', kind: 'family', line: kin });
+    }
     settleDeathsToday();
   }
 
@@ -502,7 +511,7 @@ export function lifeMilestones(
   const W = ctx.content.balance.world;
   const day = ctx.state.meta.day;
   const year = yearOf(ctx, day);
-  const out: string[] = [];
+  const out: string[] = branchYearTick(ctx, (id) => placeName(ctx, id));
   for (const ch of Object.values(ctx.state.characters)) {
     // คนในตระกูลเท่านั้น — คู่ครองคนนอกตามคู่ของตัวเอง
     if (!isAlive(ch) || !ch.dynastyId) continue;
@@ -538,26 +547,6 @@ export function lifeMilestones(
     if (neverMarried && !isMonk(ch) && ch.id !== ctx.state.meta.playerCharacterId && marriesThisYear(ctx, ch.sex, age)) {
       const line = marryOut(ctx, ch, year, onChildWedding);
       if (line) out.push(line);
-    }
-
-    // แยกเรือนเมื่อครบกำหนด — ลูกที่อยู่ดูแลพ่อแม่ไม่ย้าย
-    if (ch.moveOutDay !== undefined && day >= ch.moveOutDay) {
-      ch.moveOutDay = undefined;
-      const town = ch.office ? undefined : ch.moveOutTown;
-      delete ch.moveOutTown;
-      const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
-      const head = hh ? ctx.state.characters[hh.headId] : undefined;
-      if (hh && head && livingChildren(ctx, head).some((c) => c.id === ch.id)) {
-        const siblingsAtHome = livingChildren(ctx, head).filter((c) => c.householdId === hh.id);
-        if (pickCaregiverChild(siblingsAtHome)?.id === ch.id) {
-          out.push(`${ch.name}อยู่ดูแล${head.name}ต่อที่เรือนเดิม`);
-        } else {
-          const home = createHousehold(ctx, ch);
-          if (town) home.placeId = town;
-          for (const m of [spouse, ...livingChildren(ctx, ch)]) if (m && m.householdId === hh.id) joinHousehold(ctx, m, home);
-          out.push(`${ch.name}แยกเรือนออกจากบ้าน${head.name}${town ? ` ไปอยู่บ้านเดิมของ${spouse?.name ?? 'คู่ครอง'}ที่${placeName(ctx, town)}` : ''}`);
-        }
-      }
     }
 
     // มีบุตร — นับจากฝั่งคนในตระกูลเพื่อไม่ให้นับซ้ำ; ผู้ชายที่มีเมียน้อยมีลูกกับเมียแต่ละคน

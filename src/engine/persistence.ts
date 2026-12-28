@@ -19,7 +19,7 @@ import { fillLooks } from '../systems/looks';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 9;
+export const CURRENT_SCHEMA = 10;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -72,6 +72,14 @@ const migrations: Record<number, (s: GameState) => void> = {
   // ที่นาเกินแรงคนได้แค่ส่วนแบ่ง (systems/servants.ts landHands) — นาที่ซื้อไว้แล้วยังได้เต็มอยู่ก่อน แล้วเปลี่ยนปีละแปลง
   8: (s) => {
     for (const hh of Object.values(s.households)) if ((hh.land ?? 0) > 3) hh.oldDealPlots = hh.land! - 3;
+  },
+  // เรือนที่คนล้นมาก่อน (systems/branching.ts): ผลของเรือนแน่นคงเดิมจนกว่าคนจะพอดีเรือน — คนทยอยแยกออกเองปีละไม่กี่ครอบครัว
+  // ความจุตามขนาดเรือน ณ วันเปลี่ยน schema (ไม่นับวิชาและมรดกที่เพิ่มที่ เรือนที่ไม่แน่นจริงรอบปีแรกลบป้ายให้เอง)
+  9: (s) => {
+    for (const hh of Object.values(s.households)) {
+      const living = hh.memberIds.filter((id) => s.characters[id]?.deathDay === null).length;
+      if (living > ([8, 12, 17, 24][(hh.tier ?? 1) - 1] ?? 24)) hh.oldCrowd = true;
+    }
   },
 };
 
@@ -212,7 +220,7 @@ export async function deleteSlot(slot: string): Promise<void> {
   await done(tx);
 }
 
-function migrate(state: GameState): void {
+export function migrate(state: GameState): void {
   let v = state.meta.schemaVersion;
   if (v > CURRENT_SCHEMA) throw new Error(`เซฟมาจากเวอร์ชันใหม่กว่า (schema ${v})`);
   while (v < CURRENT_SCHEMA) {

@@ -48,7 +48,7 @@ function play(seed: number, seen: (ctx: Ctx, p: PreparedEvent, v: EventView, bef
 
 /** เกณฑ์ขึ้นหน้าผลของรุ่น 0.13.0 เขียนแยกไว้ ไม่เรียกของใหม่ — ถ้าตั้งใจเปลี่ยนเกณฑ์ต้องแก้ตรงนี้ด้วย */
 function oldRule(ctx: Ctx, p: PreparedEvent, before: ReturnType<typeof choiceSnapshot>, r: EventReport): boolean {
-  const after = choiceSnapshot(ctx, p, before.payers);
+  const after = choiceSnapshot(ctx, p, before);
   if (Object.entries(after.opinions).some(([k, v]) => Math.abs(v - (before.opinions[k] ?? 0)) >= 5)) return true;
   if (!r.outcome?.textKey) return false;
   if (r.outcome.failed) return true;

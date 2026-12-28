@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { buildContentDB } from './content';
-import { ageOf, dayOfYear, isAlive, makeCtx, yearStart, type Ctx } from './core/ctx';
+import { ageOf, dayOfYear, isAlive, makeCtx, yearOf, yearStart, type Ctx } from './core/ctx';
 import type { Character, ContentDB, GameEventDef, LegacyTrackId, SkillTrackId } from './core/types';
 import { chooseOption, prepareFollowUp, type PreparedEvent } from './systems/events';
 import { emptyState } from './systems/factory';
@@ -22,6 +22,7 @@ import { hasPerk, openPerks, perkById, perkState, SKILL_TRACKS } from './systems
 import { bootstrapScenario } from './systems/scenario';
 import { buyHouseholdLand, canManage, expandHouseCost, expandHousehold, houseCapacity, houseMembersCount, landCap, landCost, landOf, nextPlotYield } from './systems/servants';
 import { FOCUS_AGE, LEGACY_TRACKS, legacyCost, legacyLevel, setSkillFocus, unlockDynastyLegacy, unlockPerk } from './systems/skills';
+import { buildCost, buildFor, buildProblem, keeperOf, staysWhy, unitsOf } from './systems/branching';
 import { canProgress, pointPrice, skillPoints } from './systems/skillxp';
 import { isHeavy } from './systems/stress';
 import { adultsAtHome } from './systems/troubles';
@@ -132,6 +133,24 @@ function runHousehold(ctx: Ctx, me: Character, policy: Policy): void {
   }
 }
 
+/** ปลูกเรือนให้ครอบครัวที่จะแยกปีหน้าเมื่อเงินเหลือหลายเท่าของราคา — อ่านจากค่าที่หน้าเรือนบอก */
+function runFamilies(ctx: Ctx, me: Character): void {
+  const hh = canManage(ctx, me);
+  if (!hh || NO_BUILD) return;
+  const next = yearStart(ctx, yearOf(ctx, ctx.state.meta.day) + 1);
+  const keeper = keeperOf(ctx, hh);
+  for (const u of unitsOf(ctx, hh)) {
+    const why = staysWhy(ctx, hh, u, keeper);
+    if (!u.couple || (why && !(why === 'new' && u.root.moveOutDay! <= next))) continue;
+    const money = purse(ctx, me);
+    const tier = [3, 2, 1].find((t) => money > (3 + t) * buildCost(ctx, me, t));
+    const land = money > 300 && landOf(ctx, hh) >= 5 ? 1 : 0;
+    if (tier && !buildProblem(ctx, me, hh, u, tier, land)) return void buildFor(ctx, me, hh, u, tier, land);
+  }
+}
+/** sim:competent แบบไม่ใช้ปุ่มปลูกเรือน — แยกผลของกฎออกจากผลของบอต (PLAN 18b ขั้น 4) */
+const NO_BUILD = process.env.BOT_NO_BUILD === '1';
+
 /** หน้าเรือนบอกราคาและผลต่อปีก่อนซื้อ — บอตซื้อเมื่อคืนทุนภายในเท่านี้ */
 const PAYBACK_YEARS = 12;
 
@@ -197,6 +216,7 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
       claimLegacy(ctx, me);
       if (ageOf(ctx, me) >= 16) {
         runHousehold(ctx, me, policy);
+        if (policy === 'competent') runFamilies(ctx, me);
         findSpouse(ctx, me);
         if (policy === 'competent') easeHearts(ctx, me);
         if (me.sex === 'm') for (const w of livingWives(ctx, me)) {

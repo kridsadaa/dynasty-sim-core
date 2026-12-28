@@ -4,6 +4,7 @@ import { ageOf, makeCtx, commitRng, isAlive, lunarOf, must, solarOf, yearOf, yea
 import type { CharacterId, ContentDB } from '../core/types';
 import { chooseOption, prepareFollowUp, restoreEvent, snapshotEvent, type PreparedEvent } from '../systems/events';
 import { dropMatches, findMatches, minorWifeProposal } from '../systems/matchmaking';
+import { familyCommand } from '../systems/branching';
 import { buyHouseholdLand, buyHouseholdSlave, canManage, expandHousehold, freeHouseholdSlave } from '../systems/servants';
 import { setSkillFocus, unlockDynastyLegacy, unlockPerk } from '../systems/skills';
 import { findSlaveConcubines, performInteraction, SELF, takeSlaveConcubine, type InteractionId } from '../systems/interactions';
@@ -474,6 +475,12 @@ async function handle(cmd: Command): Promise<unknown> {
       const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
       const line = expandHousehold(c, me);
       return { line, player: playerView(c, text) } satisfies ReplyData['expandHouse'];
+    }
+    case 'family': {
+      const c = need();
+      const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
+      const line = familyCommand(c, me, cmd);
+      return { line, player: playerView(c, text) } satisfies ReplyData['family'];
     }
     case 'buyLand': {
       const c = need();

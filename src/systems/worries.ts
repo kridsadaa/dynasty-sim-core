@@ -1,7 +1,8 @@
 import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character, Household, Trouble, TroubleCause } from '../core/types';
 import { seriousWound } from './body';
-import { houseCapacity, houseMembersCount, landOf } from './servants';
+import { ownPlots } from './branching';
+import { HOUSE_TIERS, houseCapacity, houseMembersCount, houseTierOf, landOf } from './servants';
 import { topTrouble, TROUBLE_TH } from './stress';
 import { besieged } from './war';
 import { bond } from './will';
@@ -23,7 +24,7 @@ export const houseShort = (ctx: Ctx, hh: Household): boolean => houseMoney(ctx, 
 
 /** เรือนขัดสนจริง: เงินหมดทั้งเรือน ไม่มีทาส และมีนาไม่เกินที่คนในเรือนทำเอง */
 export const housePoor = (ctx: Ctx, hh: Household): boolean =>
-  houseShort(ctx, hh) && !hh.retainers?.that && landOf(ctx, hh) <= ctx.content.balance.servants.homePlots;
+  houseShort(ctx, hh) && !hh.retainers?.that && landOf(ctx, hh) <= ownPlots(ctx, hh);
 
 /** คนใกล้ชิดในเรือนที่ป่วยหนักในปีนั้น */
 export function sickKin(ctx: Ctx, ch: Character, year: number): number {
@@ -55,10 +56,17 @@ export function troubleNow(ctx: Ctx, ch: Character, cause: TroubleCause): boolea
   }
 }
 
+/** เรือนใหญ่สุดแล้วขยายไม่ได้อีก เหลือทางเดียวคือแยกเรือน */
+const crowdedFix = (ctx: Ctx, ch: Character): string => {
+  const hh = houseOf(ctx, ch);
+  return hh && houseTierOf(hh).tier >= HOUSE_TIERS.length ? 'ปลูกเรือนแยกให้ลูกหลาน' : TROUBLE_TH.crowded.fix;
+};
+
 /** คำเรียกและคำแนะนำของเรื่องหนึ่งข้อ ตามที่เป็นจริงตอนนี้ */
 export function troubleText(ctx: Ctx, ch: Character, t: Trouble | undefined): { label: string; fix: string } {
   const T = TROUBLE_TH[t?.cause ?? 'event'];
-  return t && T.past && !troubleNow(ctx, ch, t.cause) ? { label: T.past, fix: 'ผ่านไปแล้ว จะค่อยๆ จางไปเอง' } : T;
+  return t && T.past && !troubleNow(ctx, ch, t.cause) ? { label: T.past, fix: 'ผ่านไปแล้ว จะค่อยๆ จางไปเอง' }
+    : t?.cause === 'crowded' ? { label: T.label, fix: crowdedFix(ctx, ch) } : T;
 }
 
 /** เรื่องที่หนักที่สุดของคนนี้ เป็นคำ */
