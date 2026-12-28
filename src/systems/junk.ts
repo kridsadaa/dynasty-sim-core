@@ -4,6 +4,7 @@ import { purse, spend } from './marriage';
 import { whereabouts } from './whereabouts';
 import type { PreparedEvent } from './events';
 import { prepareEvent } from './events';
+import { addStress } from './stress';
 
 // ============================================================================
 // ลงหุ้นสำเภา (docs/design-eras.md หัวข้อ 8 ข้อ ง)
@@ -63,7 +64,7 @@ function settleJunk(ctx: Ctx, player: Character, j: NonNullable<Ctx['state']['me
     const paid = Math.round(spend(ctx, player, J.guaranteeFine));
     // เงินไม่พอไถ่ → ญาติติดคุกนานกว่า หนักใจเป็นสองเท่า
     const short = paid < J.guaranteeFine;
-    player.stress = Math.min(1, player.stress + J.guaranteeStress * (short ? 2 : 1));
+    addStress(ctx, player, J.guaranteeStress * (short ? 2 : 1), 'money');
     if (short) return `สำเภาที่รับค้ำประกันไว้ไม่กลับมา เจ้าของเรือให้จับญาติผู้ค้ำเข้าคุก ${paid > 0 ? `${player.name}มีเงินไถ่แค่ ${paid} ตำลึง` : `${player.name}ไม่มีเงินไถ่เลย`} ญาติต้องติดคุกอยู่นานกว่าจะได้ออกมา`;
     return `สำเภาที่รับค้ำประกันไว้ไม่กลับมา เจ้าของเรือให้จับญาติผู้ค้ำเข้าคุก ${player.name}ต้องเสียเงินไถ่ ${paid} ตำลึง`;
   }

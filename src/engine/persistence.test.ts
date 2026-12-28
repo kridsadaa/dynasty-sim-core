@@ -120,6 +120,24 @@ test('เซฟ schema 7: หลอดวิชาที่เต็มแล้
   await deleteSlot('old7');
 });
 
+test('เซฟ schema 8: นาที่เกินแรงคนได้ข้อตกลงเดิมไว้ก่อน นาน้อยไม่มีอะไรเปลี่ยน เงินและความหนักใจเท่าเดิม', async () => {
+  const id = 'chr_x' as Character['id'];
+  const load = async (land: number, schema = 8) => {
+    const s = emptyState(8);
+    s.meta.schemaVersion = schema;
+    s.characters[id] = { id, name: 'ก', birthDay: 0, deathDay: null, stress: 0.5, social: { wealth: 3000 } } as unknown as Character;
+    s.households['hh_x' as Household['id']] = { id: 'hh_x', headId: id, memberIds: [id], land } as unknown as Household;
+    await saveState('old8', { state: s, pending: [] }, info);
+    const got = (await loadState('old8'))!.state;
+    await deleteSlot('old8');
+    assert.equal(got.meta.schemaVersion, CURRENT_SCHEMA);
+    assert.deepEqual([got.characters[id]!.social.wealth, got.characters[id]!.stress], [3000, 0.5]);
+    return got.households['hh_x' as Household['id']]!.oldDealPlots;
+  };
+  assert.deepEqual([await load(15), await load(4), await load(3), await load(1)], [12, 1, undefined, undefined]);
+  assert.equal(await load(15, CURRENT_SCHEMA), undefined, 'เซฟรุ่นใหม่ไม่ได้สิทธิ์นี้');
+});
+
 test('เซฟ schema 6: คนที่เกินร้อยอยู่แล้วใช้กฎความตายเดิมจนตาย · คนอื่นไม่ได้ และเซฟรุ่นใหม่ไม่ได้เพิ่ม', async () => {
   const day = yearStartDay(2280, 2430) + 100;
   const born = (age: number, more = 0) => yearStartDay(2280, 2430 - age) + 100 + more;

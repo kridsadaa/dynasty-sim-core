@@ -39,13 +39,14 @@ export function personCard(p: KnownPersonView, host: PeopleHost): HTMLElement {
   const face = host.face(p.portraitTags);
   if (p.care) {
     const mark = el('i', undefined, 'mark');
-    mark.append(icon(p.care.bad ? 'ill' : 'baby'));
+    mark.append(icon(p.care.mind ? 'mind' : p.care.bad ? 'ill' : 'baby'));
     face.append(mark);
   }
   const who = el('div', undefined, 'c-who');
   const name = el('div');
   name.append(el('b', p.name), ' ', el('span', p.tie, 'tie'));
   who.append(name, el('div', `${p.age < 1 ? 'ไม่ถึงขวบ' : `${p.age} ปี`} · ${p.detail}`, 'muted'));
+  if (p.worry) who.append(el('div', p.worry, 'muted'));
   const state = el('div', undefined, 'c-state');
   if (p.feeling) {
     const feel = el('span', undefined, 'feel');

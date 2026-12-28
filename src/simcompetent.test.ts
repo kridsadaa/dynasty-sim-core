@@ -8,7 +8,6 @@ const GAMES = 48;
 
 test('คนเล่นเป็นอยู่ได้ถึงร้อยแต่ไม่เกินร้อยไปไกล', async (t) => {
   const s = summarize(await runCompetent(GAMES));
-  // เงินเป็นรายงานเฉยๆ — ขั้น 3 ของข้อ 18b จะตั้งช่วง
   for (const line of s.lines) t.diagnostic(line);
   assert.ok(s.adults >= GAMES * 3, `ผู้ใหญ่ ${s.adults} ชีวิต น้อยเกินกว่าจะวัดได้`);
   assert.ok(s.maxAge >= 95 && s.maxAge <= 115, `อายุสูงสุด ${s.maxAge} (95–115)`);
@@ -20,5 +19,11 @@ test('คนเล่นเป็นอยู่ได้ถึงร้อย�
   perks(20, 2, 5);
   perks(60, 4, 8);
   perks(80, 10, 16);
+  // เงินและความหนักใจ (ขั้น 3 ที่นาต้องมีคนทำ) วัด 350 เกม: เงินตอน 60/80 มัธยฐาน 215/668 · ก่อนแก้ 276/1,457 · ผู้เล่นมีเรื่องในใจ (0.2 ขึ้นไป) 15.5% ของคน-ปี ก่อนแก้ 8.6%
+  const money = (age: number, lo: number, hi: number) => assert.ok(s.moneyAt(age) >= lo && s.moneyAt(age) <= hi, `เงินตอนอายุ ${age} มัธยฐาน ${Math.round(s.moneyAt(age))} (${lo}–${hi})`);
+  money(60, 100, 400);
+  money(80, 300, 1100);
+  assert.ok(s.mindShare('me', 0.2) >= 0.11 && s.mindShare('me', 0.2) <= 0.3, `ผู้เล่นมีเรื่องในใจ ${(100 * s.mindShare('me', 0.2)).toFixed(1)}% ของคน-ปี (11–30)`);
+  assert.ok(s.mindShare('me', 0.7) <= 0.03, `ผู้เล่นใจหนักมาก ${(100 * s.mindShare('me', 0.7)).toFixed(1)}% (ไม่เกิน 3)`);
   assert.ok(s.maxPerks >= 18 && s.maxPerks <= 27, `วิชามากที่สุดในชีวิตเดียว ${s.maxPerks} (18–27 จาก 40)`);
 });

@@ -112,6 +112,8 @@ export interface ReplyData {
 
 export interface InteractionView {
   name: string;
+  /** หัวหน้าต่าง — ไม่มี = "ทำอะไรกับ…" */
+  title?: string;
   actions: Array<{ id: string; label: string; problem?: string; hint?: string }>;
 }
 
@@ -297,7 +299,8 @@ export interface HouseholdView {
   lines: string[];
   canManage: boolean;
   expand?: { nextName: string; nextCapacity: number; cost: number; canAfford: boolean };
-  buyLand?: { cost: number; canAfford: boolean };
+  /** yearly = เงินที่แปลงนี้จะเพิ่มให้ต่อปีตามแรงคนตอนนี้ · shared = ข้อความเมื่อต้องแบ่งข้าวให้คนอื่นทำ */
+  buyLand?: { cost: number; canAfford: boolean; yearly: number; shared?: string };
   slaveActions?: { buyCost: number; canBuy: boolean; canFree: boolean };
   /** รับทาสหญิงในเรือนเป็นเมียน้อยได้ (หัวเรือนชาย มีทาส) */
   slaveConcubine?: boolean;
@@ -382,6 +385,8 @@ export interface VitalRow {
   rank?: number;
   /** จุดบอกระดับ [ได้, เต็ม] — จำนวนเต็มเท่ากับจำนวนคำของแถวนั้น จึงไม่บอกละเอียดกว่าคำ */
   pips?: [number, number];
+  /** แถวใจ: มีทางคลายใจให้เลือก (เปิดเมนูของตัวเอง) */
+  ease?: true;
   /** แถวครอบครัว: ญาติที่ยังอยู่ในเรือน — มีคนตายหรือย้ายออกเมื่อไร ห้ามบอกว่าดีขึ้น */
   here?: string[];
 }
@@ -481,7 +486,9 @@ export interface KnownPersonView {
   /** คำบอกความรู้สึกที่คนนี้มีต่อผู้เล่น — เป็นคำเท่านั้น ไม่ส่งตัวเลข · เด็กเล็กไม่มี */
   feeling: string | null;
   /** ต้องดูแลตอนนี้ (เกณฑ์เดียวกับแถวครอบครัว) */
-  care: { why: string; bad: boolean } | null;
+  care: { why: string; bad: boolean; mind?: true } | null;
+  /** "หนักใจเรื่องเงินในเรือน" — เฉพาะญาติที่มีเรื่องในใจขึ้นไป */
+  worry?: string | null;
 }
 
 export interface OddsFactorView {

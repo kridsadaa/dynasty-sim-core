@@ -6,6 +6,7 @@ import { livingChildren } from './factory';
 import { isGraced, markDead } from './handover';
 import { mortalityShield } from './skills';
 import { institutionActive } from './eras';
+import { bandEffects } from './stress';
 
 // ============================================================================
 // ความตายรายปี — ทอยทุก 1 ม.ค. ด้วยอายุตลอดปีที่เพิ่งผ่านไป (เด็กที่เกิดวันนี้ยังไม่ทอย)
@@ -72,10 +73,11 @@ export function mortalityYearTick(ctx: Ctx): string[] {
       if (scarred) addScar(ctx, ch, 'face' as PartDefId, 'pox', ctx.rng.range(0.2, 0.6));
       if (isPlayer) out.push(`${ch.name}รอดจากไข้ทรพิษ${scarred ? ' แต่มีรอยแผลเป็นบนหน้า' : ''}`);
     }
-    // ผู้เล่น: ลูกเต๋าฐานลดลง (playerAdultScale) และความหนักใจสูงเพิ่มความเสี่ยง — ดู docs/design-choice-risk.md
+    // ผู้เล่น: ลูกเต๋าฐานลดลง (playerAdultScale) — ดู docs/design-choice-risk.md · ความหนักใจ (heart) เพิ่มความเสี่ยงของผู้ใหญ่ทุกคน
     const playerMult = isPlayer && age >= 15
-      ? M.playerAdultScale * (1 + M.stressSlope * Math.max(0, ch.stress - M.stressFrom)) * (ch.illYear === yearOf(ctx, day - 1) ? M.illMult : 1) : 1;
-    const risk = yearlyDeathRisk(ctx, age, frailty(ctx, ch), shield, playerMult, ch.centuryExempt);
+      ? M.playerAdultScale * (ch.illYear === yearOf(ctx, day - 1) ? M.illMult : 1) : 1;
+    const heart = age >= 15 ? bandEffects(ctx, ch).death : 1;
+    const risk = yearlyDeathRisk(ctx, age, frailty(ctx, ch), shield, playerMult * heart, ch.centuryExempt);
     if (isGraced(ctx, ch)) continue;
     const cause: TagId = age >= M.oldAgeCause ? 'situation:old_age' : 'situation:illness';
     // ผู้เล่นวัย 15–59: ส่วนหนึ่งของการตายด้วยไข้เปลี่ยนเป็น "ไข้หนัก" ให้ตัดสินใจรักษา (เสี่ยงรวมของผู้เล่นสุ่มคงเดิม)

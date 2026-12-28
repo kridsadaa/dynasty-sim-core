@@ -3,6 +3,7 @@ import type { Character, CampaignState, CharacterId, Condition, Effect } from '.
 import { adjustFavor } from './career';
 import { livingChildren } from './factory';
 import { markDead, settleDeath } from './handover';
+import { addStress } from './stress';
 
 // ============================================================================
 // ศึกหลังเสียกรุงที่เกณฑ์คนในเรือนผู้เล่น (docs/design-war-2328.md) — เก้าทัพ 2328–2329, ท่าดินแดง 2329–2330
@@ -224,7 +225,7 @@ export function resolveCampaign(ctx: Ctx, key: string): string[] {
       if (ctx.rng.chance(substituteDeathChance(sol, key as CampaignKey))) {
         markDead(ctx, sol, def.tag);
         lines.push(`${sol.name}ไม่ได้กลับมาจากทัพ — ${def.lost ? `เพื่อนร่วมหมู่เล่าว่า${def.lost}` : 'เพื่อนร่วมหมู่เล่าว่าล้มลงกลางแนว'}`, ...settleDeath(ctx, sol).lines);
-        if (head && isAlive(head)) head.stress = Math.min(1, head.stress + 0.08);
+        if (head && isAlive(head)) addStress(ctx, head, 0.08, 'grief');
       } else {
         sol.skills.combat = Math.min(100, (sol.skills.combat ?? 0) + 3);
         sol.merit += 1;

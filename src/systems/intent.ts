@@ -1,6 +1,5 @@
 import { yearsToDays } from '../core/calendar';
 import { ageOf, isAlive, must, newId, type Ctx } from '../core/ctx';
-import { clamp01 } from '../core/rng';
 import type { Character, Estate, Intent, IntentApproachDef, IntentDef, IntentKindId } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, relationStrength, setRelation, spawnLocal, tradeOf } from './acquaintance';
 import { scarModifiers } from './body';
@@ -13,6 +12,7 @@ import { hasPerk, perkSum } from './perks';
 import { practice } from './skillxp';
 import { adjustBond } from './will';
 import { whereabouts } from './whereabouts';
+import { addStress } from './stress';
 
 // ============================================================================
 // Intent — ความตั้งใจระยะยาวต่อคนหนึ่งคน (แบบ scheme ของเกมกลยุทธ์ราชวงศ์ ปรับให้เป็นชีวิตชาวบ้านอยุธยา)
@@ -265,7 +265,7 @@ export function tickIntents(ctx: Ctx): { lines: string[]; events: PreparedEvent[
       const cost = labor * I.laborValue[p.social.estate];
       const paid = Math.min(cost, Math.max(0, p.social.wealth));
       p.social.wealth -= paid;
-      if (paid < cost) actor.stress = clamp01(actor.stress + 0.02); // ไม่มีเงินจ้างคนแทน งานที่บ้านค้าง
+      if (paid < cost) addStress(ctx, actor, 0.02, 'labor'); // ไม่มีเงินจ้างคนแทน งานที่บ้านค้าง
       for (const parent of livingParents(ctx, actor)) {
         if (parent.householdId === actor.householdId) adjustBond(ctx, actor, parent, 'affection', I.awayAffectionPerMonth * labor);
       }

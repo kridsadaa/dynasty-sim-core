@@ -318,7 +318,7 @@ function renderHouse(h: HouseholdView | undefined) {
   }
   if (h.buyLand) {
     const bl = h.buyLand;
-    const b = button(coin(`ซื้อที่นาและสวนเพิ่ม (${bl.cost} ตำลึง · ได้ผลผลิตปีละ ~4 ตำลึง)`), async () => {
+    const b = button(coin(`ซื้อที่นาและสวนเพิ่ม (${bl.cost} ตำลึง · ได้เพิ่มปีละราว ${bl.yearly.toFixed(1)} ตำลึง)`), async () => {
       try {
         const r = await engine.request({ type: 'buyLand' });
         write(r.line, 'household');
@@ -331,6 +331,7 @@ function renderHouse(h: HouseholdView | undefined) {
     actRow.append(b);
   }
   estateActs.append(actRow);
+  if (h.buyLand?.shared) estateActs.append(el('div', h.buyLand.shared, 'muted'));
   box.append(estateActs);
 
   // จัดการบ่าวไพร่และทาสในเรือน
@@ -769,6 +770,11 @@ function vitalRow(li: HTMLElement, r: VitalRow, v: CharacterView) {
   }
   if (r.detail) li.append(el('div', r.detail, 'd'));
   if (r.id === 'aim') li.append(...aimControls(v));
+  if (r.ease) {
+    const acts = el('div', undefined, 'acts');
+    acts.append(button('หาทางคลายใจ', () => void openActions('self'), 'small'));
+    li.append(acts);
+  }
   if (r.id === 'family') li.append(...[homeFaces(known, peopleHost, () => showTab('known'))].flatMap((f) => f ?? []));
   // จอกลาง: รายละเอียดเต็มของกายกับใจอยู่หน้าตัวเรา แตะทั้งแถวเพื่อเปิด
   if (r.id === 'body' || r.id === 'mind') {
@@ -1019,7 +1025,7 @@ async function openActions(targetId: string) {
   });
   const row = el('div', undefined, 'row');
   row.append(back);
-  openModal(el('h2', `ทำอะไรกับ${v.name}`), ...buttons, row);
+  openModal(el('h2', v.title ?? `ทำอะไรกับ${v.name}`), ...buttons, row);
 }
 
 /** ปุ่มหาคู่ / เลือกบ่าวในเรือนเป็นเมียบ่าว: ได้รายชื่อมาดูตัว เลือกแล้วไปเกี้ยวหรือรับเป็นเมียน้อย — หยุดเวลาไว้ระหว่างเลือก */
@@ -1320,7 +1326,7 @@ function closeInspect() {
   for (const b of document.querySelectorAll<HTMLElement>('#tree .person.selected')) b.classList.remove('selected');
 }
 
-const MIND_TITLES = new Set(['ร่างกาย', 'ร่องรอยบนร่างกาย', 'ปมในใจ (รวมปมแฝง)', 'ปมที่คนยังจำได้', 'นิสัย', 'ความทรงจำที่ฝังใจ']);
+const MIND_TITLES = new Set(['เรื่องที่หนักใจอยู่', 'บุญที่ทำไว้', 'ร่างกาย', 'ร่องรอยบนร่างกาย', 'ปมในใจ (รวมปมแฝง)', 'ปมที่คนยังจำได้', 'นิสัย', 'ความทรงจำที่ฝังใจ']);
 const LORE_TITLES = new Set(['ทักษะ', 'กฎในเรือน', 'ตำนานที่เล่าถึงคนนี้']);
 
 function renderInspect(v: InspectView, reveal: boolean) {

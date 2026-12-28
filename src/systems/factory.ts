@@ -9,7 +9,7 @@ import { giveLook } from './looks';
 export function emptyState(seed: number): GameState {
   return {
     meta: {
-      schemaVersion: 8, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
+      schemaVersion: 9, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
       seed, rngState: seed, day: 0, nextSerial: 1,
       playerCharacterId: '' as Character['id'], playerDynastyId: '' as DynastyId,
     },

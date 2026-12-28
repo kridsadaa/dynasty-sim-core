@@ -1,10 +1,10 @@
 import { formatLunarDay, formatSolar } from '../core/calendar';
 import { ageOf, isAlive, lunarOf, solarOf, yearOf, type Ctx } from '../core/ctx';
-import { clamp01 } from '../core/rng';
 import type { Character, CharacterId, Estate, MarriageStep } from '../core/types';
 import { familiarity, setRelation } from './acquaintance';
 import { livingParents, livingSpouse, singleLabel, wed } from './factory';
 import { adjustBond } from './will';
+import { addStress } from './stress';
 
 // ============================================================================
 // Marriage — แต่งงานเป็นเรื่องของสองบ้าน ไม่ใช่สองคน
@@ -223,7 +223,7 @@ export function applyMarriageStep(ctx: Ctx, step: MarriageStep, actor: Character
       // ชายช่วยออกกึ่งหนึ่ง (ม.139) — อีกครึ่งพ่อแม่คิดเอากับลูกสาวเอง
       notes.push(`ส่งตัว${other.name}คืนพ่อแม่ เสียค่าปรับ (${paidText(actor, pay(ctx, actor, Math.round(e.amount / 2)))})`);
       setRelation(ctx, actor.id, other.id, 'acquaintance', Math.min(0.3, familiarity(ctx, actor.id, other.id)));
-      actor.stress = clamp01(actor.stress + 0.1);
+      addStress(ctx, actor, 0.1, 'spouse');
       break;
     }
   }
@@ -299,7 +299,7 @@ function applyBrideStep(ctx: Ctx, step: MarriageStep, actor: Character, other: C
       if (parent) parent.social.wealth += fine;
       notes.push(`${actor.name}กลับไปอยู่กับพ่อแม่ ไม่ได้แต่งกับ${other.name} — ${other.name}ถูกปรับ ${fine} ตำลึง`);
       setRelation(ctx, actor.id, other.id, 'acquaintance', Math.min(0.3, familiarity(ctx, actor.id, other.id)));
-      actor.stress = clamp01(actor.stress + 0.1);
+      addStress(ctx, actor, 0.1, 'spouse');
       break;
     }
   }
@@ -372,7 +372,7 @@ export function tickMarriage(ctx: Ctx): { lines: string[]; events: MarriageEvent
         // แรงงานที่หายไปจากเรือนตัวเอง ต้องจ้างคนแทน (ค่าเดียวกับความตั้งใจที่ต้องไปช่วยงานบ้านคนอื่น)
         const I = ctx.content.balance.intent;
         const r = pay(ctx, ch, s.labor * I.laborValue[ch.social.estate]);
-        if (r.paid <= 0) ch.stress = clamp01(ch.stress + 0.02);
+        if (r.paid <= 0) addStress(ctx, ch, 0.02, 'labor');
       }
     }
   }

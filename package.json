@@ -1,6 +1,6 @@
 {
   "name": "dynasty-sim-core",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "art:faces": "tsx src/art/faces-cut.ts",
     "art:ingest": "tsx src/art/ingest.ts",
     "art:cut": "tsx src/art/cut.ts",
-    "test": "tsx --test src/engine/persistence.test.ts src/art/select.test.ts src/art/faces.test.ts src/art/ingest-plan.test.ts src/release.test.ts src/narration.test.ts src/ui/vitals.test.ts src/ui/event.test.ts src/ui/menu.test.ts src/ui/people.test.ts src/ui/log.test.ts src/ui/actions.test.ts src/ui/medal.test.ts src/engine/lines.test.ts src/systems/looks.test.ts src/systems/skillxp.test.ts src/systems/skillpractice.test.ts src/engine/worker.test.ts src/simcompetent.test.ts && npm run sim:check -- 60"
+    "test": "tsx --test src/engine/persistence.test.ts src/art/select.test.ts src/art/faces.test.ts src/art/ingest-plan.test.ts src/release.test.ts src/narration.test.ts src/ui/vitals.test.ts src/ui/event.test.ts src/ui/menu.test.ts src/ui/people.test.ts src/ui/log.test.ts src/ui/actions.test.ts src/ui/medal.test.ts src/engine/lines.test.ts src/systems/looks.test.ts src/systems/skillxp.test.ts src/systems/skillpractice.test.ts src/systems/stress.test.ts src/engine/worker.test.ts src/simcompetent.test.ts && npm run sim:check -- 60"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

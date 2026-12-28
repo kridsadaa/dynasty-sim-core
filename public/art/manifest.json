@@ -6,8 +6,6 @@
       "file": "art/scene.compound.webp",
       "style": "reality",
       "tags": [
-        "event:study.diplomacy_fence",
-        "event:study.stewardship_roof",
         "group:family",
         "event:family.legend_truth",
         "place:domestic",
@@ -40,7 +38,6 @@
       "file": "art/scene.kitchen_yard.webp",
       "style": "reality",
       "tags": [
-        "event:study.stewardship_count",
         "place:kitchen",
         "situation:kitchen_work",
         "group:chore",
@@ -341,7 +338,6 @@
       "file": "art/scene.muay_sparring.webp",
       "style": "reality",
       "tags": [
-        "event:study.martial_wrist",
         "event:study.martial_rival",
         "event:study.martial_juniors",
         "event:skill.muay_sparring"
@@ -393,7 +389,6 @@
       "file": "art/scene.heavy_heart.webp",
       "style": "reality",
       "tags": [
-        "event:study.learning_lamp",
         "event:adult.heavy_heart",
         "event:family.demoted_home",
         "event:goal.failed",
@@ -2135,7 +2130,6 @@
       "file": "art/scene.dispensary_2416.webp",
       "style": "reality",
       "tags": [
-        "event:study.learning_herb",
         "event:cholera2416.dispensary"
       ],
       "alt": "เรือนขุนนางเปิดแจกยา ชาวบ้านนั่งรอห่าง ๆ กันในลาน",
@@ -5781,7 +5775,6 @@
       "file": "art/scene.craft_passed.webp",
       "style": "reality",
       "tags": [
-        "event:study.learning_rain",
         "event:goal.trade_done",
         "sex:m"
       ],
@@ -7018,6 +7011,211 @@
         "look:4"
       ],
       "alt": "เจ้าเรือนหญิงวัยสาวผู้นำตระกูล คางแหลม",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.wound_care_f",
+      "file": "art/scene.wound_care_f.webp",
+      "style": "reality",
+      "tags": [
+        "event:body.wound_infected",
+        "sex:f"
+      ],
+      "alt": "หญิงชราพันผ้าแผลที่แขนให้หญิงที่เป็นไข้ ข้างกันมีหม้อต้มยา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.orphan_arrives_f",
+      "file": "art/scene.orphan_arrives_f.webp",
+      "style": "reality",
+      "tags": [
+        "event:family.adopt_child",
+        "sex:f"
+      ],
+      "alt": "เด็กกอดห่อผ้านั่งที่หัวบันไดเรือน หญิงคนหนึ่งแตะไหล่ หญิงชราผายมือชวน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.landing_gossip_f",
+      "file": "art/scene.landing_gossip_f.webp",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.gossip",
+        "sex:f"
+      ],
+      "alt": "ชาวบ้านซักผ้าที่ท่าน้ำสุมหัวซุบซิบ มองตามหญิงที่เดินผ่านไป",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.courtship_refused_f",
+      "file": "art/scene.courtship_refused_f.webp",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.rejected",
+        "sex:f"
+      ],
+      "alt": "หญิงเดินกลับทางคันนายามเย็น หันมองเรือนที่เพิ่งจากมา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.craft_passed_f",
+      "file": "art/scene.craft_passed_f.webp",
+      "style": "reality",
+      "tags": [
+        "event:goal.trade_done",
+        "sex:f"
+      ],
+      "alt": "ครูทอผ้าชราวางผ้าที่ทอเสร็จบนตัก ศิษย์หญิงนั่งพนมมืออยู่ตรงหน้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.curry_friction_f",
+      "file": "art/scene.curry_friction_f.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.inlaw_friction",
+        "sex:f"
+      ],
+      "alt": "หญิงสูงวัยเทแกงคืนลงหม้อ หญิงสาวถือกระด้งยืนนิ่ง ชายนั่งก้มหน้าอยู่ข้างประตู",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.fresh_dig_f",
+      "file": "art/scene.fresh_dig_f.webp",
+      "style": "reality",
+      "tags": [
+        "event:family.hidden_estate",
+        "sex:f"
+      ],
+      "alt": "หญิงนั่งยองข้างเสาใต้ถุนเรือนยามค่ำ เงยหน้ามองแสงตะเกียงที่ลอดพื้นลงมา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.study_wrist",
+      "file": "art/scene.study_wrist.webp",
+      "style": "reality",
+      "tags": [
+        "event:study.martial_wrist"
+      ],
+      "alt": "คนซ้อมมวยนั่งบนขอนไม้พันผ้าที่ข้อมือ คู่อื่นยังซ้อมกันต่อ ครูยืนกอดอกดู",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.study_fence",
+      "file": "art/scene.study_fence.webp",
+      "style": "reality",
+      "tags": [
+        "event:study.diplomacy_fence"
+      ],
+      "alt": "สองบ้านเถียงกันข้ามรั้วไม้ไผ่ ผู้เฒ่านั่งฟังอยู่ที่บันไดเรือน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.study_count",
+      "file": "art/scene.study_count.webp",
+      "style": "reality",
+      "tags": [
+        "event:study.stewardship_count"
+      ],
+      "alt": "คนตวงข้าวในห้องเก็บข้าว แมวนอนหลับอยู่บนกระสอบ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.study_roof",
+      "file": "art/scene.study_roof.webp",
+      "style": "reality",
+      "tags": [
+        "event:study.stewardship_roof"
+      ],
+      "alt": "ฝนรั่วจากหลังคาลงโอ่งบนระเบียง คนมาช่วยงานยืนรอพร้อมบันไดและฟ่อนจาก",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.study_rain",
+      "file": "art/scene.study_rain.webp",
+      "style": "reality",
+      "tags": [
+        "event:study.learning_rain"
+      ],
+      "alt": "ฝนสาดเข้าหน้าต่างใส่สมุดพับบนโต๊ะเตี้ย หมึกละลายเป็นรอย",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.study_herb",
+      "file": "art/scene.study_herb.webp",
+      "style": "reality",
+      "tags": [
+        "event:study.learning_herb"
+      ],
+      "alt": "เพื่อนบ้านนั่งกุมท้องรอที่บันไดเรือน บนระเบียงมีหม้อยาและสมุดตำรา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.study_lamp",
+      "file": "art/scene.study_lamp.webp",
+      "style": "reality",
+      "tags": [
+        "event:study.learning_lamp"
+      ],
+      "alt": "ตะเกียงน้ำมันดวงเล็กส่องสมุดพับที่กางค้างไว้กลางดึก",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.home_troubled",
+      "file": "art/scene.home_troubled.webp",
+      "style": "reality",
+      "tags": [
+        "event:home.kin_troubled"
+      ],
+      "alt": "คนหนึ่งนั่งหันหลังอยู่ริมนอกชานยามบ่าย ตะกร้าที่สานค้างวางอยู่ข้างตัว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.home_drinks",
+      "file": "art/scene.home_drinks.webp",
+      "style": "reality",
+      "tags": [
+        "event:home.kin_drinks"
+      ],
+      "alt": "คนหนึ่งนั่งพิงเสาที่หัวบันไดกลางดึก ไหใบเล็กล้มอยู่ข้างตัว คนในห้องมองกันเงียบๆ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.home_snap",
+      "file": "art/scene.home_snap.webp",
+      "style": "reality",
+      "tags": [
+        "event:home.snap"
+      ],
+      "alt": "คนหนึ่งก้มหยิบขันทองเหลืองข้างโอ่งน้ำ คนอื่นในเรือนนั่งเบือนหน้าไป",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.home_neighbours",
+      "file": "art/scene.home_neighbours.webp",
+      "style": "reality",
+      "tags": [
+        "event:home.neighbours"
+      ],
+      "alt": "กระบุงข้าวสารวางที่หัวบันไดยามเช้า ชาวบ้านยืนพนมมืออยู่ที่ลานล่าง",
       "width": 1024,
       "height": 576
     }

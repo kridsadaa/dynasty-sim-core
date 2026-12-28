@@ -4,6 +4,7 @@ import type { HistoricalEvent, PlaceId, TagId } from '../core/types';
 import { clamp01 } from '../core/rng';
 import { historyHeadline, isGraced, markDead, plagueDeathMult, plaguePrepSummary } from './handover';
 import { capitalAt, placeOf, refugeOf, routeDays, spokenPlace } from './places';
+import { addStress } from './stress';
 
 // ============================================================================
 // โรคระบาดที่ลามตามแผนที่ (docs/design-travel.md หัวข้อ 3.3, PLAN 4b ขั้น 2) — ใช้กับเหตุการณ์ที่มี `spread` ใน rules.json › history
@@ -109,7 +110,7 @@ export function epidemicToday(ctx: Ctx): EpidemicLine[] {
     if (!isAlive(c)) continue;
     const at = placeOf(ctx, c);
     if (c.dynastyId && arrived.includes(at)) {
-      c.stress = clamp01(c.stress + ctx.content.balance.life.historyStress[def.kind] * (0.5 + c.personality.neuroticism));
+      addStress(ctx, c, ctx.content.balance.life.historyStress[def.kind] * (0.5 + c.personality.neuroticism), 'history');
     }
     const t = toll[at];
     if (!t || (ep.places[at]!.over && !over.includes(at)) || isGraced(ctx, c) || (!def.shock.everyone && !c.dynastyId)) continue;

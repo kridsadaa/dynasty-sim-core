@@ -86,6 +86,7 @@
         .vitals > li:has(.row-open) { position: relative; }
         .vitals > li:has(.row-open):hover { background: var(--sel); }
         .row-open { display: block; position: absolute; inset: 0; border: 0; background: none; }
+        .vitals > li:has(.row-open) .acts { position: relative; z-index: 1; }
       }
       .me-head figure.art { display: none; grid-column: 1 / -1; }
       #mePage .me-head { grid-template-columns: minmax(0, 1fr); } /* หน้านี้มีภาพเต็มอยู่แล้ว */

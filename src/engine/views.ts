@@ -1,10 +1,10 @@
 import { inBaht } from './money';
 import { DAYS_PER_YEAR, formatLunar, formatSolar } from '../core/calendar';
 import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, type Ctx } from '../core/ctx';
-import type { CapabilityId, Character, FamilyNode, Item, Parentage, Personality, SkillTrackId, Trait, Wound, WoundStage } from '../core/types';
+import type { CapabilityId, Character, FamilyNode, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
 import { capability, seriousWound } from '../systems/body';
-import type { EventReport, PreparedEvent } from '../systems/events';
+import { meritEffectiveness, type EventReport, type PreparedEvent } from '../systems/events';
 import { displayName, livingChildren, livingParents, livingSpouse, singleLabel } from '../systems/factory';
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier } from '../systems/career';
@@ -28,13 +28,15 @@ import { describeTrait } from '../systems/traits';
 import { riskChance } from '../systems/will';
 import { opinion, opinionLabel, opinionWord } from '../systems/opinion';
 import {
-  canManage, CARE_TH, expandHouseCost, HOUSE_TIERS, houseCapacity, householdMonth, houseMembersCount,
-  houseTierOf, landCap, landCost, landOf, loyaltyText, servantsText, slaveCapacity, SLAVE_TASK_TH,
+  canManage, CARE_TH, expandHouseCost, HOUSE_TIERS, houseCapacity, householdMonth, houseMembersCount, houseSpirit,
+  houseTierOf, landCap, landCost, landHands, landOf, loyaltyText, nextPlotYield, servantsText, slaveCapacity, SLAVE_TASK_TH,
 } from '../systems/servants';
 import { openPerks, perkById, perkState } from '../systems/perks';
 import { canProgress, pointPrice, practiceGain, skillPoints, totalXp, trackOfSkill, trainGain } from '../systems/skillxp';
 import { FOCUS_AGE, focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
-import { interactionsFor, slaveConcubineProblem } from '../systems/interactions';
+import { interactionsFor, SELF, slaveConcubineProblem } from '../systems/interactions';
+import { bandEffects, bandOf, isHeavy, meritWeight, type StressBand } from '../systems/stress';
+import { troubleText } from '../systems/worries';
 import { lookOf } from '../systems/looks';
 import type {
   AchievementView, ChronicleCard, LivelihoodView,
@@ -119,8 +121,7 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
     const months = Math.max(1, Math.round((ch.pregnancy.dueDay - S.meta.day) / 30));
     out.push({ label: `ตั้งครรภ์ (${months} เดือนคลอด)`, tone: 'good', row: 'body' });
   }
-  if (ch.stress >= 0.7) out.push({ label: 'ใจหนักมาก', tone: 'bad', row: 'mind' });
-  else if (ch.stress >= 0.45) out.push({ label: 'ใจหนัก', tone: 'warn', row: 'mind' });
+  if (isHeavy(ch)) out.push({ label: MIND_WORD[bandOf(ch)][0], tone: bandOf(ch) === 'breaking' ? 'bad' : 'warn', row: 'mind' });
   if (ageOf(ctx, ch) < 12 && ch.hardToRaise) out.push({ label: 'เด็กเลี้ยงยาก', tone: 'warn' });
   else if ((ch.constitution ?? 0) <= -0.8) out.push({ label: 'ขี้โรค', tone: 'warn' });
   if (ch.office) out.push({ label: ch.social.title ? `ราชการ (${ch.social.title})` : 'รับราชการ', tone: 'info', row: 'office' });
@@ -345,16 +346,40 @@ function bodyRow(ctx: Ctx, ch: Character, text: TextTable): VitalRow {
   return { ...base, word: 'แข็งแรงดี', detail: notes.join(' · ') || 'ไม่มีแผล ไม่ป่วย', tone: 'good', rank: BODY_WELL, pips: [3, 3] };
 }
 
-function mindRow(ctx: Ctx, ch: Character): VitalRow {
-  const s = ch.stress;
-  // 0.45 กับ 0.7 เป็นเกณฑ์เดียวกับป้ายสถานะ · 0.2 ใช้แสดงผลอย่างเดียว
-  const [word, rank, tone] = s >= 0.7 ? (['ใจหนักมาก', 1, 'bad'] as const) : s >= 0.45 ? (['ใจหนัก', 2, 'warn'] as const)
-    : s >= 0.2 ? (['มีเรื่องในใจ', 3, 'info'] as const) : (['สบายใจ', 4, 'good'] as const);
+/** ปุ่มหาทางคลายใจ: เฉพาะผู้เล่นที่โตพอ (มีรายการให้เลือก แม้บางข้อยังทำไม่ได้) */
+const selfCareOpen = (ctx: Ctx, ch: Character) => ch.id === ctx.state.meta.playerCharacterId && interactionsFor(ctx, ch, ch).length > 0;
+
+/** ระดับใจเป็นคำ — ผลของแต่ละระดับอยู่ใน systems/stress.ts */
+const MIND_WORD: Record<StressBand, readonly [word: string, rank: number, tone: 'bad' | 'warn' | 'info' | 'good']> = {
+  breaking: ['ใจหนักมาก', 1, 'bad'], heavy: ['ใจหนัก', 2, 'warn'], troubled: ['มีเรื่องในใจ', 3, 'info'], calm: ['สบายใจ', 4, 'good'],
+};
+
+/** สาเหตุหนึ่งข้อเป็นคำ — เรื่องจากเหตุการณ์บอกชื่อเหตุการณ์นั้น */
+function troubleLabel(ctx: Ctx, ch: Character, t: Trouble, text: TextTable): string {
+  const title = t.ref && text[`${ctx.content.events[t.ref]?.textKey}.title`];
+  return title && !title.includes('{') ? `${t.cause === 'strain' ? 'ฝืนใจทำใน' : ''}เรื่อง “${title}”` : troubleText(ctx, ch, t).label;
+}
+
+/** "หนักใจเรื่องเงินในเรือน และเรื่องคู่ครอง" — สบายใจหรือไม่รู้สาเหตุ (เซฟเก่า) คืน null */
+function worryText(ctx: Ctx, ch: Character, text: TextTable): string | null {
+  if (bandOf(ch) === 'calm' || !ch.troubles?.length) return null;
+  return `หนักใจ${ch.troubles.slice(0, 2).map((x) => troubleLabel(ctx, ch, x, text)).join(' และ')}`;
+}
+
+/** ผลของใจระดับนี้ที่ผู้เล่นควรรู้ */
+function mindEffect(ctx: Ctx, ch: Character): string | null {
+  const E = bandEffects(ctx, ch);
+  return bandOf(ch) === 'calm' ? null : [`ทำงานและฝึกวิชาได้ราว ${Math.round(E.work * 100)}%`, E.risk ? 'พลาดและล้มป่วยง่ายขึ้น' : null].filter(Boolean).join(' ');
+}
+
+function mindRow(ctx: Ctx, ch: Character, text: TextTable): VitalRow {
+  const [word, rank, tone] = MIND_WORD[bandOf(ch)];
   const knots = ch.traitIds.flatMap((id) => ctx.state.traits[id] ?? []).filter((x) => !x.latent).sort((a, b) => b.intensity - a.intensity)
     .map((x) => describeTrait(ctx, x).replace(/ \(.*\)$/, ''));
   return {
     id: 'mind', label: 'ใจ', word, tone, rank, pips: [rank, 4],
-    detail: knots.length ? `${knots.slice(0, 2).join(' · ')}${knots.length > 2 ? ` และอีก ${knots.length - 2} เรื่อง` : ''}` : rank <= 3 ? 'มีเรื่องกวนใจสะสม แต่ยังไม่เป็นปมฝังใจ' : 'ยังไม่มีเรื่องฝังใจ',
+    ...(rank < 4 && selfCareOpen(ctx, ch) ? { ease: true } : {}),
+    detail: rank < 4 ? [worryText(ctx, ch, text) ?? 'มีเรื่องกวนใจสะสมมานาน', mindEffect(ctx, ch)].filter(Boolean).join(' · ') : knots.length ? `${knots.slice(0, 2).join(' · ')}${knots.length > 2 ? ` และอีก ${knots.length - 2} เรื่อง` : ''}` : 'ยังไม่มีเรื่องฝังใจ',
   };
 }
 
@@ -402,13 +427,32 @@ function officeRow(ctx: Ctx, ch: Character, child: boolean, ties: Map<Character,
   return { id: 'office', label: 'อาชีพ', word: work?.label.th ?? 'ยังไม่มีอาชีพ', detail: income ?? 'เลือกได้ในหน้าเรือน', tone: 'info' };
 }
 
+/** คนรอบข้างมองบุญที่ทำไว้อย่างไร (ค่าของเกม) */
+const meritWord = (m: number) => (m <= -10 ? 'คนรังเกียจ' : m < 10 ? '' : m < 40 ? 'คนเห็นว่าใจดี' : m < 100 ? 'คนนับถือว่าใจบุญ' : 'คนเลื่องลือทั้งย่าน');
+
+/** บุญให้อะไรตอนนี้ — ทุกข้อคิดจาก meritWeight ซึ่งมีเพดาน */
+function meritLines(ctx: Ctx, ch: Character): string[] {
+  const w = meritWeight(ch.merit);
+  if (Math.abs(w) < 0.1) return [];
+  const B = ctx.content.balance;
+  const ease = Math.round(B.stress.meritEase * Math.abs(w) * 100);
+  const dyn = ch.dynastyId ? ctx.state.dynasties[ch.dynastyId] : undefined;
+  return [
+    w > 0 ? `นึกถึงสิ่งที่ทำไว้แล้วใจคลายเร็วขึ้นราว ${ease}% (มากสุด ${Math.round(B.stress.meritEase * 100)}%)` : `เรื่องที่ทำไว้กวนใจ ใจคลายช้าลงราว ${ease}%`,
+    ...(ch.id === ctx.state.meta.playerCharacterId ? [`บารมีที่ตระกูลได้จากสิ่งที่ทำ ${w > 0 ? 'มากขึ้น' : 'น้อยลง'}ราว ${Math.round(Math.abs(meritEffectiveness(ch) - 1) * 100)}% (มากสุด 50%)`] : []),
+    ...(ch.id === ctx.state.meta.playerCharacterId && ch.merit >= B.stress.helpMerit ? ['ถ้าเรือนขัดสน คนที่เคยเกื้อกูลกันอาจเอาข้าวมาให้'] : []),
+    ...(w > 0 && dyn?.headNodeId === ch.familyNodeId ? [`วันที่จากไป คนจะมาส่งกันมาก ตระกูลได้บารมีราว ${(B.life.meritFuneralPrestige * w).toFixed(1)}`] : []),
+  ];
+}
+
 /** เรื่องที่ต้องดูแลและมีวันจบ — ขี้โรคกับเด็กเลี้ยงยากติดตัวไปนาน จึงไม่นับ */
-function careNeed(ctx: Ctx, c: Character): { why: string; bad: boolean } | null {
+function careNeed(ctx: Ctx, c: Character): KnownPersonView['care'] {
   if (illNow(ctx, c)) return { why: 'ป่วยหนัก', bad: true };
   const w = woundsOf(ctx, c).find(seriousWound);
   if (w) return { why: w.stage === 'festering' ? 'แผลเน่า' : w.stage === 'infected' ? 'แผลกำเริบ' : 'แผลลึก', bad: true };
-  if (c.stress >= 0.7) return { why: 'ใจหนักมาก', bad: true };
-  return c.pregnancy ? { why: 'ตั้งครรภ์', bad: false } : null;
+  if (bandOf(c) === 'breaking') return { why: 'ใจหนักมาก', bad: true, mind: true };
+  if (c.pregnancy) return { why: 'ตั้งครรภ์', bad: false };
+  return isHeavy(c) ? { why: 'ใจหนัก', bad: false, mind: true } : null;
 }
 
 function familyRow(ctx: Ctx, ch: Character, ties: Map<Character, string>): VitalRow {
@@ -451,7 +495,7 @@ function vitalRows(ctx: Ctx, ch: Character, text: TextTable, v: { life: ReturnTy
   const child = ageOf(ctx, ch) < ctx.content.balance.livelihood.minAge;
   const ties = kinTies(ctx, ch);
   return [
-    bodyRow(ctx, ch, text), mindRow(ctx, ch), moneyRow(ctx, ch, child, v.household),
+    bodyRow(ctx, ch, text), mindRow(ctx, ch, text), moneyRow(ctx, ch, child, v.household),
     officeRow(ctx, ch, child, ties), familyRow(ctx, ch, ties), aimRow(v.life, v.livelihood?.goal),
   ];
 }
@@ -591,7 +635,7 @@ export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
       id: c.id, nodeId: c.familyNodeId, name: c.name, age: ageOf(ctx, c), tie, kin: true, inHousehold,
       statuses: statusBadges(ctx, c, text),
       detail: inHousehold ? 'อยู่เรือนเดียวกัน' : 'อยู่คนละเรือน',
-      actions: [], focus: false, ...cardOf(ctx, me, c),
+      actions: [], focus: false, worry: worryText(ctx, c, text), ...cardOf(ctx, me, c),
     };
   });
   const helper = canServe(me) ? nobleFriend(ctx, me) : undefined;
@@ -900,7 +944,8 @@ function riskEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][num
   const who = (role: string) => ctx.state.characters[p.instance.bindings[role] ?? ('' as Character['id'])];
   const chance = Math.round(riskChance(ctx, p.actor, o.risk, who) * 20) / 20; // ปัดทีละ 5% — เดาได้แค่คร่าวๆ
   const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true), ...othersFeel(o.risk.fail.effects, vars, said), ...skillEffects(ctx, p.actor, o.risk.fail.effects, vars, text)];
-  return [{ ...fx('risk', fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params }), 'warn', chance), ...(fail.length ? { fail } : {}) }];
+  const tired = isHeavy(p.actor) ? ' (ใจหนักอยู่ จึงพลาดง่ายขึ้น)' : '';
+  return [{ ...fx('risk', `${fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params })}${tired}`, 'warn', chance), ...(fail.length ? { fail } : {}) }];
 }
 
 /** ชื่อคนในแต่ละ role (พ่อแม่ของ actor เรียกแบบลูก) และตัวแปรของ event — ใช้เติมข้อความ event และบรรทัดผลของตัวเลือก */
@@ -1235,7 +1280,7 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
   facts.push(['ศักดินา', ch.social.sakdina ? String(ch.social.sakdina) : 'ไม่มีตำแหน่ง']);
   if (ch.social.patronId) facts.push(['มูลนาย', charName(ch.social.patronId)]);
   if (ch.pregnancy && isAlive(ch)) facts.push(['ครรภ์', `ตั้งครรภ์อยู่ อีกราว ${Math.max(1, Math.round((ch.pregnancy.dueDay - S.meta.day) / 30))} เดือนจะคลอด`]);
-  facts.push(['ความหนักใจ', percent(ch.stress)], ['บุญ', ch.merit.toFixed(1)], ['ถนัดมือ', ch.handedness === 'l' ? 'ซ้าย' : 'ขวา']);
+  facts.push(['ความหนักใจ', `${percent(ch.stress)} ${MIND_WORD[bandOf(ch)][0]}`], ['บุญ', `${ch.merit.toFixed(1)} ${meritWord(ch.merit)}`.trim()], ['ถนัดมือ', ch.handedness === 'l' ? 'ซ้าย' : 'ขวา']);
   const hh = ch.householdId ? S.households[ch.householdId] : undefined;
   if (hh) {
     const help = servantsText(ctx, hh.id);
@@ -1250,6 +1295,14 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
       [`${me.name}รู้สึกต่อคนนี้`, opinionLabel(opinion(ctx, me.id, ch.id))],
     );
   }
+  if (isAlive(ch) && bandOf(ch) !== 'calm') {
+    section('เรื่องที่หนักใจอยู่', [
+      ...(ch.troubles ?? []).map((x) => `${troubleLabel(ctx, ch, x, text)} (${x.amount >= 0.2 ? 'หนัก' : x.amount >= 0.08 ? 'พอควร' : 'เล็กน้อย'}) — ${troubleText(ctx, ch, x).fix}`),
+      ...(ch.troubles?.length ? [] : ['เรื่องที่สะสมมานาน']),
+      `ผลตอนนี้: ${mindEffect(ctx, ch)}`,
+    ]);
+  }
+  section('บุญที่ทำไว้', isAlive(ch) ? meritLines(ctx, ch) : []);
   section('ชีวิตคู่', marriageStatus(ctx, ch));
   section('ปมในใจ (รวมปมแฝง)', ch.traitIds.map((id) => S.traits[id]).filter((x): x is Trait => !!x).map((tr) => {
     const o = tr.origin;
@@ -1633,7 +1686,10 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
     `คนในเรือน ${members}/${cap} คน${crowded ? ' (เรือนคับแคบ คนในเรือนอึดอัดใจ)' : ''} — ค่ากินอยู่ปีละ ${money(m.upkeep)} ตำลึง`,
   ];
   if (landPlots > 0) {
-    lines.push(`ที่นาและสวน ${landPlots} แปลง — ผลผลิตปีละ ${money(m.landYield)} ตำลึง`);
+    const l = landHands(ctx, hh);
+    const who = [`คนในเรือนทำเอง ${l.own}`, l.bySlaves ? `ทาสทำ ${l.bySlaves}` : null, l.oldDeal ? `คนนอกทำตามข้อตกลงเดิม ${l.oldDeal}` : null, l.shared ? `แบ่งข้าวกับคนทำ ${l.shared}` : null].filter(Boolean).join(' · ');
+    const spirit = houseSpirit(ctx, hh);
+    lines.push(`ที่นาและสวน ${landPlots} แปลง${landPlots > l.own ? ` (${who})` : ''} — ผลผลิตปีละ ${money(m.landYield)} ตำลึง${spirit < 0.95 ? ` · คนในเรือนมีเรื่องหนักใจ ทำนาได้ราว ${Math.round(spirit * 100)}%` : ''}`);
   }
   if (r?.that) {
     const taskName = SLAVE_TASK_TH[hh.slaveTask ?? 'farm'].label;
@@ -1675,6 +1731,10 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
     buyLand: landPlots < landCap(hh) ? {
       cost: lCost,
       canAfford: manage && totalPurse >= lCost,
+      yearly: nextPlotYield(ctx, hh),
+      ...(landHands(ctx, hh, landPlots + 1).shared > landHands(ctx, hh).shared ? {
+        shared: `ตอนนี้ไม่มีคนทำแปลงถัดไป ต้องให้คนอื่นทำแล้วแบ่งข้าวกัน เรือนได้ราว ${Math.round(ctx.content.balance.servants.shareRate * 10)} ใน 10 ส่วน${institutionActive(ctx, 'slavery') ? ` · ทาสที่ทำนาทุก ${ctx.content.balance.servants.slavesPerPlot} คนทำเองได้อีกแปลง` : ''}`,
+      } : {}),
     } : undefined,
     slaveActions: manage && (r?.that || institutionActive(ctx, 'slavery')) ? {
       canBuy: institutionActive(ctx, 'slavery') && totalPurse >= slaveBuyCost && (r?.that ?? 0) < slaveCapacity(ctx, hh),
@@ -1695,6 +1755,6 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
 
 export function interactionView(ctx: Ctx, targetId: string): InteractionView {
   const me = must(ctx.state.characters[ctx.state.meta.playerCharacterId], 'player');
-  const target = must(ctx.state.characters[targetId as Character['id']], 'คนนี้');
-  return { name: target.name, actions: interactionsFor(ctx, me, target) };
+  const target = targetId === SELF ? me : must(ctx.state.characters[targetId as Character['id']], 'คนนี้');
+  return { name: target.name, ...(target === me ? { title: 'หาทางคลายใจ (ปีละครั้ง)' } : {}), actions: interactionsFor(ctx, me, target) };
 }

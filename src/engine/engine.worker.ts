@@ -6,7 +6,7 @@ import { chooseOption, prepareFollowUp, restoreEvent, snapshotEvent, type Prepar
 import { dropMatches, findMatches, minorWifeProposal } from '../systems/matchmaking';
 import { buyHouseholdLand, buyHouseholdSlave, canManage, expandHousehold, freeHouseholdSlave } from '../systems/servants';
 import { setSkillFocus, unlockDynastyLegacy, unlockPerk } from '../systems/skills';
-import { findSlaveConcubines, performInteraction, takeSlaveConcubine, type InteractionId } from '../systems/interactions';
+import { findSlaveConcubines, performInteraction, SELF, takeSlaveConcubine, type InteractionId } from '../systems/interactions';
 import { cleanName, emptyState, pickName, rememberCustomName } from '../systems/factory';
 import { dropGoal, setOccupation, startGoal } from '../systems/livelihood';
 import { newAchievements } from '../systems/achievements';
@@ -428,7 +428,7 @@ async function handle(cmd: Command): Promise<unknown> {
     case 'interact': {
       const c = need();
       const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
-      const r = performInteraction(c, me, must(c.state.characters[cmd.targetId as CharacterId], 'คนนี้'), cmd.action as InteractionId);
+      const r = performInteraction(c, me, cmd.targetId === SELF ? me : must(c.state.characters[cmd.targetId as CharacterId], 'คนนี้'), cmd.action as InteractionId);
       if ('plan' in r) return { lines: [], plan: r.plan };
       if ('event' in r) {
         pending.set(r.event.instance.id, r.event);

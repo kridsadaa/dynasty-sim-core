@@ -1,4 +1,4 @@
-// npm run sim:competent [เกม] — ผู้เล่นอัตโนมัติที่ "เล่นเป็น": ฝึกวิชา เรียนวิชาที่ช่วยให้อายุยืนก่อน ปลดมรดกตระกูล ซื้อที่นา ขยายเรือน หาคู่ (PLAN ข้อ 18b ขั้น 1)
+// npm run sim:competent [เกม] [competent|plain|random] [เลื่อน seed] — ผู้เล่นอัตโนมัติที่ "เล่นเป็น": ฝึกวิชา เรียนวิชาที่ช่วยให้อายุยืนก่อน ปลดมรดกตระกูล ซื้อที่นา ขยายเรือน หาคู่ (PLAN ข้อ 18b ขั้น 1)
 // balanceCheck และ simpolicy เลือกแค่ตัวเลือกของ event จึงมองไม่เห็นสมดุลของคนเล่นดี — ช่วงที่ยอมรับอยู่ใน src/simcompetent.test.ts
 // ทุกการสุ่มมาจาก rng ของเกม seed เดียวกันจึงได้ผลเดิมเสมอ
 import { execFile } from 'node:child_process';
@@ -14,15 +14,17 @@ import { chooseOption, prepareFollowUp, type PreparedEvent } from './systems/eve
 import { emptyState } from './systems/factory';
 import { heirCandidates, performHandover } from './systems/handover';
 import { planIntent, startIntent, targetProblem } from './systems/intent';
-import { interactionsFor, performInteraction } from './systems/interactions';
+import { interactionsFor, performInteraction, type InteractionId } from './systems/interactions';
 import { occupationProblem, setOccupation, workTrades, yearlyIncome } from './systems/livelihood';
 import { purse } from './systems/marriage';
 import { dropMatches, findMatches, matchProblem } from './systems/matchmaking';
 import { hasPerk, openPerks, perkById, perkState, SKILL_TRACKS } from './systems/perks';
 import { bootstrapScenario } from './systems/scenario';
-import { buyHouseholdLand, canManage, expandHouseCost, expandHousehold, houseCapacity, houseMembersCount, landCap, landCost, landOf } from './systems/servants';
+import { buyHouseholdLand, canManage, expandHouseCost, expandHousehold, houseCapacity, houseMembersCount, landCap, landCost, landOf, nextPlotYield } from './systems/servants';
 import { FOCUS_AGE, LEGACY_TRACKS, legacyCost, legacyLevel, setSkillFocus, unlockDynastyLegacy, unlockPerk } from './systems/skills';
 import { canProgress, pointPrice, skillPoints } from './systems/skillxp';
+import { isHeavy } from './systems/stress';
+import { adultsAtHome } from './systems/troubles';
 import { livingWives } from './systems/wives';
 import { advanceDay } from './systems/world';
 
@@ -114,7 +116,7 @@ function claimLegacy(ctx: Ctx, me: Character): void {
   if (next) unlockDynastyLegacy(ctx, me, next);
 }
 
-function runHousehold(ctx: Ctx, me: Character): void {
+function runHousehold(ctx: Ctx, me: Character, policy: Policy): void {
   const hh = canManage(ctx, me);
   if (hh) {
     hh.care = 'generous';
@@ -122,11 +124,29 @@ function runHousehold(ctx: Ctx, me: Character): void {
     const expand = expandHouseCost(ctx, hh);
     const full = landOf(ctx, hh) >= landCap(hh);
     if (expand !== null && money > expand + 40 && (full || houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh) - 1)) expandHousehold(ctx, me);
-    else if (!full && money > landCost(ctx, hh) + 30) buyHouseholdLand(ctx, me);
+    else if (!full && money > landCost(ctx, hh) + 30 && (policy === 'plain' || landCost(ctx, hh) <= PAYBACK_YEARS * nextPlotYield(ctx, hh))) buyHouseholdLand(ctx, me);
   }
   if (!me.office && me.social.estate !== 'monk') {
     const best = workTrades(ctx).filter((t) => !occupationProblem(ctx, me, t)).sort((a, b) => yearlyIncome(ctx, me, b) - yearlyIncome(ctx, me, a))[0];
     if (best && me.occupation !== best.id) setOccupation(ctx, me, best.id);
+  }
+}
+
+/** หน้าเรือนบอกราคาและผลต่อปีก่อนซื้อ — บอตซื้อเมื่อคืนทุนภายในเท่านี้ */
+const PAYBACK_YEARS = 12;
+
+/** คลายใจของตัวเองและคนในเรือนที่ถึงขั้นใจหนัก ใช้เงินไม่เกินหนึ่งในสี่ของที่มี — plain ไม่ทำ (ใช้แยกผลของกฎออกจากผลของบอต) */
+function easeHearts(ctx: Ctx, me: Character): void {
+  const free = (target: Character, id: InteractionId) => interactionsFor(ctx, me, target).some((a) => a.id === id && !a.problem);
+  const R = ctx.content.balance.stress.relief;
+  const spare = (cost: number) => purse(ctx, me) >= 4 * cost;
+  if (isHeavy(me)) {
+    const act = spare(R.templeCost) && free(me, 'temple') ? 'temple' : spare(R.restCost) && free(me, 'rest') ? 'rest' : null;
+    if (act) performInteraction(ctx, me, me, act);
+  }
+  for (const c of adultsAtHome(ctx, me).filter(isHeavy)) {
+    const act = spare(R.respiteCost) && free(c, 'respite') ? 'respite' : !isHeavy(me) && free(c, 'comfort') ? 'comfort' : null;
+    if (act) performInteraction(ctx, me, c, act);
   }
 }
 
@@ -142,12 +162,16 @@ function findSpouse(ctx: Ctx, me: Character): void {
 }
 
 export interface CompetentLife { from: number; age: number; perks: number; alive: boolean }
-export interface AgeSample { age: number; money: number; perks: number }
-export interface CompetentGame { lives: CompetentLife[]; samples: AgeSample[]; extinct: boolean }
+export interface AgeSample { age: number; money: number; perks: number; stress: number; merit: number; land: number; house: number }
+/** ความหนักใจทุก 1 ม.ค.: จำนวนคน-ปีต่อช่วง 0.05 (ผู้เล่น / ผู้ใหญ่อื่นในเรือนผู้เล่น) */
+export interface MindCount { me: number[]; kin: number[] }
+/** plain = เล่นเป็นแบบก่อน 0.16.0 (ไม่รู้จักทางคลายใจ) · random = เลือกตัวเลือกของ event แบบสุ่มและไม่ทำอย่างอื่น */
+export type Policy = 'competent' | 'plain' | 'random';
+export interface CompetentGame { lives: CompetentLife[]; samples: AgeSample[]; extinct: boolean; mind: MindCount; events: Record<string, number> }
 const SAMPLE_AGES = [20, 60, 80];
 
 /** เล่นหนึ่งเกมจนจบเรื่องหรือสิ้นสาย */
-export function playCompetent(content: ContentDB, seed: number): CompetentGame {
+export function playCompetent(content: ContentDB, seed: number, policy: Policy = 'competent'): CompetentGame {
   const ctx = makeCtx(emptyState(seed * 7919), content);
   bootstrapScenario(ctx);
   const S = ctx.state;
@@ -155,22 +179,26 @@ export function playCompetent(content: ContentDB, seed: number): CompetentGame {
   const end = yearStart(ctx, S.meta.endYear!);
   const lives: CompetentLife[] = [];
   const samples: AgeSample[] = [];
+  const mind: MindCount = { me: Array(21).fill(0), kin: Array(21).fill(0) };
+  const events: Record<string, number> = {};
   let from = ageOf(ctx, player());
   const resolve = (start: PreparedEvent) => {
     for (let p: PreparedEvent | null = start; p; ) {
-      const o = pick(p);
+      events[p.def.id] = (events[p.def.id] ?? 0) + 1;
+      const o = policy === 'random' ? ctx.rng.pick(p.options.filter((x) => !p!.locked.has(x.id))) : pick(p);
       if (!o) break;
       p = prepareFollowUp(ctx, p, chooseOption(ctx, p, o.id));
     }
   };
   while (S.meta.day < end) {
     const me = player();
-    if (isAlive(me) && S.meta.day % 30 === 5) {
+    if (policy !== 'random' && isAlive(me) && S.meta.day % 30 === 5) {
       train(ctx, me);
       claimLegacy(ctx, me);
       if (ageOf(ctx, me) >= 16) {
-        runHousehold(ctx, me);
+        runHousehold(ctx, me, policy);
         findSpouse(ctx, me);
+        if (policy === 'competent') easeHearts(ctx, me);
         if (me.sex === 'm') for (const w of livingWives(ctx, me)) {
           if (interactionsFor(ctx, me, w).some((a) => a.id === 'visit' && !a.problem)) performInteraction(ctx, me, w, 'visit');
         }
@@ -181,25 +209,34 @@ export function playCompetent(content: ContentDB, seed: number): CompetentGame {
       else if (sig.type === 'playerDied') {
         const dead = player();
         lives.push({ from, age: ageOf(ctx, dead, dead.deathDay ?? S.meta.day), perks: dead.perks?.length ?? 0, alive: false });
-        if (!heirCandidates(ctx, dead).length) return { lives, samples, extinct: true };
+        if (!heirCandidates(ctx, dead).length) return { lives, samples, extinct: true, mind, events };
         performHandover(ctx, dead.id);
         from = ageOf(ctx, player());
       }
     }
     const now = player();
-    if (dayOfYear(ctx, S.meta.day) === 0 && isAlive(now) && SAMPLE_AGES.includes(ageOf(ctx, now))) {
-      samples.push({ age: ageOf(ctx, now), money: now.social.wealth, perks: now.perks?.length ?? 0 });
+    if (dayOfYear(ctx, S.meta.day) === 0 && isAlive(now)) {
+      const hh = now.householdId ? S.households[now.householdId] : undefined;
+      if (ageOf(ctx, now) >= 15) mind.me[Math.floor(now.stress * 20)]!++;
+      for (const id of hh?.memberIds ?? []) {
+        const k = S.characters[id];
+        if (k !== now && isAlive(k) && ageOf(ctx, k) >= 15) mind.kin[Math.floor(k.stress * 20)]!++;
+      }
+      if (SAMPLE_AGES.includes(ageOf(ctx, now))) samples.push({
+        age: ageOf(ctx, now), money: now.social.wealth, perks: now.perks?.length ?? 0, stress: now.stress, merit: now.merit,
+        land: hh ? landOf(ctx, hh) : 0, house: hh ? houseMembersCount(ctx, hh) : 0,
+      });
     }
   }
   const last = player();
   // ตายจากตัวเลือกในวันสุดท้ายของเรื่อง: ไม่มี playerDied รอบหน้า ใช้วันตายจริง
   lives.push({ from, age: ageOf(ctx, last, last.deathDay ?? S.meta.day), perks: last.perks?.length ?? 0, alive: isAlive(last) });
-  return { lives, samples, extinct: false };
+  return { lives, samples, extinct: false, mind, events };
 }
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? NaN;
 
-export interface CompetentSummary { games: number; adults: number; maxAge: number; medianDeath: number; reach: (age: number) => number; perksAt: (age: number) => number; maxPerks: number; lines: string[] }
+export interface CompetentSummary { games: number; adults: number; maxAge: number; medianDeath: number; reach: (age: number) => number; perksAt: (age: number) => number; moneyAt: (age: number) => number; mindShare: (who: 'me' | 'kin', from: number) => number; maxPerks: number; lines: string[] }
 export function summarize(games: CompetentGame[]): CompetentSummary {
   const adults = games.flatMap((g) => g.lives).filter((l) => l.age >= 15);
   const maxAge = Math.max(...adults.map((l) => l.age));
@@ -214,6 +251,11 @@ export function summarize(games: CompetentGame[]): CompetentSummary {
   };
   const medianDeath = median(adults.filter((l) => !l.alive).map((l) => l.age));
   const perksAt = (age: number) => median(games.flatMap((g) => g.samples).filter((s) => s.age === age).map((s) => s.perks));
+  const moneyAt = (age: number) => median(games.flatMap((g) => g.samples).filter((s) => s.age === age).map((s) => s.money));
+  const mindShare = (who: 'me' | 'kin', from: number) => {
+    const c = games.reduce((sum, g) => sum.map((n, i) => n + g.mind[who][i]!), Array<number>(21).fill(0));
+    return c.slice(Math.round(from * 20)).reduce((a, b) => a + b, 0) / c.reduce((a, b) => a + b, 0);
+  };
   const maxPerks = Math.max(...adults.map((l) => l.perks));
   const learnable = SKILL_TRACKS.reduce((n, t) => n + t.perks.length - t.perks.filter((p) => p.excludes).length / 2, 0);
   const pct = (x: number) => `${(100 * x).toFixed(2)}%`;
@@ -221,18 +263,23 @@ export function summarize(games: CompetentGame[]): CompetentSummary {
     `ผู้เล่นที่เล่นเป็น ${games.length} เกม (ผู้ใหญ่ ${adults.length} ชีวิต · สิ้นสาย ${games.filter((g) => g.extinct).length}): อายุตายมัธยฐาน ${medianDeath} สูงสุด ${maxAge} · จาก 15 ถึง 100 ${pct(reach(100))} ถึง 110 ${pct(reach(110))} ถึง 120 ${pct(reach(120))}`,
     ...SAMPLE_AGES.map((age) => {
       const at = games.flatMap((g) => g.samples).filter((s) => s.age === age);
-      return `อายุ ${age} (${at.length} คน): เงินส่วนตัวมัธยฐาน ${Math.round(median(at.map((s) => s.money)))} ตำลึง · วิชามัธยฐาน ${perksAt(age)}`;
+      return `อายุ ${age} (${at.length} คน): เงินส่วนตัวมัธยฐาน ${Math.round(median(at.map((s) => s.money)))} ตำลึง · วิชามัธยฐาน ${perksAt(age)} · ที่นา ${median(at.map((s) => s.land))} · บุญ ${Math.round(median(at.map((s) => s.merit)))}`;
+    }),
+    ...(['me', 'kin'] as const).map((k) => {
+      const all = games.reduce((n, g) => n + g.mind[k].reduce((a, b) => a + b, 0), 0);
+      const from = (x: number) => pct(mindShare(k, x));
+      return `ความหนักใจ${k === 'me' ? 'ของผู้เล่น' : 'ของผู้ใหญ่อื่นในเรือน'} (${all} คน-ปี): ถึง 0.2 ${from(0.2)} · ถึง 0.45 ${from(0.45)} · ถึง 0.7 ${from(0.7)}`;
     }),
     `วิชาต่อชีวิต: มัธยฐาน ${median(adults.map((l) => l.perks))} มากที่สุด ${maxPerks} จากที่เรียนได้ ${learnable}`,
   ];
-  return { games: games.length, adults: adults.length, maxAge, medianDeath, reach, perksAt, maxPerks, lines };
+  return { games: games.length, adults: adults.length, maxAge, medianDeath, reach, perksAt, moneyAt, mindShare, maxPerks, lines };
 }
 
-/** เล่น seed 1..games แยกโปรเซส (เกมละราว 3 วินาที) — ผลเรียงตาม seed เท่าเดิมไม่ว่าแบ่งกี่โปรเซส */
-export async function runCompetent(games: number, processes = Math.min(8, Math.max(1, availableParallelism() - 2))): Promise<CompetentGame[]> {
+/** เล่น seed offset+1..offset+games แยกโปรเซส (เกมละราว 3 วินาที) — ผลเรียงตาม seed เท่าเดิมไม่ว่าแบ่งกี่โปรเซส */
+export async function runCompetent(games: number, policy: Policy = 'competent', offset = 0, processes = Math.min(8, Math.max(1, availableParallelism() - 2))): Promise<CompetentGame[]> {
   const parts = await Promise.all(Array.from({ length: Math.min(games, processes) }, async (_, i) => {
     const { stdout } = await promisify(execFile)(process.execPath,
-      [...process.execArgv.filter((a) => !a.startsWith('--test')), fileURLToPath(import.meta.url), String(games), 'part', String(i), String(processes)], { maxBuffer: 1 << 26 });
+      [...process.execArgv.filter((a) => !a.startsWith('--test')), fileURLToPath(import.meta.url), String(games), 'part', String(i), String(processes), policy, String(offset)], { maxBuffer: 1 << 26 });
     return JSON.parse(stdout) as CompetentGame[];
   }));
   return Array.from({ length: games }, (_, g) => parts[g % processes]![Math.floor(g / processes)]!);
@@ -243,9 +290,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.argv[3] === 'part') {
     const content = loadContent();
     const out: CompetentGame[] = [];
-    for (let g = Number(process.argv[4]); g < games; g += Number(process.argv[5])) out.push(playCompetent(content, g + 1));
+    for (let g = Number(process.argv[4]); g < games; g += Number(process.argv[5])) out.push(playCompetent(content, g + 1 + Number(process.argv[7]), process.argv[6] as Policy));
     process.stdout.write(JSON.stringify(out));
   } else {
-    void runCompetent(games).then((r) => console.log(summarize(r).lines.join('\n')));
+    const policy = (process.argv[3] ?? 'competent') as Policy;
+    void runCompetent(games, policy, Number(process.argv[4] ?? 0)).then((r) => {
+      console.log(policy, summarize(r).lines.join('\n'));
+      if (process.env.EVENTS) console.log(JSON.stringify(r.reduce((m, g) => { for (const [k, n] of Object.entries(g.events)) m[k] = (m[k] ?? 0) + n; return m; }, {} as Record<string, number>)));
+    });
   }
 }

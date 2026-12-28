@@ -186,11 +186,18 @@ test('ภาพฉากตรงกับข้อความแบบที�
   for (const v of ['v2', 'v3']) assert.equal(scene('career.page_mistake', `event.page_mistake.${v}`, 'm', ['place:court']), 'scene.palace_pages');
   assert.equal(scene('family.inlaw_friction', 'event.inlaw_friction', 'm', ['place:kitchen']), 'scene.curry_friction');
   assert.equal(scene('family.inlaw_friction', 'event.inlaw_friction.v2', 'm'), 'scene.kitchen_yard');
-  assert.equal(scene('family.inlaw_friction', 'event.inlaw_friction', 'f'), 'scene.kitchen_yard');
+  assert.equal(scene('family.inlaw_friction', 'event.inlaw_friction', 'f'), 'scene.curry_friction_f');
   assert.equal(scene('body.wound_infected', 'event.wound_infected', 'm', ['situation:illness']), 'scene.wound_care');
-  assert.equal(scene('body.wound_infected', 'event.wound_infected', 'f', ['situation:illness']), 'scene.sickbed');
+  assert.equal(scene('body.wound_infected', 'event.wound_infected', 'f', ['situation:illness']), 'scene.wound_care_f');
   assert.equal(scene('intent.court.rejected', 'x', 'm'), 'scene.courtship_refused');
-  assert.equal(scene('intent.court.rejected', 'x', 'f'), 'scene.courtship');
+  assert.equal(scene('intent.court.rejected', 'x', 'f'), 'scene.courtship_refused_f');
+  for (const [event, id] of [['family.adopt_child', 'orphan_arrives'], ['family.hidden_estate', 'fresh_dig'], ['intent.court.gossip', 'landing_gossip'], ['goal.trade_done', 'craft_passed']] as const) {
+    assert.equal(scene(event, 'x', 'm'), `scene.${id}`);
+    assert.equal(scene(event, 'x', 'f'), `scene.${id}_f`);
+  }
+  for (const [event, id] of [['martial_wrist', 'wrist'], ['diplomacy_fence', 'fence'], ['stewardship_count', 'count'], ['stewardship_roof', 'roof'], ['learning_rain', 'rain'], ['learning_herb', 'herb'], ['learning_lamp', 'lamp']] as const) {
+    for (const sex of ['m', 'f'] as const) assert.equal(scene(`study.${event}`, 'x', sex), `scene.study_${id}`);
+  }
 });
 
 test('เหตุการณ์ประวัติศาสตร์ได้ภาพของตัวเองก่อน ไม่มีจึงใช้ภาพกลางของชนิดเดียวกัน', () => {

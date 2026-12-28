@@ -2,6 +2,7 @@ import type { Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type { Character, OptionRisk, Resist } from '../core/types';
 import { perkRiskMult } from './perks';
+import { bandEffects } from './stress';
 
 // ============================================================================
 // Will — นิสัยและความรู้สึกต่อคนรอบตัว กำหนดว่าตัวละคร "ยอม" เลือกอะไรได้บ้าง
@@ -56,6 +57,8 @@ export function riskChance(
       p += f.weight * (f.invert ? 1 - v : v);
     }
   }
+  // ใจหนักแล้วพลาดง่ายขึ้น — views.ts แสดงโอกาสจากฟังก์ชันนี้ ตัวเลขที่เห็นจึงเป็นตัวที่ใช้ทอย
+  p += bandEffects(ctx, actor).risk;
   return Math.min(0.95, Math.max(0.05, p * perkRiskMult(actor, risk.hintKey)));
 }
 

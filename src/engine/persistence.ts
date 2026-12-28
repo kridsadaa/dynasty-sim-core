@@ -19,7 +19,7 @@ import { fillLooks } from '../systems/looks';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 8;
+export const CURRENT_SCHEMA = 9;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -68,6 +68,10 @@ const migrations: Record<number, (s: GameState) => void> = {
         ch.skillXp = { ...ch.skillXp, [track]: xp - 100 };
       }
     }
+  },
+  // ที่นาเกินแรงคนได้แค่ส่วนแบ่ง (systems/servants.ts landHands) — นาที่ซื้อไว้แล้วยังได้เต็มอยู่ก่อน แล้วเปลี่ยนปีละแปลง
+  8: (s) => {
+    for (const hh of Object.values(s.households)) if ((hh.land ?? 0) > 3) hh.oldDealPlots = hh.land! - 3;
   },
 };
 

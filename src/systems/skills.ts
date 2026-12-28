@@ -3,6 +3,7 @@ import type { Character, Dynasty, LegacyTrackId, SkillTrackId } from '../core/ty
 import { purse, spend } from './marriage';
 import { hasPerk, openPerks, perkById, perkState, perkSum, SKILL_TRACKS } from './perks';
 import { addSkillXp, FOCUS_AGE, pointLine, skillPoints } from './skillxp';
+import { bandEffects, easeStress } from './stress';
 
 export { hasPerk, SKILL_TRACKS } from './perks';
 export { FOCUS_AGE } from './skillxp';
@@ -192,7 +193,7 @@ export function skillsYearTick(ctx: Ctx): string[] {
   if (!p || !isAlive(p) || !dyn) return log;
   const hh = p.householdId ? S.households[p.householdId] : undefined;
   const members = (hh?.memberIds ?? []).map((id) => S.characters[id]).filter((m) => isAlive(m)) as Character[];
-  const calm = (by: number) => { for (const m of members) m.stress = Math.max(0, m.stress - by); };
+  const calm = (by: number) => { for (const m of members) easeStress(ctx, m, by); };
   let calmBy = perkSum(p, 'calm');
   if (hasPerk(p, 'diplomacy_2')) calmBy += 0.02;
   if (legacyLevel(ctx, p, 'kin') >= 3) calmBy += 0.03;
@@ -200,7 +201,7 @@ export function skillsYearTick(ctx: Ctx): string[] {
   p.merit += perkSum(p, 'merit');
   dyn.prestige += perkSum(p, 'prestige');
   if (p.office) p.office.favor = Math.min(1, p.office.favor + perkSum(p, 'favor'));
-  if (hasPerk(p, 'learning_4')) { p.stress = Math.max(0, p.stress - 0.05); p.merit += 2; }
+  if (hasPerk(p, 'learning_4')) { easeStress(ctx, p, 0.05); p.merit += 2; }
   if (hasPerk(p, 'learning_3')) { dyn.prestige += 0.5; p.merit += 1; }
   if (hasPerk(p, 'diplomacy_3') && p.office) p.office.favor = Math.min(1, p.office.favor + 0.03);
   if (dyn.headNodeId === p.familyNodeId) {
@@ -240,12 +241,14 @@ export function skillsMonthTick(ctx: Ctx): { lines: string[]; ready: string[] } 
   }
   spend(ctx, player, focusCost(player));
 
-  let xpGain = 4 * (1 + perkSum(player, 'xp'));
+  // ใจหนักแล้วฝึกได้น้อยลง (balance.stress.bands.work)
+  const focus = bandEffects(ctx, player).work;
+  let xpGain = 4 * (1 + perkSum(player, 'xp')) * focus;
   if (legacyLevel(ctx, player, 'wisdom') >= 1) xpGain *= 1.2;
   if (track.id === 'martial' && legacyLevel(ctx, player, 'warrior') >= 1) xpGain *= 1.3;
 
   for (const sk of track.primarySkills) {
-    const add = track.primarySkills.length > 1 ? 0.3 : 0.6;
+    const add = (track.primarySkills.length > 1 ? 0.3 : 0.6) * focus;
     player.skills[sk] = Math.min(100, Math.round(((player.skills[sk] ?? 0) + add) * 10) / 10);
   }
 

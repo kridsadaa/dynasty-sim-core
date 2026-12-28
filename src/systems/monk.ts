@@ -4,6 +4,7 @@ import { prepareEvent, type PreparedEvent } from './events';
 import { joinHousehold, livingChildren, livingSpouse } from './factory';
 import { leaveHousehold } from './handover';
 import { activeIntent } from './intent';
+import { bandEffects } from './stress';
 
 // ============================================================================
 // บวชไม่สึก (PLAN ข้อ 5) — ฐานะเป็น 'monk' จนกว่าจะลาสิกขา ที่อยู่คือวัด (whereabouts.ts)
@@ -47,7 +48,7 @@ export function leaveMonkhood(ctx: Ctx, ch: Character): string[] {
   return [`${ch.name}ลาสิกขากลับมาอยู่เรือน`];
 }
 
-/** ญาติชายที่พ้นวัยแต่งงานแล้วยังไม่มีคู่ บางคนบวชไม่สึก — เรียกปีละครั้ง */
+/** ญาติชายที่พ้นวัยแต่งงานแล้วยังไม่มีคู่ บางคนบวชไม่สึก ยิ่งใจหนักยิ่งอยากบวช — เรียกปีละครั้ง */
 export function kinMonkYearTick(ctx: Ctx): string[] {
   const O = ctx.content.balance.ordination;
   const S = ctx.state;
@@ -56,7 +57,7 @@ export function kinMonkYearTick(ctx: Ctx): string[] {
     if (!isAlive(ch) || ch.sex !== 'm' || !ch.dynastyId || ch.id === S.meta.playerCharacterId || isMonk(ch) || ch.office) continue;
     if (ageOf(ctx, ch) < O.lifeKinAge || livingSpouse(ctx, ch) || ch.betrothal || ch.eloped || S.familyNodes[ch.familyNodeId]?.spouseIds.length) continue;
     if (S.dynasties[ch.dynastyId]?.headNodeId === ch.familyNodeId) continue;
-    if (ctx.rng.chance(O.lifeKinChance)) out.push(ordainForLife(ctx, ch)[0]!);
+    if (ctx.rng.chance(O.lifeKinChance * bandEffects(ctx, ch).ordain)) out.push(ordainForLife(ctx, ch)[0]!);
   }
   return out;
 }

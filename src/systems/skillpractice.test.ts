@@ -7,6 +7,7 @@ import { yearsToDays } from '../core/calendar';
 import { ageOf, lunarOf, makeCtx, yearOf, type Ctx } from '../core/ctx';
 import type { Character, GameEventDef } from '../core/types';
 import { eventView } from '../engine/views';
+import { inflictWound, selectPart } from './body';
 import { chooseOption, prepareEvent, requirementsMet } from './events';
 import { emptyState, spawnCharacter } from './factory';
 import { knownLocals } from './acquaintance';
@@ -132,9 +133,12 @@ test('เรื่องของสายวิชาเล่าตามส�
   }
   const pregnant = (ctx: Ctx, me: Character) => { me.sex = 'f'; me.pregnantUntilDay = ctx.state.meta.day + 60; };
   const ill = (ctx: Ctx, me: Character) => { me.illYear = yearOf(ctx, ctx.state.meta.day); };
+  const wounded = (severity: number) => (ctx: Ctx, me: Character) => { inflictWound(ctx, me, selectPart(ctx, me, { tag: 'body:torso' })!, 'cut', severity, null, null); };
   for (const id of ['martial_wrist', 'martial_rival', 'martial_juniors', 'diplomacy_errand']) {
     assert.ok(!can(id, pregnant), `${id} ขณะท้อง`);
     assert.ok(!can(id, ill), `${id} ขณะป่วยหนัก`);
+    assert.ok(!can(id, wounded(0.7)), `${id} ขณะมีแผลหนัก`);
+    assert.ok(can(id, wounded(0.1)), `${id} แผลเล็กน้อยยังทำได้`);
   }
   for (const id of ['stewardship_seed', 'stewardship_roof', 'learning_rain']) assert.ok(!can(id, (ctx) => { while (lunarOf(ctx).month !== 2) ctx.state.meta.day++; }), `${id} หน้าแล้ง`);
   assert.ok(!can('stewardship_seed', (ctx, me) => { ctx.state.households[me.householdId!]!.land = 0; }), 'ไม่มีที่นา');

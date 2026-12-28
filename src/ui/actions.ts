@@ -30,7 +30,7 @@ export function doable({ player: p, dynasty, known }: DoState): DoItem[] {
     else if (known.some((k) => k.canBefriend)) out.push({ id: 'aim', icon: 'talk', page: 'known', title: 'ผูกมิตรกับคนนอกบ้าน', detail: 'ตอนนี้ยังไม่ได้ตั้งใจทำอะไร' });
   }
   if (grow && !h!.crowded) out.push({ id: 'buy', icon: 'house', page: 'house', title: `ขยายเป็น${grow.nextName}`, detail: `จุได้ ${grow.nextCapacity} คน ใช้ ${grow.cost} ตำลึง` });
-  else if (h?.buyLand?.canAfford) out.push({ id: 'buy', icon: 'rice', page: 'house', title: 'ซื้อที่นาเพิ่ม', detail: `ใช้ ${h.buyLand.cost} ตำลึง` });
+  else if (h?.buyLand?.canAfford) out.push({ id: 'buy', icon: 'rice', page: 'house', title: 'ซื้อที่นาเพิ่ม', detail: `ใช้ ${h.buyLand.cost} ตำลึง ได้เพิ่มปีละราว ${h.buyLand.yearly.toFixed(1)} ตำลึง` });
   return out;
 }
 

@@ -1,8 +1,9 @@
 import type { Ctx } from '../core/ctx';
-import { newId, isAlive, yearOf } from '../core/ctx';
+import { dayOfYear, newId, isAlive, yearOf } from '../core/ctx';
 import type { Character, CharacterId, ItemId } from '../core/types';
 import { livingChildren, livingSpouse } from './factory';
 import { purse, spend } from './marriage';
+import { placeOf } from './places';
 
 // ============================================================================
 // ศึกพม่า 2308–2310 (docs/design-war-2308.md) — การเตรียมตัวและการตัดสินใจของผู้เล่น
@@ -54,6 +55,11 @@ export function warCaptureMult(ctx: Ctx, id: CharacterId): number {
 export function warWhere(ctx: Ctx, id: CharacterId): WarWhere {
   const w = ctx.state.meta.war;
   return w?.stance === 'leave' && w.dir && w.party?.includes(id) ? w.dir : 'city';
+}
+
+/** ติดอยู่ในกรุงที่ถูกล้อม (war.siege_begins ปี 2309 วันที่ 40 ถึงกรุงแตก 1 ม.ค. 2310) — ออกไปวัดไกล ไปเยี่ยมใคร หรือไปค้าขายไม่ได้ */
+export function besieged(ctx: Ctx, ch: Character): boolean {
+  return yearOf(ctx, ctx.state.meta.day) === 2309 && dayOfYear(ctx, ctx.state.meta.day) >= 40 && placeOf(ctx, ch) === 'ayutthaya' && warWhere(ctx, ch.id) === 'city';
 }
 
 export function buryValuables(ctx: Ctx, ch: Character, fraction: number): string[] {

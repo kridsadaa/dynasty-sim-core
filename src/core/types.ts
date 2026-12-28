@@ -191,6 +191,8 @@ export interface Character {
   personality: Personality;
   skills: Record<string, number>; // 0..100
   stress: Unit;
+  /** เรื่องที่ทำให้หนักใจอยู่ตอนนี้ หนักสุดก่อน (systems/stress.ts) — จางตามใจที่คลาย · เซฟเก่าไม่มี = ไม่รู้ว่าเพราะอะไร */
+  troubles?: Trouble[];
   merit: number; // บุญ-บาปสะสม
 
   social: {
@@ -440,6 +442,10 @@ export interface HouseholdRule {
   statedReason: 'true_cause' | 'false_cause' | 'inauspicious';
 }
 
+export type TroubleCause = 'grief' | 'money' | 'spouse' | 'crowded' | 'ill' | 'kin_ill' | 'wound' | 'history' | 'labor' | 'listen' | 'strain' | 'event';
+/** ref = event ต้นเรื่อง (สาเหตุ event และ strain) */
+export interface Trouble { cause: TroubleCause; amount: number; day: Day; ref?: string }
+
 export interface Household {
   id: HouseholdId;
   headId: CharacterId;
@@ -456,6 +462,8 @@ export interface Household {
   tier?: number;
   /** จำนวนแปลงที่นาและสวนของเรือน */
   land?: number;
+  /** แปลงที่เกินแรงคนแต่ยังได้ผลเต็มตามข้อตกลงเก่า (เซฟก่อน schema 9) — ลดปีละแปลง (servants.ts) */
+  oldDealPlots?: number;
   /** งานหลักที่มอบหมายให้ทาสทำ (ทำนาสวน / รับใช้ในเรือน / เฝ้ายามคุ้มเรือน) */
   slaveTask?: SlaveTask;
   /** วันที่ปล่อยทาสครั้งล่าสุด — จำกัดการเก็บบุญจากการปล่อยทาสและกันการซื้อทาสคืนอัตโนมัติทันที */
@@ -752,6 +760,10 @@ export type Condition =
   | { type: 'studying'; track: SkillTrackId }
   /** ลงแรงได้: ไม่ท้อง ปีนี้ไม่ได้ป่วยหนัก ไม่มีแผลหนัก แขนขาใช้การได้ */
   | { type: 'fit' }
+  /** เรื่องที่ role หนักใจอยู่มีข้อใดข้อหนึ่งในนี้ (Character.troubles) */
+  | { type: 'trouble'; role: string; in: TroubleCause[] }
+  /** (role = เช็กคนนั้นแทน actor) ไปนอนวัดได้: กรุงไม่ถูกล้อม ไม่ท้อง ไม่ป่วยหนัก ไม่มีแผลหนัก (worries.ts templeStayProblem) */
+  | { type: 'templeStay'; role?: string }
   /** เรือนที่อยู่มีที่นา */
   | { type: 'land' }
   /** หน้าฝน (เดือน 7–11 ทางจันทรคติ — ช่วงของเกม) */
@@ -1413,9 +1425,6 @@ export interface Balance {
     illMult: number;
     /** ผู้เล่นอายุ 15–59 ที่ทอยตายด้วยไข้: ตายด้วยลูกเต๋าล้วนที่ความเสี่ยง × d และกลายเป็น event ไข้หนัก (body.grave_illness) ที่ความเสี่ยง × 2(1−d) เพราะวิธีรักษาตายเฉลี่ยครึ่งหนึ่ง (0.3/0.5/0.7) — ตายรวมของผู้เล่นสุ่มจึงคงเดิมทุกค่า d (docs/design-choice-risk.md) */
     graveIllnessDiceShare: Unit;
-    /** ความหนักใจของผู้เล่นเกินค่านี้เพิ่มความเสี่ยงตายรายปี ×(1 + stressSlope × ส่วนที่เกิน) */
-    stressFrom: Unit;
-    stressSlope: number;
     /** อายุตั้งแต่นี้ขึ้นไปนับว่าตายเพราะชรา (ต่ำกว่านี้ = ป่วยตาย) */
     oldAgeCause: number;
     /**
@@ -1560,6 +1569,8 @@ export interface Balance {
     memberUpkeep: Partial<Record<Estate, number>>;
     /** เงินที่ทาสหนึ่งคนหาได้ต่อปีเมื่อทำงานเต็มมือ · ของกำนัลจากไพร่ในสังกัดต่อคนต่อปี · ค่าไถ่ทาสใหม่ */
     slaveYield: number; phraiGift: number; slavePrice: number;
+    /** ที่นา: คนในเรือนทำเองได้ homePlots แปลง ทาสที่สั่งทำนาทุก slavesPerPlot คนทำได้อีกแปลง ที่เหลือให้คนอื่นทำแล้วเรือนได้ส่วน shareRate ของผลผลิต */
+    homePlots: number; slavesPerPlot: number; shareRate: Unit;
     /** โอกาสหนีต่อปีของทาสที่ใจกลางๆ · ใจทาสเข้าหาระดับของการดูแลปีละสัดส่วนนี้ */
     fleeBase: Unit; loyaltyDrift: Unit;
     /** ต่อทาสต่อปี: ค่าเลี้ยงดู ตัวคูณงาน โอกาสป่วยตาย ระดับใจที่เข้าหา บุญและบารมีที่ได้ */
@@ -1580,6 +1591,21 @@ export interface Balance {
     wealthShare: Unit;
   };
   /** event วัยผู้ใหญ่/ชรา (systems/lifeEvents.ts) — ตัวเลขเป็นของเกม */
+  /** ความหนักใจ (systems/stress.ts) — ตัวเลขทั้งหมดเป็นของเกม */
+  stress: {
+    /** ต่อระดับ: ตัวคูณงานและการฝึก · โอกาสพลาดที่บวกเพิ่มกับตัวเลือกเสี่ยง · โอกาสล้มป่วยต่อปี · ตัวคูณความเสี่ยงตายรายปี · ความผูกพันที่คนใกล้ตัวเสียไปต่อปี · ตัวคูณโอกาสที่ญาติชายไม่มีเมียจะบวชไม่สึก */
+    bands: Record<'calm' | 'troubled' | 'heavy' | 'breaking', { work: number; risk: Unit; sick: Unit; death: number; quarrel: Unit; ordain: number }>;
+    /** บุญเต็มที่ทำให้ใจคลายเร็วขึ้นสัดส่วนนี้ */
+    meritEase: Unit;
+    /** ต้นเหตุประจำปีจากสถานะจริง: เงินในเรือนต่ำกว่า poorBelow · คู่หมางใจ · ป่วย · คนใกล้ตัวป่วย (ต่อคน สูงสุด 2) · แผลหนัก */
+    poorBelow: number; poor: Unit; coldSpouse: Unit; ill: Unit; kinIll: Unit; wound: Unit;
+    /** ทางคลายใจ: ค่าใช้จ่าย (ตำลึง) และใจที่เบาลง — ทำได้คนละครั้งใน days วัน */
+    relief: { days: number; restCost: number; rest: Unit; templeCost: number; temple: Unit; templeMerit: number; dutyFavor: Unit; confide: Unit; confideCarry: Unit; comfort: Unit; comfortCarry: Unit; comfortBond: Unit; respiteCost: number; respite: Unit };
+    /** เรื่องของคนในเรือนที่ใจหนัก (systems/troubles.ts): เว้นกี่ปีต่อเรือน ต่อคนไม่เกินกี่ครั้ง */
+    kinEveryYears: number; kinPerPerson: number; snapEveryYears: number; snapMax: number;
+    /** คนที่เคยเกื้อกูลกันเอาข้าวมาให้ยามขัดสน: บุญอย่างน้อย เงินต่ำกว่า เว้นกี่ปี */
+    helpMerit: number; helpEveryYears: number; helpMax: number;
+  };
   life: {
     /** โกนจุกตอนอายุเหล่านี้ (lore: ritual.topknot_cutting ว่า 11 หรือ 13) */
     topknotAges: number[];
@@ -1602,6 +1628,8 @@ export interface Balance {
     griefStress: Unit;
     /** ผู้เล่นรู้สึกถึงการสูญเสียตามความรัก (affection ÷ ค่ากลาง) และเมียที่ความรักต่ำกว่า visitColdAt ปีละ coldWifeStress ต่อคน (สูงสุด 2 คน) */
     coldWifeStress: Unit;
+    /** งานศพของหัวหน้าตระกูลที่คนนับถือ: บารมีตระกูลสูงสุดที่ได้ × meritWeight */
+    meritFuneralPrestige: number;
     /** ผู้เล่นหนักใจจากคนตายน้อยกว่าญาติคนอื่นตามส่วนนี้ (ผู้เล่นมีงานศพให้เลือกรับมือ และเกมต้องเล่นต่อได้) */
     playerGriefFactor: Unit;
     /** เหตุการณ์บ้านเมืองทำคนในตระกูลหนักใจ ตามชนิด × (0.5 + neuroticism) */

@@ -16,6 +16,7 @@ import { leaveMonkhood, ordainForLife } from './monk';
 import { adoptChild } from './adoption';
 import { applyMarriageStep, canPay, purse, settleNpcSinsot, spend } from './marriage';
 import { buryValuables, joinTaksin, leaveCity, stayInCity, warWhere } from './war';
+import { templeStayProblem } from './worries';
 import { applyBarge } from './barge';
 import { applyJunk } from './junk';
 import { applyCampaign, campaignIs, forfeitKin } from './campaign';
@@ -30,6 +31,7 @@ import { enlist } from './draft';
 import { takeSurname } from './surname';
 import { freeAllSlaves, landOf } from './servants';
 import { practice, studying, trackOfSkill, train } from './skillxp';
+import { addStress, meritWeight } from './stress';
 
 // ============================================================================
 // Contextual Event Injection
@@ -169,6 +171,12 @@ export function prepareFollowUp(ctx: Ctx, p: PreparedEvent, report: EventReport)
   return prepareEvent(ctx, report.followUp, p.instance.bindings, p.instance.vars);
 }
 
+/** ลงแรงได้: ไม่ท้อง ปีนี้ไม่ได้ป่วยหนัก ไม่มีแผลหนัก แขนขาใช้การได้ */
+export function isFit(ctx: Ctx, ch: Character | undefined): boolean {
+  return !!ch && !(ch.pregnantUntilDay !== undefined && ctx.state.meta.day <= ch.pregnantUntilDay) && ch.illYear !== yearOf(ctx, ctx.state.meta.day)
+    && !ch.woundIds.some((id) => ctx.state.wounds[id] && seriousWound(ctx.state.wounds[id]!)) && capability(ctx, ch, 'mobility') >= 0.6 && capability(ctx, ch, 'manipulation.gross') >= 0.6;
+}
+
 function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: Record<string, Character['id']>): boolean {
   switch (c.type) {
     case 'age': {
@@ -216,8 +224,15 @@ function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return v >= (c.min ?? 0) && v <= (c.max ?? Infinity);
     }
     case 'fit':
-      return !(ch.pregnantUntilDay !== undefined && ctx.state.meta.day <= ch.pregnantUntilDay) && ch.illYear !== yearOf(ctx, ctx.state.meta.day)
-        && !ch.woundIds.some((id) => ctx.state.wounds[id] && seriousWound(ctx.state.wounds[id]!)) && capability(ctx, ch, 'mobility') >= 0.6 && capability(ctx, ch, 'manipulation.gross') >= 0.6;
+      return isFit(ctx, ch);
+    case 'trouble': {
+      const who = ctx.state.characters[bindings[c.role]!];
+      return !!who?.troubles?.some((t) => c.in.includes(t.cause));
+    }
+    case 'templeStay': {
+      const who = c.role ? ctx.state.characters[bindings[c.role]!] : ch;
+      return !!who && !templeStayProblem(ctx, who);
+    }
     case 'land': {
       const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
       return !!hh && landOf(ctx, hh) > 0;
@@ -373,7 +388,7 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
   const report: EventReport = { optionId, wounds: [], trauma: [], notes: [] };
   const strain = p.resist.get(optionId);
   if (strain) {
-    p.actor.stress = clamp01(p.actor.stress + strain.value * ctx.content.balance.will.stressPerResist);
+    addStress(ctx, p.actor, strain.value * ctx.content.balance.will.stressPerResist, 'strain', p.def.id);
     report.strained = strain;
   }
   const woundsByRole = new Map<string, { ids: WoundId[]; maxSeverity: number }>();
@@ -437,7 +452,8 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       }
       case 'stress':
-        ch.stress = clamp01(ch.stress + e.delta);
+        if (p.def.id.startsWith('family.death')) addStress(ctx, ch, e.delta, 'grief');
+        else addStress(ctx, ch, e.delta, 'event', p.def.id);
         break;
       case 'bond': {
         const other = who(e.toward);
@@ -665,7 +681,7 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
  * merit 0 → ×1 (ค่าเดิม), บุญมาก → สูงสุด ×1.5, บาปมาก → ต่ำสุด ×0.5
  */
 export function meritEffectiveness(ch: Character): number {
-  return 1 + 0.5 * Math.tanh(ch.merit / 50);
+  return 1 + 0.5 * meritWeight(ch.merit);
 }
 
 function buildPercepts(p: PreparedEvent): Percept[] {

@@ -776,6 +776,7 @@ if (LONG) {
   let workFailed = false;
   for (let i = 0; i < 30; i++) {
     hero.stress = 0.6;
+    delete hero.illYear; // พลาดแล้วป่วยหนัก ปีนั้นโหมงานอีกไม่ได้ (เงื่อนไข fit) — ให้หายก่อนลองรอบใหม่
     const p = prepareEvent(ctx, 'adult.heavy_heart', { actor: hero.id });
     const r = chooseOption(ctx, p, 'work');
     if (r.outcome?.failed && hero.stress > 0.6) workFailed = true;
@@ -1263,6 +1264,7 @@ if (LONG) {
     let ok = 0, hurt = 0, paid = 0, absolved = 0;
     for (let i = 0; i < n; i++) {
       disgraced(); setPatron(); setFriend(); hero.social.wealth = 100;
+      hero.stress = 0; delete hero.troubles; // ถูกปฏิเสธซ้ำหลายร้อยรอบทำให้ใจหนักสะสมจนพลาดง่ายขึ้น — วัดโอกาสของคนใจปกติ
       const p0 = strength(hero, patron, 'patron'), f0 = strength(friend, hero, 'friend');
       const p = prepareEvent(ctx, 'career.seek_pardon', { actor: hero.id, patron: patron.id, friend: friend.id });
       p.locked.clear();
@@ -3378,7 +3380,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
     if (e.id === 'family.legend_truth') continue;
     const keys = new Set<string>([e.textKey]);
     for (const o of e.options) { keys.add(o.textKey); if (o.replyKey) keys.add(o.replyKey); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
-    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
+    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(['home.kin_troubled', 'home.kin_drinks', 'home.snap'].includes(e.id) ? ['worry'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
     for (const k of keys) {
       const t = textTh[k];
       if (t === undefined) { badText.push(`${e.id}: ไม่มีข้อความ ${k}`); continue; }
@@ -3512,8 +3514,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   const q2 = Object.values(c2.state.wounds).find((x) => x.characterId === p2.id)?.treatment?.quality;
   if (q2 !== 0.75) problems.push(`เลือกหมอยาแล้วคุณภาพการรักษา ${q2}`);
 
-  // ความหนักใจสูงเพิ่มความเสี่ยงตายรายปีของผู้เล่นเท่านั้น
-  const M = content.balance.mortality;
+  // ใจหนักมากเพิ่มความเสี่ยงตายรายปี (คนอื่นก็ด้วย — src/systems/stress.test.ts)
   const yearDeaths = (stress: number, n: number) => {
     let dead = 0;
     for (let i = 0; i < n; i++) {
@@ -3529,8 +3530,9 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   };
   const calm = yearDeaths(0.2, 3000);
   const tense = yearDeaths(0.95, 3000);
-  const expectRatio = (1 + M.stressSlope * (0.95 - M.stressFrom));
-  if (!(tense > calm * (expectRatio * 0.6))) problems.push(`ความหนักใจสูงตาย ${tense}/3000 vs ปกติ ${calm}/3000 (คาดอัตราส่วนราว ${expectRatio.toFixed(2)})`);
+  const expectRatio = content.balance.stress.bands.breaking.death;
+  // seed ชุดเดียวกันทั้งสองกลุ่ม ถ้าความหนักใจไม่มีผลจะได้จำนวนเท่ากันพอดี
+  if (!(tense >= calm * (1 + (expectRatio - 1) * 0.4))) problems.push(`ความหนักใจสูงตาย ${tense}/3000 vs ปกติ ${calm}/3000 (คาดอัตราส่วนราว ${expectRatio.toFixed(2)})`);
   check('ความเสี่ยงชั้น 1', problems.slice(0, 4));
   if (failed === before) console.log(`  ✓ จมน้ำ/ปราบโจรมี kill chance · แผลเน่าตาย ไม่รักษา ${untreated}/300 รักษาดี ${treated}/300 NPC 0 · event แผลอักเสบครั้งเดียว · ความหนักใจสูงตายมากขึ้น (${calm}→${tense}/3000)`);
 }

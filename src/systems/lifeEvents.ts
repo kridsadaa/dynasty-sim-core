@@ -1,12 +1,14 @@
 import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
-import { clamp01 } from '../core/rng';
 import type { Character, TagId } from '../core/types';
 import { prepareEvent, type PreparedEvent } from './events';
 import { spawnLocal } from './acquaintance';
 import { livingChildren, livingParents } from './factory';
 import { livingSiblings } from './handover';
 import { placeOf, spokenPlace } from './places';
-import { bond } from './will';
+import { adjustBond, bond } from './will';
+import { whereabouts } from './whereabouts';
+import { addStress, bandEffects, bandOf, isHeavy, restYear } from './stress';
+import { houseShort, runsHouse, sickKin, troubleNow, worstWorry } from './worries';
 import { livingWives } from './wives';
 
 // ============================================================================
@@ -114,21 +116,20 @@ function playerStress(ctx: Ctx, player: Character, recentDead: Character[]): voi
   const close = new Set([...(node?.spouseIds ?? []), ...(node?.childIds ?? []), node?.fatherId, node?.motherId]);
   const mid = ctx.content.balance.bond.affection;
   const grief = recentDead.filter((d) => close.has(d.familyNodeId)).reduce((sum, d) => sum + bond(ctx, player, d, 'affection') / mid, 0);
-  let up = grief * L.griefStress * L.playerGriefFactor * (0.5 + player.personality.neuroticism);
+  addStress(ctx, player, grief * L.griefStress * L.playerGriefFactor * (0.5 + player.personality.neuroticism), 'grief');
   if (player.sex === 'm') {
     const cold = livingWives(ctx, player).filter((w) => bond(ctx, w, player, 'affection') < ctx.content.balance.interactions.visitColdAt).length;
-    up += Math.min(2, cold) * L.coldWifeStress;
+    addStress(ctx, player, Math.min(2, cold) * L.coldWifeStress, 'spouse');
   }
-  player.stress = clamp01(player.stress + up);
 }
 
 /**
  * รายปี: ใจและบุญของคนในฉากขยับตามวัยและนิสัย (ตัวเลขเป็นค่าของเกม — balance.life)
  *  - บุญ: ญาติที่ไม่ใช่ผู้เล่นทำบุญตามแรงศรัทธา ผู้สูงวัยทำมากขึ้น (ผู้เล่นได้บุญจากสิ่งที่เลือกเอง)
- *  - หนักใจ: คลายลงทุกปีเข้าหาระดับประจำตัว (คนขี้กังวลไม่หายสนิท) แล้วเพิ่มเมื่อคนใกล้ชิดตายในปีที่ผ่านมา
+ *  - หนักใจ: คลายลงทุกปีเข้าหาระดับประจำตัว (restYear) แล้วเพิ่มตามต้นเหตุที่ยังอยู่ (yearWorries) และเมื่อคนใกล้ชิดตายในปีที่ผ่านมา
  *    ผู้เล่นไม่โดนข้อหลัง — งานศพของผู้เล่นเป็น event ให้เลือกเอง
  */
-export function kinYearTick(ctx: Ctx): void {
+export function kinYearTick(ctx: Ctx): string[] {
   const S = ctx.state;
   const L = ctx.content.balance.life;
   const day = S.meta.day;
@@ -138,8 +139,8 @@ export function kinYearTick(ctx: Ctx): void {
     if (!isAlive(ch) || !ch.householdId) continue;
     const age = ageOf(ctx, ch);
     if (ch.id !== playerId && age >= 15) ch.merit += ch.personality.piety * L.meritPerYear * (age >= L.elderAge ? L.elderMeritFactor : 1);
-    const rest = ch.personality.neuroticism * L.stressRest;
-    ch.stress = clamp01(ch.stress + (rest - ch.stress) * L.stressRecovery);
+    restYear(ctx, ch);
+    yearWorries(ctx, ch);
     if (ch.id === playerId) {
       playerStress(ctx, ch, recentDead);
       continue;
@@ -147,6 +148,53 @@ export function kinYearTick(ctx: Ctx): void {
     const node = S.familyNodes[ch.familyNodeId];
     const close = new Set([...(node?.spouseIds ?? []), ...(node?.childIds ?? []), node?.fatherId, node?.motherId]);
     const grief = recentDead.filter((d) => close.has(d.familyNodeId)).length;
-    if (grief) ch.stress = clamp01(ch.stress + grief * L.griefStress * (0.5 + ch.personality.neuroticism));
+    if (grief) addStress(ctx, ch, grief * L.griefStress * (0.5 + ch.personality.neuroticism), 'grief');
   }
+  return heavyHearts(ctx);
+}
+
+/**
+ * ต้นเหตุประจำปีที่มาจากสถานะจริงของคนนั้น — ใช้กับทุกคน แก้ที่ต้นเหตุแล้วไม่กลับมา (balance.stress)
+ *  เงินหมดเรือน (หัวเรือนกับคู่) · หมางใจกับคู่ (เมียของผู้เล่น — ฝั่งผู้เล่นอยู่ใน playerStress) · ป่วยหรือคนใกล้ตัวในเรือนป่วยปีที่ผ่านมา · แผลหนัก
+ */
+function yearWorries(ctx: Ctx, ch: Character): void {
+  const S = ctx.state;
+  const B = ctx.content.balance.stress;
+  if (ageOf(ctx, ch) < 15 || ch.social.estate === 'monk') return;
+  const year = yearOf(ctx, S.meta.day) - 1;
+  const hh = S.households[ch.householdId!];
+  // เรือนที่ลูกเป็นหัวและมีเงิน ไม่ใช่เรือนที่เงินขาด แม้กระเป๋าของพ่อแม่จะว่าง (houseShort ดูทั้งเรือน)
+  if (hh && runsHouse(ctx, ch) && houseShort(ctx, hh)) addStress(ctx, ch, B.poor, 'money');
+  if (ch.id !== S.meta.playerCharacterId && troubleNow(ctx, ch, 'spouse')) addStress(ctx, ch, B.coldSpouse, 'spouse');
+  if (ch.illYear === year) addStress(ctx, ch, B.ill, 'ill');
+  if (troubleNow(ctx, ch, 'wound')) addStress(ctx, ch, B.wound, 'wound');
+  const sick = sickKin(ctx, ch, year);
+  if (sick) addStress(ctx, ch, Math.min(2, sick) * B.kinIll, 'kin_ill');
+}
+
+/**
+ * ผลประจำปีของคนใจหนักในเรือนผู้เล่น: บางคนล้มป่วย และหงุดหงิดใส่คนใกล้ตัวจนผูกพันกันน้อยลง
+ * ผู้เล่นใจหนัก → คู่กับลูกห่างจากผู้เล่น · คนอื่นใจหนัก → คนนั้นห่างจากผู้เล่น (เมียห่างมากพอจะขอหย่าตามทางเดิม)
+ */
+function heavyHearts(ctx: Ctx): string[] {
+  const S = ctx.state;
+  const player = S.characters[S.meta.playerCharacterId];
+  const hh = player?.householdId ? S.households[player.householdId] : undefined;
+  if (!isAlive(player) || !hh) return [];
+  const out: string[] = [];
+  const home = hh.memberIds.map((id) => S.characters[id]).filter(isAlive).filter((c) => whereabouts(ctx, c) === 'home');
+  for (const ch of home) {
+    if (ageOf(ctx, ch) < 15 || !isHeavy(ch)) continue;
+    const E = bandEffects(ctx, ch);
+    const why = worstWorry(ctx, ch);
+    if (ctx.rng.chance(E.sick)) {
+      ch.illYear = yearOf(ctx, S.meta.day);
+      out.push(`${ch.name}กินไม่ได้นอนไม่หลับมาหลายเดือน ปีนี้ล้มป่วยหนัก`);
+    }
+    const node = S.familyNodes[ch.familyNodeId];
+    const near = ch === player ? home.filter((c) => c !== ch && ageOf(ctx, c) >= 7 && (node?.spouseIds.includes(c.familyNodeId) || node?.childIds.includes(c.familyNodeId))) : [ch];
+    for (const c of near) adjustBond(ctx, c, player, 'affection', -E.quarrel);
+    if (near.length && bandOf(ch) === 'breaking') out.push(ch === player ? `${ch.name}หนักใจ${why}จนพูดกับใครก็เสียงแข็ง คนในเรือนพากันหลบหน้า` : `${ch.name}หนักใจ${why}จนพูดกับใครก็เสียงแข็ง แล้วห่างไปจาก${player.name}`);
+  }
+  return out;
 }

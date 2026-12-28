@@ -1,6 +1,6 @@
 import { ageOf, isAlive, type Ctx } from '../core/ctx';
 import type { Character, CharacterId } from '../core/types';
-import { familiarity, isSingle, setRelation, spawnLocal } from './acquaintance';
+import { familiarity, isSingle, relationStrength, setRelation, spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
 import { inLawNames, livingSpouse } from './factory';
 import { activeIntent, targetProblem } from './intent';
@@ -11,6 +11,10 @@ import { houseCapacity, houseMembersCount } from './servants';
 import { livingWives, minorWifeProblem, takeMinorWife } from './wives';
 import { adjustBond, bond } from './will';
 import { institutionActive } from './eras';
+import { addStress, bandOf, easeStress, isHeavy } from './stress';
+import { templeStayProblem, worstWorry } from './worries';
+import { besieged } from './war';
+import { whereabouts } from './whereabouts';
 
 // ============================================================================
 // เมนูตัวละคร (⋯) — สิ่งที่ผู้เล่นทำกับคนหนึ่งได้ตอนนี้ และเหตุผลถ้ายังทำไม่ได้
@@ -21,10 +25,15 @@ import { institutionActive } from './eras';
 //  ไปค้างเรือนเมีย/ดูแลผัว     → สนิทกันขึ้น ปีนี้มีลูกด้วยกันง่ายขึ้น เมียคนอื่นน้อยใจ
 //  จ้างคนลอบฆ่า              → event วางแผน (เฉพาะคนนอกตระกูล) — สำเร็จแล้วบาปติดตัว พลาดแล้วความแตก
 //  ลอบเป็นชู้ / ปล่อยข่าวใส่ร้าย → event สายมืด (dark.ts)
+//  คลายใจ (balance.stress.relief)  → พักงาน/ไปวัด/ปรับทุกข์ รวมกันปีละครั้ง · ช่วยคนอื่นปีละครั้งต่อคน — ทุกทางมีราคา
 //  ตัวเลขทั้งหมดเป็นค่าของเกม
 // ============================================================================
 
-export type InteractionId = 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
+/** ทางคลายใจของตัวเอง (rest temple) — เป้าคือตัวผู้เล่น · confide = ปรับทุกข์กับคนสนิท · comfort/respite = ช่วยคนใกล้ตัวที่หนักใจ */
+export type InteractionId = 'rest' | 'temple' | 'confide' | 'comfort' | 'respite' | 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
+
+/** targetId แทนตัวผู้เล่นเอง (หน้าจอไม่ถือ id ของผู้เล่น) */
+export const SELF = 'self';
 
 const AFFAIR_DAYS = 180;
 const SLANDER_DAYS = 365;
@@ -39,22 +48,69 @@ export interface Interaction {
 }
 
 /** ใส่ร้ายนับรวมทุกคน (ปีละครั้ง) — ไม่งั้นไล่ใส่ร้ายทั้งย่านในวันเดียวเพื่อปั๊มความโปรดปรานได้ */
-const lastKey = (id: InteractionId, target: Character) => (id === 'slander' ? id : `${id}@${target.id}`);
+const lastKey = (id: InteractionId, target: Character) => (id === 'slander' ? id
+  // คลายใจตัวเองทุกทางใช้โควตาปีเดียวกัน และช่วยคนหนึ่งสองทางก็นับเป็นครั้งเดียว — ปั๊มไม่ได้
+  : id === 'rest' || id === 'temple' || id === 'confide' ? 'ease_self' : id === 'comfort' || id === 'respite' ? `ease@${target.id}` : `${id}@${target.id}`);
 
 function waitText(ctx: Ctx, me: Character, id: InteractionId, target: Character, days: number): string | undefined {
   const last = me.lastActs?.[lastKey(id, target)];
   const left = last === undefined ? 0 : last + days - ctx.state.meta.day;
-  return left > 0 ? `เพิ่งทำไป รออีกราว ${Math.ceil(left / 30)} เดือน` : undefined;
+  return left > 0 ? `เพิ่งทำไป รออีกราว ${Math.max(1, Math.round(left / 30.4))} เดือน` : undefined;
 }
 
 /** ผัว/เมียของ me ที่อยู่ด้วยกัน */
 const isMySpouse = (ctx: Ctx, me: Character, other: Character) =>
   me.sex === 'm' ? livingWives(ctx, me).some((w) => w.id === other.id) : livingSpouse(ctx, me)?.id === other.id;
 
+/** พักงานหรือไปอยู่วัดให้ใจคลาย — เปิดจากแถวใจของผู้เล่น */
+function selfCare(ctx: Ctx, me: Character): Interaction[] {
+  const R = ctx.content.balance.stress.relief;
+  if (ageOf(ctx, me) < 12) return [];
+  const where = whereabouts(ctx, me);
+  const common = where === 'army' ? 'อยู่ในทัพ' : where === 'temple' ? 'อยู่วัดอยู่แล้ว' : bandOf(me) === 'calm' ? 'ตอนนี้สบายใจดี' : waitText(ctx, me, 'rest', me, R.days);
+  const duty = me.office ? ' · เจ้ากรมไม่ค่อยพอใจ' : '';
+  const paid = (cost: number) => (purse(ctx, me) < cost ? 'เงินไม่พอ' : undefined);
+  return [
+    { id: 'rest', label: 'พักงานอยู่กับเรือนสักเดือน', hint: `จ้างคนทำแทน ${R.restCost} ตำลึง · สบายใจขึ้น${duty}`, problem: common ?? paid(R.restCost) },
+    {
+      id: 'temple', label: 'ไปถือศีลอยู่วัดเจ็ดวัน', hint: `ทำบุญ ${R.templeCost} ตำลึง · สบายใจขึ้นมาก · ได้บุญ${duty}`,
+      problem: common ?? templeStayProblem(ctx, me) ?? (paid(R.templeCost)),
+    },
+  ];
+}
+
+/** ปรับทุกข์กับคนนี้ / ช่วยคนนี้ที่กำลังหนักใจ — ขึ้นเฉพาะเมื่อมีเรื่องจริง */
+function heartActs(ctx: Ctx, me: Character, target: Character): Interaction[] {
+  const R = ctx.content.balance.stress.relief;
+  const housemate = !!me.householdId && me.householdId === target.householdId;
+  const close = housemate || (!!target.local && relationStrength(ctx, me.id, target.id, 'friend') >= 0.5);
+  if (!close || ageOf(ctx, me) < 12 || ageOf(ctx, target) < 12) return [];
+  const apart = whereabouts(ctx, me) !== 'home' ? 'ไม่ได้อยู่เรือน' : whereabouts(ctx, target) !== 'home' ? 'อีกฝ่ายไม่อยู่' : !housemate && besieged(ctx, me) ? 'กรุงถูกล้อมอยู่' : undefined;
+  const out: Interaction[] = [];
+  if (bandOf(me) !== 'calm') {
+    out.push({
+      id: 'confide', label: `ปรับทุกข์กับ${target.name}`, hint: `สบายใจขึ้น · ${target.name}หนักใจแทนบ้าง`,
+      problem: apart ?? (isHeavy(target) ? `${target.name}ก็ใจหนักอยู่` : waitText(ctx, me, 'confide', target, R.days)),
+    });
+  }
+  if (bandOf(target) !== 'calm') {
+    const wait = apart ?? waitText(ctx, me, 'comfort', target, R.days);
+    out.push({ id: 'comfort', label: `นั่งฟัง${target.name}เล่าเรื่องที่หนักใจ`, hint: `${target.name}สบายใจขึ้นและสนิทกับเราขึ้น · เราหนักใจตามบ้าง`, problem: wait });
+    if (housemate) {
+      out.push({
+        id: 'respite', label: `ให้${target.name}หยุดงานไปพักที่วัด`, hint: `${R.respiteCost} ตำลึง · ${target.name}สบายใจขึ้นมาก`,
+        problem: wait ?? templeStayProblem(ctx, target) ?? (purse(ctx, me) < R.respiteCost ? 'เงินไม่พอ' : undefined),
+      });
+    }
+  }
+  return out;
+}
+
 export function interactionsFor(ctx: Ctx, me: Character, target: Character): Interaction[] {
   const B = ctx.content.balance.interactions;
-  if (!isAlive(me) || !isAlive(target) || me.id === target.id) return [];
-  const out: Interaction[] = [];
+  if (!isAlive(me) || !isAlive(target)) return [];
+  if (me.id === target.id) return selfCare(ctx, me);
+  const out: Interaction[] = heartActs(ctx, me, target);
   const intents = ctx.content.intents;
   const reason = (p: string | null) => (p ? { invalid: 'ทำกับคนนี้ไม่ได้', age: 'ยังเด็กเกินไป', young: 'อีกฝ่ายยังเด็ก', friends: 'สนิทกันแล้ว',
     married: 'มีคู่อยู่แล้ว', betrothed: 'หมั้นหมายอยู่', taken: 'อีกฝ่ายมีคู่แล้ว', monk: 'บวชอยู่' }[p] ?? p : undefined);
@@ -128,7 +184,33 @@ export function performInteraction(ctx: Ctx, me: Character, target: Character, i
   if (act.problem) throw new Error(act.problem);
   const day = ctx.state.meta.day;
   const mark = () => ((me.lastActs ??= {})[lastKey(id, target)] = day);
+  const R = ctx.content.balance.stress.relief;
   switch (id) {
+    case 'rest':
+    case 'temple': {
+      spend(ctx, me, id === 'rest' ? R.restCost : R.templeCost);
+      easeStress(ctx, me, R[id]);
+      if (id === 'temple') me.merit += R.templeMerit;
+      if (me.office) me.office.favor = Math.max(-1, me.office.favor - R.dutyFavor);
+      mark();
+      return { lines: [id === 'rest' ? `${me.name}จ้างคนทำงานแทน ${R.restCost} ตำลึง อยู่กับเรือนหนึ่งเดือน ใจเบาลงบ้าง` : `${me.name}ไปถือศีลอยู่วัดเจ็ดวัน ทำบุญ ${R.templeCost} ตำลึง กลับมาหน้าตาผ่องใสขึ้น`] };
+    }
+    case 'confide':
+      easeStress(ctx, me, R.confide);
+      addStress(ctx, target, R.confideCarry, 'listen');
+      mark();
+      return { lines: [`${me.name}เล่าเรื่องที่หนักใจให้${target.name}ฟังจนดึก`] };
+    case 'comfort':
+    case 'respite': {
+      const why = worstWorry(ctx, target);
+      easeStress(ctx, target, R[id]);
+      if (id === 'comfort') {
+        addStress(ctx, me, R.comfortCarry, 'listen');
+        adjustBond(ctx, target, me, 'affection', R.comfortBond);
+      } else spend(ctx, me, R.respiteCost);
+      mark();
+      return { lines: [id === 'comfort' ? `${me.name}นั่งฟัง${target.name}เล่า${why}จนหมด` : `${me.name}ให้${target.name}หยุดงานไปพักที่วัด เสียเงิน ${R.respiteCost} ตำลึง`] };
+    }
     case 'befriend':
     case 'court':
       return { plan: id };

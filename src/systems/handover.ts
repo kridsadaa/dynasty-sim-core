@@ -11,6 +11,7 @@ import { addOrReinforceTrait } from './traits';
 import { applyCareer } from './career';
 import { drawFictionEvents } from './fiction';
 import { CAPTIVE_TAG, fallLeaverLines, unearthBuried, WAR_CASH_LOSS_MULT, warCaptureMult, warDeathMult, warWhere } from './war';
+import { addStress, meritWeight } from './stress';
 
 // ============================================================================
 // Generational Handover — เรียกเมื่อตัวละครผู้เล่นตาย
@@ -414,12 +415,16 @@ function holdFuneral(ctx: Ctx, dead: Character): string | null {
   dead.social.wealth -= funeral;
   const dyn = dead.dynastyId ? ctx.state.dynasties[dead.dynastyId] : undefined;
   if (dyn) dyn.prestige += funeral * B.funeralPrestigePerTamlueng;
+  // หัวหน้าตระกูลที่คนนับถือ: คนมางานศพมาก ตระกูลได้หน้า — มีเพดาน (meritWeight)
+  const mourned = dyn && dyn.headNodeId === dead.familyNodeId ? ctx.content.balance.life.meritFuneralPrestige * Math.max(0, meritWeight(dead.merit)) : 0;
+  if (dyn) dyn.prestige += mourned;
   dead.merit += funeral * 0.01;
   const node = ctx.state.familyNodes[dead.familyNodeId];
   if (node?.summary) node.summary.merit = dead.merit; // snapshot ทำไปแล้วตอน markDead — บุญจากงานศพต้องตามไปด้วย
   return `งานศพ${dead.name} ใช้ ${funeral.toFixed(0)} ตำลึง` +
     (soldText ? ` (ขาย${soldText} เพื่อจัดงาน)` : '') +
-    ` → บารมีตระกูล +${(dyn ? funeral * B.funeralPrestigePerTamlueng : 0).toFixed(1)}`;
+    ` → บารมีตระกูล +${(dyn ? funeral * B.funeralPrestigePerTamlueng : 0).toFixed(1)}` +
+    (mourned >= 0.5 ? ` · คนที่เคยพึ่งพา${dead.name}มาส่งกันเต็มวัด บารมีตระกูล +${mourned.toFixed(1)}` : '');
 }
 
 /**
@@ -659,7 +664,7 @@ export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[]
         // กรุงแตก: คนที่หนีออกไปพกเงินสดไปด้วย ถูกริบน้อยกว่าคนในกรุง (war.ts)
         const cashLoss = ev.tag === 'history:fall_of_ayutthaya' ? loss * WAR_CASH_LOSS_MULT[warWhere(ctx, m.id)] : loss;
         m.social.wealth *= 1 - (purged ? Math.max(loss, 0.8) : cashLoss);
-        m.stress = clamp01(m.stress + ctx.content.balance.life.historyStress[ev.kind] * (0.5 + m.personality.neuroticism));
+        addStress(ctx, m, ctx.content.balance.life.historyStress[ev.kind] * (0.5 + m.personality.neuroticism), 'history');
         if (purged && m.social.title) {
           out.push(`${m.name}ถูกริบราชบาตร ถอดจาก${m.social.title}`);
           m.social.title = null;

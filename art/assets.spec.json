@@ -26,8 +26,6 @@
       "id": "scene.compound",
       "style": "reality",
       "tags": [
-        "event:study.diplomacy_fence",
-        "event:study.stewardship_roof",
         "group:family",
         "event:family.legend_truth",
         "place:domestic",
@@ -63,7 +61,6 @@
       "id": "scene.kitchen_yard",
       "style": "reality",
       "tags": [
-        "event:study.stewardship_count",
         "place:kitchen",
         "situation:kitchen_work",
         "group:chore",
@@ -413,7 +410,6 @@
       "id": "scene.muay_sparring",
       "style": "reality",
       "tags": [
-        "event:study.martial_wrist",
         "event:study.martial_rival",
         "event:study.martial_juniors",
         "event:skill.muay_sparring"
@@ -472,7 +468,6 @@
       "id": "scene.heavy_heart",
       "style": "reality",
       "tags": [
-        "event:study.learning_lamp",
         "event:adult.heavy_heart",
         "event:family.demoted_home",
         "event:goal.failed",
@@ -2493,7 +2488,6 @@
       "id": "scene.dispensary_2416",
       "style": "reality",
       "tags": [
-        "event:study.learning_herb",
         "event:cholera2416.dispensary"
       ],
       "alt": "เรือนขุนนางเปิดแจกยา ชาวบ้านนั่งรอห่าง ๆ กันในลาน",
@@ -6369,7 +6363,6 @@
       "id": "scene.craft_passed",
       "style": "reality",
       "tags": [
-        "event:study.learning_rain",
         "event:goal.trade_done",
         "sex:m"
       ],
@@ -7747,6 +7740,193 @@
         "attire.women_1680s",
         "attire.hair_1680s"
       ]
+    },
+    {
+      "id": "scene.wound_care_f",
+      "style": "reality",
+      "tags": [
+        "event:body.wound_infected",
+        "sex:f"
+      ],
+      "alt": "หญิงชราพันผ้าแผลที่แขนให้หญิงที่เป็นไข้ ข้างกันมีหม้อต้มยา",
+      "subject": "A feverish woman rests against a post while an old healer rewraps the cloth on her forearm; a pot of herbs simmers beside them. No blood.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.orphan_arrives_f",
+      "style": "reality",
+      "tags": [
+        "event:family.adopt_child",
+        "sex:f"
+      ],
+      "alt": "เด็กกอดห่อผ้านั่งที่หัวบันไดเรือน หญิงคนหนึ่งแตะไหล่ หญิงชราผายมือชวน",
+      "subject": "A small child hugging a bundle sits at the head of the stairs between a woman and an old woman; a vegetable boat is moored below.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.landing_gossip_f",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.gossip",
+        "sex:f"
+      ],
+      "alt": "ชาวบ้านซักผ้าที่ท่าน้ำสุมหัวซุบซิบ มองตามหญิงที่เดินผ่านไป",
+      "subject": "Villagers washing at a landing whisper and glance after a woman walking away with a water jar.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.courtship_refused_f",
+      "style": "reality",
+      "tags": [
+        "event:intent.court.rejected",
+        "sex:f"
+      ],
+      "alt": "หญิงเดินกลับทางคันนายามเย็น หันมองเรือนที่เพิ่งจากมา",
+      "subject": "At dusk a woman walks home along a paddy dyke, looking back to a distant house.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.craft_passed_f",
+      "style": "reality",
+      "tags": [
+        "event:goal.trade_done",
+        "sex:f"
+      ],
+      "alt": "ครูทอผ้าชราวางผ้าที่ทอเสร็จบนตัก ศิษย์หญิงนั่งพนมมืออยู่ตรงหน้า",
+      "subject": "An old weaving teacher holds a finished cloth while her pupil sits with palms together before the loom.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.curry_friction_f",
+      "style": "reality",
+      "tags": [
+        "text:event.inlaw_friction",
+        "sex:f"
+      ],
+      "alt": "หญิงสูงวัยเทแกงคืนลงหม้อ หญิงสาวถือกระด้งยืนนิ่ง ชายนั่งก้มหน้าอยู่ข้างประตู",
+      "subject": "In a kitchen an older woman pours curry back into the pot; a young woman stands still with a tray and a man sits by the door looking down.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.fresh_dig_f",
+      "style": "reality",
+      "tags": [
+        "event:family.hidden_estate",
+        "sex:f"
+      ],
+      "alt": "หญิงนั่งยองข้างเสาใต้ถุนเรือนยามค่ำ เงยหน้ามองแสงตะเกียงที่ลอดพื้นลงมา",
+      "subject": "Night under a raised house: a woman crouches by a post and looks up at lamp light between the floor boards.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.study_wrist",
+      "style": "reality",
+      "tags": [
+        "event:study.martial_wrist"
+      ],
+      "alt": "คนซ้อมมวยนั่งบนขอนไม้พันผ้าที่ข้อมือ คู่อื่นยังซ้อมกันต่อ ครูยืนกอดอกดู",
+      "subject": "At a training yard a young adult wraps a sore wrist on a log while two men spar behind and a teacher watches.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.study_fence",
+      "style": "reality",
+      "tags": [
+        "event:study.diplomacy_fence"
+      ],
+      "alt": "สองบ้านเถียงกันข้ามรั้วไม้ไผ่ ผู้เฒ่านั่งฟังอยู่ที่บันไดเรือน",
+      "subject": "Two families argue over a bamboo fence while an old man listens from the house stairs with a pupil.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.study_count",
+      "style": "reality",
+      "tags": [
+        "event:study.stewardship_count"
+      ],
+      "alt": "คนตวงข้าวในห้องเก็บข้าว แมวนอนหลับอยู่บนกระสอบ",
+      "subject": "In a store room a person seen from behind levels rice in a wooden tub; a cat sleeps on a sack.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.study_roof",
+      "style": "reality",
+      "tags": [
+        "event:study.stewardship_roof"
+      ],
+      "alt": "ฝนรั่วจากหลังคาลงโอ่งบนระเบียง คนมาช่วยงานยืนรอพร้อมบันไดและฟ่อนจาก",
+      "subject": "Rain falls through a thatched roof into a jar; villagers with a ladder and thatch wait below the stairs.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.study_rain",
+      "style": "reality",
+      "tags": [
+        "event:study.learning_rain"
+      ],
+      "alt": "ฝนสาดเข้าหน้าต่างใส่สมุดพับบนโต๊ะเตี้ย หมึกละลายเป็นรอย",
+      "subject": "Rain blows through a window onto an accordion-folded manuscript and its ink runs.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.study_herb",
+      "style": "reality",
+      "tags": [
+        "event:study.learning_herb"
+      ],
+      "alt": "เพื่อนบ้านนั่งกุมท้องรอที่บันไดเรือน บนระเบียงมีหม้อยาและสมุดตำรา",
+      "subject": "A neighbour with a sore stomach waits on the stairs; a medicine pot, herbs and a folded manuscript stand on the veranda.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.study_lamp",
+      "style": "reality",
+      "tags": [
+        "event:study.learning_lamp"
+      ],
+      "alt": "ตะเกียงน้ำมันดวงเล็กส่องสมุดพับที่กางค้างไว้กลางดึก",
+      "subject": "Deep night: a small oil lamp lights a half-opened folded manuscript.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.home_troubled",
+      "style": "reality",
+      "tags": [
+        "event:home.kin_troubled"
+      ],
+      "alt": "คนหนึ่งนั่งหันหลังอยู่ริมนอกชานยามบ่าย ตะกร้าที่สานค้างวางอยู่ข้างตัว",
+      "subject": "Late afternoon: an adult seen from behind sits alone at the veranda edge beside a half-woven basket.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.home_drinks",
+      "style": "reality",
+      "tags": [
+        "event:home.kin_drinks"
+      ],
+      "alt": "คนหนึ่งนั่งพิงเสาที่หัวบันไดกลางดึก ไหใบเล็กล้มอยู่ข้างตัว คนในห้องมองกันเงียบๆ",
+      "subject": "Late at night an adult seen from behind slumps against a post at the stair head, a small jar on its side; two people in the lit room look at each other.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.home_snap",
+      "style": "reality",
+      "tags": [
+        "event:home.snap"
+      ],
+      "alt": "คนหนึ่งก้มหยิบขันทองเหลืองข้างโอ่งน้ำ คนอื่นในเรือนนั่งเบือนหน้าไป",
+      "subject": "An adult bends to pick up a brass bowl beside a water jar while two others look away.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.home_neighbours",
+      "style": "reality",
+      "tags": [
+        "event:home.neighbours"
+      ],
+      "alt": "กระบุงข้าวสารวางที่หัวบันไดยามเช้า ชาวบ้านยืนพนมมืออยู่ที่ลานล่าง",
+      "subject": "Early morning: a basket of milled rice stands at the stair head; a villager waits below with palms together.",
+      "loreRefs": []
     }
   ]
 }

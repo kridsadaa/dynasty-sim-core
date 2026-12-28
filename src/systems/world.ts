@@ -39,6 +39,7 @@ import { householdYearTick } from './socialLearning';
 import { frailty, hardToRaiseEvent, inoculationEvent, mortalityYearTick, unattendedChildIllness } from './mortality';
 import { kinDeathEvent } from './mourning';
 import { feudEvent } from './feud';
+import { neighboursHelpEvent, snapEvent, troubledKinEvent } from './troubles';
 import { adoptionEvent } from './adoption';
 import { battlefieldFoeEvent, darkYearEvent } from './dark';
 
@@ -90,6 +91,9 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 225, make: (ctx) => kinIllnessAwayEvent(ctx) },
   { day: 240, make: (ctx) => topknotEvent(ctx) },
   { day: 270, make: (ctx) => drowningEvent(ctx) },
+  { day: 60, make: (ctx) => troubledKinEvent(ctx) },
+  { day: 280, make: (ctx) => snapEvent(ctx) },
+  { day: 330, make: (ctx) => neighboursHelpEvent(ctx) },
   { day: 310, make: (ctx) => legendTruthPrepared(ctx) },
 ];
 
@@ -261,7 +265,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     moveHouses();
     // ตายในปีที่ผ่านมา (เด็ก ไข้ทรพิษ ป่วย ชรา) — ก่อนการเกิด/แต่งงาน/พบคนใหม่ของปีนี้ ไม่ให้ event ผูกกับคนที่จะตาย
     for (const line of mortalityYearTick(ctx)) out.push({ type: 'log', kind: 'death', line });
-    kinYearTick(ctx);
+    for (const line of kinYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
     kinSkillsYearTick(ctx);
     for (const line of kinMonkYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     for (const line of skillsYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });

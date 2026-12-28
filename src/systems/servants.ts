@@ -1,6 +1,5 @@
-import { isAlive, must, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, must, type Ctx } from '../core/ctx';
 import { DAYS_PER_YEAR } from '../core/calendar';
-import { clamp01 } from '../core/rng';
 import type { Character, Household, HouseholdId, SlaveCare, SlaveTask } from '../core/types';
 import { purse, spend } from './marriage';
 import { houseEconomy } from './livelihood';
@@ -8,18 +7,19 @@ import { perkSum } from './perks';
 import { hasPerk, legacyLevel } from './skills';
 import { practice } from './skillxp';
 import { institutionActive } from './eras';
+import { addStress, bandEffects, easeStress } from './stress';
 
 // ============================================================================
 // เรือน ที่ดิน และบ่าวไพร่
 //
 //  ขนาดเรือน (tier 1..4): กำหนดความจุคนในเรือน หากคนเกินความจุเรือนจะแออัด (หนักใจง่าย) และรับเมียเข้าเรือนเพิ่มไม่ได้จนกว่าจะขยายเรือน
-//  ที่นาและสวน (land): สร้างผลผลิตรายเดือนคู่กับแรงงานทาส ซื้อที่นาเพิ่มได้
+//  ที่นาและสวน (land): สร้างผลผลิตรายเดือน ซื้อเพิ่มได้ แต่ต้องมีคนทำ — เกินแรงคนในเรือนกับทาสที่ทำนาก็ต้องแบ่งข้าวให้คนอื่นทำ (landHands)
 //  งานทาส (slaveTask): ทำนาทำสวน (เน้นรายได้) · รับใช้ในเรือน (ลดค่ากินอยู่/คลายใจหนัก) · เฝ้ายามคุ้มเรือน (กันทาสหนี/เสริมบารมี)
 // ============================================================================
 
 export const CARE_TH: Record<SlaveCare, string> = { stingy: 'ตระหนี่', normal: 'ตามสมควร', generous: 'ใจกว้าง' };
 export const SLAVE_TASK_TH: Record<SlaveTask, { label: string; note: string }> = {
-  farm: { label: 'ทำนาทำสวน', note: 'ทาสทุ่มแรงทำนาและสวนผลไม้ ได้เงินเข้าเรือนเต็มเม็ดเต็มหน่วย' },
+  farm: { label: 'ทำนาทำสวน', note: 'ทาสทุ่มแรงทำนาและสวนผลไม้ ได้เงินเข้าเรือนเต็มเม็ดเต็มหน่วย ทุก 3 คนทำนาของเรือนได้เองอีกแปลง' },
   house: { label: 'รับใช้ในเรือน', note: 'แบ่งทาสมาดูแลงานบ้าน ลดค่ากินอยู่ลง 25% และคนในเรือนสบายใจขึ้น' },
   guard: { label: 'เฝ้ายามคุ้มเรือน', note: 'จัดเวรเฝ้ารั้วเรือนและดูแลระเบียบ โอกาสทาสหนีลดลงครึ่งหนึ่งและได้หน้าตา' },
 };
@@ -103,8 +103,33 @@ function retainersOf(ctx: Ctx, hh: Household) {
   return (hh.retainers ??= { that: 0, phrai: 0, loyalty: ctx.content.balance.servants.care.normal.loyalty });
 }
 
+/**
+ * ใครทำนา: คนในเรือนทำเอง homePlots แปลง · ทาสที่สั่งทำนาทุก slavesPerPlot คนทำได้อีกแปลง · ข้อตกลงเก่า (oldDealPlots) ยังได้เต็มอยู่ก่อน
+ * ที่เหลือ (shared) ให้คนอื่นทำแล้วแบ่งข้าวกัน เรือนได้ shareRate ของผลผลิต — ตัวเลขของเกม ไม่ใช่อัตราค่าเช่านาในเอกสาร
+ */
+export function landHands(ctx: Ctx, hh: Household, plots = landOf(ctx, hh)): { own: number; bySlaves: number; oldDeal: number; shared: number } {
+  const B = ctx.content.balance.servants;
+  const farmers = (hh.slaveTask ?? 'farm') === 'farm' ? hh.retainers?.that ?? 0 : 0;
+  const own = Math.min(plots, B.homePlots);
+  const bySlaves = Math.min(plots - own, Math.floor(farmers / B.slavesPerPlot));
+  const oldDeal = Math.min(plots - own - bySlaves, hh.oldDealPlots ?? 0);
+  return { own, bySlaves, oldDeal, shared: plots - own - bySlaves - oldDeal };
+}
+
+/** แรงใจของคนที่ช่วยกันทำงานในเรือน (อายุ 15–60) เฉลี่ย 0..1 — คนใจหนักทำงานได้น้อยลง */
+export function houseSpirit(ctx: Ctx, hh: Household): number {
+  const hands = hh.memberIds.map((id) => ctx.state.characters[id]).filter(isAlive).filter((c) => { const a = ageOf(ctx, c); return a >= 15 && a <= 60; });
+  return hands.length ? hands.reduce((sum, c) => sum + bandEffects(ctx, c).work, 0) / hands.length : 1;
+}
+
+/** แปลงถัดไปจะเพิ่มเงินเข้าเรือนปีละเท่าไร ตามแรงคน ราคาข้าว และใจของคนในเรือนตอนนี้ — บอกก่อนซื้อ */
+export function nextPlotYield(ctx: Ctx, hh: Household): number {
+  const plots = landOf(ctx, hh);
+  return 12 * (householdMonth(ctx, hh, plots + 1).landYield - householdMonth(ctx, hh, plots).landYield);
+}
+
 /** ค่าใช้จ่ายและรายได้ของเรือนต่อเดือน (ตำลึง) */
-export function householdMonth(ctx: Ctx, hh: Household): { upkeep: number; slaveCost: number; slaveYield: number; landYield: number; phraiGifts: number } {
+export function householdMonth(ctx: Ctx, hh: Household, plots = landOf(ctx, hh)): { upkeep: number; slaveCost: number; slaveYield: number; landYield: number; phraiGifts: number } {
   const B = ctx.content.balance.servants;
   const head = ctx.state.characters[hh.headId];
   const r = hh.retainers;
@@ -125,12 +150,13 @@ export function householdMonth(ctx: Ctx, hh: Household): { upkeep: number; slave
   if (legacyLevel(ctx, head, 'wealth') >= 1) landFactor *= 1.2;
 
   const eco = houseEconomy(ctx, hh); // ราคาข้าวปีนี้ (livelihood.ts)
+  const land = landHands(ctx, hh, plots);
   return {
     upkeep: (members * (B.memberUpkeep[head?.social.estate ?? 'phrai_som'] ?? 0) * upkeepFactor * eco.upkeep) / 12,
     slaveCost: ((r?.that ?? 0) * care.cost) / 12,
     // ทาสที่รักนายทำงานเต็มมือ — ใจไม่อยู่กับงานก็ได้ครึ่งเดียว
     slaveYield: ((r?.that ?? 0) * B.slaveYield * care.work * slaveWorkFactor * (0.5 + loyalty)) / 12,
-    landYield: (landOf(ctx, hh) * LAND_YEARLY_YIELD * landFactor * eco.land) / 12,
+    landYield: ((plots - land.shared * (1 - B.shareRate)) * LAND_YEARLY_YIELD * landFactor * houseSpirit(ctx, hh) * eco.land) / 12,
     phraiGifts: ((r?.phrai ?? 0) * B.phraiGift) / 12,
   };
 }
@@ -235,6 +261,12 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   const head = ctx.state.characters[hh.headId];
   if (!isAlive(head)) return [];
   const log: string[] = [];
+  // เซฟเก่า: คนทำนาเดิมทยอยขอแบ่งข้าวปีละแปลง ไม่ให้รายได้หายไปในวันเดียว
+  if (hh.oldDealPlots) {
+    if (hh.oldDealPlots === landOf(ctx, hh) - B.homePlots) log.push(`นาของเรือนมีมากกว่าแรงคนในเรือน ต่อไปนี้คนที่มาทำนาให้จะขอแบ่งข้าวกันทีละปีละแปลง`);
+    hh.oldDealPlots--;
+    if (!hh.oldDealPlots) delete hh.oldDealPlots;
+  }
   const care = B.care[hh.care ?? 'normal'];
   // ชั้นยุค: เลิกทาส/เลิกเกณฑ์ไพร่แล้วไม่ได้บ่าวไพร่เพิ่ม และที่มีอยู่พ้นไป (rules.json › institutions, docs/design-2453.md)
   const keepsSlaves = B.estates.includes(head.social.estate) && institutionActive(ctx, 'slavery');
@@ -296,7 +328,7 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   if (members > cap) {
     for (const id of hh.memberIds) {
       const m = ctx.state.characters[id];
-      if (isAlive(m)) m.stress = clamp01(m.stress + 0.04);
+      if (isAlive(m)) addStress(ctx, m, 0.04, 'crowded');
     }
     if (hh.id === ctx.state.characters[ctx.state.meta.playerCharacterId]?.householdId) {
       log.push(`เรือนของ${head.name}คับแคบ (${members}/${cap} คน) — คนในเรือนอึดอัด ควรขยายเรือน`);
@@ -304,7 +336,7 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   } else if (hh.slaveTask === 'house' && r.that > 0) {
     for (const id of hh.memberIds) {
       const m = ctx.state.characters[id];
-      if (isAlive(m)) m.stress = clamp01(m.stress - 0.03);
+      if (isAlive(m)) easeStress(ctx, m, 0.03);
     }
   }
 
