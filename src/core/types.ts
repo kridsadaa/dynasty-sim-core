@@ -223,6 +223,8 @@ export interface Character {
   layLife?: { estate: Estate; householdId: HouseholdId | null };
   /** ปีที่นึกถึงเรื่องบวชตอนบั้นปลายครั้งล่าสุด */
   askedOrdainYear?: number;
+  /** อายุเกินร้อยอยู่แล้วในเซฟก่อนมีพื้นความเสี่ยงวัยเกินร้อย (balance.mortality.centuryFrom) → ใช้กฎเดิมจนตาย — ตั้งที่ migration ใน engine/persistence.ts ที่เดียว */
+  centuryExempt?: true;
   /** เคยถูกทักว่าเลี้ยงยากแล้ว — event ขึ้นครั้งเดียว (lore: psyche.hard_to_raise_child) */
   hardToRaise?: true;
   /** เคยเป็นไข้ทรพิษแล้วรอด — ไม่เป็นซ้ำ (lore: health.smallpox_endemic) */
@@ -1383,6 +1385,10 @@ export interface Balance {
     oldShieldFrom: number;
     oldShieldFull: number;
     oldShieldPower: number;
+    /** ตั้งแต่อายุ centuryFrom ความเสี่ยงตายต่อปีไม่ต่ำกว่า centuryBase + centuryStep × (อายุ − centuryFrom) ไม่ว่ามีวิชา มรดก หรือตัวคูณใด (ตัวเลขของเกม) */
+    centuryFrom: number;
+    centuryBase: Unit;
+    centuryStep: Unit;
     /** ตัวคูณลูกเต๋ารายปีของผู้เล่นอายุ 15 ขึ้นไป — ชดเชยความเสี่ยงที่ผูกกับตัวเลือก (docs/design-choice-risk.md ข้อ 5); 1 = ไม่ปรับ */
     playerAdultScale: number;
     /** ผู้เล่นที่ป่วยหนัก (illYear) ในปีที่ผ่านไป: ตัวคูณความเสี่ยงตายรายปี */
@@ -1525,6 +1531,8 @@ export interface Balance {
     jealousyChance: Unit; jealousySlaveFactor: number;
     /** ไปค้างเรือนเมียที่ความรักต่อผู้เล่นต่ำกว่านี้ (0..1) → ขึ้น event เมียน้อยใจ */
     visitColdAt: Unit;
+    /** ฉากคืนแรกขึ้นได้เฉพาะเมื่อแต่งกับเมียคนนั้นมาไม่เกินกี่วัน */
+    visitFirstDays: number;
   };
   /** ปุ่มหาคู่ (systems/matchmaking.ts) — ค่าของเกม */
   /** บ่าวไพร่ในเรือน (systems/servants.ts) — ค่าของเกม */

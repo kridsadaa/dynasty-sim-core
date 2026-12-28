@@ -183,12 +183,25 @@ export function performInteraction(ctx: Ctx, me: Character, target: Character, i
 const PREGNANCY_DAYS = 280;
 
 /**
- * ฉากตอนไปค้างเรือนเมีย: ครั้งแรก → ฉากแรก; หลังจากนั้นขึ้นเฉพาะเมื่อนางอยู่ในสถานะที่มีเรื่อง
+ * คืนแรกด้วยกันจริงไหม — "ไม่เคยกดปุ่ม" อย่างเดียวไม่พอ คู่ที่อยู่กันมานานแล้วไม่เคยกดก็มี (รวมทายาทที่แต่งมาก่อนผู้เล่นรับช่วง)
+ * วันแต่งดูจากความสัมพันธ์ spouse ของคู่นี้ เพราะ Character.marriedDay ของเมียหลวงมักอยู่ที่ฝั่งผัว และถูกทับเมื่อแต่งใหม่ — ไม่รู้วันแต่ง = ไม่ใช่คืนแรก
+ */
+function isFirstNight(ctx: Ctx, me: Character, wife: Character): boolean {
+  if (me.lastActs?.[lastKey('visit', wife)] !== undefined || wife.pregnancy) return false;
+  const R = ctx.state.relations;
+  const since = (R[`${me.id}|${wife.id}|spouse`] ?? R[`${wife.id}|${me.id}|spouse`])?.sinceDay;
+  if (since === undefined || ctx.state.meta.day - since > ctx.content.balance.interactions.visitFirstDays) return false;
+  const nodes = ctx.state.familyNodes;
+  return !nodes[wife.familyNodeId]?.childIds.some((id) => nodes[id]?.fatherId === me.familyNodeId); // node ของลูกที่ตายแล้วยังอยู่ จึงนับด้วย
+}
+
+/**
+ * ฉากตอนไปค้างเรือนเมีย: เพิ่งแต่งกันจริง (isFirstNight) → ฉากแรก; นอกนั้นขึ้นเฉพาะเมื่อนางอยู่ในสถานะที่มีเรื่อง
  * (น้อยใจ — ความรักต่ำกว่า balance.interactions.visitColdAt, หรือท้องแก่ ซึ่งขึ้นหนเดียวต่อท้อง) ปกติไม่มีฉาก
  * ฉากและบทพูดเป็นของแต่งเพื่อเกม (WRITING.md ข้อ 6)
  */
 function visitScene(ctx: Ctx, me: Character, wife: Character): 'marriage.visit_first' | 'marriage.visit_pregnant' | 'marriage.visit_cold' | null {
-  if (me.lastActs?.[lastKey('visit', wife)] === undefined) return 'marriage.visit_first';
+  if (isFirstNight(ctx, me, wife)) return 'marriage.visit_first';
   if (bond(ctx, wife, me, 'affection') < ctx.content.balance.interactions.visitColdAt) return 'marriage.visit_cold';
   if (wife.pregnancy) {
     const last = me.lastActs?.[`visit_pregnant@${wife.id}`];

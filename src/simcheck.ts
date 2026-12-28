@@ -32,7 +32,7 @@ import { dropMatches } from './systems/matchmaking';
 import { buyHouseholdLand, buyHouseholdSlave, expandHousehold, freeHouseholdSlave, houseCapacity, householdMonth, endSlaveEstate, servantsYearTick } from './systems/servants';
 import { draftCallEvent, draftToday } from './systems/draft';
 import { openPerks, perkById, perkRiskMult, perkState, perkSum } from './systems/perks';
-import { focusCost, unlockPerk, hasPerk, legacyLevel, mortalityShield, setSkillFocus, SKILL_TRACKS, skillsMonthTick, skillsYearTick, unlockDynastyLegacy, unlockNextPerk } from './systems/skills';
+import { focusCost, unlockPerk, hasPerk, legacyLevel, mortalityShield, setSkillFocus, SKILL_TRACKS, skillsMonthTick, skillsYearTick, LEGACY_TRACKS, unlockDynastyLegacy, unlockNextPerk } from './systems/skills';
 import { jealousyEvent, livingWives, minorWifeProblem, takeMinorWife } from './systems/wives';
 import { advanceDay, lifeMilestones } from './systems/world';
 import { allowedAt, whereabouts } from './systems/whereabouts';
@@ -824,6 +824,44 @@ if (LONG) {
   setAff(principal, 0.6);
   if (sceneOf(again(principal))) problems.push('ท้องเดียวกันขึ้นฉากท้องซ้ำ');
   delete principal.pregnancy;
+
+  // ฉากแรกขึ้นเฉพาะคู่ที่เพิ่งแต่งจริง — ผู้เล่นแจ้งว่าแต่งมานานหรือกำลังท้องก็ยังขึ้น (2026-12-28)
+  const firstPress = (daysMarried: number, change?: (c: Ctx, h: Character, w: Character) => void) => {
+    const c = makeCtx(emptyState(42), content);
+    const h = bootstrapScenario(c);
+    c.state.meta.day += yearsToDays(30);
+    const w = spawnCharacter(c, { name: 'เมีย', sex: 'f', birthYear: yearOf(c, c.state.meta.day) - 30, estate: 'noble', dynastyId: null, householdId: h.householdId });
+    marry(c, h, w, c.state.meta.day - daysMarried);
+    setRelation(c, w.id, h.id, 'affection', 0.6);
+    change?.(c, h, w);
+    return sceneOf(performInteraction(c, h, w, 'visit'));
+  };
+  const kid = (c: Ctx, h: Character, w: Character) => spawnCharacter(c, { name: 'ลูก', sex: 'm', birthYear: yearOf(c, c.state.meta.day), estate: 'noble', father: h, mother: w });
+  const firsts: Array<[string, string | null, string | null]> = [
+    ['เพิ่งแต่ง', firstPress(10), 'marriage.visit_first'],
+    ['แต่งครบ 60 วัน', firstPress(60), 'marriage.visit_first'],
+    ['แต่งมา 61 วัน', firstPress(61), null],
+    ['แต่งมาสิบปี', firstPress(3650), null],
+    ['แต่งมาสิบปีและน้อยใจ', firstPress(3650, (c, h, w) => setRelation(c, w.id, h.id, 'affection', 0.1)), 'marriage.visit_cold'],
+    ['เพิ่งแต่งแต่ท้อง', firstPress(10, (c, h, w) => { w.pregnancy = { memberId: h.id, partnerId: w.id, dueDay: c.state.meta.day + 30 }; }), 'marriage.visit_pregnant'],
+    ['มีลูกด้วยกัน', firstPress(10, (c, h, w) => { kid(c, h, w); }), null],
+    ['ลูกด้วยกันตายแล้ว', firstPress(10, (c, h, w) => markDead(c, kid(c, h, w), 'situation:illness')), null],
+    ['ไม่รู้วันแต่ง', firstPress(10, (c, h, w) => { delete c.state.relations[`${h.id}|${w.id}|spouse`]; }), null],
+  ];
+  // เมียคนที่สองเพิ่งแต่ง คนแรกแต่งมาสิบปี: แยกวันแต่งรายคน แม้วันแต่งที่ตัวผัวจะเป็นของคนล่าสุด
+  const second = (visitNew: boolean) => {
+    let scene: string | null = null;
+    firstPress(3650, (c, h, w) => {
+      const next = spawnCharacter(c, { name: 'เมียใหม่', sex: 'f', birthYear: yearOf(c, c.state.meta.day) - 20, estate: 'noble', dynastyId: null, householdId: h.householdId });
+      takeMinorWife(c, h, next);
+      h.marriedDay = c.state.meta.day;
+      scene = sceneOf(performInteraction(c, h, visitNew ? next : w, 'visit'));
+      if (!visitNew) delete h.lastActs;
+    });
+    return scene;
+  };
+  firsts.push(['เมียคนที่สองเพิ่งแต่ง', second(true), 'marriage.visit_first'], ['เมียคนแรกตอนมีเมียใหม่', second(false), null]);
+  for (const [label, got, want] of firsts) if (got !== want) problems.push(`${label}: ฉาก ${got} (ควรเป็น ${want})`);
 
   // ทุกตัวเลือกของฉากใหม่ทำงานได้ และมีบรรทัดผลของบทพูด
   for (const id of ['marriage.visit_first', 'marriage.visit_pregnant', 'marriage.visit_cold']) {
@@ -3410,21 +3448,65 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   }
   if (lightDead) problems.push(`แผลเบาเน่าถึงตาย ${lightDead}/200`);
   // อายุถึงร้อยปี (คิดเฉพาะเจ็บไข้/ชรา นับจากอายุ 15): ไม่มีตัวช่วยแทบเป็นไปไม่ได้ ตัวช่วยราวครึ่งหนึ่งพอมีลุ้น — docs/PLAN.md ข้อ 10
-  const toHundred = (shield: number) => {
+  // อายุ 100 ขึ้นไปมีพื้นความเสี่ยง (centuryFrom) ที่ไม่มีตัวช่วยใดลดได้ — ถึง 110 ต้องหายาก ถึง 120 แทบเป็นไปไม่ได้ (PLAN ข้อ 18b ขั้น 1)
+  const toAge = (age: number, shield: number | ((a: number) => number)) => {
     // เฉลี่ยตามร่างกายแต่กำเนิด (riskPerSD) ด้วยตาราง ±3 SD
     const k = content.balance.constitution.riskPerSD;
     let sum = 0, weight = 0;
     for (let z = -3; z <= 3; z += 0.25) {
       let alive = 1;
-      for (let a = 15; a < 100; a++) alive *= 1 - yearlyDeathRisk(c2, a, Math.exp(-k * z - (k * k) / 2), shield);
+      for (let a = 15; a < age; a++) alive *= 1 - yearlyDeathRisk(c2, a, Math.exp(-k * z - (k * k) / 2), typeof shield === 'number' ? shield : shield(a));
       const pdf = Math.exp(-(z * z) / 2);
       sum += pdf * alive; weight += pdf;
     }
     return sum / weight;
   };
-  const [none, one, half, all] = [1, 0.85, 0.85 * 0.85, 0.85 ** 3 * 0.9].map(toHundred) as [number, number, number, number];
+  // ตัวช่วยครบจริง: เรียนทุกวิชาที่เรียนได้ (ทางแยกเลือกวิชาที่ลดเจ็บไข้ก่อน) + มรดกทุกสายเต็ม แล้วถาม mortalityShield — เพิ่มวิชาใหม่แล้วตัวเลขนี้ตามเอง
+  const best = makeCtx(emptyState(44), content);
+  const elder = bootstrapScenario(best);
+  for (;;) {
+    const open = SKILL_TRACKS.flatMap((t) => openPerks(elder, t)).sort((a, b) => (b.effects?.illness ?? 0) - (a.effects?.illness ?? 0));
+    if (!open.length) break;
+    elder.perks = [...(elder.perks ?? []), open[0]!.id];
+  }
+  const missed = SKILL_TRACKS.flatMap((t) => t.perks).filter((p) => p.effects?.illness && !hasPerk(elder, p.id));
+  if (missed.length) problems.push(`ตัวช่วยครบยังขาดวิชา ${missed.map((p) => p.id).join(' ')}`);
+  best.state.dynasties[elder.dynastyId!]!.legacies = Object.fromEntries(LEGACY_TRACKS.map((t) => [t.id, t.steps.length]));
+  const fullShield = (age: number) => mortalityShield(best, elder, age);
+  const toHundred = (shield: Parameters<typeof toAge>[1]) => toAge(100, shield);
+  const [none, one, half, all] = [1, 0.85, 0.85 * 0.85, fullShield].map(toHundred) as [number, number, number, number];
+  const all110 = toAge(110, fullShield);
+  const all120 = toAge(120, fullShield);
+  if (all < 0.05 || all > 0.15 || all110 > 0.01 || all120 > 1e-5) problems.push(`ตัวช่วยครบ (${fullShield(100).toFixed(3)}): ถึง 100 ${(all * 100).toFixed(2)}% (5–15) ถึง 110 ${(all110 * 100).toFixed(3)}% (ไม่เกิน 1) ถึง 120 ${(all120 * 100).toFixed(5)}% (ไม่เกิน 0.001)`);
   if (none > 1 / 2000 || half < 0.005 || half > 0.03 || all < half) problems.push(`อายุร้อยปี: ไม่มีตัวช่วย ${(none * 100).toFixed(3)}% ครึ่งหนึ่ง ${(half * 100).toFixed(2)}% ครบ ${(all * 100).toFixed(2)}%`);
-  console.log(`  · ถึงอายุร้อยปี: ไม่มีตัวช่วย ${(none * 100).toFixed(3)}% · หนึ่งอย่าง ${(one * 100).toFixed(2)}% · ครึ่งหนึ่ง ${(half * 100).toFixed(2)}% · ครบ ${(all * 100).toFixed(1)}%`);
+  console.log(`  · ถึงอายุร้อยปี: ไม่มีตัวช่วย ${(none * 100).toFixed(3)}% · หนึ่งอย่าง ${(one * 100).toFixed(2)}% · ครึ่งหนึ่ง ${(half * 100).toFixed(2)}% · ครบ ${(all * 100).toFixed(1)}% (ถึง 110 ${(all110 * 100).toFixed(2)}% ถึง 120 ${(all120 * 100).toFixed(5)}%)`);
+  // พื้นความเสี่ยงต้องคิดหลังตัวคูณทุกตัวในการทอยจริง ทั้งผู้เล่นและญาติ · คนที่ได้ข้อยกเว้นจากเซฟเก่าใช้กฎเดิม
+  const centuryDeaths = (who: 'player' | 'kin', age: number, exempt: boolean, n: number) => {
+    let dead = 0;
+    for (let i = 0; i < n; i++) {
+      const c = makeCtx(emptyState(8800 + i), content);
+      const h = bootstrapScenario(c);
+      c.state.meta.day = yearStart(c, 2430);
+      h.perks = [...elder.perks!];
+      h.stress = 0;
+      h.constitution = 3;
+      c.state.dynasties[h.dynastyId!]!.legacies = { ...best.state.dynasties[elder.dynastyId!]!.legacies };
+      const ch = who === 'player' ? h : spawnCharacter(c, { name: 'ลุงทวด', sex: 'm', birthYear: 2330, estate: 'noble', dynastyId: h.dynastyId, householdId: h.householdId });
+      ch.constitution = 3;
+      h.birthDay = c.state.meta.day - yearsToDays(30);
+      ch.birthDay = c.state.meta.day - yearsToDays(age) - 30;
+      if (exempt) ch.centuryExempt = true;
+      mortalityYearTick(c);
+      if (!isAlive(ch)) dead++;
+    }
+    return dead / n;
+  };
+  for (const who of ['player', 'kin'] as const) {
+    const at100 = centuryDeaths(who, 100, false, 1500);
+    const at130 = centuryDeaths(who, 130, false, 50);
+    const spared = centuryDeaths(who, 130, true, 400);
+    if (Math.abs(at100 - 0.12) > 0.03 || at130 !== 1 || spared > 0.2) problems.push(`พื้นความเสี่ยงวัยเกินร้อย (${who}): อายุ 100 ตาย ${at100.toFixed(3)} (0.12) อายุ 130 ${at130} (1) อายุ 130 ที่ยกเว้น ${spared.toFixed(3)} (ไม่เกิน 0.2)`);
+  }
   chooseOption(c2, prepareEvent(c2, 'body.wound_infected', { actor: p2.id }), 'physician');
   const q2 = Object.values(c2.state.wounds).find((x) => x.characterId === p2.id)?.treatment?.quality;
   if (q2 !== 0.75) problems.push(`เลือกหมอยาแล้วคุณภาพการรักษา ${q2}`);

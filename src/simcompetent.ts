@@ -1,0 +1,242 @@
+// npm run sim:competent [เกม] — ผู้เล่นอัตโนมัติที่ "เล่นเป็น": ฝึกวิชา เรียนวิชาที่ช่วยให้อายุยืนก่อน ปลดมรดกตระกูล ซื้อที่นา ขยายเรือน หาคู่ (PLAN ข้อ 18b ขั้น 1)
+// balanceCheck และ simpolicy เลือกแค่ตัวเลือกของ event จึงมองไม่เห็นสมดุลของคนเล่นดี — ช่วงที่ยอมรับอยู่ใน src/simcompetent.test.ts
+// ทุกการสุ่มมาจาก rng ของเกม seed เดียวกันจึงได้ผลเดิมเสมอ
+import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import { buildContentDB } from './content';
+import { ageOf, dayOfYear, isAlive, makeCtx, yearStart, type Ctx } from './core/ctx';
+import type { Character, ContentDB, GameEventDef, LegacyTrackId, SkillTrackId } from './core/types';
+import { chooseOption, prepareFollowUp, type PreparedEvent } from './systems/events';
+import { emptyState } from './systems/factory';
+import { heirCandidates, performHandover } from './systems/handover';
+import { planIntent, startIntent, targetProblem } from './systems/intent';
+import { interactionsFor, performInteraction } from './systems/interactions';
+import { occupationProblem, setOccupation, workTrades, yearlyIncome } from './systems/livelihood';
+import { purse } from './systems/marriage';
+import { dropMatches, findMatches, matchProblem } from './systems/matchmaking';
+import { hasPerk, openPerks, SKILL_TRACKS } from './systems/perks';
+import { bootstrapScenario } from './systems/scenario';
+import { buyHouseholdLand, canManage, expandHouseCost, expandHousehold, houseCapacity, houseMembersCount, landCap, landCost, landOf } from './systems/servants';
+import { FOCUS_AGE, LEGACY_TRACKS, legacyCost, legacyLevel, setSkillFocus, unlockDynastyLegacy, unlockPerk } from './systems/skills';
+import { livingWives } from './systems/wives';
+import { advanceDay } from './systems/world';
+
+export function loadContent(): ContentDB {
+  const load = (f: string) => JSON.parse(readFileSync(join(process.cwd(), 'public', 'content', `${f}.json`), 'utf8'));
+  return buildContentDB({
+    names: load('names'), tags: load('tags'), anatomy: load('anatomy'), traitKinds: load('traitKinds'), events: load('events'),
+    rules: load('rules'), intents: load('intents'), offices: load('offices'), chores: load('chores'), balance: load('balance'), places: load('places'),
+  });
+}
+
+/** เรื่องที่รู้แน่ว่าทางไหนดี — นอกนั้นชั่งผลของตัวเลือกด้วย worth() */
+const CHOICE: Record<string, string> = {
+  'war.prepare': 'bury_most', 'war.decide_leave': 'east_all', 'war.levy': 'pay', 'war.siege_begins': 'home', 'war.rice_gone': 'surrender',
+  'war.news_tenasserim': 'store', 'plague.news': 'flee', 'plague.flee_where': 'go:ayutthaya', 'health.inoculation': 'inoculate',
+  'feud.revenge': 'move', 'body.grave_illness': 'physician', 'family.child_grave_illness': 'physician', 'scheme.assassin': 'cancel',
+  'ritual.late_ordination': 'stay', 'monk.leave': 'disrobe', 'marriage.wedding': 'wed', 'marriage.wedding_f': 'wed',
+  'intent.court.accepted': 'propose', 'intent.court.accepted_formal': 'betroth', 'family.arranged_match': 'accept',
+  'career.present_page': 'go', 'career.petition': 'treasury', 'career.assign_department': 'treasury', 'career.recall': 'serve',
+  'career.promotion': 'accept', 'career.old_age': 'stay', 'career.retire': 'retire', 'career.punished': 'gift',
+  'marriage.minor_wife': 'decline', 'family.adopt_child': 'take', 'family.child_wedding': 'bless', 'trade.junk_offer': 'decline',
+  'marriage.divorce': 'reconcile', 'slaves2448.abolition': 'free',
+};
+for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['', '_f', '_old']) CHOICE[`war${y}.levy${who}`] = 'pay';
+
+type Effects = GameEventDef['options'][number]['effects'];
+/** น้ำหนักของผลแต่ละอย่างในสายตาคนเล่นเป็น (ค่าของนโยบายนี้ ไม่ใช่ของเกม) */
+function worth(effects: Effects | undefined): number {
+  let sum = 0;
+  for (const raw of effects ?? []) {
+    const e = raw as { op: string; role?: string; delta?: unknown; affection?: number; awe?: number };
+    const d = typeof e.delta === 'number' ? e.delta : 0;
+    const self = e.role === 'actor' || !e.role;
+    switch (e.op) {
+      case 'kill': sum -= self ? 200 : 60; break;
+      case 'wound': sum -= 4; break;
+      case 'ill': sum -= 8; break;
+      case 'stress': sum -= (self ? 25 : 5) * d; break;
+      case 'wealth': sum += 0.15 * d; break;
+      case 'merit': case 'skill': sum += 0.2 * d; break;
+      case 'prestige': sum += 2.5 * d; break;
+      case 'favor': sum += 8 * d; break;
+      case 'bond': sum += 4 * ((e.affection ?? 0) - (e.awe ?? 0)); break;
+      case 'feud': case 'forfeit': case 'divorce': sum -= 15; break;
+      case 'ordain': sum += 1; break;
+    }
+  }
+  return sum;
+}
+
+function pick(p: PreparedEvent) {
+  const open = p.options.filter((o) => !p.locked.has(o.id));
+  const known = open.find((o) => o.id === CHOICE[p.def.id]);
+  if (known) return known;
+  const score = (o: (typeof open)[number]) => {
+    const r = o.risk?.base ?? 0;
+    return (1 - r) * worth(o.effects) + r * (worth(o.risk?.fail?.effects) - 1);
+  };
+  return [...open].sort((a, b) => score(b) - score(a))[0];
+}
+
+/** วิชาที่ช่วยให้อายุยืนมาก่อน ตามทางในผัง (ตำรายาก่อน เพราะ "รู้ยารู้แผล" ต้องใช้) แล้วจึงเรียนที่เหลือ */
+const LONG_LIFE: Array<[SkillTrackId, string]> = [
+  ['learning', 'learning_1'], ['learning', 'learning_2'],
+  ['martial', 'martial_1'], ['martial', 'martial_2'], ['martial', 'martial_guard'], ['martial', 'martial_medic'], ['martial', 'martial_4'],
+];
+
+function train(ctx: Ctx, me: Character): void {
+  if (ageOf(ctx, me) < FOCUS_AGE) return;
+  let next = LONG_LIFE.find(([, id]) => !hasPerk(me, id));
+  if (!next) {
+    const track = SKILL_TRACKS.find((t) => openPerks(me, t).length);
+    if (!track) return;
+    next = [track.id, openPerks(me, track)[0]!.id];
+  }
+  if (me.focus !== next[0]) setSkillFocus(ctx, me, next[0]);
+  if ((me.skillXp?.[next[0]] ?? 0) >= 100) unlockPerk(me, next[1]);
+}
+
+function claimLegacy(ctx: Ctx, me: Character): void {
+  const dyn = me.dynastyId ? ctx.state.dynasties[me.dynastyId] : undefined;
+  if (!dyn || dyn.headNodeId !== me.familyNodeId || dyn.prestige < legacyCost(dyn)) return;
+  const at = (t: LegacyTrackId) => legacyLevel(ctx, me, t);
+  const next = at('kin') < 2 ? 'kin' : at('warrior') < 4 ? 'warrior' : LEGACY_TRACKS.find((t) => at(t.id) < t.steps.length)?.id;
+  if (next) unlockDynastyLegacy(ctx, me, next);
+}
+
+function runHousehold(ctx: Ctx, me: Character): void {
+  const hh = canManage(ctx, me);
+  if (hh) {
+    hh.care = 'generous';
+    const money = purse(ctx, me);
+    const expand = expandHouseCost(ctx, hh);
+    const full = landOf(ctx, hh) >= landCap(hh);
+    if (expand !== null && money > expand + 40 && (full || houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh) - 1)) expandHousehold(ctx, me);
+    else if (!full && money > landCost(ctx, hh) + 30) buyHouseholdLand(ctx, me);
+  }
+  if (!me.office && me.social.estate !== 'monk') {
+    const best = workTrades(ctx).filter((t) => !occupationProblem(ctx, me, t)).sort((a, b) => yearlyIncome(ctx, me, b) - yearlyIncome(ctx, me, a))[0];
+    if (best && me.occupation !== best.id) setOccupation(ctx, me, best.id);
+  }
+}
+
+function findSpouse(ctx: Ctx, me: Character): void {
+  const m = matchProblem(ctx, me);
+  if ('problem' in m || m.mode !== 'court' || ageOf(ctx, me) >= 60) return;
+  const { people } = findMatches(ctx, me);
+  const best = people.filter((t) => !targetProblem(ctx, ctx.content.intents.court!, me, t))
+    .flatMap((t) => planIntent(ctx, 'court', me, t).filter((p) => !p.unavailable).map((p) => ({ t, p })))
+    .sort((a, b) => b.p.odds - a.p.odds)[0];
+  if (best) startIntent(ctx, 'court', me, best.t, best.p.def.id);
+  dropMatches(ctx, me, people.map((p) => p.id), best?.t.id);
+}
+
+export interface CompetentLife { from: number; age: number; perks: number; alive: boolean }
+export interface AgeSample { age: number; money: number; perks: number }
+export interface CompetentGame { lives: CompetentLife[]; samples: AgeSample[]; extinct: boolean }
+const SAMPLE_AGES = [60, 80];
+
+/** เล่นหนึ่งเกมจนจบเรื่องหรือสิ้นสาย */
+export function playCompetent(content: ContentDB, seed: number): CompetentGame {
+  const ctx = makeCtx(emptyState(seed * 7919), content);
+  bootstrapScenario(ctx);
+  const S = ctx.state;
+  const player = () => S.characters[S.meta.playerCharacterId]!;
+  const end = yearStart(ctx, S.meta.endYear!);
+  const lives: CompetentLife[] = [];
+  const samples: AgeSample[] = [];
+  let from = ageOf(ctx, player());
+  const resolve = (start: PreparedEvent) => {
+    for (let p: PreparedEvent | null = start; p; ) {
+      const o = pick(p);
+      if (!o) break;
+      p = prepareFollowUp(ctx, p, chooseOption(ctx, p, o.id));
+    }
+  };
+  while (S.meta.day < end) {
+    const me = player();
+    if (isAlive(me) && S.meta.day % 30 === 5) {
+      train(ctx, me);
+      claimLegacy(ctx, me);
+      if (ageOf(ctx, me) >= 16) {
+        runHousehold(ctx, me);
+        findSpouse(ctx, me);
+        if (me.sex === 'm') for (const w of livingWives(ctx, me)) {
+          if (interactionsFor(ctx, me, w).some((a) => a.id === 'visit' && !a.problem)) performInteraction(ctx, me, w, 'visit');
+        }
+      }
+    }
+    for (const sig of advanceDay(ctx)) {
+      if (sig.type === 'event') resolve(sig.prepared);
+      else if (sig.type === 'playerDied') {
+        const dead = player();
+        lives.push({ from, age: ageOf(ctx, dead, dead.deathDay ?? S.meta.day), perks: dead.perks?.length ?? 0, alive: false });
+        if (!heirCandidates(ctx, dead).length) return { lives, samples, extinct: true };
+        performHandover(ctx, dead.id);
+        from = ageOf(ctx, player());
+      }
+    }
+    const now = player();
+    if (dayOfYear(ctx, S.meta.day) === 0 && isAlive(now) && SAMPLE_AGES.includes(ageOf(ctx, now))) {
+      samples.push({ age: ageOf(ctx, now), money: now.social.wealth, perks: now.perks?.length ?? 0 });
+    }
+  }
+  const last = player();
+  // ตายจากตัวเลือกในวันสุดท้ายของเรื่อง: ไม่มี playerDied รอบหน้า ใช้วันตายจริง
+  lives.push({ from, age: ageOf(ctx, last, last.deathDay ?? S.meta.day), perks: last.perks?.length ?? 0, alive: isAlive(last) });
+  return { lives, samples, extinct: false };
+}
+
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? NaN;
+
+export interface CompetentSummary { games: number; adults: number; maxAge: number; medianDeath: number; reach: (age: number) => number; lines: string[] }
+export function summarize(games: CompetentGame[]): CompetentSummary {
+  const adults = games.flatMap((g) => g.lives).filter((l) => l.age >= 15);
+  const maxAge = Math.max(...adults.map((l) => l.age));
+  // Kaplan–Meier จากอายุ 15: ผู้สืบที่รับช่วงตอนแก่เข้ามานับเมื่อเริ่มเล่น คนที่ยังอยู่ตอนจบเรื่องออกจากการนับโดยไม่ถือว่าตาย
+  const reach = (age: number) => {
+    let s = 1;
+    for (let a = 15; a < age; a++) {
+      const atRisk = adults.filter((l) => l.from <= a && (l.alive ? l.age > a : l.age >= a)).length;
+      if (atRisk) s *= 1 - adults.filter((l) => !l.alive && l.from <= a && l.age === a).length / atRisk;
+    }
+    return s;
+  };
+  const medianDeath = median(adults.filter((l) => !l.alive).map((l) => l.age));
+  const pct = (x: number) => `${(100 * x).toFixed(2)}%`;
+  const lines = [
+    `ผู้เล่นที่เล่นเป็น ${games.length} เกม (ผู้ใหญ่ ${adults.length} ชีวิต · สิ้นสาย ${games.filter((g) => g.extinct).length}): อายุตายมัธยฐาน ${medianDeath} สูงสุด ${maxAge} · จาก 15 ถึง 100 ${pct(reach(100))} ถึง 110 ${pct(reach(110))} ถึง 120 ${pct(reach(120))}`,
+    ...SAMPLE_AGES.map((age) => {
+      const at = games.flatMap((g) => g.samples).filter((s) => s.age === age);
+      return `อายุ ${age} (${at.length} คน): เงินส่วนตัวมัธยฐาน ${Math.round(median(at.map((s) => s.money)))} ตำลึง · วิชามัธยฐาน ${median(at.map((s) => s.perks))}`;
+    }),
+  ];
+  return { games: games.length, adults: adults.length, maxAge, medianDeath, reach, lines };
+}
+
+/** เล่น seed 1..games แยกโปรเซส (เกมละราว 3 วินาที) — ผลเรียงตาม seed เท่าเดิมไม่ว่าแบ่งกี่โปรเซส */
+export async function runCompetent(games: number, processes = Math.min(8, Math.max(1, availableParallelism() - 2))): Promise<CompetentGame[]> {
+  const parts = await Promise.all(Array.from({ length: Math.min(games, processes) }, async (_, i) => {
+    const { stdout } = await promisify(execFile)(process.execPath,
+      [...process.execArgv.filter((a) => !a.startsWith('--test')), fileURLToPath(import.meta.url), String(games), 'part', String(i), String(processes)], { maxBuffer: 1 << 26 });
+    return JSON.parse(stdout) as CompetentGame[];
+  }));
+  return Array.from({ length: games }, (_, g) => parts[g % processes]![Math.floor(g / processes)]!);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const games = Number(process.argv[2] ?? 60);
+  if (process.argv[3] === 'part') {
+    const content = loadContent();
+    const out: CompetentGame[] = [];
+    for (let g = Number(process.argv[4]); g < games; g += Number(process.argv[5])) out.push(playCompetent(content, g + 1));
+    process.stdout.write(JSON.stringify(out));
+  } else {
+    void runCompetent(games).then((r) => console.log(summarize(r).lines.join('\n')));
+  }
+}

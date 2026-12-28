@@ -102,3 +102,34 @@ test('เซฟ schema 4 ที่จบเรื่อง 2400 เดินต�
   }
   await deleteSlot('old4');
 });
+
+test('เซฟ schema 6: คนที่เกินร้อยอยู่แล้วใช้กฎความตายเดิมจนตาย · คนอื่นไม่ได้ และเซฟรุ่นใหม่ไม่ได้เพิ่ม', async () => {
+  const day = yearStartDay(2280, 2430) + 100;
+  const born = (age: number, more = 0) => yearStartDay(2280, 2430 - age) + 100 + more;
+  const make = (schema: number) => {
+    const s = emptyState(7);
+    s.meta.schemaVersion = schema;
+    s.meta.day = day;
+    const add = (id: string, birthDay: number, deathDay: number | null = null) => {
+      s.characters[id as Character['id']] = { id, name: id, birthDay, deathDay } as Character;
+    };
+    add('old', born(133));
+    add('kin101', born(101, -5));
+    add('almost101', born(101, 5));
+    add('young', born(40));
+    add('dead', born(120), day - 10);
+    return s;
+  };
+  const exempt = (s: GameState) => Object.values(s.characters).filter((c) => c.centuryExempt).map((c) => c.id as string).sort();
+  await saveState('old6', { state: make(6), pending: [] }, info);
+  const got = (await loadState('old6'))!.state;
+  assert.equal(got.meta.schemaVersion, CURRENT_SCHEMA);
+  assert.deepEqual(exempt(got), ['kin101', 'old']);
+  // เซฟซ้ำแล้วโหลดใหม่: ของเดิมยังอยู่ คนที่เพิ่งเกินร้อยหลังอัปเดตไม่ได้ข้อยกเว้น
+  got.meta.day += 400;
+  await saveState('old6', { state: got, pending: [] }, info);
+  assert.deepEqual(exempt((await loadState('old6'))!.state), ['kin101', 'old']);
+  await saveState('old6', { state: make(CURRENT_SCHEMA), pending: [] }, info);
+  assert.deepEqual(exempt((await loadState('old6'))!.state), []);
+  await deleteSlot('old6');
+});

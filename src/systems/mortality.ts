@@ -25,13 +25,18 @@ export function frailty(ctx: Ctx, ch: Character): number {
 /**
  * ความเสี่ยงตายด้วยโรคทั่วไป/ชราในหนึ่งปีของคนที่อายุ age ตลอดปีนั้น (ไม่รวมไข้ทรพิษ)
  * shield = ตัวคูณจากวิชา/มรดก (mortalityShield) — วัยชรามีน้ำหนักมากขึ้น เพื่อให้คนที่ลงทุนไว้มีลุ้นถึงร้อยปี (ตัวเลขของเกม)
+ * mult = ตัวคูณของผู้เล่น (playerAdultScale ความหนักใจ ป่วยหนัก)
+ * อายุ centuryFrom (100) ขึ้นไปมีพื้นความเสี่ยงที่เพิ่มทุกปี คิดหลังตัวคูณทุกตัว จึงไม่มีอะไรลดให้ต่ำกว่าพื้นได้ — ตัวคูณใหม่ต้องส่งเข้ามาทาง mult อย่าคูณกับผลลัพธ์
+ * exempt = คนที่เกินร้อยอยู่แล้วในเซฟเก่า (Character.centuryExempt) ไม่มีพื้น
  */
-export function yearlyDeathRisk(ctx: Ctx, age: number, frail = 1, shield = 1): number {
+export function yearlyDeathRisk(ctx: Ctx, age: number, frail = 1, shield = 1, mult = 1, exempt = false): number {
   const M = ctx.content.balance.mortality;
   const base = age < 1 ? M.infant : age < 5 ? M.young : age < 15 ? M.child : age < M.oldFrom ? M.adult
     : Math.min(M.oldMax, M.oldBase * 2 ** ((age - M.oldFrom) / M.oldDoublingYears));
   const ramp = Math.min(1, Math.max(0, (age - M.oldShieldFrom) / (M.oldShieldFull - M.oldShieldFrom)));
-  return Math.min(1, base * frail * shield ** (1 + ramp * (M.oldShieldPower - 1)));
+  const risk = base * frail * shield ** (1 + ramp * (M.oldShieldPower - 1)) * mult;
+  const floor = age >= M.centuryFrom && !exempt ? M.centuryBase + M.centuryStep * (age - M.centuryFrom) : 0;
+  return Math.min(1, Math.max(risk, floor));
 }
 
 /** คืน log — ผู้เล่นที่ตายไม่ขึ้นใน log (world ส่ง playerDied เอง) */
@@ -70,7 +75,7 @@ export function mortalityYearTick(ctx: Ctx): string[] {
     // ผู้เล่น: ลูกเต๋าฐานลดลง (playerAdultScale) และความหนักใจสูงเพิ่มความเสี่ยง — ดู docs/design-choice-risk.md
     const playerMult = isPlayer && age >= 15
       ? M.playerAdultScale * (1 + M.stressSlope * Math.max(0, ch.stress - M.stressFrom)) * (ch.illYear === yearOf(ctx, day - 1) ? M.illMult : 1) : 1;
-    const risk = Math.min(1, yearlyDeathRisk(ctx, age, frailty(ctx, ch), shield) * playerMult);
+    const risk = yearlyDeathRisk(ctx, age, frailty(ctx, ch), shield, playerMult, ch.centuryExempt);
     if (isGraced(ctx, ch)) continue;
     const cause: TagId = age >= M.oldAgeCause ? 'situation:old_age' : 'situation:illness';
     // ผู้เล่นวัย 15–59: ส่วนหนึ่งของการตายด้วยไข้เปลี่ยนเป็น "ไข้หนัก" ให้ตัดสินใจรักษา (เสี่ยงรวมของผู้เล่นสุ่มคงเดิม)

@@ -1,4 +1,4 @@
-import { DAYS_PER_YEAR, yearStartDay } from '../core/calendar';
+import { DAYS_PER_YEAR, fullYears, yearStartDay } from '../core/calendar';
 import type { GameState } from '../core/types';
 import type { PendingEventSnapshot } from '../systems/events';
 import type { SaveSlotInfo } from './protocol';
@@ -19,7 +19,7 @@ import { fillLooks } from '../systems/looks';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 6;
+export const CURRENT_SCHEMA = 7;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -51,6 +51,12 @@ const migrations: Record<number, (s: GameState) => void> = {
   // เรื่องยาวต่อถึงสิ้นปี 2489 (สิ้นรัชกาลที่ 8)
   5: (s) => {
     s.meta.endYear = Math.max(s.meta.endYear ?? 2485, 2490);
+  },
+  // ความเสี่ยงตายมีพื้นตั้งแต่อายุร้อย (balance.mortality.centuryFrom) — คนที่เกินร้อยอยู่แล้วในเซฟใช้กฎเดิมจนตาย ไม่ให้การอัปเดตฆ่าตัวละคร
+  6: (s) => {
+    for (const ch of Object.values(s.characters)) {
+      if (ch.deathDay === null && fullYears(2280, ch.birthDay, s.meta.day) > 100) ch.centuryExempt = true;
+    }
   },
 };
 
