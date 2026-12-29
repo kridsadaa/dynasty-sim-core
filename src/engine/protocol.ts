@@ -5,7 +5,7 @@
 // ทุกอย่างเป็น plain data (structured-clone ได้) — ไม่ส่ง Ctx/class ข้ามเธรด
 // ============================================================================
 
-import type { HomeAction, HouseCare } from '../core/types';
+import type { HomeAction, HouseCare, HouseStyle } from '../core/types';
 import type { LogKind } from '../systems/world';
 
 export type { LogKind };
@@ -51,6 +51,8 @@ export type Command =
   /** ดูแลเรือนปีละเท่าไร · ซ่อมใหญ่ ปลูกเรือนไม้แทนเรือนไม้ไผ่ หรือกลับไปปลูกที่เดิม (systems/house.ts) */
   | { type: 'setHouseCare'; care: HouseCare }
   | { type: 'home'; action: HomeAction }
+  /** ปลูกเรือนแบบอื่นแทนหลังเดิม (systems/houseStyle.ts) */
+  | { type: 'buildStyle'; style: HouseStyle }
   /** คนในเรือนและเรือนญาติ (systems/branching.ts) — id = หัวครอบครัว หรือ id เรือน (visit/help) */
   | { type: 'family'; act: 'build' | 'stay' | 'send' | 'keep' | 'leave' | 'visit' | 'help' | 'care'; id?: string; who?: string; tier?: number; land?: number }
   | { type: 'buyLand' }
@@ -104,6 +106,7 @@ export interface ReplyData {
   expandHouse: { line: string; player: CharacterView };
   setHouseCare: CharacterView;
   home: { line: string; player: CharacterView };
+  buildStyle: { line: string; player: CharacterView };
   family: { line: string; player: CharacterView };
   buyLand: { line: string; player: CharacterView };
   buySlave: { line: string; player: CharacterView };
@@ -343,10 +346,11 @@ export interface HouseholdView {
   /** ญาติสูงวัยที่ไม่มีคนวัยทำงานอยู่ด้วย และใครในเรือนเราไปอยู่ดูแลได้ */
   elders: Array<{ id: string; name: string; text: string; options: Array<{ who: string; label: string; hint: string; warn?: string }> }>;
   title: string;
-  /** ขั้นของเรือน 1–4 — ใช้เลือกภาพ `house:<ขั้น>` */
   tier: number;
-  /** เรือนเครื่องผูกหลังกรุงแตก (ยังไม่มีภาพ) */
+  /** เรือนเครื่องผูก */
   hut: boolean;
+  /** ป้ายเลือกภาพตามแบบ ขนาด และสภาพเรือนวันนี้ */
+  art: string;
   tierName: string;
   tierDesc: string;
   members: number;
@@ -358,6 +362,10 @@ export interface HouseholdView {
   lines: string[];
   canManage: boolean;
   expand?: { nextName: string; nextCapacity: number; cost: number; canAfford: boolean; problem?: string };
+  /** แบบเรือนอื่นที่ปลูกแทนได้ในเมืองนี้ปีนี้ · notes = ข้อดีข้อเสียและคนจริงที่จะเห็น */
+  styles: Array<{ id: HouseStyle; name: string; cost: number; hint: string; notes: Array<{ text: string; tone: 'good' | 'bad' | 'info' }>; problem?: string }>;
+  /** คนที่เห็นเรือนที่เราเลือกปลูกแล้วว่าอย่างไร */
+  eyes: string[];
   /** สภาพเรือน การดูแลประจำปี และงานใหญ่ที่ทำได้ */
   state: {
     label: string; tone: 'good' | 'info' | 'warn' | 'bad'; text: string; notes: string[];

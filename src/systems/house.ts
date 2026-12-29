@@ -52,15 +52,34 @@ export const stateOf = (ctx: Ctx, hh: Household): HouseState => (hh.house && tod
 const keepState = (ctx: Ctx, hh: Household): HouseState => (hh.house = { ...stateOf(ctx, hh), at: today(ctx) });
 
 export const isHut = (hh: Household): boolean => hh.house?.style === 'bamboo';
-export const houseName = (hh: Household): string => (isHut(hh) ? HUT : houseTierOf(hh).name);
+/** ชื่อเรือนแบบที่ไม่ใช่เรือนไทย ตามขั้น (ขั้นที่ไม่มีในแบบนั้นใช้ชื่อใกล้ที่สุด) */
+const STYLE_NAMES: Record<Exclude<HouseStyle, 'thai' | 'bamboo'>, [string, string, string, string]> = {
+  raft: ['เรือนแพ', 'เรือนแพแฝด', 'เรือนแพแฝด', 'เรือนแพแฝด'],
+  shop: ['ห้องแถวห้องเดียว', 'ห้องแถวสองห้อง', 'ห้องแถวสองห้อง', 'ห้องแถวสองห้อง'],
+  panya: ['เรือนปั้นหยา', 'เรือนปั้นหยา', 'เรือนปั้นหยาหลังใหญ่', 'เรือนปั้นหยาหลังใหญ่มีเรือนบริวาร'],
+  brick: ['ตึกสองชั้น', 'ตึกสองชั้น', 'ตึกสองชั้น', 'ตึกใหญ่มีเรือนบริวาร'],
+};
+export const STYLE_LABEL: Record<HouseStyle, string> = { bamboo: HUT, thai: 'เรือนไทย', raft: 'เรือนแพ', shop: 'ห้องแถว', panya: 'เรือนปั้นหยา', brick: 'ตึก' };
+export const tierName = (tier: number, style: HouseStyle): string => (style === 'bamboo' ? HUT : style === 'thai' ? HOUSE_TIERS[tier - 1]!.name : STYLE_NAMES[style][tier - 1]!);
+export const houseName = (hh: Household): string => tierName(houseTierOf(hh).tier, hh.house?.style ?? 'thai');
+const STYLE_DESC: Record<Exclude<HouseStyle, 'thai'>, string> = {
+  bamboo: 'เรือนไม้ไผ่ผูกด้วยตอก มุงด้วยจาก',
+  raft: 'เรือนตั้งอยู่บนแพไม้ไผ่ผูกกับหลักริมน้ำ น้ำขึ้นน้ำลงเรือนก็ขึ้นลงตาม',
+  shop: 'ห้องติดกันเป็นแถว ข้างหน้าเปิดบานขายของได้ ข้างหลังเป็นที่อยู่',
+  panya: 'เรือนไม้หลังคาเอียงทั้งสี่ด้าน หน้าต่างบานเกล็ด มีเฉลียงหน้าเรือน',
+  brick: 'ก่ออิฐฉาบปูนสองชั้น หลังคากระเบื้อง บันไดขึ้นจากข้างนอก',
+};
+export const houseDesc = (hh: Household): string => { const s = hh.house?.style ?? 'thai'; return s === 'thai' ? houseTierOf(hh).desc : STYLE_DESC[s]; };
 
-/** ที่นอนที่หายไป: เรือนทรุดจนบางส่วนอยู่ไม่ได้ หรือยังอยู่เรือนเครื่องผูกหลังพ้นช่วงผ่อนผัน */
-export const lostRoom = (ctx: Ctx, hh: Household, capacity: number): number =>
-  stateOf(ctx, hh).unsafe || (isHut(hh) && !sheltered(ctx, hh)) ? Math.max(0, Math.min(B(ctx).unsafeRoom, capacity - B(ctx).unsafeFloor)) : 0;
+/** ที่นอนที่หายไป: เรือนทรุดจนบางส่วนอยู่ไม่ได้ ยังอยู่เรือนเครื่องผูกหลังพ้นช่วงผ่อนผัน หรือช่างกำลังปลูกหลังใหม่อยู่ข้างๆ · ห้องแถวแคบกว่าเรือน */
+export const lostRoom = (ctx: Ctx, hh: Household, capacity: number): number => {
+  const lost = (stateOf(ctx, hh).unsafe || (isHut(hh) && !sheltered(ctx, hh)) || hh.building ? B(ctx).unsafeRoom : 0) + (B(ctx).styles[hh.house?.style ?? 'thai'].room ?? 0);
+  return Math.max(0, Math.min(lost, capacity - B(ctx).unsafeFloor));
+};
 
 /** มูลค่าเรือน (ตำลึง): ค่าปลูกหลังแรกบวกค่าขยายทุกขั้นที่ผ่านมา */
 export const houseValue = (ctx: Ctx, tier: number, style: HouseStyle = 'thai'): number =>
-  style === 'bamboo' ? B(ctx).hutValue : B(ctx).boardValue + HOUSE_TIERS.filter((t) => t.tier <= tier).reduce((n, t) => n + t.cost, 0);
+  style === 'bamboo' ? B(ctx).hutValue : (B(ctx).boardValue + HOUSE_TIERS.filter((t) => t.tier <= tier).reduce((n, t) => n + t.cost, 0)) * B(ctx).styles[style].price;
 const valueOf = (ctx: Ctx, hh: Household): number => houseValue(ctx, houseTierOf(hh).tier, stateOf(ctx, hh).style);
 
 // ---- ผ่อนผันหลังเสียเรือนหรือย้ายเมือง ----
@@ -115,36 +134,72 @@ const shortMove = (ctx: Ctx, a: PlaceId, b: PlaceId): boolean => {
   return !!r && routeDays(ctx, r) <= B(ctx).ferryDays;
 };
 
-/** ย้ายเมือง: รื้อเรือนไปได้หลังเดียว ที่เหลือขายตามสภาพ (ข้ามฟากไปได้ทุกหลัง) · กรุงแตกแล้วไม่มีอะไรให้รื้อ */
+/** แพล่องตามแม่น้ำไปถึงกันได้ ไม่ต้องออกทะเลหรือเข้าคลอง */
+function floats(ctx: Ctx, from: PlaceId, to: PlaceId): boolean {
+  const seen = new Set<PlaceId>([from]);
+  for (const at of seen) for (const r of ctx.content.routes) if (r.kind === 'river' && (r.a === at || r.b === at)) seen.add(r.a === at ? r.b : r.a);
+  return seen.has(to);
+}
+
+/** ขายเรือนทั้งหลังตามสภาพวันนี้ — keep = มูลค่าส่วนที่รื้อไปเอง */
+export function saleOf(ctx: Ctx, hh: Household, keep = 0): number {
+  const s = stateOf(ctx, hh);
+  if (s.style === 'bamboo') return 0;
+  const tier = houseTierOf(hh).tier;
+  // ส่วนที่ปลูกด้วยไม้เก่าในราคาถูก ขายได้ตามส่วนที่จ่าย ไม่ใช่กำไร
+  const cheap = (1 - B(ctx).returnRate) * (houseValue(ctx, Math.min(tier, s.salvaged ?? 1), s.style) - houseValue(ctx, 1, s.style));
+  return Math.max(0, Math.round((houseValue(ctx, tier, s.style) - keep - cheap) * (1 - s.wear) * B(ctx).saleRate * houseDiscountFactor(ctx, ctx.state.characters[hh.headId])));
+}
+
+/** ย้ายเมือง: เรือนแพล่องไปทั้งหลัง ตึก ห้องแถว ปั้นหยาขายทิ้ง · เรือนไทยรื้อไปได้หลังเดียว ที่เหลือขายตามสภาพ (ข้ามฟากไปได้ทุกหลัง) · กรุงแตกแล้วไม่มีอะไรให้รื้อ */
 export function moveHouse(ctx: Ctx, hh: Household, to: PlaceId): string {
   const s = keepState(ctx, hh);
   const old = houseTierOf(hh);
   const near = shortMove(ctx, hh.placeId, to);
   if (hh.lostHouse && hh.lostHouse.year < today(ctx) && !isHut(hh)) delete hh.lostHouse;
+  const head = ctx.state.characters[hh.headId];
+  const from = hh.placeId;
+  const name = houseName(hh);
+  let left = '';
+  if (hh.building) {
+    const back = Math.round(hh.building.cost * B(ctx).saleRate);
+    if (head) head.social.wealth += back;
+    left = ` ${tierName(hh.building.tier, hh.building.style)}ที่ปลูกค้างไว้ขายได้ ${back} ตำลึง`;
+    delete hh.building;
+  }
   hh.placeId = to;
-  if (old.tier === 1) return '';
+  if (s.style === 'raft' && floats(ctx, from, to)) return ` ปลดเชือกแล้วล่อง${name}ไปทั้งหลัง${left}`;
+  if (s.style !== 'bamboo' && s.style !== 'thai' && !(s.style === 'panya' && near)) {
+    const got = saleOf(ctx, hh);
+    const board = Math.round(B(ctx).boardValue * houseDiscountFactor(ctx, head));
+    if (head) head.social.wealth += got - Math.min(board, got + Math.max(0, head.social.wealth));
+    if (old.tier > 1) shrink(ctx, hh);
+    hh.house = { style: 'thai', wear: 0, at: today(ctx), since: today(ctx), ...(s.care ? { care: s.care } : {}) };
+    return ` ${name}ขายไว้ที่เดิมได้ ${got} ตำลึง ปลูก${HOUSE_TIERS[0]!.name}อยู่ก่อน ${board} ตำลึง${left}`;
+  }
+  if (old.tier === 1) return left;
   if (near) {
     s.wear = Math.min(1, s.wear + B(ctx).ferryWear);
-    return ` รื้อ${old.name}ลงแพข้ามฟากไปได้ทุกหลัง ไม้บางตัวเข้าที่เดิมไม่สนิท`;
+    return ` รื้อ${name}ลงแพข้ามฟากไปได้ทุกหลัง ไม้บางตัวเข้าที่เดิมไม่สนิท${left}`;
   }
-  // ส่วนที่ปลูกด้วยไม้เก่าในราคาถูก ขายได้ตามส่วนที่จ่าย ไม่ใช่กำไร
-  const cheap = (1 - B(ctx).returnRate) * (houseValue(ctx, Math.min(old.tier, s.salvaged ?? 1)) - houseValue(ctx, 1));
-  const got = Math.round((houseValue(ctx, old.tier) - houseValue(ctx, 1) - cheap) * (1 - s.wear) * B(ctx).saleRate);
-  const head = ctx.state.characters[hh.headId];
+  const got = saleOf(ctx, hh, houseValue(ctx, 1));
   if (head) head.social.wealth += got;
   shrink(ctx, hh);
   delete s.unsafe;
   delete s.salvaged;
-  return ` ${old.name}รื้อไปปลูกได้หลังเดียว ที่เหลือขายได้ ${got} ตำลึง`;
+  return ` ${old.name}รื้อไปปลูกได้หลังเดียว ที่เหลือขายได้ ${got} ตำลึง${left}`;
 }
 
 // ---- ขยาย ----
 
+const BUILDING = 'ช่างกำลังปลูกเรือนใหม่อยู่';
 /** ขยายเรือนตอนนี้ไม่ได้เพราะอะไร (ไม่นับเรื่องเงิน) */
 export function growProblem(ctx: Ctx, hh: Household): string | undefined {
   const next = houseTierOf(hh).tier + 1;
   const lost = hh.lostHouse;
-  return noBuildingNow(ctx, hh) ?? (next > HOUSE_TIERS.length ? 'เรือนใหญ่ที่สุดแล้ว'
+  const style = hh.house?.style === 'bamboo' ? 'thai' : hh.house?.style ?? 'thai';
+  return noBuildingNow(ctx, hh) ?? (hh.building ? BUILDING : next > HOUSE_TIERS.length ? 'เรือนใหญ่ที่สุดแล้ว'
+    : next > B(ctx).styles[style].tiers[1] ? `${STYLE_LABEL[style]}ใหญ่ได้เท่านี้ ถ้าจะให้จุคนมากกว่านี้ต้องปลูกเรือนแบบอื่น`
     : lost && lost.placeId !== hh.placeId && next > B(ctx).newTownTier && today(ctx) < lost.year + B(ctx).newTownYears
       ? `เพิ่งมาตั้งเรือนที่นี่ ปลูกเรือนหมู่ได้ตั้งแต่ปี ${lost.year + B(ctx).newTownYears}` : undefined);
 }
@@ -156,7 +211,7 @@ export function grown(ctx: Ctx, hh: Household, from: number): void {
   s.wear = s.style === 'bamboo' ? 0 : s.wear * houseValue(ctx, from) / houseValue(ctx, to);
   if (s.style === 'bamboo') s.since = today(ctx);
   if (salvage(ctx, hh, to) < 1) s.salvaged = to;
-  s.style = 'thai';
+  if (s.style === 'bamboo') s.style = 'thai';
   delete s.unsafe;
   delete s.warned;
   if (hh.lostHouse?.placeId === hh.placeId && to >= hh.lostHouse.tier) delete hh.lostHouse;
@@ -176,7 +231,7 @@ const ownHands = (ctx: Ctx, hh: Household) => handCount(ctx, hh) >= 2 * houseTie
 
 /** ราคาซ่อมให้ความทรุดลดลง by — ลงแรงกันเองจ่ายแต่ค่าของ */
 const repairPrice = (ctx: Ctx, hh: Household, by: number, own: boolean) =>
-  valueOf(ctx, hh) * by * B(ctx).repairRate * houseDiscountFactor(ctx, ctx.state.characters[hh.headId]) * (own ? B(ctx).materialShare : 1);
+  valueOf(ctx, hh) * B(ctx).styles[stateOf(ctx, hh).style].care * by * B(ctx).repairRate * houseDiscountFactor(ctx, ctx.state.characters[hh.headId]) * (own ? B(ctx).materialShare : 1);
 
 /** การดูแลแบบนี้ปีหนึ่งซ่อมได้เท่าไรและจ่ายเท่าไร เมื่อเรือนทรุดอยู่ wear (รวมของปีนี้แล้ว) */
 function yearly(ctx: Ctx, hh: Household, care: HouseCare, wear: number, old = 0): { by: number; cost: number } {
@@ -253,6 +308,7 @@ export function homeProblem(ctx: Ctx, me: Character, action: HomeAction, heard =
   const hh = homeOf(ctx, me);
   const no = manageProblem(ctx, me, hh, heard && (RESETTLE as HomeAction[]).includes(action));
   if (no || !hh) return no;
+  if (hh.building && action !== 'wait') return BUILDING;
   const payer = payerOf(ctx, me, hh);
   const short = (n: number) => (purse(ctx, payer) < n ? 'เงินไม่พอ' : undefined);
   const refuses = payer === me ? undefined : headRefuses(ctx, me, hh, action);
@@ -330,7 +386,7 @@ export function homeAct(ctx: Ctx, me: Character, action: HomeAction, heard = fal
       for (const c of team) addStress(ctx, c, B(ctx).handsStress, 'labor');
       practice(ctx, me, 'stewardship', ctx.content.balance.skills.practiceAct);
     }
-    return action === 'hire' ? `${me.name}หาช่างมาซ่อมเรือนทั้งหลัง จ่ายไป ${cost} ตำลึง` : `คนในเรือน${me.name}ลงแรงซ่อมเรือนกันเอง จ่ายค่าไม้ค่าจาก ${cost} ตำลึง`;
+    return action === 'hire' ? `${me.name}หาช่างมาซ่อมเรือนทั้งหลัง จ่ายไป ${cost} ตำลึง` : `คนในเรือน${me.name}ลงแรงซ่อมเรือนกันเอง จ่ายค่าของ ${cost} ตำลึง`;
   }
   if (action === 'send') {
     const u = sentUnit(ctx, me, hh)!;
@@ -370,11 +426,28 @@ export function setHouseCare(ctx: Ctx, me: Character, care: HouseCare): void {
 
 // ---- คำบอกสภาพ ----
 
+/** แบบที่ไม่ใช่เรือนไทย: ใกล้พัง ทรุดมาก เริ่มทรุด พออยู่ได้ดี ยังใหม่ */
+const STYLE_LOOK: Record<Exclude<HouseStyle, 'thai' | 'bamboo'>, [string, string, string, string, string]> = {
+  raft: ['แพจมไปมุมหนึ่ง น้ำขึ้นมาถึงธรณีประตู', 'พื้นเอียงจนของกลมวางไม่อยู่ ไม้ไผ่ใต้แพแตกไปหลายลำ', 'ไม้ไผ่ใต้แพเริ่มอมน้ำ ตะไคร่ขึ้นตามขอบ', 'แพลอยได้ระดับ เชือกที่ผูกหลักยังเหนียว', 'ไม้ไผ่ใต้แพยังเขียว คลื่นมาก็แค่โยกเบาๆ'],
+  shop: ['ผนังด้านหนึ่งเอนไปพิงห้องข้างๆ ชั้นบนไม่มีใครกล้าขึ้น', 'บานหน้าร้านปิดไม่เข้ารอย ฝนตกทีน้ำไหลลงมาตามผนัง', 'บันไดขึ้นชั้นบนลั่นทุกขั้น บานหน้าร้านฝืด', 'บานหน้าร้านพับได้คล่อง ฝาข้างในคล้ำควันไฟไปบ้าง', 'กลิ่นไม้ใหม่ยังอยู่ทั้งสองชั้น ห้องข้างๆ คุยกันก็ได้ยิน'],
+  panya: ['เฉลียงหน้าเรือนทรุดลงไปข้างหนึ่ง ต้องขึ้นทางหลังเรือน', 'กระเบื้องหลังคาแตกหลายแผ่น บานเกล็ดหลุดจนฝนสาดเข้าห้อง', 'สีที่ฝาลอกเป็นแผ่น บานเกล็ดบางซี่หลวม', 'สีซีดลงแล้ว ราวเฉลียงยังแน่น', 'ฝาเพิ่งทาสี จับแล้วยังเหนียวมืออยู่บ้าง'],
+  brick: ['ผนังร้าวจนสอดมือเข้าไปได้ ชั้นบนต้องปิดไว้', 'ปูนร่วงเห็นอิฐเป็นแถบ น้ำซึมลงมาถึงชั้นล่าง', 'ปูนกะเทาะเป็นหย่อม หน้าฝนผนังชื้น', 'ปูนขาวหม่นลงแล้ว ข้างในยังเย็นตอนเช้า', 'ปูนยังขาว เดินชั้นบนแล้วเสียงไม่ลงมาถึงข้างล่าง'],
+};
+/** เรื่องในรอบปีของแบบที่ไม่ใช่เรือนไทย: เริ่มทรุด ทรุดมาก เตือนก่อนหนึ่งปี และส่วนที่อยู่ไม่ได้แล้ว */
+const STYLE_YEAR: Record<Exclude<HouseStyle, 'thai' | 'bamboo'>, [string, string, string, string]> = {
+  raft: ['ยกพื้นหน้าแพขึ้นดู ไม้ไผ่ข้างใต้มีตะไคร่จับหนา บางลำเริ่มอมน้ำ', 'แพเอียงไปข้างหนึ่ง วางขันไว้ตรงไหนก็ไหลไปทางเดียวกัน', 'ไม้ไผ่ใต้แพด้านท้ายแตกไปหลายลำ ถ้าไม่เปลี่ยนในปีนี้ ปีหน้าห้องท้ายคงนอนไม่ได้', 'น้ำขึ้นมาถึงพื้นห้องท้ายแล้ว ต้องขนของออกหมด ไม่มีใครนอนได้จนกว่าจะซ่อม'],
+  shop: ['บันไดขึ้นชั้นบนลั่นขึ้นมาขั้นหนึ่ง ห้องข้างๆ ก็คงได้ยิน', 'ฝนลงทีน้ำไหลลงมาตามผนังที่ใช้ร่วมกับห้องข้างๆ ต้องย้ายของที่ขายหนีกันทั้งคืน', 'คานรับชั้นบนผุไปครึ่งต้น ถ้าไม่ซ่อมในปีนี้ ปีหน้าชั้นบนคงนอนไม่ได้', 'พื้นชั้นบนยุบลงแถบหนึ่ง ต้องปิดไว้ ไม่มีใครขึ้นไปนอนได้จนกว่าจะซ่อม'],
+  panya: ['สีที่ฝาด้านแดดส่องลอกเป็นแผ่น กวาดเฉลียงทีไรก็มีเศษสีติดไม้กวาดมา', 'กระเบื้องหลังคาแตกหลายแผ่น แขกที่มานั่งเฉลียงต้องเลื่อนเก้าอี้หนีน้ำหยด', 'คานใต้เฉลียงผุจนเอาเล็บจิกเข้า ถ้าไม่ซ่อมในปีนี้ ปีหน้าห้องหน้าคงนอนไม่ได้', 'เฉลียงกับห้องหน้าทรุดลงแล้ว ต้องปิดไว้ ไม่มีใครเข้าไปนอนได้จนกว่าจะซ่อม'],
+  brick: ['ปูนที่ผนังกะเทาะออกมาแผ่นหนึ่ง เห็นอิฐข้างในชื้นอยู่', 'น้ำซึมจากหลังคาลงมาตามผนังทั้งสองชั้น แขกที่มานั่งแล้วแหงนดูรอยน้ำ', 'รอยร้าวที่ผนังยาวขึ้นจนถึงชั้นบน ถ้าไม่ซ่อมในปีนี้ ปีหน้าห้องริมคงนอนไม่ได้', 'ผนังห้องริมร้าวกว้างขึ้นอีก ต้องปิดไว้ ไม่มีใครเข้าไปนอนได้จนกว่าจะซ่อม'],
+};
 /** สภาพเรือนเป็นสิ่งที่เห็น ตามแบบเรือน */
 export function lookOf(ctx: Ctx, hh: Household): { label: string; text: string; tone: 'good' | 'info' | 'warn' | 'bad' } {
   const { style, wear } = stateOf(ctx, hh);
   const [tired, worn, unsafe] = B(ctx).bands;
   const hut = style === 'bamboo';
+  const own = style === 'bamboo' || style === 'thai' ? undefined : STYLE_LOOK[style];
+  const rows = [['ใกล้พัง', 'bad'], ['ทรุดมาก', 'bad'], ['เริ่มทรุด', 'warn'], ['พออยู่ได้ดี', 'info'], ['ยังใหม่', 'good']] as const;
+  if (own) { const i = wear > unsafe ? 0 : wear > worn ? 1 : wear > tired ? 2 : wear > 0.15 ? 3 : 4; return { label: rows[i]![0], tone: rows[i]![1], text: own[i]! }; }
   if (wear > unsafe) return { label: 'ใกล้พัง', tone: 'bad', text: hut ? 'เสาไผ่เอนไปข้างหนึ่ง ต้องเอาเชือกโยงไว้กับต้นไม้' : 'พื้นยุบไปแถบหนึ่ง เสาต้นริมโยกได้ด้วยมือ' };
   if (wear > worn) return { label: 'ทรุดมาก', tone: 'bad', text: hut ? 'หลังคาจากโปร่งจนเห็นฟ้า ฝาไผ่หลุดเป็นช่อง' : 'หลังคารั่วหลายแห่ง ฝาบิดจนปิดหน้าต่างไม่สนิท' };
   if (wear > tired) return { label: 'เริ่มทรุด', tone: 'warn', text: hut ? 'จากบนหลังคากรอบ ลมมาก็ปลิวทีละใบ' : 'กระดานนอกชานผุไปบ้าง บางแผ่นยวบเวลาเหยียบ' };
@@ -405,20 +478,21 @@ export function houseYearTick(ctx: Ctx): string[] {
       delete s.short;
     } else if (by > 0 && !s.short) {
       s.short = true;
-      out.push(`ปีนี้ไม่มีเงินซื้อไม้ซื้อจากมาซ่อมเรือน ตรงไหนรั่วก็เอาขันรองไว้${s.style === 'bamboo' ? '' : ' ฝนหนักเมื่อไรหลังคาคงเปิด'}`);
+      out.push(`ปีนี้ไม่มีเงินซื้อของมาซ่อมเรือน ตรงไหนรั่วก็เอาขันรองไว้${s.style === 'bamboo' || s.style === 'brick' ? '' : ' ฝนหนักเมื่อไรหลังคาคงเปิด'}`);
     }
   }
   const alone = living(ctx, hh).length + (hh.retainers?.that ?? 0) < 2;
-  if (before <= tired && s.wear > tired) out.push(s.style === 'bamboo' ? 'จากบนหลังคาเริ่มกรอบ กวาดใบที่ร่วงบนพื้นได้ทุกเช้า' : alone ? 'กระดานนอกชานแผ่นหนึ่งยวบลงเวลาเหยียบ เดินผ่านทีไรก็ต้องก้าวข้าม' : 'กระดานนอกชานแผ่นหนึ่งยวบลงเวลาเหยียบ คนในเรือนจำได้แล้วว่าแผ่นไหน');
-  if (before <= worn && s.wear > worn) out.push(s.style === 'bamboo' ? 'ฝาไผ่หลุดไปอีกช่อง กลางคืนลมเข้าจนไต้ดับ' : `ฝนลงทีต้องย้ายที่นอนหนีน้ำ${alone ? '' : 'กัน'}ทั้งคืน แขกที่มาเรือนนั่งแล้วแหงนดูหลังคา`);
+  const say = s.style === 'bamboo' || s.style === 'thai' ? undefined : STYLE_YEAR[s.style];
+  if (before <= tired && s.wear > tired) out.push(say ? say[0] : s.style === 'bamboo' ? 'จากบนหลังคาเริ่มกรอบ กวาดใบที่ร่วงบนพื้นได้ทุกเช้า' : alone ? 'กระดานนอกชานแผ่นหนึ่งยวบลงเวลาเหยียบ เดินผ่านทีไรก็ต้องก้าวข้าม' : 'กระดานนอกชานแผ่นหนึ่งยวบลงเวลาเหยียบ คนในเรือนจำได้แล้วว่าแผ่นไหน');
+  if (before <= worn && s.wear > worn) out.push(say ? say[1] : s.style === 'bamboo' ? 'ฝาไผ่หลุดไปอีกช่อง กลางคืนลมเข้าจนไต้ดับ' : `ฝนลงทีต้องย้ายที่นอนหนีน้ำ${alone ? '' : 'กัน'}ทั้งคืน แขกที่มาเรือนนั่งแล้วแหงนดูหลังคา`);
   if (s.wear <= unsafe) { delete s.unsafe; if (s.wear + gain <= unsafe) delete s.warned; }
   else if (s.warned !== undefined && s.warned < year && !s.unsafe) {
     s.unsafe = true;
-    out.push('พื้นห้องริมสุดยุบลงแล้ว ต้องปิดไว้ ไม่มีใครเข้าไปนอนได้จนกว่าจะซ่อม');
+    out.push(say ? say[3] : 'พื้นห้องริมสุดยุบลงแล้ว ต้องปิดไว้ ไม่มีใครเข้าไปนอนได้จนกว่าจะซ่อม');
   }
   if (s.warned === undefined && s.wear + gain > unsafe) {
     s.warned = year;
-    out.push('เสาต้นริมผุจนเอาเล็บจิกเข้า ถ้าไม่ซ่อมในปีนี้ ปีหน้าห้องริมคงนอนไม่ได้');
+    out.push(say ? say[2] : 'เสาต้นริมผุจนเอาเล็บจิกเข้า ถ้าไม่ซ่อมในปีนี้ ปีหน้าห้องริมคงนอนไม่ได้');
   }
   if (s.wear > worn) {
     for (const c of living(ctx, hh)) addStress(ctx, c, B(ctx).wornStress, 'house');
@@ -437,7 +511,7 @@ export function houseSettles(ctx: Ctx, hh: Household): void {
 /** หัวเรือนที่ไม่ใช่ผู้เล่นปลูกเรือนไม้แทนเรือนเครื่องผูกเมื่อมีเงินเหลือ — ทางขยายอยู่ใน branching.ts */
 export function plantIfHut(ctx: Ctx, hh: Household, head: Character): string | undefined {
   const cost = boardCost(ctx, hh);
-  if (!isHut(hh) || head.social.wealth < cost + ctx.content.balance.household.npcSpare) return undefined;
+  if (!isHut(hh) || hh.building || head.social.wealth < cost + ctx.content.balance.household.npcSpare) return undefined;
   head.social.wealth -= cost;
   hh.house = { style: 'thai', wear: 0, at: today(ctx), since: today(ctx) };
   return `${head.name}ปลูก${HOUSE_TIERS[0]!.name}แทน${HUT}`;
@@ -474,6 +548,7 @@ export function rainsTick(ctx: Ctx): string[] {
     return [`${HUT_RAIN[(n - 1) % HUT_RAIN.length]!}${purse(ctx, head) >= boardCost(ctx, hh) && !noBuildingNow(ctx, hh) ? ` · ${boardCost(ctx, hh)} ตำลึงก็ปลูกเรือนไม้ได้แล้ว` : ''}`];
   }
   const [tired] = B(ctx).bands;
+  if (s.style === 'brick') return []; // หลังคากระเบื้องบนผนังก่อ ลมไม่เปิด
   if ((s.care !== 'leave' && !s.short) || s.wear <= tired || year - (s.stormed ?? -Infinity) < B(ctx).stormEvery || !ctx.rng.chance((s.wear - tired) * B(ctx).stormPer)) return [];
   const now = keepState(ctx, hh);
   now.stormed = year;
@@ -484,11 +559,11 @@ export function rainsTick(ctx: Ctx): string[] {
   const F = ctx.content.balance.facts;
   const weak = people.filter((c) => c.illYear !== year && whereabouts(ctx, c) === 'home' && (ageOf(ctx, c) < F.childUnder || ageOf(ctx, c) >= B(ctx).elderFrom)).sort((a, b) => Math.abs(ageOf(ctx, b) - 35) - Math.abs(ageOf(ctx, a) - 35))[0];
   if (weak) weak.illYear = year;
-  return [`ลมกลางคืนหอบจากบนหลังคาไปทั้งแถบ ของในเรือนเปียกหมด${lost ? ` เสียไป ${lost} ตำลึง` : ''}${weak ? ` ${weak.name}นอนตากฝนอยู่จนสว่าง รุ่งขึ้นก็จับไข้` : ''}`];
+  return [`${s.style === 'panya' ? 'ลมกลางคืนพัดกระเบื้องหลังคาหลุดไปทั้งแถบ' : 'ลมกลางคืนหอบจากบนหลังคาไปทั้งแถบ'} ของในเรือนเปียกหมด${lost ? ` เสียไป ${lost} ตำลึง` : ''}${weak ? ` ${weak.name}นอนตากฝนอยู่จนสว่าง รุ่งขึ้นก็จับไข้` : ''}`];
 }
 
 /** เรือนที่ดูแลอย่างดีและยังดีอยู่ — คนในเรือนได้พัก (stress.ts) และไปสู่ขอใครก็มีหน้า (marriage.ts) */
-const wellKept = (ctx: Ctx, hh: Household): boolean => { const s = stateOf(ctx, hh); return s.care === 'keep' && s.style === 'thai' && s.wear <= B(ctx).keptTo; };
+const wellKept = (ctx: Ctx, hh: Household): boolean => { const s = stateOf(ctx, hh); return s.care === 'keep' && s.style !== 'bamboo' && s.wear <= B(ctx).keptTo; };
 export const restFactor = (ctx: Ctx, ch: Character): number => { const hh = homeOf(ctx, ch); return hh && wellKept(ctx, hh) ? B(ctx).keptRest : 1; };
 /** ผู้ใหญ่ของอีกบ้านมองเรือนของฝ่ายที่ไปทาบทาม */
 export function houseFace(ctx: Ctx, ch: Character): number {
@@ -505,7 +580,7 @@ export function houseFace(ctx: Ctx, ch: Character): number {
 export function resettleEvent(ctx: Ctx): PreparedEvent | null {
   const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
   const hh = isAlive(me) ? homeOf(ctx, me) : undefined;
-  if (!me || !hh || !isHut(hh) || !hasSay(ctx, me, hh) || manageProblem(ctx, me, hh, true)) return null;
+  if (!me || !hh || !isHut(hh) || hh.building || !hasSay(ctx, me, hh) || manageProblem(ctx, me, hh, true)) return null;
   const mine = canManage(ctx, me) === hh;
   const last = hh.resettle;
   if (last ? !mine || (!last.heard && today(ctx) - last.year < B(ctx).hutAskYears) || purse(ctx, me) < boardCost(ctx, hh) : !oldPlace(hh)) return null;
@@ -539,11 +614,15 @@ export function homeNotes(ctx: Ctx, hh: Household): string[] {
   const sewer = hh.sewerId && ctx.state.characters[hh.sewerId];
   if (sewer && isAlive(sewer) && sewer.householdId === hh.id) out.push(`${sewer.name}รับเย็บผ้าอยู่ที่เรือน ได้ปีละราว ${B(ctx).sewing.yearly} ตำลึง`);
   if (lost) out.push(`${HOUSE_TIERS[lost.tier - 1]!.name}ที่${placeName(ctx, lost.placeId)}เสียไปกับกรุงเมื่อปี ${lost.year}${lost.placeId === hh.placeId ? ` ขยายบนที่เดิมจ่าย ${Math.round(100 * B(ctx).returnRate)} ใน 100 ส่วน จนกว่าจะเท่าหลังเก่า` : ''}`);
+  if (hh.building) out.push(`ช่างกำลังปลูก${tierName(hh.building.tier, hh.building.style)} อีกราว ${Math.max(1, Math.ceil((hh.building.ready - ctx.state.meta.day) / 30))} เดือนจึงจะได้ย้ายเข้า ระหว่างนี้ของกับคนช่างกินที่ จุคนได้น้อยลง ${B(ctx).unsafeRoom} คน`);
   if (sheltered(ctx, hh)) out.push(`เพิ่งตั้งเรือนใหม่ คนที่แน่นเรือนยังทนกันได้ถึงสิ้นปี ${yearOf(ctx, hh.shelterUntil!) - 1}`);
   if (isHut(hh) && !sheltered(ctx, hh)) out.push(`เรือนไม้ไผ่จุคนได้น้อยกว่าเรือนไม้ ${B(ctx).unsafeRoom} คน กันฝนไม่อยู่ ไปสู่ขอใครผู้ใหญ่ก็ลังเล`);
   else if (wellKept(ctx, hh)) out.push('เรือนดูแลไว้ดี คนในเรือนหายเหนื่อยเร็ว ไปสู่ขอใครก็มีหน้า');
   if (stateOf(ctx, hh).unsafe) out.push(`ห้องริมนอนไม่ได้ เรือนจุคนได้น้อยลง ${B(ctx).unsafeRoom} คนจนกว่าจะซ่อม`);
   const serves = ctx.state.characters[hh.headId]?.office || ctx.state.characters[ctx.state.meta.playerCharacterId]?.office;
-  if (houseTierOf(hh).tier > 1 && !serves && hh.placeId !== capitalAt(ctx)) out.push('ถ้าได้ตำแหน่งราชการ เรือนต้องย้ายไปเมืองหลวง ถ้าไกลจะรื้อไปได้หลังเดียว ที่เหลือต้องขาย');
+  const style = stateOf(ctx, hh).style;
+  if (style !== 'bamboo' && (houseTierOf(hh).tier > 1 || style !== 'thai') && !serves && hh.placeId !== capitalAt(ctx)) {
+    out.push(`ถ้าได้ตำแหน่งราชการ เรือนต้องย้ายไปเมืองหลวง ${style === 'thai' ? 'ถ้าไกลจะรื้อไปได้หลังเดียว ที่เหลือต้องขาย' : style === 'raft' && floats(ctx, hh.placeId, capitalAt(ctx)) ? 'เรือนแพล่องไปได้ทั้งหลัง' : `${STYLE_LABEL[style]}ต้องขายไว้ที่นี่`}`);
+  }
   return out;
 }

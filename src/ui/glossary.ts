@@ -26,6 +26,8 @@ export const TERMS: readonly Term[] = [
   { word: 'ทำขวัญ', says: 'พิธีเรียกขวัญให้อยู่กับตัว ทำตอนเด็กครบเดือน โกนจุก หรือก่อนบวช', from: ['ritual.month_old_tham_khwan', 'psyche.khwan_doctor'] },
   { word: 'คาดเชือก', says: 'พันมือด้วยเชือกแทนนวมเวลาชกมวย', from: ['ritual.temple_festival_1680s', 'social.muay_gloves_undated'] },
   { word: 'เรือนเครื่องผูก', says: 'เรือนไม้ไผ่ ผูกด้วยหวายหรือตอก มุงจาก ปลูกเร็วแต่อยู่ได้ไม่กี่ปี', from: ['material.house_cluster_central', 'material.bamboo_house_quick_1680s'] },
+  { word: 'ปั้นหยา', says: 'เรือนหลังคาเอียงลงทั้งสี่ด้าน ไม่มีหน้าจั่ว', from: ['material.panya_provincial_after_2435'] },
+  { word: 'ห้องแถว', says: 'ห้องปลูกติดกันเป็นแถว ข้างหน้าขายของ ข้างหลังอยู่อาศัย', from: ['material.bangkok_census_1883'] },
   { word: 'ไต้', says: 'เชื้อไฟมัดเป็นท่อนสำหรับจุดให้แสง ใช้กันจนมีน้ำมันก๊าด', from: ['material.kerosene_lamps_1880s'] },
   { word: 'สำเภา', says: 'เรือใบใหญ่ที่แล่นค้าขายกับเมืองจีน เข้ามาต้นปีและออกกลางปีตามลมมรสุม', from: ['social.junk_monsoon_cycle_2365'] },
 ];

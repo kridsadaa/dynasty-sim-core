@@ -278,9 +278,9 @@ function choice(label: string, hint: string, problem: string | undefined, onclic
 }
 
 /** สภาพเรือน การดูแลประจำปี และงานใหญ่ */
-function homeStateBox({ state: s, hut, tierName }: HouseholdView): HTMLElement {
+function homeStateBox({ state: s, eyes, tierName, tierDesc }: HouseholdView): HTMLElement {
   const box = el('div', undefined, 'house-box');
-  box.append(el('h2', 'ตัวเรือน'), ...statusPills([{ label: s.label, tone: s.tone }]), el('div', s.text, 'lifestyle'), ...s.notes.map((n) => el('div', n, 'muted')));
+  box.append(el('h2', 'ตัวเรือน'), ...statusPills([{ label: s.label, tone: s.tone }]), el('div', s.text, 'lifestyle'), ...s.notes.map((n) => el('div', n, 'muted')), ...eyes.map((n) => el('div', n, 'muted')));
   if (s.care) {
     const row = el('div', undefined, 'care');
     row.append(el('span', 'ดูแลเรือน:', 'muted'));
@@ -308,7 +308,28 @@ function homeStateBox({ state: s, hut, tierName }: HouseholdView): HTMLElement {
       fail(e);
     }
   }));
-  box.append(...termRow([hut ? tierName : '', s.text, ...s.notes].join(' ')));
+  box.append(...termRow([tierName, tierDesc, s.text, ...s.notes].join(' ')));
+  return box;
+}
+
+/** ปลูกเรือนแบบอื่นแทนหลังเดิม — ข้อดีข้อเสียและคนที่คงไม่ชอบขึ้นครบก่อนกด */
+function stylesBox(h: HouseholdView): HTMLElement {
+  const box = el('div', undefined, 'house-box');
+  box.append(el('h2', 'ปลูกเรือนแบบอื่น'), el('div', `ช่างปลูกให้ใหม่ทั้งหลังแล้วขาย${h.tierName}ไป อยู่อย่างเดิมต่อไปก็ไม่เสียอะไร`, 'muted'));
+  for (const s of h.styles) {
+    box.append(choice(coin(`${s.name} (${s.cost} ตำลึง)`), s.hint, s.problem, async () => {
+      if (!confirm(`ปลูก${s.name} จ่าย ${s.cost} ตำลึง?`)) return;
+      try {
+        const r = await engine.request({ type: 'buildStyle', style: s.id });
+        write(r.line, 'household');
+        renderPlayer(r.player);
+      } catch (e) {
+        fail(e);
+      }
+    }));
+    if (s.problem) box.append(el('div', s.hint, 'muted'));
+    box.append(...statusPills(s.notes.map((n) => ({ label: n.text, tone: n.tone }))));
+  }
   return box;
 }
 
@@ -319,7 +340,7 @@ function renderHouse(h: HouseholdView | undefined) {
     return;
   }
   box.replaceChildren(medalHead('page.house', `${h.title} — ${h.tierName}`));
-  box.append(...artFigure('reality', [`house:${h.hut ? 'hut' : h.tier}`]));
+  box.append(...artFigure('reality', [h.art]));
   box.append(el('div', h.tierDesc, 'muted'));
   if (h.crowded) {
     box.append(...statusPills([{ label: `เรือนคับแคบ (${h.members}/${h.capacity} คน)`, tone: 'bad' }]));
@@ -376,6 +397,8 @@ function renderHouse(h: HouseholdView | undefined) {
   if (h.canManage && h.expand?.problem) estateActs.append(el('div', `ขยายเรือนตอนนี้ไม่ได้: ${h.expand.problem}`, 'muted'));
   if (h.buyLand?.shared) estateActs.append(el('div', h.buyLand.shared, 'muted'));
   box.append(estateActs);
+
+  if (h.styles.length) box.append(stylesBox(h));
 
   box.append(...familySections(h));
 
@@ -1108,10 +1131,10 @@ function drawRealm() {
 function renderSideHouse(h: HouseholdView | undefined) {
   $('sideHouse').hidden = !h;
   if (!h) return;
-  drawIfChanged($('sideHouse'), [h.title, h.tier, h.tierName, h.members, h.capacity, h.crowded, h.hut, h.state.label, h.lines[0], h.net], () => {
+  drawIfChanged($('sideHouse'), [h.title, h.tier, h.tierName, h.members, h.capacity, h.crowded, h.art, h.state.label, h.lines[0], h.net], () => {
     const head = el('div', undefined, 'panelhead');
     head.append(el('h2', h.title), button('จัดการเรือน', () => showTab('house'), 'small'));
-    $('sideHouse').replaceChildren(head, ...artFigure('reality', [`house:${h.hut ? 'hut' : h.tier}`]), el('div', `${h.tierName} · คนในเรือน ${h.members}/${h.capacity} · ${h.state.label}`),
+    $('sideHouse').replaceChildren(head, ...artFigure('reality', [h.art]), el('div', `${h.tierName} · คนในเรือน ${h.members}/${h.capacity} · ${h.state.label}`),
       ...(h.lines[0] ? [el('div', h.lines[0], 'muted')] : []), el('div', h.net, 'muted'));
   });
 }

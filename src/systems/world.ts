@@ -51,6 +51,7 @@ import { feudEvent } from './feud';
 import { askLeaveEvent, crowdedQuarrelEvent, neighboursHelpEvent, snapEvent, troubledKinEvent } from './troubles';
 import { branchYearTick, kinGather } from './branching';
 import { houseYearTick, loseHouses, rainsTick, repairEvent, resettleEvent } from './house';
+import { buildingTick, newStyleLines } from './houseStyle';
 import { adoptionEvent } from './adoption';
 import { battlefieldFoeEvent, darkYearEvent } from './dark';
 
@@ -202,6 +203,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   if (S.meta.day % 30 === 0) {
     for (const hh of Object.values(S.households)) householdMonthTick(ctx, hh.id);
     livelihoodMonthTick(ctx);
+    for (const line of buildingTick(ctx)) out.push({ type: 'log', kind: 'household', line });
     const foe = player && isAlive(player) ? battlefieldFoeEvent(ctx, player) : null;
     if (foe) out.push({ type: 'event', prepared: foe });
     const sk = skillsMonthTick(ctx);
@@ -321,6 +323,8 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     for (const line of surnameYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     if (atHome) for (const line of goodsYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
     for (const line of houseYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
+    const myHome = player?.householdId ? S.households[player.householdId] : undefined;
+    if (myHome) for (const line of newStyleLines(ctx, myHome)) out.push({ type: 'log', kind: 'household', line });
     for (const hh of Object.values(S.households)) {
       const logs = [...householdYearTick(ctx, hh.id), ...servantsYearTick(ctx, hh.id)];
       if (player && hh.memberIds.includes(player.id)) for (const line of logs) out.push({ type: 'log', kind: 'household', line });

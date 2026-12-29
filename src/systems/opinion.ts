@@ -1,10 +1,12 @@
 import type { Ctx } from '../core/ctx';
 import type { CharacterId, RelationKind } from '../core/types';
+import { houseReason } from './houseStyle';
 
 // ============================================================================
 // Opinion — ความรู้สึกที่ from มีต่อ to เป็นตัวเลขเดียว −100..100 สำหรับแสดงผล
 //
 //  รวมจาก Relation หลายชนิดที่ระบบอื่นเก็บไว้ (เพื่อน ความรัก ความแค้น บุญคุณ …) — ไม่ได้เก็บเพิ่มใน state
+//  เรือนที่เจ้าของเลือกแบบปลูกเองบวกหรือลบไม่เกิน 5 (houseStyle.ts houseReason) คิดจากคนมองวันนี้ ไม่สะสม
 //  น้ำหนักแต่ละชนิดเป็นค่าของเกม: ความแค้นหนักกว่ามิตรภาพ (ลืมยากกว่า)
 // ============================================================================
 
@@ -29,6 +31,7 @@ export function opinion(ctx: Ctx, from: CharacterId, to: CharacterId, assumed = 
   for (const [kind, w] of Object.entries(WEIGHT) as Array<[RelationKind, number]>) {
     v += (ctx.state.relations[`${from}|${to}|${kind}`]?.strength ?? 0) * w;
   }
+  v += houseReason(ctx, ctx.state.characters[from], ctx.state.characters[to])?.v ?? 0;
   return Math.round(Math.max(-100, Math.min(100, v)));
 }
 
