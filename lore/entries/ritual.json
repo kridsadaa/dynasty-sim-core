@@ -580,5 +580,181 @@
   {"id": "ritual.temple_fair_1898", "domain": "ritual", "title": "งานวัดภูเขาทองราวปี 2441", "period": [2431, 2453], "claim": {"stalls": "ร้านและซุ้มเรียงราย", "shows": "หนังใหญ่หรือหนังเงา ละครจีน", "lottery": "มีสลากและการเสี่ยงโชค", "boxing": "คนพนันมวยกัน"}, "summary": "ของที่เห็นในงานวัดช่วงปฏิรูป", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 15 และบทว่าด้วยการเล่น"}], "verified": false},
   {"id": "ritual.new_year_water_1898", "domain": "ritual", "title": "ปีใหม่เดือนห้า รดน้ำผู้ใหญ่และพระ ราวปี 2441", "period": [2431, 2453], "claim": {"water": "รดน้ำคนแก่และพระ", "continuity": "ตรงกับที่เห็นในทศวรรษ 2230 (ritual.fifth_month_bathing_1680s)"}, "summary": "ธรรมเนียมรดน้ำยังอยู่ในรัชกาลที่ 5", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 17"}], "verified": false},
   {"id": "ritual.river_floats_1898", "domain": "ritual", "title": "ลอยประทีปในแม่น้ำ ราวปี 2441", "period": [2431, 2453], "claim": {"view": "แม่น้ำเต็มด้วยดวงไฟ", "shapes": "แพเล็กทำเป็นเรือ แพ ปราสาท และดอกบัว"}, "summary": "โคมลอยรูปเรือใช้ได้ในช่วงปฏิรูป คำเรียกในเกมยังเป็นโคม", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 18"}], "verified": false},
-  {"id": "ritual.wedding_1884", "domain": "ritual", "title": "งานแต่งในบ้านคนกรุงก่อน 2427", "period": [2390, 2427], "claim": {"groom": "เจ้าบ่าวสวมเสื้อผ้าขาวบางพอดีตัว", "bride": "เจ้าสาวไม่สวมรองเท้า"}, "summary": "เสื้อขาวเจ้าบ่าวใช้ได้ปลายรัชกาลที่ 4 ถึงรัชกาลที่ 5", "status": "attested", "citations": [{"sourceId": "src.missionaries_siam_laos_1884", "locator": "บทที่ 7 A Siamese Wedding", "quote": "a neatly-fitting white muslin jacket"}], "verified": false}
+  {"id": "ritual.wedding_1884", "domain": "ritual", "title": "งานแต่งในบ้านคนกรุงก่อน 2427", "period": [2390, 2427], "claim": {"groom": "เจ้าบ่าวสวมเสื้อผ้าขาวบางพอดีตัว", "bride": "เจ้าสาวไม่สวมรองเท้า"}, "summary": "เสื้อขาวเจ้าบ่าวใช้ได้ปลายรัชกาลที่ 4 ถึงรัชกาลที่ 5", "status": "attested", "citations": [{"sourceId": "src.missionaries_siam_laos_1884", "locator": "บทที่ 7 A Siamese Wedding", "quote": "a neatly-fitting white muslin jacket"}], "verified": false},
+  {
+    "id": "ritual.temple_day_1680s",
+    "domain": "ritual",
+    "title": "วันหนึ่งของพระในวัด: ระฆังก่อนสว่าง สวดสองชั่วโมง บิณฑบาต เรียน ฉันเพล กวาดวัด สวดเย็น",
+    "period": [
+      2230,
+      2231
+    ],
+    "appliesAs": "pattern",
+    "projection": "ลา ลูแบร์เห็นเองสมัยพระนารายณ์ และบรูกีแยร์ (2372) กับยัง (2441) เล่าลำดับเดียวกันเป็นส่วนใหญ่ — ใช้เป็นแบบแผนของวัดตลอดช่วงเกม ไม่ใช่หลักฐานว่าทุกวัดทุกปีทำเหมือนกัน",
+    "claim": {
+      "dawn": "ระฆังปลุกก่อนสว่าง รอจนเห็นลายเส้นบนมือจึงล้างหน้า กลัวเหยียบสัตว์",
+      "chant": "เข้าโบสถ์สวดราวสองชั่วโมงทั้งเช้าและเย็น",
+      "leaving": "ออกหรือกลับเข้าวัดต้องกราบเจ้าวัดก่อนทุกครั้ง",
+      "food": "ฉันตอนเที่ยง เย็นมีแต่ผลไม้",
+      "evening": "ตอนเย็นกวาดวัด",
+      "money": "พระไม่จับเงิน มีคนนุ่งขาวรับแทน"
+    },
+    "summary": "ฉากในพรรษาใช้ลำดับของวันนี้: เดินบิณฑบาตเช้ามืด ท่องบทสวด กวาดลานวัด ไม่กินข้าวเย็น",
+    "status": "attested",
+    "citations": [
+      {
+        "sourceId": "src.la_loubere_en_1693",
+        "locator": "Part III ch. XVII \"Of the Talapoins and their Convents\"",
+        "quote": "at the declining of the day they sweep the Temple"
+      },
+      {
+        "sourceId": "src.la_loubere_en_1693",
+        "locator": "Part III ch. XVII \"Of the Talapoins and their Convents\"",
+        "quote": "their Bell fails not to wake them before day"
+      },
+      {
+        "sourceId": "src.la_loubere_en_1693",
+        "locator": "Part III ch. XVII \"Of the Talapoins and their Convents\"",
+        "quote": "in walking kill any Insect without perceiving it"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "id": "ritual.rains_preaching_1680s",
+    "domain": "ritual",
+    "title": "หน้าน้ำพระเทศน์ทุกวัน ผลัดกันขึ้นธรรมาสน์",
+    "period": [
+      2230,
+      2231
+    ],
+    "appliesAs": "pattern",
+    "projection": "ลา ลูแบร์บันทึกสมัยพระนารายณ์ ยัง (2441) ก็ว่าในพรรษาพระเทศน์ให้ชาวบ้านฟัง — ใช้เป็นแบบแผนของวัดตลอดช่วงเกม ไม่ใช่หลักฐานว่าทุกวัดทุกปีทำเหมือนกัน",
+    "claim": {
+      "when": "ตั้งแต่น้ำเต็มคลองจนน้ำเริ่มลด เทศน์ทุกวัน",
+      "turns": "พระหลายรูปผลัดกัน"
+    },
+    "summary": "ฉากที่พระใหม่อ่านออกถึงเวรขึ้นธรรมาสน์",
+    "status": "attested",
+    "citations": [
+      {
+        "sourceId": "src.la_loubere_en_1693",
+        "locator": "Part III ch. XVII \"Of the Talapoins and their Convents\"",
+        "quote": "they preach every day, from six in the Morning till Dinner-time"
+      },
+      {
+        "sourceId": "src.la_loubere_en_1693",
+        "locator": "Part III ch. XVII \"Of the Talapoins and their Convents\"",
+        "quote": "several Talapoins release one another in this Office"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "id": "ritual.ordination_1829",
+    "domain": "ritual",
+    "title": "บวชตอนต้นพรรษา ถูกถามเรื่องเมีย หนี้ และพ่อแม่ แล้วอยู่วัดอย่างน้อยสามเดือน",
+    "period": [
+      2370,
+      2372
+    ],
+    "appliesAs": "pattern",
+    "projection": "บรูกีแยร์เล่าถึงบางกอกสมัยรัชกาลที่ 3 และยัง (2441) เล่าตรงกันเรื่องสามเดือน อายุยี่สิบ และคำถามก่อนบวช — ใช้เป็นแบบแผนของวัดตลอดช่วงเกม ไม่ใช่หลักฐานว่าทุกวัดทุกปีทำเหมือนกัน",
+    "claim": {
+      "when": "วันเพ็ญต้นพรรษา",
+      "questions": "มีเมียไหม มีหนี้ไหม เจ้าหนี้และญาติยอมไหม (บรูกีแยร์) · เป็นทาสหรือหนีมาไหม พ่อแม่ยอมไหม อายุครบยี่สิบไหม (ยัง)",
+      "dress": "นาคนุ่งขาว · พระโกนหัวโกนคิ้ว",
+      "stay": "อย่างน้อยสามเดือน แล้วสึกได้ บวชใหม่ได้",
+      "confession": "กลับจากบิณฑบาตกราบเจ้าวัดแล้วบอกความผิด เช่น เหลียวมองข้างทาง มองไกลเกินกำหนด ท่านจึงให้ทำโทษเบาๆ",
+      "teacher": "ถือเจ้าวัดเป็นเหมือนพ่อคนที่สอง (ยัง)"
+    },
+    "summary": "ฐานของพรรษาในเกม: วันเริ่ม อายุ คำถามก่อนบวช เวลาอย่างน้อย และการสารภาพเรื่องเงยหน้ามองคน",
+    "status": "attested",
+    "citations": [
+      {
+        "sourceId": "src.bruguiere_1829",
+        "locator": "JSS 96 หน้า 106–109",
+        "quote": "should stay at least three months in the pagoda"
+      },
+      {
+        "sourceId": "src.bruguiere_1829",
+        "locator": "JSS 96 หน้า 108",
+        "quote": "Are you married? Are you a debtor?"
+      },
+      {
+        "sourceId": "src.young_1898",
+        "locator": "บทที่ 13",
+        "quote": "regard the superior as a second father"
+      },
+      {
+        "sourceId": "src.young_1898",
+        "locator": "บทที่ 13",
+        "quote": "Are you over twenty years of age?"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "id": "ritual.rains_seven_days",
+    "domain": "ritual",
+    "title": "ในพรรษาพระไม่ค้างนอกวัด เว้นธุระสำคัญที่ลาได้เจ็ดวัน เช่น พ่อแม่ป่วย",
+    "period": [
+      2288,
+      2489
+    ],
+    "appliesAs": "pattern",
+    "projection": "กติกามาจากพระวินัยบาลีซึ่งวัดไทยใช้เป็นหลัก ยัง (2441) เล่าว่าพระไทยออกไปค้างนอกวัดในพรรษาได้เฉพาะเรื่องสำคัญและเจ้าวัดต้องอนุญาต — การที่ท่านให้ไปทุกครั้งในเกมเป็นการอนุมาน",
+    "claim": {
+      "parents": "พ่อหรือแม่ป่วย ไปได้แม้ไม่มีใครมาตาม",
+      "otherKin": "ญาติคนอื่นป่วย ไปได้เมื่อมีคนมาตาม",
+      "return": "กลับภายในเจ็ดวัน",
+      "end": "พรรษายาวสามเดือน จบด้วยวันปวารณา"
+    },
+    "summary": "ทางเลือก “ขอลาไปเจ็ดวัน” เมื่อคนที่เรือนป่วย",
+    "status": "inferred",
+    "citations": [
+      {
+        "sourceId": "src.mahavagga_iii_bmc",
+        "locator": "Mv.III.5–8",
+        "quote": "The return should be made in seven days"
+      },
+      {
+        "sourceId": "src.mahavagga_iii_bmc",
+        "locator": "Mv.III.5–8",
+        "quote": "If either of one’s parents falls ill, one may go even if not sent for"
+      },
+      {
+        "sourceId": "src.young_1898",
+        "locator": "บทที่ 13",
+        "quote": "only with the direct sanction of the superior"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "id": "ritual.sermon_jokes_ban_2325",
+    "domain": "ritual",
+    "title": "กฎพระสงฆ์ข้อ 1: ห้ามเทศน์มหาชาติเป็นกาพย์กลอนตลกคะนอง",
+    "period": [
+      2325,
+      2489
+    ],
+    "appliesAs": "pattern",
+    "projection": "กฎออก จ.ศ. 1144 (พ.ศ. 2325) ตัวบทพูดถึงเทศน์มหาชาติ เกมใช้กับการเทศน์แทรกเรื่องขำของพระใหม่ในพรรษา และไม่ทราบว่าถือกันเข้มแค่ไหนในรัชกาลหลังๆ",
+    "claim": {
+      "ban": "ห้ามเทศน์และฟังเทศน์เป็นกาพย์กลอน กล่าวคำตลกคะนอง",
+      "follow": "ให้เทศน์ตามพระบาลีและอรรถกถา",
+      "penalty": "มีโทษถึงพระรูปนั้นและญาติโยม ตัวบทไม่ได้บอกโทษเฉพาะข้อ"
+    },
+    "summary": "ก่อน 2325 แทรกเรื่องขำแล้วคนชอบ หลังจากนั้นอาจถูกเรียกไปเตือน",
+    "status": "inferred",
+    "citations": [
+      {
+        "sourceId": "src.three_seals_law",
+        "locator": "กฎพระสงฆ์ ข้อ 1 จ.ศ. 1144 — ประมวลกฎหมายรัชกาลที่ 1 เล่ม 3 ส่วน 1 บนวิกิซอร์ซ",
+        "quote": "กล่าวถ้อยคำตลกขะนองเปนการเล่นหัวร่อ"
+      }
+    ],
+    "verified": false
+  }
 ]
