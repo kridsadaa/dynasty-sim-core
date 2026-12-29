@@ -318,7 +318,7 @@ function renderHouse(h: HouseholdView | undefined) {
     return;
   }
   box.replaceChildren(medalHead('page.house', `${h.title} — ${h.tierName}`));
-  if (!h.hut) box.append(...artFigure('reality', [`house:${h.tier}`]));
+  box.append(...artFigure('reality', [`house:${h.hut ? 'hut' : h.tier}`]));
   box.append(el('div', h.tierDesc, 'muted'));
   if (h.crowded) {
     box.append(...statusPills([{ label: `เรือนคับแคบ (${h.members}/${h.capacity} คน)`, tone: 'bad' }]));
@@ -1110,7 +1110,7 @@ function renderSideHouse(h: HouseholdView | undefined) {
   drawIfChanged($('sideHouse'), [h.title, h.tier, h.tierName, h.members, h.capacity, h.crowded, h.hut, h.state.label, h.lines[0], h.net], () => {
     const head = el('div', undefined, 'panelhead');
     head.append(el('h2', h.title), button('จัดการเรือน', () => showTab('house'), 'small'));
-    $('sideHouse').replaceChildren(head, ...(h.hut ? [] : artFigure('reality', [`house:${h.tier}`])), el('div', `${h.tierName} · คนในเรือน ${h.members}/${h.capacity} · ${h.state.label}`),
+    $('sideHouse').replaceChildren(head, ...artFigure('reality', [`house:${h.hut ? 'hut' : h.tier}`]), el('div', `${h.tierName} · คนในเรือน ${h.members}/${h.capacity} · ${h.state.label}`),
       ...(h.lines[0] ? [el('div', h.lines[0], 'muted')] : []), el('div', h.net, 'muted'));
   });
 }

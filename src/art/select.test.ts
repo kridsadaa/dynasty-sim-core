@@ -141,6 +141,7 @@ const PORTRAIT_TAGS = new Set([
 
 test('เรือนทุกขั้นมีภาพของขั้นนั้น', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
+  assert.deepEqual(pickArt(real, 'reality', ['house:hut'])?.tags, ['house:hut']);
   for (const t of HOUSE_TIERS) assert.deepEqual(pickArt(real, 'reality', [`house:${t.tier}`])?.tags, [`house:${t.tier}`]);
 });
 
@@ -158,7 +159,7 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
   for (const i of spec.images) {
     for (const t of i.tags) {
       if (t === i.id.replace('icon.', 'icon:')) continue; // เหรียญเรียกตาม id
-      const ok = t === 'legend:any' || /^house:[1-4]$/.test(t) || /^look:[0-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
+      const ok = t === 'legend:any' || /^house:([1-4]|hut)$/.test(t) || /^look:[0-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
         || /^period:(old|early|turn|modern)$/.test(t)
         || (t.startsWith('text:') ? texts.has(t.slice(5)) : t.startsWith('now:') ? texts.has(t.slice(4)) : t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
       assert.ok(ok, `${i.id}: tag ${t} ไม่มีอยู่จริง`);
@@ -230,7 +231,7 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 // event ที่ยังรอภาพใหม่ — สร้างภาพแล้วให้ลบออกจากรายการนี้ (ว่างได้)
 // 2460–2489: ภาพที่มีเป็นผู้คนและเรือสมัยอยุธยา ยืมแล้วขัดกับเรื่อง (docs/design-2484.md)
 // เรื่องที่บึง (0.22.0): มีภาพเฉพาะบางบทบางยุค ไม่มีภาพกลาง เพราะภาพเรือลำเดียวของเด็กสองคนไม่ตรงกับเรื่อง (BACKLOG บทสนทนา 0.22.0)
-const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends', 'house.resettle', 'goods.sewing']);
+const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends']);
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;

@@ -7900,6 +7900,39 @@
       "alt": "เรือมางานวัดจอดเรียงกันหน้าท่า คนเดินข้ามเรือขึ้นฝั่ง คนขายขนมพายเรือเข้ามายื่นถาด",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.house_hut",
+      "file": "art/scene.house_hut.webp",
+      "style": "reality",
+      "tags": [
+        "house:hut"
+      ],
+      "alt": "เรือนไม้ไผ่หลังเล็กมุงจากริมน้ำ มีเพิงครัวและเรือลำหนึ่งผูกอยู่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.resettle",
+      "file": "art/scene.resettle.webp",
+      "style": "reality",
+      "tags": [
+        "event:house.resettle"
+      ],
+      "alt": "หน้าเรือนไม้ไผ่ริมน้ำ คนหนึ่งนั่งนับไม้กระดานเก่า หญิงชรานั่งที่ท่ามองเรือที่ล่องขึ้นเหนือ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.sewing_shop",
+      "file": "art/scene.sewing_shop.webp",
+      "style": "reality",
+      "tags": [
+        "event:goods.sewing"
+      ],
+      "alt": "ร้านผ้าในตลาด เจ้าของร้านหมุนจักรเย็บผ้าให้ดู หญิงคนหนึ่งก้มมองใกล้ๆ คนที่มาด้วยยืนรออยู่หน้าร้าน",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

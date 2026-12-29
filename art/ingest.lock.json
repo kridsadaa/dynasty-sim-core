@@ -581,5 +581,8 @@
   "skill.stewardship_kind": "62534b2cd1bcd143",
   "skill.stewardship_save": "7f24d6125d5b9e69",
   "skill.stewardship_trade": "c2160b9884dcbd5c",
-  "skill.stewardship_work": "afa0f9d14fadc54e"
+  "skill.stewardship_work": "afa0f9d14fadc54e",
+  "scene.house_hut": "d68cd133f1f5e6c9",
+  "scene.resettle": "3c676e146031d563",
+  "scene.sewing_shop": "80e7f4a51ff4751a"
 }
