@@ -67,7 +67,7 @@ test('ปล่อยไว้ทรุดทุกปี ซ่อมตาม�
 test('เงินไม่พอซ่อมปีไหนก็ทรุดปีนั้น บอกครั้งเดียวจนกว่าจะซ่อมได้อีก และเงินไม่ติดลบ', () => {
   const g = game(2350, 3, 0.6);
   g.me.social.wealth = 0;
-  const lines = g.year(3).filter((l) => l.includes('ไม่มีเงินซื้อไม้'));
+  const lines = g.year(3).filter((l) => l.includes('ไม่มีเงินซื้อของ'));
   assert.equal(lines.length, 1);
   assert.equal(g.me.social.wealth, 0);
   assert.ok(g.hh.house!.wear > 0.67);
@@ -472,6 +472,7 @@ test('บทซ่อมเรือนทุกฉบับขึ้นได�
     'event.repair.child': () => { const g = game(2350, 1, 0.65); g.add('m', 8); return g; },
     'event.repair.elder': () => { const g = game(2350, 1, 0.65); g.add('f', 70); return g; },
     'event.repair': () => game(2350, 1, 0.65),
+    ...Object.fromEntries((['raft', 'shop', 'panya', 'brick'] as const).map((style) => [`event.repair.${style}`, () => { const g = game(2440, B.styles[style].tiers[0], 0.65); g.hh.house!.style = style; for (let i = 0; i < 4; i++) g.add('m', 25); return g; }])),
   };
   assert.deepEqual(Object.keys(make).sort(), content.events['house.repair']!.texts!.map((t) => t.key).sort());
   for (const [key, of] of Object.entries(make)) {

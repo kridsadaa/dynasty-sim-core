@@ -8625,6 +8625,70 @@
       "alt": "ร้านผ้าในตลาด เจ้าของร้านหมุนจักรเย็บผ้าให้ดู หญิงคนหนึ่งก้มมองใกล้ๆ คนที่มาด้วยยืนรออยู่หน้าร้าน",
       "subject": "Around 1900 a market shopkeeper turns a hand sewing machine; a woman bends to look, her companion waits.",
       "loreRefs": []
+    },
+    {
+      "id": "scene.house_raft",
+      "style": "reality",
+      "tags": [
+        "house-style:raft",
+        "text:event.repair.raft"
+      ],
+      "alt": "เรือนไม้ไผ่มุงจากบนแพริมแม่น้ำ มีโอ่ง กระจาด และเสื่อม้วนวางหน้าแพ เรือลำเล็กผูกอยู่ข้างๆ",
+      "subject": "1830s: a thatched, woven-bamboo house on a bamboo raft at the river's edge, jars and rolled mats on its deck, a rowboat tied beside it.",
+      "loreRefs": [
+        "material.house_styles_game"
+      ]
+    },
+    {
+      "id": "scene.house_brick",
+      "style": "reality",
+      "tags": [
+        "house-style:brick",
+        "text:event.repair.brick"
+      ],
+      "alt": "ตึกสองชั้นฉาบปูนขาว หลังคากระเบื้อง หน้าต่างบานเกล็ดโค้ง บันไดอยู่ข้างนอก ปูนกะเทาะเห็นอิฐเป็นหย่อม มีเรือนไทยอยู่ข้างหลัง",
+      "subject": "1870s: a two-storey plastered brick house with a tiled hip roof, arched louvred windows and outside stairs, brick showing through the plaster, a Thai house behind.",
+      "loreRefs": [
+        "material.house_styles_game"
+      ]
+    },
+    {
+      "id": "scene.house_panya",
+      "style": "reality",
+      "tags": [
+        "house-style:panya",
+        "text:event.repair.panya"
+      ],
+      "alt": "เรือนไม้ทาสีเขียวอ่อนยกพื้น หลังคากระเบื้องเอียงทั้งสี่ด้าน มีเฉลียงและบันไดหน้าเรือน ไม้กระถางวางเรียง รั้วไม้เตี้ย",
+      "subject": "1900s: a raised pale-green timber house with a tiled hip roof, a veranda and front steps, potted plants and a low picket fence.",
+      "loreRefs": [
+        "material.house_styles_game"
+      ]
+    },
+    {
+      "id": "scene.house_shop",
+      "style": "reality",
+      "tags": [
+        "house-style:shop",
+        "text:event.repair.shop"
+      ],
+      "alt": "ห้องแถวไม้สองชั้นเรียงยาวริมถนนดิน ห้องหนึ่งเปิดบานเฟี้ยมขายกระจาดและโอ่ง ห้องถัดไปขายผ้า",
+      "subject": "1880s: a long two-storey wooden row on a dirt road, folding doors open on one shop with baskets and jars and another with cloth.",
+      "loreRefs": [
+        "material.house_styles_game"
+      ]
+    },
+    {
+      "id": "scene.house_worn",
+      "style": "reality",
+      "tags": [
+        "house-worn:thai"
+      ],
+      "alt": "เรือนไม้เก่า กระเบื้องหลังคาแตกเป็นช่อง มีเสื่อทับด้วยก้อนหินปิดไว้ บานหน้าต่างห้อย ไม้ไผ่ค้ำข้างเรือน ขั้นบันไดหักไปขั้นหนึ่ง",
+      "subject": "An old Thai timber house: holes in the tiled roof under a mat held by stones, a hanging shutter, a bamboo prop, one broken stair tread.",
+      "loreRefs": [
+        "material.house_styles_game"
+      ]
     }
   ]
 }

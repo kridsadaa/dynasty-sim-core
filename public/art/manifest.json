@@ -7940,6 +7940,65 @@
       "alt": "ร้านผ้าในตลาด เจ้าของร้านหมุนจักรเย็บผ้าให้ดู หญิงคนหนึ่งก้มมองใกล้ๆ คนที่มาด้วยยืนรออยู่หน้าร้าน",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.house_raft",
+      "file": "art/scene.house_raft.webp",
+      "style": "reality",
+      "tags": [
+        "house-style:raft",
+        "text:event.repair.raft"
+      ],
+      "alt": "เรือนไม้ไผ่มุงจากบนแพริมแม่น้ำ มีโอ่ง กระจาด และเสื่อม้วนวางหน้าแพ เรือลำเล็กผูกอยู่ข้างๆ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.house_brick",
+      "file": "art/scene.house_brick.webp",
+      "style": "reality",
+      "tags": [
+        "house-style:brick",
+        "text:event.repair.brick"
+      ],
+      "alt": "ตึกสองชั้นฉาบปูนขาว หลังคากระเบื้อง หน้าต่างบานเกล็ดโค้ง บันไดอยู่ข้างนอก ปูนกะเทาะเห็นอิฐเป็นหย่อม มีเรือนไทยอยู่ข้างหลัง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.house_panya",
+      "file": "art/scene.house_panya.webp",
+      "style": "reality",
+      "tags": [
+        "house-style:panya",
+        "text:event.repair.panya"
+      ],
+      "alt": "เรือนไม้ทาสีเขียวอ่อนยกพื้น หลังคากระเบื้องเอียงทั้งสี่ด้าน มีเฉลียงและบันไดหน้าเรือน ไม้กระถางวางเรียง รั้วไม้เตี้ย",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.house_shop",
+      "file": "art/scene.house_shop.webp",
+      "style": "reality",
+      "tags": [
+        "house-style:shop",
+        "text:event.repair.shop"
+      ],
+      "alt": "ห้องแถวไม้สองชั้นเรียงยาวริมถนนดิน ห้องหนึ่งเปิดบานเฟี้ยมขายกระจาดและโอ่ง ห้องถัดไปขายผ้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.house_worn",
+      "file": "art/scene.house_worn.webp",
+      "style": "reality",
+      "tags": [
+        "house-worn:thai"
+      ],
+      "alt": "เรือนไม้เก่า กระเบื้องหลังคาแตกเป็นช่อง มีเสื่อทับด้วยก้อนหินปิดไว้ บานหน้าต่างห้อย ไม้ไผ่ค้ำข้างเรือน ขั้นบันไดหักไปขั้นหนึ่ง",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

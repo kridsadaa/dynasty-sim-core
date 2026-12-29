@@ -490,6 +490,8 @@ export interface Household {
   house?: HouseState;
   /** เรือนที่เสียไปกับกรุง — กลับไปปลูกที่เดิมได้ถูกลงจนถึงขนาดนี้ */
   lostHouse?: { tier: number; style: HouseStyle; placeId: PlaceId; year: number };
+  /** เรือนแบบใหม่ที่ช่างกำลังปลูก จ่ายเงินแล้ว ย้ายเข้าวันที่ ready (systems/houseStyle.ts) */
+  building?: { style: HouseStyle; tier: number; ready: Day; by: CharacterId; cost: number };
   /** ถามผู้เล่นเรื่องตั้งเรือนครั้งหลังเมื่อปีไหน กี่ครั้งแล้ว · heard = ตอนนั้นได้แต่ออกความเห็น หัวเรือนเป็นคนอื่น */
   resettle?: { year: number; times: number; heard?: true };
   /** ผ่อนผันคนล้นและนาที่เกินขนาดเรือนถึงวันนี้ หลังเสียเรือนหรือย้ายเมือง */
@@ -551,8 +553,21 @@ export type RaiseAction = 'stop' | 'goOn' | 'swap' | 'leaveOffice' | 'feast' | '
 export type HouseAction = 'build' | 'go' | 'wait' | 'expand';
 /** เรื่องตัวเรือน: จ้างช่างซ่อม / ลงแรงกันเอง / กลับไปปลูกที่เดิมหลังกรุงแตก / ปลูกเรือนไม้แทนเรือนเครื่องผูก / อยู่อย่างเดิมไปก่อน */
 export type HomeAction = 'hire' | 'hands' | 'return' | 'send' | 'board' | 'wait';
-/** แบบเรือน — bamboo = เรือนเครื่องผูก (ผูกด้วยตอก มุงจาก) thai = เรือนเครื่องสับ (ไม้จริง) */
-export type HouseStyle = 'bamboo' | 'thai';
+/** แบบเรือน — bamboo = เรือนเครื่องผูก (ผูกด้วยตอก มุงจาก) thai = เรือนเครื่องสับ (ไม้จริง) raft = เรือนแพ shop = ห้องแถว panya = เรือนปั้นหยา brick = ตึก */
+export type HouseStyle = 'bamboo' | 'thai' | 'raft' | 'shop' | 'panya' | 'brick';
+/** กติกาของแบบเรือน (balance.house.styles) — ทุกตัวเลขเป็นของเกม */
+export interface HouseStyleDef {
+  /** ราคาและค่าซ่อมเทียบกับเรือนไทยขนาดเดียวกัน · เดือนที่รอช่าง · ขั้นเล็กสุดและใหญ่สุด */
+  price: number; care: number; months: number; tiers: [number, number];
+  /** ปีที่ปลูกได้ในเมืองหลวง นอกเมืองหลวง (ไม่มี = ปีเดียวกัน) และปีสุดท้าย */
+  from?: number; away?: number; until?: number;
+  /** บารมีหลังแรกของตระกูล */
+  prestige: number; prestigeAway?: number;
+  /** รายได้คนค้าขายที่เพิ่ม · แปลงที่คนในเรือนทำเองได้น้อยลง · คนที่จุได้น้อยลง */
+  trade?: number; plots?: number; room?: number;
+  /** ตึก: ก่อนปี open ต้องมีตำแหน่งขั้น rankOld จากนั้นขั้น rank หรือมีเงิน money */
+  open?: number; rankOld?: number; rank?: number; money?: number;
+}
 export type HouseCare = 'leave' | 'mend' | 'keep';
 /** สภาพเรือน (systems/house.ts) — เรือนผู้เล่นเดินทุกปี เรือนอื่นคำนวณตอนต้องใช้จากค่าที่จดไว้ครั้งหลัง */
 export interface HouseState {
@@ -576,6 +591,8 @@ export interface HouseState {
   /** ปีที่ลงแรงซ่อมกันเอง และปีที่ถามเรื่องซ่อมใหญ่ */
   worked?: number;
   asked?: number;
+  /** คนที่เลือกปลูกแบบนี้ — มีเฉพาะเรือนที่ผู้เล่นเลือกแบบเอง คนอื่นจึงมีความเห็น (systems/houseStyle.ts) */
+  by?: CharacterId;
 }
 export type SlaveCare = 'stingy' | 'normal' | 'generous';
 
@@ -659,6 +676,8 @@ export interface Dynasty {
   taboos: FamilyTaboo[];
   legendIds: LegendId[];
   branchSummaries: BranchSummary[];
+  /** แบบเรือนที่ตระกูลเคยได้บารมีแล้ว — ได้ครั้งเดียวต่อแบบ */
+  homeStyles?: HouseStyle[];
   /** ผู้นำตระกูลแต่ละคนตามลำดับ — ใช้ในหน้าสรุปตอนจบ (เซฟเก่าไม่มี / มีแค่ช่วงหลัง) */
   headHistory?: Array<{ nodeId: FamilyNodeId; name: string; fromYear: number }>;
   /** ฉายาของตัวละครที่ผู้เล่นเคยเล่นและตายไปแล้ว (lifeEpithet) — ใช้ในหน้าสรุปและการ์ด */
@@ -1854,6 +1873,11 @@ export interface Balance {
   house: {
     /** ความทรุดที่เพิ่มต่อปีตามแบบเรือน */
     wear: Record<HouseStyle, Unit>;
+    styles: Record<HouseStyle, HouseStyleDef>;
+    /** ใจหนักของผู้ใหญ่ในเรือนเมื่อปลูกเรือนแบบใหม่เสร็จและขนย้าย */
+    buildStress: Unit;
+    /** คนมองเรือน: ผู้เฒ่าถืออย่างเดิมถึงปีไหน · คนราชการนิยมแบบใหม่ตั้งแต่ปีไหน · เรือนเรามีเงินเท่าไรคนจนจึงเกรง · นิสัยมาก/น้อย */
+    eyes: { elderUntil: number; officeFrom: number; richFrom: number; much: Unit; little: Unit };
     /** มูลค่า (ตำลึง): เรือนเครื่องผูก · เรือนไม้หลังแรก (ขั้นต่อไปบวกราคาขยาย) */
     hutValue: number; boardValue: number;
     /** ค่าซ่อม = มูลค่า × ความทรุดที่ซ่อม × repairRate · ลงแรงกันเองจ่ายส่วน materialShare */

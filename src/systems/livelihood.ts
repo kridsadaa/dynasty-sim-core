@@ -71,12 +71,15 @@ export function tradeGap(ctx: Ctx, from: PlaceId): number {
 export function yearlyIncome(ctx: Ctx, ch: Character, t = occupationOf(ctx, ch)): number {
   if (!t) return 0;
   const L = LB(ctx);
-  const place = placeOfHouse(ctx, ch.householdId ? ctx.state.households[ch.householdId] : undefined);
+  const home = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
+  const place = placeOfHouse(ctx, home);
   const price = ricePrice(ctx, place);
+  // หน้าแพหน้าห้องแถวขายของได้ (house.styles.trade)
+  const front = t.work.rice === 'trades' ? 1 + (ctx.content.balance.house.styles[home?.house?.style ?? 'thai'].trade ?? 0) : 1;
   const market = t.work.rice === 'grows' ? harvest(ctx) * price
     : t.work.rice === 'trades' ? 1 + tradeGap(ctx, place) * L.tradeSpread
     : Math.max(0.3, 1 - Math.max(0, price - 1) * L.craftDrop); // ข้าวแพง คนไม่มีเงินเหลือจ้างช่าง
-  return t.work.yearly * (0.5 + (ch.skills[t.skill] ?? 0) / 100) * market * (1 + perkSum(ch, 'income')) * bandEffects(ctx, ch).work;
+  return t.work.yearly * (0.5 + (ch.skills[t.skill] ?? 0) / 100) * market * front * (1 + perkSum(ch, 'income')) * bandEffects(ctx, ch).work;
 }
 
 /** ทำไม่ได้เพราะอะไร (undefined = ทำได้) */

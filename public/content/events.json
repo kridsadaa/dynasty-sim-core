@@ -8941,10 +8941,14 @@
     ]
   },
   "house.repair": {
-    "id": "house.repair", "textKey": "event.repair", "loreRefs": ["material.house_wear_game", "material.leaf_roof_1898"], "contextTags": [],
+    "id": "house.repair", "textKey": "event.repair", "loreRefs": ["material.house_wear_game", "material.leaf_roof_1898", "material.house_styles_game"], "contextTags": [],
     "texts": [
       {"key":"event.repair.storm","when":[{"type":"homeIs","style":"thai","stormed":true}]},
       {"key":"event.repair.hut","when":[{"type":"homeIs","style":"bamboo"}]},
+      {"key":"event.repair.raft","when":[{"type":"homeIs","style":"raft"}]},
+      {"key":"event.repair.shop","when":[{"type":"homeIs","style":"shop"}]},
+      {"key":"event.repair.panya","when":[{"type":"homeIs","style":"panya"}]},
+      {"key":"event.repair.brick","when":[{"type":"homeIs","style":"brick"}]},
       {"key":"event.repair.worn","when":[{"type":"homeIs","style":"thai","min":0.7},{"type":"household","has":"others"}]},
       {"key":"event.repair.worn_alone","when":[{"type":"homeIs","style":"thai","min":0.7}]},
       {"key":"event.repair.child","when":[{"type":"homeIs","style":"thai"},{"type":"household","has":"runner"},{"type":"household","has":"child"}]},

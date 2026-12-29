@@ -9,7 +9,8 @@ import { displayName, livingChildren, livingParents, livingSpouse, singleLabel }
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
 import { warBadges } from '../systems/war';
-import { CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseName, isHut, lookOf as houseLook, stateOf, waysBack } from '../systems/house';
+import { buildSqueeze, CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseDesc, houseName, isHut, lookOf as houseLook, stateOf, STYLE_LABEL, tierName, waysBack } from '../systems/house';
+import { eyeLines, eyesOn, houseReason, styledHome, stylePlan, styleProblem, stylesFor, styleTraits } from '../systems/houseStyle';
 import { raiseActHints, raiseNow } from '../systems/raiseMenu';
 import { noteText, SKILL_TH } from '../systems/raising';
 import { whereabouts } from '../systems/whereabouts';
@@ -1463,9 +1464,11 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
   // ความรู้สึกระหว่างคนนี้กับผู้เล่น −100..100 (systems/opinion.ts)
   const me = S.characters[S.meta.playerCharacterId];
   if (me && me.id !== ch.id && isAlive(ch)) {
+    const seen = houseReason(ctx, ch, me);
     facts.unshift(
       [`รู้สึกต่อ${me.name}`, opinionLabel(opinion(ctx, ch.id, me.id))],
       [`${me.name}รู้สึกต่อคนนี้`, opinionLabel(opinion(ctx, me.id, ch.id))],
+      ...(seen ? [[`เห็นเรือนของ${me.name}แล้วว่า`, `${seen.why} (${seen.v > 0 ? '+' : ''}${seen.v})`] as [string, string]] : []),
     );
   }
   if (isAlive(ch) && bandOf(ch) !== 'calm') {
@@ -1549,7 +1552,7 @@ function leftBehind(ctx: Ctx, dead: Character): string {
   if (!hh) return '';
   const land = landOf(ctx, hh);
   const r = hh.retainers;
-  return ` ${[houseTierOf(hh).name, land ? `ที่นา ${land} แปลง` : '', r?.that ? `ทาส ${r.that} คน` : '', r?.phrai ? `ไพร่ ${r.phrai} คน` : ''].filter(Boolean).join(' ')}ของเรือนนี้ไม่ตามไป`;
+  return ` ${[houseName(hh), land ? `ที่นา ${land} แปลง` : '', r?.that ? `ทาส ${r.that} คน` : '', r?.phrai ? `ไพร่ ${r.phrai} คน` : ''].filter(Boolean).join(' ')}ของเรือนนี้ไม่ตามไป`;
 }
 
 /** ผู้เล่นตายและมีผู้สืบได้มากกว่าหนึ่งคน → ให้เลือก (ตัวเลือกแรก = ตามธรรมเนียม) */
@@ -1977,12 +1980,13 @@ function homeState(ctx: Ctx, me: Character, hh: Household): HouseholdView['state
   // ยังไม่ได้ขยายที่ใหม่: ที่เดิมในกรุงเก่ายังกลับไปได้ หรือให้ญาติไปแทนเมื่อติดราชการ
   const back = waysBack(ctx, me, hh);
   const label = { hire: 'จ้างช่างซ่อมทั้งหลัง', hands: 'ลงแรงซ่อมกันเอง', board: 'ปลูกเรือนไม้หลังแรกที่นี่', return: 'กลับไปปลูกบนที่เดิม', send: 'ให้ญาติกลับไปปลูกบนที่เดิม' };
-  const ids: Array<keyof typeof label> = isHut(hh) ? [...back, 'board'] : [...back, ...(worn ? ['hire' as const, 'hands' as const] : [])];
   const hut = isHut(hh);
-  // บอกเฉพาะผลที่ได้จริงตอนนี้: เรือนไม้ไผ่ไม่มีข้อดีของการดูแล และเรือนที่ทรุดไปแล้วต้องซ่อมกลับมาก่อน (wellKept)
-  const kept = stateOf(ctx, hh).wear > ctx.content.balance.house.keptTo ? 'เปลี่ยนไม้ที่ผุไปทีละปี เรือนกลับมาดีแล้วคนในเรือนจึงหายเหนื่อยเร็ว' : 'เปลี่ยนไม้ก่อนผุ คนในเรือนหายเหนื่อยเร็ว ไปสู่ขอใครก็มีหน้า';
-  const tail = hut ? { mend: 'เปลี่ยนตอกกับจากที่ขาด หน้าฝนยังลำบากอยู่', keep: 'เปลี่ยนตอกกับจากก่อนขาด หน้าฝนยังลำบากอยู่' } : { mend: 'ซ่อมที่รั่วที่ผุ นานปีเข้าก็ยังต้องซ่อมใหญ่', keep: kept };
-  const note = (id: HouseCare) => (id === 'leave' ? hut ? 'ไม่ต้องจ่าย แต่เรือนไม้ไผ่ทรุดเร็ว' : 'ไม่ต้องจ่าย แต่เรือนทรุดลงทุกปี พอเก่าแล้วหลังคาอาจเปิดกลางฝน ของเสีย คนเจ็บ'
+  const brick = stateOf(ctx, hh).style === 'brick';
+  const ids: Array<keyof typeof label> = hh.building ? [] : hut ? [...back, 'board'] : [...back, ...(worn ? ['hire' as const, 'hands' as const] : [])];
+  // บอกเฉพาะผลที่ได้จริงตอนนี้: เรือนไม้ไผ่ไม่มีข้อดีของการดูแล เรือนที่ทรุดไปแล้วต้องซ่อมกลับมาก่อน (wellKept) และตึกหลังคาไม่เปิด (rainsTick)
+  const kept = stateOf(ctx, hh).wear > ctx.content.balance.house.keptTo ? `${brick ? 'ซ่อมที่ร้าว' : 'เปลี่ยนไม้ที่ผุ'}ไปทีละปี เรือนกลับมาดีแล้วคนในเรือนจึงหายเหนื่อยเร็ว` : `${brick ? 'ฉาบปูนก่อนร้าว' : 'เปลี่ยนไม้ก่อนผุ'} คนในเรือนหายเหนื่อยเร็ว ไปสู่ขอใครก็มีหน้า`;
+  const tail = hut ? { mend: 'เปลี่ยนตอกกับจากที่ขาด หน้าฝนยังลำบากอยู่', keep: 'เปลี่ยนตอกกับจากก่อนขาด หน้าฝนยังลำบากอยู่' } : { mend: `ซ่อมที่รั่วที่${brick ? 'ร้าว' : 'ผุ'} นานปีเข้าก็ยังต้องซ่อมใหญ่`, keep: kept };
+  const note = (id: HouseCare) => (id === 'leave' ? hut ? 'ไม่ต้องจ่าย แต่เรือนไม้ไผ่ทรุดเร็ว' : `ไม่ต้องจ่าย แต่เรือนทรุดลงทุกปี ${brick ? 'นานเข้าห้องริมจะนอนไม่ได้' : 'พอเก่าแล้วหลังคาอาจเปิดกลางฝน ของเสีย คนเจ็บ'}`
     : `${careDue(ctx, hh, id) ? '' : 'ตอนนี้ยังไม่ต้องซ่อม ต่อไป'}${yearlyCost(careCost(ctx, hh, id))} ${tail[id]}`);
   return {
     ...look, notes,
@@ -1993,6 +1997,34 @@ function homeState(ctx: Ctx, me: Character, hh: Household): HouseholdView['state
       return { id, label: `${label[id]} (${cost} ตำลึง)`, hint: got.map((n) => n.text).join(' · '), ...(problem ? { problem } : {}) };
     }),
   };
+}
+
+/** ภาพของเรือน: แบบอื่นมีภาพของแบบนั้น · เรือนไทยทรุดมากใช้ภาพเรือนทรุด นอกนั้นตามขนาด */
+function houseArt(ctx: Ctx, hh: Household): string {
+  const s = stateOf(ctx, hh);
+  return s.style === 'bamboo' ? 'house:hut' : s.style !== 'thai' ? `house-style:${s.style}` : s.wear > ctx.content.balance.house.bands[1] ? 'house-worn:thai' : `house:${houseTierOf(hh).tier}`;
+}
+
+/** แบบเรือนที่ปลูกแทนได้ พร้อมข้อดีข้อเสียและคนในเรือนที่คงไม่ชอบ — บอกครบก่อนกด */
+function stylesView(ctx: Ctx, me: Character, hh: Household): HouseholdView['styles'] {
+  if (canManage(ctx, me) !== hh || hh.building) return [];
+  return stylesFor(ctx, hh).map((id) => {
+    const p = stylePlan(ctx, me, hh, id);
+    const { good, bad } = styleTraits(ctx, hh, id);
+    const problem = styleProblem(ctx, me, id);
+    const care = careCost(ctx, styledHome(ctx, hh, id), 'mend');
+    return {
+      id, name: id === 'thai' ? `${STYLE_LABEL[id]} · ${p.name}` : p.name, cost: p.cost,
+      hint: `จุ ${p.capacity} คน · รอช่าง ${p.months} เดือน${p.sale ? ` · เรือนเก่าขายได้ราว ${p.sale} ตำลึงเมื่อย้าย` : ''} · ซ่อมตามควร${yearlyCost(care)}`,
+      notes: [
+        ...(p.members > p.capacity ? [{ text: `เล็กไป ตอนนี้อยู่กัน ${p.members} คน`, tone: 'bad' as const }] : []),
+        ...(p.prestige ? [{ text: `บารมีตระกูล +${p.prestige} หลังแรกของตระกูลเท่านั้น`, tone: 'good' as const }] : []),
+        ...good.map((text) => ({ text, tone: 'good' as const })), ...bad.map((text) => ({ text, tone: 'bad' as const })),
+        ...eyeLines(eyesOn(ctx, hh, id, me), true).map((e) => ({ text: e.text, tone: e.good ? 'good' as const : 'bad' as const })),
+      ],
+      ...(problem ? { problem } : {}),
+    };
+  });
 }
 
 /** แผงเรือนของผู้เล่น — เงินเข้าออกต่อเดือน ขยายเรือน ซื้อที่นา และสั่งงานทาสในเรือน */
@@ -2037,6 +2069,8 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   const expCost = expandHouseCost(ctx, hh);
   const growNo = growProblem(ctx, hh);
   const nextTier = HOUSE_TIERS.find((t) => t.tier === tierDef.tier + 1);
+  // แบบนี้ใหญ่ได้เท่านี้: ไม่มีปุ่มขยายให้กด บอกเหตุผลอย่างเดียว
+  const full = !!nextTier && nextTier.tier > ctx.content.balance.house.styles[isHut(hh) ? 'thai' : stateOf(ctx, hh).style].tiers[1];
   const lCost = landCost(ctx, hh);
   const slaveBuyCost = 8;
 
@@ -2044,8 +2078,11 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
     title: head && head.id !== ch.id ? `เรือนของ${head.name}` : 'เรือนของเรา',
     tier: tierDef.tier,
     hut: isHut(hh),
+    art: houseArt(ctx, hh),
+    styles: stylesView(ctx, ch, hh),
+    eyes: eyeLines(eyesOn(ctx, hh), false).map((e) => e.text),
     tierName: houseName(hh),
-    tierDesc: isHut(hh) ? 'เรือนไม้ไผ่ผูกด้วยตอก มุงด้วยจาก' : tierDef.desc,
+    tierDesc: houseDesc(hh),
     state: homeState(ctx, ch, hh),
     members,
     capacity: cap,
@@ -2055,9 +2092,11 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
     landPlots,
     lines,
     canManage: manage,
-    expand: nextTier && expCost !== null ? {
-      nextName: nextTier.name,
-      nextCapacity: nextTier.capacity,
+    ...(full ? { full: growNo } : {}),
+    buildSqueeze: buildSqueeze(ctx, hh) > 0,
+    expand: nextTier && expCost !== null && !full ? {
+      nextName: tierName(nextTier.tier, isHut(hh) ? 'thai' : stateOf(ctx, hh).style),
+      nextCapacity: nextTier.capacity - (ctx.content.balance.house.styles[stateOf(ctx, hh).style].room ?? 0),
       cost: expCost,
       canAfford: manage && !growNo && totalPurse >= expCost,
       ...(growNo ? { problem: growNo } : {}),

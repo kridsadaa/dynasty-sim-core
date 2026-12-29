@@ -4,7 +4,8 @@ import type { Character, CharacterId, FamilyNodeId, HouseAction, Household, Hous
 import { setRelation } from './acquaintance';
 import { seriousWound } from './body';
 import { createHousehold, joinHousehold, livingChildren, livingParents, pickCaregiverChild } from './factory';
-import { awaitsPlayer, growProblem, grown, headSettles, isHut, plantIfHut, sheltered } from './house';
+import { awaitsPlayer, growProblem, grown, headSettles, houseName, houseValue, isHut, plantIfHut, saleOf, sheltered, stateOf } from './house';
+import { npcStyle } from './houseStyle';
 import { purse, spend } from './marriage';
 import { refugeOf } from './places';
 import { canManage, expandHousehold, expandHouseCost, HOUSE_TIERS, houseCapacity, houseDiscountFactor, houseMembersCount, landOf } from './servants';
@@ -474,11 +475,18 @@ export function branchYearTick(ctx: Ctx, townName: (id: PlaceId) => string = (id
     // เรือนเครื่องผูกหลังกรุงแตก: เรือนเรารอถามผู้เล่นที่โตแล้วก่อน เรือนอื่นปลูกเมื่อมีเงิน
     const planted = isPlayer(ctx, head) || awaitsPlayer(ctx, hh) ? undefined : hh.id === mine() ? headSettles(ctx, hh, head) : plantIfHut(ctx, hh, head);
     if (planted && hh.id === mine()) out.push(planted);
-    if (next && !isPlayer(ctx, head) && !isHut(hh) && crowding(ctx, hh) > 0 && !growProblem(ctx, hh) && head.social.wealth >= next.cost + H(ctx).npcSpare) {
-      head.social.wealth -= next.cost;
-      hh.tier = next.tier;
-      grown(ctx, hh, next.tier - 1);
-      if (hh.id === mine()) out.push(`${head.name}ปลูกขยายเรือนเป็น${next.name}`);
+    if (next && !hh.building && !isPlayer(ctx, head) && !isHut(hh) && crowding(ctx, hh) > 0) {
+      // เรือนที่ผู้เล่นอยู่ขยายตามแบบเดิม เรือนอื่นเลือกแบบใหม่ได้ตอนขยาย
+      const was = stateOf(ctx, hh).style;
+      const style = hh.id === mine() ? was : npcStyle(ctx, hh, head, next.tier);
+      const cost = style === was ? next.cost * ctx.content.balance.house.styles[was].price : Math.max(next.cost, houseValue(ctx, next.tier, style) - saleOf(ctx, hh));
+      if ((style !== was || !growProblem(ctx, hh)) && head.social.wealth >= cost + H(ctx).npcSpare) {
+        head.social.wealth -= cost;
+        hh.tier = next.tier;
+        if (style === was) grown(ctx, hh, next.tier - 1);
+        else hh.house = { style, wear: 0, at: yearOf(ctx, S.meta.day), since: yearOf(ctx, S.meta.day) };
+        if (hh.id === mine()) out.push(`${head.name}ปลูกขยายเรือนเป็น${houseName(hh)}`);
+      }
     }
     const max = leavePerYear(ctx, hh);
     for (let n = 0; n < max; n++) {
@@ -487,7 +495,9 @@ export function branchYearTick(ctx: Ctx, townName: (id: PlaceId) => string = (id
       const isMine = hh.id === mine();
       const town = u.root.office ? undefined : u.root.moveOutTown;
       const name = unitName(ctx, hh, u);
-      foundBranch(ctx, hh, u, { town });
+      const home = foundBranch(ctx, hh, u, { town });
+      const style = u.members.some((m) => isPlayer(ctx, m)) ? 'thai' : npcStyle(ctx, home, u.root, 1);
+      if (style !== 'thai') home.house = { style, wear: 0, at: yearOf(ctx, S.meta.day), since: yearOf(ctx, S.meta.day) };
       if (isMine) out.push(`${name}แยกเรือนออกจากบ้าน${head.name}${town ? ` ไปอยู่ที่${townName(town)}` : ''} ไปกัน ${u.members.length} คน`);
     }
   }

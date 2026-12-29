@@ -9,7 +9,7 @@ import { practice } from './skillxp';
 import { institutionActive } from './eras';
 import { bandEffects, easeStress } from './stress';
 import { crowdYear, ownPlots } from './branching';
-import { boardCost, growProblem, grown, houseSettles, isHut, lostRoom, salvage, sheltered } from './house';
+import { boardCost, growProblem, grown, houseName, houseSettles, isHut, lostRoom, salvage, sheltered } from './house';
 
 // ============================================================================
 // เรือน ที่ดิน และบ่าวไพร่
@@ -75,7 +75,7 @@ export function expandHouseCost(ctx: Ctx, hh: Household): number | null {
   if (!next) return null;
   const head = ctx.state.characters[hh.headId];
   // จากเรือนเครื่องผูกต้องปลูกหลังแรกด้วย · ที่เดิมหลังกรุงแตกถูกลงจนถึงขนาดเดิม (house.ts)
-  return Math.max(5, Math.round(next.cost * houseDiscountFactor(ctx, head) * salvage(ctx, hh, next.tier)) + (isHut(hh) ? boardCost(ctx, hh) : 0));
+  return Math.max(5, Math.round(next.cost * ctx.content.balance.house.styles[hh.house?.style ?? 'thai'].price * houseDiscountFactor(ctx, head) * salvage(ctx, hh, next.tier)) + (isHut(hh) ? boardCost(ctx, hh) : 0));
 }
 
 /** ที่นาแปลงที่ N ราคาแพงขึ้นเรื่อยๆ (เหลือที่ดีๆ ให้ซื้อน้อยลง) และจำกัดตามขนาดเรือนที่ดูแลไหว */
@@ -115,7 +115,8 @@ export function landHands(ctx: Ctx, hh: Household, plots = landOf(ctx, hh)): { o
   const farmers = (hh.slaveTask ?? 'farm') === 'farm' ? hh.retainers?.that ?? 0 : 0;
   // แปลงที่เกินขนาดเรือนดูแลไม่ไหว แม้มีแรงคน (เรือนเล็กลงหลังกรุงแตกหรือย้ายเมือง)
   const near = Math.min(plots, landCap(hh));
-  const own = Math.min(near, ownPlots(ctx, hh));
+  // เรือนที่ไม่มีลาน (เรือนแพ ห้องแถว) ไม่มีที่นวดข้าวตากข้าว ทำเองได้น้อยลง
+  const own = Math.min(near, Math.max(0, ownPlots(ctx, hh) - (ctx.content.balance.house.styles[hh.house?.style ?? 'thai'].plots ?? 0)));
   const bySlaves = Math.min(near - own, Math.floor(farmers / B.slavesPerPlot));
   const oldDeal = Math.min(plots - own - bySlaves, hh.oldDealPlots ?? 0);
   return { own, bySlaves, oldDeal, shared: plots - own - bySlaves - oldDeal };
@@ -188,9 +189,8 @@ export function expandHousehold(ctx: Ctx, me: Character): string {
   const from = houseTierOf(hh).tier;
   hh.tier = from + 1;
   grown(ctx, hh, from);
-  const next = houseTierOf(hh);
   practice(ctx, me, 'stewardship', ctx.content.balance.skills.practiceAct);
-  return `${me.name}ปลูกขยายเรือนเป็น "${next.name}" จ่ายไป ${cost} ตำลึง (รองรับคนในเรือนได้ ${houseCapacity(ctx, hh)} คน)`;
+  return `${me.name}ปลูกขยายเรือนเป็น "${houseName(hh)}" จ่ายไป ${cost} ตำลึง (รองรับคนในเรือนได้ ${houseCapacity(ctx, hh)} คน)`;
 }
 
 /** ซื้อที่นาและสวนเพิ่มให้เรือน */

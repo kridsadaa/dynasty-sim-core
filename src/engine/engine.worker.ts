@@ -6,6 +6,7 @@ import { chooseOption, prepareFollowUp, restoreEvent, snapshotEvent, type Prepar
 import { dropMatches, findMatches, minorWifeProposal } from '../systems/matchmaking';
 import { familyCommand } from '../systems/branching';
 import { homeAct, setHouseCare } from '../systems/house';
+import { startStyle } from '../systems/houseStyle';
 import { buyHouseholdLand, buyHouseholdSlave, canManage, expandHousehold, freeHouseholdSlave } from '../systems/servants';
 import { setSkillFocus, unlockDynastyLegacy, unlockPerk } from '../systems/skills';
 import { findSlaveConcubines, performInteraction, SELF, takeSlaveConcubine, type InteractionId } from '../systems/interactions';
@@ -491,6 +492,12 @@ async function handle(cmd: Command): Promise<unknown> {
       const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
       const line = homeAct(c, me, cmd.action);
       return { line, player: playerView(c, text) } satisfies ReplyData['home'];
+    }
+    case 'buildStyle': {
+      const c = need();
+      const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
+      const line = startStyle(c, me, cmd.style);
+      return { line, player: playerView(c, text) } satisfies ReplyData['buildStyle'];
     }
     case 'family': {
       const c = need();
