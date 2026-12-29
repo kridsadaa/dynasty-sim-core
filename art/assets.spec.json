@@ -8188,7 +8188,8 @@
       "id": "scene.study_roof",
       "style": "reality",
       "tags": [
-        "event:study.stewardship_roof"
+        "event:study.stewardship_roof",
+        "event:house.repair"
       ],
       "alt": "ฝนรั่วจากหลังคาลงโอ่งบนระเบียง คนมาช่วยงานยืนรอพร้อมบันไดและฟ่อนจาก",
       "subject": "Rain falls through a thatched roof into a jar; villagers with a ladder and thatch wait below the stairs.",
@@ -8586,6 +8587,43 @@
       ],
       "alt": "เรือมางานวัดจอดเรียงกันหน้าท่า คนเดินข้ามเรือขึ้นฝั่ง คนขายขนมพายเรือเข้ามายื่นถาด",
       "subject": "Around 1820 fair-goers step across moored boats to a temple landing; a sweet seller holds up a tray.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.house_hut",
+      "style": "reality",
+      "tags": [
+        "house:hut",
+        "text:event.repair.hut",
+        "text:event.resettle",
+        "text:event.resettle.big",
+        "text:event.resettle.again",
+        "text:event.resettle_heard",
+        "text:event.resettle_heard.poor"
+      ],
+      "alt": "เรือนไม้ไผ่หลังเล็กมุงจากริมน้ำ มีเพิงครัวและเรือลำหนึ่งผูกอยู่",
+      "subject": "A small tied-bamboo hut with a palm-leaf roof by the river, a hearth under a lean-to and one boat.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.resettle",
+      "style": "reality",
+      "tags": [
+        "event:house.resettle",
+        "event:house.resettle_heard"
+      ],
+      "alt": "หน้าเรือนไม้ไผ่ริมน้ำ คนหนึ่งนั่งนับไม้กระดานเก่า หญิงชรานั่งที่ท่ามองเรือที่ล่องขึ้นเหนือ",
+      "subject": "1768: before a bamboo hut a man counts old planks; an old woman on the landing watches a boat leave upstream.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.sewing_shop",
+      "style": "reality",
+      "tags": [
+        "event:goods.sewing"
+      ],
+      "alt": "ร้านผ้าในตลาด เจ้าของร้านหมุนจักรเย็บผ้าให้ดู หญิงคนหนึ่งก้มมองใกล้ๆ คนที่มาด้วยยืนรออยู่หน้าร้าน",
+      "subject": "Around 1900 a market shopkeeper turns a hand sewing machine; a woman bends to look, her companion waits.",
       "loreRefs": []
     }
   ]

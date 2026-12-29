@@ -6,6 +6,7 @@ import { makeCtx, yearOf, type Ctx } from '../core/ctx';
 import { dynastyView, intentPlanView, knownView, playerView } from '../engine/views';
 import { familyCommand } from '../systems/branching';
 import { chooseOption } from '../systems/events';
+import { homeAct } from '../systems/house';
 import { emptyState } from '../systems/factory';
 import { heirCandidates, performHandover } from '../systems/handover';
 import { buyHouseholdLand, expandHousehold } from '../systems/servants';
@@ -33,6 +34,8 @@ function perform(c: Ctx, item: DoItem, v: DoState): void {
   if (item.id === 'train') return void setSkillFocus(c, me, v.player.skills.tracks.find((t) => t.canTrain)!.id);
   if (item.id === 'perk') return void unlockPerk(me, v.player.skills.tracks.find((t) => t.canUnlock)!.perks.find((p) => p.state === 'open')!.id);
   if (item.id === 'legacy') return void unlockDynastyLegacy(c, me, v.dynasty!.legacies.find((l) => l.canUnlock)!.id);
+  if (item.id === 'plant') return void homeAct(c, me, 'board');
+  if (item.id === 'mend') return void homeAct(c, me, v.player.household!.state.acts.find((a) => !a.problem)!.id);
   if (item.id === 'care') { const e = v.player.household!.elders[0]!; return void familyCommand(c, me, { act: 'care', id: e.id, who: e.options[0]!.who }); }
   const fam = v.player.household?.families.filter((f) => f.build && !f.build.sizes[0]!.problem) ?? [];
   if (item.id === 'branch') return void familyCommand(c, me, { act: 'build', id: fam.find((f) => f.leavingSoon)!.id });

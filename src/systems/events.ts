@@ -18,6 +18,8 @@ import { applyMarriageStep, canPay, purse, settleNpcSinsot, spend } from './marr
 import { buryValuables, joinTaksin, leaveCity, stayInCity, warWhere } from './war';
 import { templeStayProblem, troubleNow } from './worries';
 import { houseAct, houseActProblem } from './branching';
+import { startSewing } from './goods';
+import { homeAct, homeProblem, leaning, stateOf, wearBy } from './house';
 import { raiseAct, raiseActProblem } from './raiseMenu';
 import { applyBarge } from './barge';
 import { applyJunk } from './junk';
@@ -168,8 +170,11 @@ function optionsAt(ctx: Ctx, options: EventOption[], actor: Character, i: EventI
 }
 const closedOptions = (ctx: Ctx, options: ResolvedOption[], actor: Character, bindings: Record<string, Character['id']>) =>
   new Map(options.flatMap((o): Array<[string, string]> => {
-    const why = o.closed?.find((c) => allHold(ctx, actor, c.when, bindings));
-    return why ? [[o.id, `closed:${why.reason}`]] : [];
+    const why = o.closed?.find((c) => allHold(ctx, actor, c.when, bindings))?.reason;
+    // เรื่องตัวเรือน: เหตุที่ทำไม่ได้มาจากกติกาเดียวกับปุ่มหน้าเรือน บอกตรงๆ ไม่ซ่อนทาง
+    const home = o.effects.find((e) => e.op === 'home');
+    const no = why ?? (home?.op === 'home' ? homeProblem(ctx, actor, home.action, true) : undefined);
+    return no ? [[o.id, `closed:${no}`]] : [];
   }));
 
 /** อีกฝ่ายจะตอบตัวเลือกนี้ว่าอย่างไร — คิดก่อนผลเกิด หน้าจอจึงบอกล่วงหน้าได้ตรงกับที่ได้จริง (ไม่ใช้ rng ไม่จดอะไร) */
@@ -313,6 +318,16 @@ function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return isFit(ctx, c.role ? ctx.state.characters[bindings[c.role]!] : ch);
     case 'house':
       return !houseActProblem(ctx, ch, ctx.state.characters[bindings[c.role]!], c.action);
+    case 'home':
+      return homeProblem(ctx, ch, c.action, true) === undefined;
+    case 'homeIs': {
+      const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
+      const s = hh && stateOf(ctx, hh);
+      return !!s && (c.style === undefined || s.style === c.style) && s.wear >= (c.min ?? 0) && s.wear <= (c.max ?? 1) && (hh.lostHouse?.tier ?? 0) >= (c.lostTier ?? 0)
+        && (c.lean === undefined || leaning(ctx, hh, ctx.state.characters[hh.headId]!).to === c.lean)
+        && (c.waited === undefined || (hh.resettle?.times ?? 0) > 1 === c.waited)
+        && (c.stormed === undefined || (s.stormed === yearOf(ctx, ctx.state.meta.day)) === c.stormed);
+    }
     case 'raise':
       return raiseActProblem(ctx, ch, ctx.state.characters[bindings[c.role]!], c.action, c.dept) === undefined;
     case 'trouble': {
@@ -596,6 +611,15 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       case 'house':
         report.notes.push(houseAct(ctx, p.actor, ch, e.action));
+        break;
+      case 'home':
+        report.notes.push(homeAct(ctx, ch, e.action, true));
+        break;
+      case 'wear':
+        wearBy(ctx, ch, e.delta);
+        break;
+      case 'sew':
+        report.notes.push(startSewing(ctx, ch));
         break;
       case 'raise':
         report.notes.push(...raiseAct(ctx, p.actor, ch, e.action, e.dept));

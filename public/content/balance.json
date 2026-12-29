@@ -117,6 +117,23 @@
     "gatherEase": 0.02, "gatherMax": 0.04, "npcSpare": 20, "branchKeep": 60,
     "eventYears": 3, "eventMax": 4
   },
+  "house": {
+    "wear": { "bamboo": 0.12, "thai": 0.025 }, "hutValue": 4, "boardValue": 10,
+    "repairRate": 0.7, "materialShare": 0.6,
+    "care": {
+      "leave": { "to": 1, "price": 0, "catchUp": 0, "slip": 0 },
+      "mend": { "to": 0.3, "price": 1, "catchUp": 0.05, "slip": 0.007 },
+      "keep": { "to": 0.1, "price": 1.6, "catchUp": 0.1, "slip": 0.004 }
+    },
+    "bands": [0.4, 0.7, 0.85], "wornStress": 0.02, "wornPrestige": 0.2, "unsafeRoom": 2, "unsafeFloor": 6,
+    "hireTo": 0.05, "handsBy": 0.35, "handsStress": 0.02, "askAt": 0.6, "askEveryYears": 8,
+    "shelterYears": 2, "returnRate": 0.6, "newTownTier": 2, "newTownYears": 5, "saleRate": 0.6,
+    "elderFrom": 60, "elderEase": 0.05,
+    "ferryDays": 0.1, "ferryWear": 0.05, "hutStress": 0.03, "hutAskYears": 4,
+    "stormPer": 1, "stormEvery": 5, "stormWear": 0.1, "stormLoss": 0.1,
+    "keptTo": 0.3, "keptRest": 1.25, "keptMatch": 0.05, "poorMatch": 0.08,
+    "sewing": { "from": 2431, "away": 2441, "purse": 40, "yearly": 1.5, "stress": 0.01 }
+  },
   "servants": {
     "estates": ["royal", "noble", "merchant"], "wealthPerSlave": 25, "maxSlaves": 12, "sakdinaPerPhrai": 40, "maxPhrai": 30,
     "memberUpkeep": { "royal": 3, "noble": 1.5, "merchant": 1.2 },
@@ -133,7 +150,7 @@
     "minorWifeFamiliarity": 0.4, "slaveConcubineHurt": 0.5, "jealousyChance": 0.3, "jealousyGap": 0.1, "jealousyGapFull": 0.25, "jealousySlaveFactor": 2, "visitColdAt": 0.35, "visitFirstDays": 60
   },
   "matchmaking": { "candidates": 4, "searchDays": 180, "sameEstateShare": 0.7, "maxWives": 3 },
-  "facts": { "readsAt": 10, "childUnder": 12, "elderFrom": 55, "lateDays": 90, "midDays": 150 },
+  "facts": { "readsAt": 10, "childUnder": 12, "runsFrom": 4, "elderFrom": 55, "lateDays": 90, "midDays": 150 },
   "talk": { "gapDays": 730, "repeatYears": 12, "people": 12, "topics": 10,
     "leaning": { "base": 0.38, "familiar": 0.3, "friend": 0.3, "gratitude": 0.25, "grudge": -0.6, "agreeable": 0.3, "bold": 0.15, "estate": -0.05, "refused": -0.15, "speech": 0.002 },
     "refusedYears": 3, "knowsWish": 0.05, "agreed": 0.1,

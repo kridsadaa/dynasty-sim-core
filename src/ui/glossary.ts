@@ -25,6 +25,7 @@ export const TERMS: readonly Term[] = [
   { word: 'อยู่ไฟ', says: 'แม่ที่เพิ่งคลอดนอนข้างกองไฟหลายวันจนถึงหนึ่งเดือน ลูกคนแรกอยู่นานที่สุด', from: ['ritual.yu_fai_placenta'] },
   { word: 'ทำขวัญ', says: 'พิธีเรียกขวัญให้อยู่กับตัว ทำตอนเด็กครบเดือน โกนจุก หรือก่อนบวช', from: ['ritual.month_old_tham_khwan', 'psyche.khwan_doctor'] },
   { word: 'คาดเชือก', says: 'พันมือด้วยเชือกแทนนวมเวลาชกมวย', from: ['ritual.temple_festival_1680s', 'social.muay_gloves_undated'] },
+  { word: 'เรือนเครื่องผูก', says: 'เรือนไม้ไผ่ ผูกด้วยหวายหรือตอก มุงจาก ปลูกเร็วแต่อยู่ได้ไม่กี่ปี', from: ['material.house_cluster_central', 'material.bamboo_house_quick_1680s'] },
   { word: 'ไต้', says: 'เชื้อไฟมัดเป็นท่อนสำหรับจุดให้แสง ใช้กันจนมีน้ำมันก๊าด', from: ['material.kerosene_lamps_1880s'] },
   { word: 'สำเภา', says: 'เรือใบใหญ่ที่แล่นค้าขายกับเมืองจีน เข้ามาต้นปีและออกกลางปีตามลมมรสุม', from: ['social.junk_monsoon_cycle_2365'] },
 ];

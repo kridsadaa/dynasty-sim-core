@@ -4,6 +4,7 @@ import type { Character, CharacterId, FamilyNodeId, HouseAction, Household, Hous
 import { setRelation } from './acquaintance';
 import { seriousWound } from './body';
 import { createHousehold, joinHousehold, livingChildren, livingParents, pickCaregiverChild } from './factory';
+import { awaitsPlayer, growProblem, grown, headSettles, isHut, plantIfHut, sheltered } from './house';
 import { purse, spend } from './marriage';
 import { refugeOf } from './places';
 import { canManage, expandHousehold, expandHouseCost, HOUSE_TIERS, houseCapacity, houseDiscountFactor, houseMembersCount, landOf } from './servants';
@@ -125,8 +126,8 @@ export function unitName(ctx: Ctx, hh: Household, u: Unit): string {
   return mates.length ? `${u.root.name}กับ${mates.map((m) => m.name).join('และ')}` : `${u.root.name}และลูก`;
 }
 
-/** ส่วนที่เกินความจุ 0 = ไม่แน่น, 1 = คนเป็นสองเท่าของที่จุได้ */
-export const crowding = (ctx: Ctx, hh: Household): number => Math.max(0, houseMembersCount(ctx, hh) / houseCapacity(ctx, hh) - 1);
+/** ส่วนที่เกินความจุ (ช่วงผ่อนผันหลังเสียเรือนไม่นับ) 0 = ไม่แน่น, 1 = คนเป็นสองเท่าของที่จุได้ */
+export const crowding = (ctx: Ctx, hh: Household): number => sheltered(ctx, hh) ? 0 : Math.max(0, houseMembersCount(ctx, hh) / houseCapacity(ctx, hh) - 1);
 
 /** ศึกประชิดกรุง เพิ่งเสียกรุง หรือหนีโรคอยู่ → ไม่มีใครปลูกเรือน */
 export function noBuildingNow(ctx: Ctx, hh: Household): string | undefined {
@@ -312,7 +313,7 @@ export function houseActProblem(ctx: Ctx, me: Character, root: Character | undef
   if (!hh) return 'ไม่มีเรือน';
   if (action === 'expand') {
     const cost = expandHouseCost(ctx, hh);
-    return canManage(ctx, me)?.id !== hh.id ? 'ต้องเป็นหัวเรือนหรือแม่เรือน' : noBuildingNow(ctx, hh) ?? (cost === null ? 'เรือนใหญ่ที่สุดแล้ว' : purse(ctx, me) < cost ? 'เงินไม่พอ' : undefined);
+    return canManage(ctx, me)?.id !== hh.id ? 'ต้องเป็นหัวเรือนหรือแม่เรือน' : growProblem(ctx, hh) ?? (purse(ctx, me) < cost! ? 'เงินไม่พอ' : undefined);
   }
   const u = root && unitOf(ctx, hh, root.id);
   if (!u) return 'ไม่ได้อยู่เรือนเดียวกันแล้ว';
@@ -470,9 +471,13 @@ export function branchYearTick(ctx: Ctx, townName: (id: PlaceId) => string = (id
     if (!isAlive(head) || noBuildingNow(ctx, hh)) continue;
     // หัวเรือนที่ไม่ใช่ผู้เล่นขยายเรือนเองเมื่อแน่นและมีเงินเหลือ
     const next = HOUSE_TIERS.find((t) => t.tier === (hh.tier ?? 1) + 1);
-    if (next && !isPlayer(ctx, head) && crowding(ctx, hh) > 0 && head.social.wealth >= next.cost + H(ctx).npcSpare) {
+    // เรือนเครื่องผูกหลังกรุงแตก: เรือนเรารอถามผู้เล่นที่โตแล้วก่อน เรือนอื่นปลูกเมื่อมีเงิน
+    const planted = isPlayer(ctx, head) || awaitsPlayer(ctx, hh) ? undefined : hh.id === mine() ? headSettles(ctx, hh, head) : plantIfHut(ctx, hh, head);
+    if (planted && hh.id === mine()) out.push(planted);
+    if (next && !isPlayer(ctx, head) && !isHut(hh) && crowding(ctx, hh) > 0 && !growProblem(ctx, hh) && head.social.wealth >= next.cost + H(ctx).npcSpare) {
       head.social.wealth -= next.cost;
       hh.tier = next.tier;
+      grown(ctx, hh, next.tier - 1);
       if (hh.id === mine()) out.push(`${head.name}ปลูกขยายเรือนเป็น${next.name}`);
     }
     const max = leavePerYear(ctx, hh);

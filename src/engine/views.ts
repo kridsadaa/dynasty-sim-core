@@ -1,7 +1,7 @@
 import { inBaht } from './money';
 import { DAYS_PER_YEAR, formatLunar, formatSolar } from '../core/calendar';
 import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
-import type { CapabilityId, Character, FamilyNode, Household, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage } from '../core/types';
+import type { CapabilityId, Character, FamilyNode, HouseCare, Household, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
 import { capability, seriousWound } from '../systems/body';
 import { meritEffectiveness, replyTo, type EventReport, type PreparedEvent } from '../systems/events';
@@ -9,6 +9,7 @@ import { displayName, livingChildren, livingParents, livingSpouse, singleLabel }
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
 import { warBadges } from '../systems/war';
+import { CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseName, isHut, lookOf as houseLook, stateOf, waysBack } from '../systems/house';
 import { raiseActHints, raiseNow } from '../systems/raiseMenu';
 import { noteText, SKILL_TH } from '../systems/raising';
 import { whereabouts } from '../systems/whereabouts';
@@ -1123,6 +1124,17 @@ function houseEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventEffect
   });
 }
 
+/** op 'home' และ 'sew': ราคาและผลมาจากฟังก์ชันเดียวกับที่ทำจริง (house.ts, goods.ts) */
+function homeEffects(ctx: Ctx, p: PreparedEvent, effects: Effects, vars: Record<string, string>): EventEffect[] {
+  return effects.flatMap((e) => {
+    if (e.op === 'wear') return [fx('city', e.delta < 0 ? 'เรือนดีขึ้น' : 'เรือนทรุดลง', goodIf(e.delta < 0))];
+    if (e.op === 'sew') return [fx('money', `เรือนได้ปีละราว ${ctx.content.balance.house.sewing.yearly} ตำลึง`, 'good'), fx('mind', `${vars[e.role] ?? e.role}เหนื่อยขึ้นทุกปี`, 'bad')];
+    if (e.op !== 'home') return [];
+    const { cost, notes, payer } = homePlan(ctx, p.actor, e.action);
+    return [...(!cost ? [] : payer ? [fx('money', `${payer}จ่าย ${cost} ตำลึง`)] : [onSelf('money', fx('money', `จ่าย ${cost} ตำลึง`, 'bad'))]), ...notes.map((n) => fx('city', n.text, n.good ? 'good' : 'info'))];
+  });
+}
+
 /** op 'raise': ผลมาจากกติกาเดียวกับที่ทำจริง (raiseMenu.ts) */
 function raiseEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventEffect[] {
   return effects.flatMap((e) => {
@@ -1169,7 +1181,7 @@ function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][n
   const match = o.effects.find((e) => e.op === 'marry');
   const [child, partner] = match?.op === 'marry' ? [match.role, match.with].map((r) => ctx.state.characters[p.instance.bindings[r] ?? ('' as Character['id'])]) : [];
   const sinsot = child && partner ? npcSinsot(ctx, child, partner) : 0;
-  const sure = once([...(told ?? []), ...houseEffects(ctx, p, o.effects), ...raiseEffects(ctx, p, o.effects), ...raisedWifeEffects(ctx, p, o.effects), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
+  const sure = once([...(told ?? []), ...houseEffects(ctx, p, o.effects), ...homeEffects(ctx, p, o.effects, vars), ...raiseEffects(ctx, p, o.effects), ...raisedWifeEffects(ctx, p, o.effects), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
     ...(o.hintKey ? [] : othersFeel(o.effects, vars, said))]);
   // จ่ายเท่ากันทั้งสำเร็จและพลาด → บอกครั้งเดียว ไม่ให้อ่านเหมือนจ่ายสองรอบ
   const paid = new Set(sure.filter((e) => e.icon === 'money').map((e) => e.text));
@@ -1955,6 +1967,34 @@ function familiesView(ctx: Ctx, me: Character, hh: Household): Pick<HouseholdVie
   };
 }
 
+const yearlyCost = (n: number) => (n < 0.05 ? 'แทบไม่ต้องจ่าย' : `ปีละราว ${n < 10 ? n.toFixed(1) : Math.round(n)} ตำลึง`);
+/** สภาพเรือน การดูแล และงานใหญ่ — คนที่ไม่ได้จัดการเรือนเห็นแต่สภาพ */
+function homeState(ctx: Ctx, me: Character, hh: Household): HouseholdView['state'] {
+  const look = houseLook(ctx, hh);
+  const notes = homeNotes(ctx, hh);
+  if (canManage(ctx, me) !== hh) return { ...look, notes, acts: [] };
+  const worn = stateOf(ctx, hh).wear > 0.1;
+  // ยังไม่ได้ขยายที่ใหม่: ที่เดิมในกรุงเก่ายังกลับไปได้ หรือให้ญาติไปแทนเมื่อติดราชการ
+  const back = waysBack(ctx, me, hh);
+  const label = { hire: 'จ้างช่างซ่อมทั้งหลัง', hands: 'ลงแรงซ่อมกันเอง', board: 'ปลูกเรือนไม้หลังแรกที่นี่', return: 'กลับไปปลูกบนที่เดิม', send: 'ให้ญาติกลับไปปลูกบนที่เดิม' };
+  const ids: Array<keyof typeof label> = isHut(hh) ? [...back, 'board'] : [...back, ...(worn ? ['hire' as const, 'hands' as const] : [])];
+  const hut = isHut(hh);
+  // บอกเฉพาะผลที่ได้จริงตอนนี้: เรือนไม้ไผ่ไม่มีข้อดีของการดูแล และเรือนที่ทรุดไปแล้วต้องซ่อมกลับมาก่อน (wellKept)
+  const kept = stateOf(ctx, hh).wear > ctx.content.balance.house.keptTo ? 'เปลี่ยนไม้ที่ผุไปทีละปี เรือนกลับมาดีแล้วคนในเรือนจึงหายเหนื่อยเร็ว' : 'เปลี่ยนไม้ก่อนผุ คนในเรือนหายเหนื่อยเร็ว ไปสู่ขอใครก็มีหน้า';
+  const tail = hut ? { mend: 'เปลี่ยนตอกกับจากที่ขาด หน้าฝนยังลำบากอยู่', keep: 'เปลี่ยนตอกกับจากก่อนขาด หน้าฝนยังลำบากอยู่' } : { mend: 'ซ่อมที่รั่วที่ผุ นานปีเข้าก็ยังต้องซ่อมใหญ่', keep: kept };
+  const note = (id: HouseCare) => (id === 'leave' ? hut ? 'ไม่ต้องจ่าย แต่เรือนไม้ไผ่ทรุดเร็ว' : 'ไม่ต้องจ่าย แต่เรือนทรุดลงทุกปี พอเก่าแล้วหลังคาอาจเปิดกลางฝน ของเสีย คนเจ็บ'
+    : `${careDue(ctx, hh, id) ? '' : 'ตอนนี้ยังไม่ต้องซ่อม ต่อไป'}${yearlyCost(careCost(ctx, hh, id))} ${tail[id]}`);
+  return {
+    ...look, notes,
+    care: { current: stateOf(ctx, hh).care ?? 'mend', options: (['leave', 'mend', 'keep'] as const).map((id) => ({ id, label: CARE_HOUSE_TH[id], note: note(id) })) },
+    acts: ids.map((id) => {
+      const problem = homeProblem(ctx, me, id);
+      const { cost, notes: got } = homePlan(ctx, me, id);
+      return { id, label: `${label[id]} (${cost} ตำลึง)`, hint: got.map((n) => n.text).join(' · '), ...(problem ? { problem } : {}) };
+    }),
+  };
+}
+
 /** แผงเรือนของผู้เล่น — เงินเข้าออกต่อเดือน ขยายเรือน ซื้อที่นา และสั่งงานทาสในเรือน */
 function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
@@ -1995,6 +2035,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   const manage = Boolean(canManage(ctx, ch));
   const totalPurse = purse(ctx, ch);
   const expCost = expandHouseCost(ctx, hh);
+  const growNo = growProblem(ctx, hh);
   const nextTier = HOUSE_TIERS.find((t) => t.tier === tierDef.tier + 1);
   const lCost = landCost(ctx, hh);
   const slaveBuyCost = 8;
@@ -2002,8 +2043,10 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   return {
     title: head && head.id !== ch.id ? `เรือนของ${head.name}` : 'เรือนของเรา',
     tier: tierDef.tier,
-    tierName: tierDef.name,
-    tierDesc: tierDef.desc,
+    hut: isHut(hh),
+    tierName: houseName(hh),
+    tierDesc: isHut(hh) ? 'เรือนไม้ไผ่ผูกด้วยตอก มุงด้วยจาก' : tierDef.desc,
+    state: homeState(ctx, ch, hh),
     members,
     capacity: cap,
     crowded,
@@ -2016,7 +2059,8 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
       nextName: nextTier.name,
       nextCapacity: nextTier.capacity,
       cost: expCost,
-      canAfford: manage && totalPurse >= expCost,
+      canAfford: manage && !growNo && totalPurse >= expCost,
+      ...(growNo ? { problem: growNo } : {}),
     } : undefined,
     buyLand: landPlots < landCap(hh) ? {
       cost: lCost,

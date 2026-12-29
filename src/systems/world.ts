@@ -21,7 +21,7 @@ import { besieged } from './war';
 import { endSlaveEstate, householdMonthTick, servantsYearTick } from './servants';
 import { draftCallEvent, draftToday } from './draft';
 import { surnameYearTick } from './surname';
-import { goodsYearTick } from './goods';
+import { goodsYearTick, sewingEvent } from './goods';
 import { skillsMonthTick, skillsYearTick } from './skills';
 import { pointLine } from './skillxp';
 import { drowningEvent, elderPreceptsEvent, kinIllnessAwayEvent, parentIllnessEvent, topknotEvent, kinYearTick } from './lifeEvents';
@@ -50,6 +50,7 @@ import { CAPTIVE_TAG } from './war';
 import { feudEvent } from './feud';
 import { askLeaveEvent, crowdedQuarrelEvent, neighboursHelpEvent, snapEvent, troubledKinEvent } from './troubles';
 import { branchYearTick, kinGather } from './branching';
+import { houseYearTick, loseHouses, rainsTick, repairEvent, resettleEvent } from './house';
 import { adoptionEvent } from './adoption';
 import { battlefieldFoeEvent, darkYearEvent } from './dark';
 
@@ -85,6 +86,7 @@ const WOUND_RESULT_TH: Record<WoundOutcome['result'], string> = {
  */
 export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) => PreparedEvent | null }> = [
   { day: 20, make: (ctx) => inoculationEvent(ctx) },
+  { day: 25, make: (ctx) => resettleEvent(ctx) },
   { day: 35, make: (ctx) => raiseYearEvent(ctx) },
   { day: 95, make: (ctx) => draftCallEvent(ctx) },
   { day: 50, make: (ctx) => divorceEvent(ctx) ?? raisedWifeEvent(ctx) },
@@ -96,7 +98,9 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 140, make: (ctx) => palaceSchoolEvent(ctx) },
   { day: 160, make: (ctx) => goalYearEvent(ctx) },
   { day: 170, make: (ctx) => parentIllnessEvent(ctx) },
+  { day: 185, make: (ctx) => repairEvent(ctx) },
   { day: 190, make: (ctx) => arrangedMatchEvent(ctx) },
+  { day: 215, make: (ctx) => sewingEvent(ctx) },
   { day: 205, make: (ctx) => lateOrdinationEvent(ctx) },
   { day: 210, make: (ctx) => elderPreceptsEvent(ctx) },
   { day: 225, make: (ctx) => kinIllnessAwayEvent(ctx) },
@@ -109,6 +113,9 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 330, make: (ctx) => neighboursHelpEvent(ctx) },
   { day: 310, make: (ctx) => legendTruthPrepared(ctx) },
 ];
+
+/** กลางหน้าฝน ก่อนเรื่องซ่อมเรือน (วันที่ 185) — หลังคาเปิดแล้วจึงถาม */
+const RAINS_DAY = 183;
 
 /** ความลับตำนานแตก: ญาติที่ทันเห็นเรื่องจริงเล่าให้ฟัง — ส่งข้อความตำนานทั้งสองแบบเป็นตัวแปรของ event */
 function legendTruthPrepared(ctx: Ctx): PreparedEvent | null {
@@ -237,7 +244,8 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   const doy = dayOfYear(ctx, S.meta.day);
   /** เมืองหลวงย้ายวันนี้ → เรือนย้ายตาม (หลัง shock ก่อนมีเรือนใหม่ของวันนี้) */
   const moveHouses = () => {
-    for (const line of [...followCapital(ctx), ...moveForOffice(ctx)]) out.push({ type: 'log', kind: 'household', line });
+    const fallen = historyOn(ctx, year, doy).some((e) => e.tag === 'history:fall_of_ayutthaya') ? loseHouses(ctx, 'ayutthaya') : [];
+    for (const line of [...fallen, ...followCapital(ctx), ...moveForOffice(ctx)]) out.push({ type: 'log', kind: 'household', line });
   };
   // ข่าวบ้านเมืองออกจากเมืองหลวง — อยู่เมืองไกลรู้ช้ากว่า (livelihood.ts)
   const history = (line: string, art: string[]) => {
@@ -312,6 +320,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     endSlaveEstate(ctx);
     for (const line of surnameYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     if (atHome) for (const line of goodsYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
+    for (const line of houseYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
     for (const hh of Object.values(S.households)) {
       const logs = [...householdYearTick(ctx, hh.id), ...servantsYearTick(ctx, hh.id)];
       if (player && hh.memberIds.includes(player.id)) for (const line of logs) out.push({ type: 'log', kind: 'household', line });
@@ -347,6 +356,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   }
 
   // เรื่องในเรือนปีละครั้งที่กระจายไว้คนละวัน (YEARLY_HOME_EVENTS)
+  if (doy === RAINS_DAY) for (const line of rainsTick(ctx)) out.push({ type: 'log', kind: 'household', line });
   if (player && isAlive(player) && atHome) {
     for (const y of YEARLY_HOME_EVENTS) {
       const prepared = y.day === doy ? y.make(ctx) : null;

@@ -460,7 +460,7 @@ export interface HouseholdRule {
   statedReason: 'true_cause' | 'false_cause' | 'inauspicious';
 }
 
-export type TroubleCause = 'grief' | 'money' | 'spouse' | 'crowded' | 'ill' | 'kin_ill' | 'wound' | 'history' | 'labor' | 'listen' | 'strain' | 'event';
+export type TroubleCause = 'grief' | 'money' | 'spouse' | 'crowded' | 'house' | 'ill' | 'kin_ill' | 'wound' | 'history' | 'labor' | 'listen' | 'strain' | 'event';
 /** ref = event ต้นเรื่อง (สาเหตุ event และ strain) */
 export interface Trouble { cause: TroubleCause; amount: number; day: Day; ref?: string }
 
@@ -486,6 +486,16 @@ export interface Household {
   care?: SlaveCare;
   /** ระดับขนาดเรือน (1..4) กำหนดความจุคนในเรือน */
   tier?: number;
+  /** แบบและสภาพเรือน (systems/house.ts) — ไม่มี = เรือนไม้ที่คำนวณสภาพเอาตอนต้องใช้ */
+  house?: HouseState;
+  /** เรือนที่เสียไปกับกรุง — กลับไปปลูกที่เดิมได้ถูกลงจนถึงขนาดนี้ */
+  lostHouse?: { tier: number; style: HouseStyle; placeId: PlaceId; year: number };
+  /** ถามผู้เล่นเรื่องตั้งเรือนครั้งหลังเมื่อปีไหน กี่ครั้งแล้ว · heard = ตอนนั้นได้แต่ออกความเห็น หัวเรือนเป็นคนอื่น */
+  resettle?: { year: number; times: number; heard?: true };
+  /** ผ่อนผันคนล้นและนาที่เกินขนาดเรือนถึงวันนี้ หลังเสียเรือนหรือย้ายเมือง */
+  shelterUntil?: Day;
+  /** คนในเรือนที่รับเย็บผ้าด้วยจักร (systems/goods.ts) */
+  sewerId?: CharacterId;
   /** จำนวนแปลงที่นาและสวนของเรือน */
   land?: number;
   /** แปลงที่เกินแรงคนแต่ยังได้ผลเต็มตามข้อตกลงเก่า (เซฟก่อน schema 9) — ลดปีละแปลง (servants.ts) */
@@ -539,6 +549,34 @@ export interface FamilyPromise { toId: CharacterId; byId: CharacterId; madeDay: 
 export type RaiseAction = 'stop' | 'goOn' | 'swap' | 'leaveOffice' | 'feast' | 'quiet' | 'wed' | 'delay' | 'breakOff';
 
 export type HouseAction = 'build' | 'go' | 'wait' | 'expand';
+/** เรื่องตัวเรือน: จ้างช่างซ่อม / ลงแรงกันเอง / กลับไปปลูกที่เดิมหลังกรุงแตก / ปลูกเรือนไม้แทนเรือนเครื่องผูก / อยู่อย่างเดิมไปก่อน */
+export type HomeAction = 'hire' | 'hands' | 'return' | 'send' | 'board' | 'wait';
+/** แบบเรือน — bamboo = เรือนเครื่องผูก (ผูกด้วยตอก มุงจาก) thai = เรือนเครื่องสับ (ไม้จริง) */
+export type HouseStyle = 'bamboo' | 'thai';
+export type HouseCare = 'leave' | 'mend' | 'keep';
+/** สภาพเรือน (systems/house.ts) — เรือนผู้เล่นเดินทุกปี เรือนอื่นคำนวณตอนต้องใช้จากค่าที่จดไว้ครั้งหลัง */
+export interface HouseState {
+  style: HouseStyle;
+  /** 0 ใหม่ … 1 พัง ณ ปี at */
+  wear: Unit;
+  at: number;
+  /** ปีที่ปลูกหรือซ่อมใหญ่ครั้งหลัง */
+  since: number;
+  /** ไม่มี = ซ่อมตามควร */
+  care?: HouseCare;
+  /** ปีที่เตือนว่าจะอยู่ไม่ได้ · unsafe = บางห้องอยู่ไม่ได้แล้ว */
+  warned?: number;
+  /** ปีที่หลังคาเปิดตอนหน้าฝน */
+  stormed?: number;
+  /** ขั้นที่ปลูกขึ้นใหม่ในราคาถูกเพราะเก็บไม้บนที่เดิม — ขายต่อได้ตามที่จ่าย */
+  salvaged?: number;
+  unsafe?: true;
+  /** ไม่มีเงินซ่อม บอกไปแล้ว */
+  short?: true;
+  /** ปีที่ลงแรงซ่อมกันเอง และปีที่ถามเรื่องซ่อมใหญ่ */
+  worked?: number;
+  asked?: number;
+}
 export type SlaveCare = 'stingy' | 'normal' | 'generous';
 
 // ============================================================================
@@ -794,7 +832,8 @@ export interface InstitutionDef {
 }
 
 /** ข้อเท็จจริงเรื่องคนในเรือน (systems/facts.ts): child = เด็กในเรือน · ownChild = ลูกของเราในเรือน · elder = คนแก่ · servant = ทาสหรือไพร่ · others = มีใครอยู่ด้วย (รวมบ่าว) */
-export type HouseholdFact = 'child' | 'ownChild' | 'elder' | 'servant' | 'others';
+/** runner = เด็กที่วิ่งเล่นได้แล้ว ไม่ใช่ทารก */
+export type HouseholdFact = 'child' | 'runner' | 'ownChild' | 'elder' | 'servant' | 'others';
 /** ช่วงของคำประจำยุค (docs/design-era-life.md ข2): old –2324 · early 2325–2410 · turn 2411–2453 · modern 2454– */
 export type Period = 'old' | 'early' | 'turn' | 'modern';
 
@@ -839,6 +878,10 @@ export type ConditionFact =
   | { type: 'fit'; /** ไม่ระบุ = ผู้เล่น */ role?: string }
   /** ทำเรื่องเรือนนี้ได้ตอนนี้ (systems/branching.ts) — ถามกติกาเดียวกับปุ่มในหน้าเรือน */
   | { type: 'house'; action: HouseAction; role: string }
+  /** ทำเรื่องตัวเรือนข้อนี้ได้ตอนนี้ (systems/house.ts) — ถามกติกาเดียวกับปุ่มในหน้าเรือน */
+  | { type: 'home'; action: HomeAction }
+  /** สภาพเรือนที่อยู่จริง: แบบ ความทรุด (min/max) ขนาดเรือนที่เสียไปกับกรุง หัวเรือนคิดจะตั้งเรือนทางไหน (lean) เคยถามแล้วยังรออยู่ (waited) หลังคาเพิ่งเปิดปีนี้ (stormed) */
+  | { type: 'homeIs'; style?: HouseStyle; min?: Unit; max?: Unit; lostTier?: number; lean?: HomeAction; waited?: boolean; stormed?: boolean }
   /** ตัวเลือกนี้ทำกับลูกหลานใน role ได้ตอนนี้ (raising.ts) · dept = ให้อยู่กรมนี้ */
   | { type: 'raise'; action: RaiseAction | 'dept'; role: string; dept?: string }
   /** เรื่องที่ role หนักใจอยู่มีข้อใดข้อหนึ่งในนี้ (Character.troubles) */
@@ -935,6 +978,12 @@ export type Effect =
   | { op: 'stress'; role: string; delta: number }
   /** ครอบครัวของ role ในเรือนผู้เล่น: ปลูกเรือนให้ / ให้ไปตั้งเรือนเอง / ขอให้ทนไปก่อน / ขยายเรือน (branching.ts) */
   | { op: 'house'; role: string; action: HouseAction }
+  /** ตัวเรือนของ role: ซ่อม ปลูกใหม่ กลับที่เดิม (systems/house.ts) */
+  | { op: 'home'; role: string; action: HomeAction }
+  /** เรือนของ role ทรุดลงหรือดีขึ้นเท่านี้ */
+  | { op: 'wear'; role: string; delta: number }
+  /** role รับเย็บผ้าด้วยจักรที่เรือน (systems/goods.ts) */
+  | { op: 'sew'; role: string }
   /** เรื่องเลี้ยงดู ราชการ หรือการหมั้นของลูกหลานใน role (raising.ts) */
   | { op: 'raise'; role: string; action: RaiseAction | 'dept'; dept?: string }
   /** ความรู้สึกของ role ที่มีต่อ toward เปลี่ยน — ส่วนที่ติดลบ (ถูกดุ) แรงขึ้นตามความดุของ toward */
@@ -1801,6 +1850,35 @@ export interface Balance {
     /** เหตุการณ์ทะเลาะเพราะเรือนแน่นและขอแยกเรือน: เว้นกี่ปี ต่อผู้เล่นไม่เกินกี่ครั้ง */
     eventYears: number; eventMax: number;
   };
+  /** ตัวเรือน (systems/house.ts) — ตัวเลขของเกมทั้งหมด */
+  house: {
+    /** ความทรุดที่เพิ่มต่อปีตามแบบเรือน */
+    wear: Record<HouseStyle, Unit>;
+    /** มูลค่า (ตำลึง): เรือนเครื่องผูก · เรือนไม้หลังแรก (ขั้นต่อไปบวกราคาขยาย) */
+    hutValue: number; boardValue: number;
+    /** ค่าซ่อม = มูลค่า × ความทรุดที่ซ่อม × repairRate · ลงแรงกันเองจ่ายส่วน materialShare */
+    repairRate: Unit; materialShare: Unit;
+    /** การดูแลประจำปี: รักษาไว้ที่ to · จ่าย price เท่า · ตามซ่อมของเก่าได้ปีละ catchUp · ห่างซ่อมใหญ่ปีหนึ่งรักษาได้แย่ลง slip */
+    care: Record<HouseCare, { to: Unit; price: number; catchUp: Unit; slip: Unit }>;
+    /** เริ่มทรุด / ทรุดมาก (ใจหนัก เสียหน้า) / บางห้องอยู่ไม่ได้ */
+    bands: [Unit, Unit, Unit];
+    wornStress: Unit; wornPrestige: number; unsafeRoom: number; unsafeFloor: number;
+    /** ซ่อมใหญ่: จ้างแล้วเหลือ hireTo · ลงแรงกันเองลดได้ handsBy และเหนื่อยคนละ handsStress */
+    hireTo: Unit; handsBy: Unit; handsStress: Unit;
+    askAt: Unit; askEveryYears: number;
+    /** หลังเสียเรือนหรือย้ายเมือง: ปีที่ผ่อนผัน · ราคาเมื่อปลูกบนที่เดิม · ที่ใหม่ปลูกได้ไม่เกินขั้น newTownTier ใน newTownYears ปี · ขายเรือนเดิมได้ส่วนเท่าไรของมูลค่า */
+    shelterYears: number; returnRate: Unit; newTownTier: number; newTownYears: number; saleRate: Unit;
+    elderFrom: number; elderEase: Unit;
+    /** ย้ายใกล้ไม่เกินกี่วันเรือจึงขนไปได้ทุกหลัง และทรุดเพิ่มจากการรื้อประกอบเท่าไร */
+    ferryDays: number; ferryWear: Unit;
+    /** เรือนเครื่องผูก: ใจหนักต่อหน้าฝน · ถามซ้ำทุกกี่ปีเมื่อเงินพอปลูก */
+    hutStress: Unit; hutAskYears: number;
+    /** เรือนที่ปล่อยไว้: โอกาสหลังคาเปิดต่อปี = (ทรุด − bands[0]) × stormPer · ห่างกันอย่างน้อย stormEvery ปี · ทรุดเพิ่ม · ของเสียเป็นส่วนของมูลค่าเรือน */
+    stormPer: number; stormEvery: number; stormWear: Unit; stormLoss: Unit;
+    /** ดูแลอย่างดีและทรุดไม่เกิน keptTo: ใจคลายเร็วขึ้นกี่เท่า · ผู้ใหญ่อีกบ้านยอมง่ายขึ้น · เรือนเครื่องผูกหรือทรุดมากยอมยากขึ้น */
+    keptTo: Unit; keptRest: number; keptMatch: Unit; poorMatch: Unit;
+    sewing: { from: number; away: number; purse: number; yearly: number; stress: Unit };
+  };
   servants: {
     estates: Estate[]; wealthPerSlave: number; maxSlaves: number; sakdinaPerPhrai: number; maxPhrai: number;
     /** ค่ากินอยู่ต่อคนในเรือนต่อปี ตามชนชั้นของหัวเรือน */
@@ -1816,7 +1894,7 @@ export interface Balance {
   };
   matchmaking: { candidates: number; searchDays: number; sameEstateShare: Unit; maxWives: number };
   /** เส้นแบ่งของข้อเท็จจริงที่บทอ้าง (systems/facts.ts): อ่านออก (literacy) · เด็ก · คนแก่ · ท้องแก่/กลาง (วันที่เหลือ) — ของเกม */
-  facts: { readsAt: number; childUnder: number; elderFrom: number; lateDays: number; midDays: number };
+  facts: { readsAt: number; childUnder: number; runsFrom: number; elderFrom: number; lateDays: number; midDays: number };
   /** บทสนทนา (systems/talk.ts) — ของเกม */
   talk: {
     /** เรื่องคุยยาวเรื่องใหม่ห่างกันอย่างน้อยกี่วัน (นัดที่ตกลงกันไว้ไม่นับ) */

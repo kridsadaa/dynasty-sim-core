@@ -1,6 +1,7 @@
 import type { Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type { Character, TroubleCause } from '../core/types';
+import { restFactor } from './house';
 
 // ============================================================================
 // ความหนักใจ (PLAN 18b ขั้น 3) — ทางเข้าเดียวของความหนักใจทุกแหล่ง และระดับที่มีผลกับทุกคน
@@ -74,7 +75,7 @@ export const meritWeight = (merit: number): number => Math.tanh(merit / 50);
 export function restYear(ctx: Ctx, ch: Character): void {
   const L = ctx.content.balance.life;
   const rest = ch.personality.neuroticism * L.stressRest;
-  const speed = L.stressRecovery * (1 + ctx.content.balance.stress.meritEase * meritWeight(ch.merit));
+  const speed = L.stressRecovery * restFactor(ctx, ch) * (1 + ctx.content.balance.stress.meritEase * meritWeight(ch.merit));
   if (ch.stress > rest) easeStress(ctx, ch, (ch.stress - rest) * speed);
   else ch.stress = clamp01(ch.stress + (rest - ch.stress) * speed); // นิสัยขี้กังวล ไม่ใช่เรื่องที่เกิดขึ้น จึงไม่มีสาเหตุ
 }
@@ -85,6 +86,7 @@ export const TROUBLE_TH: Record<TroubleCause, { label: string; fix: string; past
   money: { label: 'เรื่องเงินในเรือน', fix: 'ให้เรือนมีเงินเหลือไว้บ้าง', past: 'เรื่องเงินที่ผ่านมา' },
   spouse: { label: 'เรื่องคู่ครอง', fix: 'ไปมาหาสู่และดูแลกันให้มากขึ้น', past: 'เรื่องคู่ครองที่ผ่านมา' },
   crowded: { label: 'เรื่องเรือนที่แน่นเกิน', fix: 'ขยายเรือน หรือปลูกเรือนแยกให้ลูกหลาน', past: 'เรื่องที่เรือนเคยแน่นเกิน' },
+  house: { label: 'เรื่องเรือนที่ทรุด', fix: 'ซ่อมเรือน', past: 'เรื่องเรือนที่เคยทรุด' },
   ill: { label: 'เรื่องที่เจ็บป่วย', fix: 'รอให้หายไข้', past: 'เรื่องที่เคยเจ็บป่วย' },
   kin_ill: { label: 'เรื่องคนใกล้ตัวป่วย', fix: 'เบาลงเมื่อคนป่วยหาย', past: 'เรื่องที่คนใกล้ตัวเคยป่วย' },
   wound: { label: 'เรื่องแผลที่ยังไม่หาย', fix: 'รักษาแผลให้หาย', past: 'เรื่องแผลที่เคยเป็นหนัก' },

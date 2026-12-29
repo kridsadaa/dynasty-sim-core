@@ -9,6 +9,7 @@ import { practice } from './skillxp';
 import { institutionActive } from './eras';
 import { bandEffects, easeStress } from './stress';
 import { crowdYear, ownPlots } from './branching';
+import { boardCost, growProblem, grown, houseSettles, isHut, lostRoom, salvage, sheltered } from './house';
 
 // ============================================================================
 // เรือน ที่ดิน และบ่าวไพร่
@@ -57,7 +58,7 @@ export function houseCapacity(ctx: Ctx, hh: Household): number {
   let cap = houseTierOf(hh).capacity;
   if (hasPerk(head, 'stewardship_3')) cap += 3;
   if (legacyLevel(ctx, head, 'wealth') >= 4) cap += 4;
-  return cap;
+  return cap - lostRoom(ctx, hh, cap);
 }
 
 export function houseDiscountFactor(ctx: Ctx, ch: Character | undefined): number {
@@ -73,7 +74,8 @@ export function expandHouseCost(ctx: Ctx, hh: Household): number | null {
   const next = HOUSE_TIERS.find((t) => t.tier === cur + 1);
   if (!next) return null;
   const head = ctx.state.characters[hh.headId];
-  return Math.max(5, Math.round(next.cost * houseDiscountFactor(ctx, head)));
+  // จากเรือนเครื่องผูกต้องปลูกหลังแรกด้วย · ที่เดิมหลังกรุงแตกถูกลงจนถึงขนาดเดิม (house.ts)
+  return Math.max(5, Math.round(next.cost * houseDiscountFactor(ctx, head) * salvage(ctx, hh, next.tier)) + (isHut(hh) ? boardCost(ctx, hh) : 0));
 }
 
 /** ที่นาแปลงที่ N ราคาแพงขึ้นเรื่อยๆ (เหลือที่ดีๆ ให้ซื้อน้อยลง) และจำกัดตามขนาดเรือนที่ดูแลไหว */
@@ -111,8 +113,10 @@ function retainersOf(ctx: Ctx, hh: Household) {
 export function landHands(ctx: Ctx, hh: Household, plots = landOf(ctx, hh)): { own: number; bySlaves: number; oldDeal: number; shared: number } {
   const B = ctx.content.balance.servants;
   const farmers = (hh.slaveTask ?? 'farm') === 'farm' ? hh.retainers?.that ?? 0 : 0;
-  const own = Math.min(plots, ownPlots(ctx, hh));
-  const bySlaves = Math.min(plots - own, Math.floor(farmers / B.slavesPerPlot));
+  // แปลงที่เกินขนาดเรือนดูแลไม่ไหว แม้มีแรงคน (เรือนเล็กลงหลังกรุงแตกหรือย้ายเมือง)
+  const near = Math.min(plots, landCap(hh));
+  const own = Math.min(near, ownPlots(ctx, hh));
+  const bySlaves = Math.min(near - own, Math.floor(farmers / B.slavesPerPlot));
   const oldDeal = Math.min(plots - own - bySlaves, hh.oldDealPlots ?? 0);
   return { own, bySlaves, oldDeal, shared: plots - own - bySlaves - oldDeal };
 }
@@ -176,11 +180,14 @@ export function householdMonthTick(ctx: Ctx, householdId: HouseholdId): void {
 export function expandHousehold(ctx: Ctx, me: Character): string {
   const hh = canManage(ctx, me);
   if (!hh) throw new Error('ต้องเป็นหัวเรือนหรือแม่เรือนจึงจะขยายเรือนได้');
-  const cost = expandHouseCost(ctx, hh);
-  if (cost === null) throw new Error('เรือนใหญ่ที่สุดแล้ว');
+  const problem = growProblem(ctx, hh);
+  if (problem) throw new Error(problem);
+  const cost = expandHouseCost(ctx, hh)!;
   if (purse(ctx, me) < cost) throw new Error(`เงินในเรือนไม่พอ (ต้องใช้ ${cost} ตำลึง)`);
   spend(ctx, me, cost);
-  hh.tier = (hh.tier ?? 1) + 1;
+  const from = houseTierOf(hh).tier;
+  hh.tier = from + 1;
+  grown(ctx, hh, from);
   const next = houseTierOf(hh);
   practice(ctx, me, 'stewardship', ctx.content.balance.skills.practiceAct);
   return `${me.name}ปลูกขยายเรือนเป็น "${next.name}" จ่ายไป ${cost} ตำลึง (รองรับคนในเรือนได้ ${houseCapacity(ctx, hh)} คน)`;
@@ -263,7 +270,8 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   if (!isAlive(head)) return [];
   const log: string[] = [];
   // เซฟเก่า: คนทำนาเดิมทยอยขอแบ่งข้าวปีละแปลง ไม่ให้รายได้หายไปในวันเดียว
-  if (hh.oldDealPlots) {
+  houseSettles(ctx, hh);
+  if (hh.oldDealPlots && !sheltered(ctx, hh)) {
     if (hh.oldDealPlots === landOf(ctx, hh) - B.homePlots) log.push(`นาของเรือนมีมากกว่าแรงคนในเรือน ต่อไปนี้คนที่มาทำนาให้จะขอแบ่งข้าวกันทีละปีละแปลง`);
     hh.oldDealPlots--;
     if (!hh.oldDealPlots) delete hh.oldDealPlots;
@@ -329,7 +337,7 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   const members = houseMembersCount(ctx, hh);
   const cap = houseCapacity(ctx, hh);
   crowdYear(ctx, hh);
-  if (members > cap) {
+  if (members > cap && !sheltered(ctx, hh)) {
     if (hh.id === ctx.state.characters[ctx.state.meta.playerCharacterId]?.householdId) {
       log.push(`เรือนของ${head.name}คับแคบ (${members}/${cap} คน) — คนในเรือนอึดอัด ${houseTierOf(hh).tier < HOUSE_TIERS.length ? 'ควรขยายเรือนหรือปลูกเรือนแยก' : 'ควรปลูกเรือนแยก'}ให้ลูกหลาน`);
     }

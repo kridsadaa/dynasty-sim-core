@@ -141,6 +141,9 @@ const PORTRAIT_TAGS = new Set([
 
 test('เรือนทุกขั้นมีภาพของขั้นนั้น', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
+  assert.equal(pickArt(real, 'reality', ['house:hut'])?.id, 'scene.house_hut');
+  assert.equal(pickArt(real, 'reality', ['event:house.repair', 'text:event.repair.hut'])?.id, 'scene.house_hut');
+  assert.equal(pickArt(real, 'reality', ['event:house.repair', 'text:event.repair.worn'])?.id, 'scene.study_roof');
   for (const t of HOUSE_TIERS) assert.deepEqual(pickArt(real, 'reality', [`house:${t.tier}`])?.tags, [`house:${t.tier}`]);
 });
 
@@ -158,7 +161,7 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
   for (const i of spec.images) {
     for (const t of i.tags) {
       if (t === i.id.replace('icon.', 'icon:')) continue; // เหรียญเรียกตาม id
-      const ok = t === 'legend:any' || /^house:[1-4]$/.test(t) || /^look:[0-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
+      const ok = t === 'legend:any' || /^house:([1-4]|hut)$/.test(t) || /^look:[0-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
         || /^period:(old|early|turn|modern)$/.test(t)
         || (t.startsWith('text:') ? texts.has(t.slice(5)) : t.startsWith('now:') ? texts.has(t.slice(4)) : t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
       assert.ok(ok, `${i.id}: tag ${t} ไม่มีอยู่จริง`);

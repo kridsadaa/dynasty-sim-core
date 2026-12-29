@@ -98,7 +98,7 @@ export function buildContentDB(raw: {
 /** เงื่อนไขทุกชนิดที่ events.ts ตอบได้ — Record บังคับให้ครบเมื่อเพิ่มชนิดใหม่ */
 const CONDITIONS: Record<ConditionFact['type'], true> = {
   age: true, capability: true, estate: true, hasRole: true, sex: true, canPay: true, purse: true, householdHead: true, inCity: true, campaign: true,
-  warPrep: true, office: true, slaves: true, married: true, noOffice: true, mark: true, skill: true, studying: true, fit: true, house: true, raise: true,
+  warPrep: true, office: true, slaves: true, married: true, noOffice: true, mark: true, skill: true, studying: true, fit: true, house: true, home: true, homeIs: true, raise: true,
   trouble: true, templeStay: true, land: true, rainy: true, manual: true, stress: true, seen: true, year: true, era: true,
   period: true, place: true, at: true, kin: true, household: true, pregnancy: true, reads: true, raisedWife: true, motherOf: true, sharedChild: true,
   tie: true, sameHome: true, bond: true, wedYears: true, offspring: true,
