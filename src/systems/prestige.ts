@@ -17,7 +17,7 @@ export const dynastyOf = (ctx: Ctx, ch: Character): Dynasty | undefined => (ch.d
 /**
  * บารมีขึ้นหรือลง คืนค่าที่เปลี่ยนจริง
  * what: เรื่องอะไร (ข้อความไทยสั้นๆ) หรือ event ที่ทำให้เกิด (หน้าจอใช้หัวเรื่องของ event นั้น)
- * yearly: แต้มประจำปีของเรื่องเดิม — รายการล่าสุดเก็บแค่ของปีล่าสุด ไม่ดันเรื่องอื่นตกไป
+ * yearly: แต้มประจำปีของเรื่องเดิม — รายการล่าสุดเก็บแค่ของปีล่าสุด ไม่ดันเรื่องอื่นตกไป (event เดิมที่เกิดซ้ำก็เช่นกัน)
  */
 export function addPrestige(ctx: Ctx, dyn: Dynasty | undefined, delta: number, source: PrestigeSource, what: string | { event: EventDefId }, yearly = false): number {
   if (!dyn || !delta) return 0;
@@ -30,7 +30,7 @@ export function addPrestige(ctx: Ctx, dyn: Dynasty | undefined, delta: number, s
   log.sum[source] = (log.sum[source] ?? 0) + got;
   log.year = log.year?.at === year ? { ...log.year, sum: log.year.sum + got } : { at: year, sum: got };
   const about = typeof what === 'string' ? { what } : what;
-  const same = log.recent.findIndex((r) => r.source === source && (typeof what === 'string' ? r.what === what : r.event === what.event) && (yearly || r.year === year));
+  const same = log.recent.findIndex((r) => r.source === source && (typeof what === 'string' ? r.what === what : r.event === what.event) && (yearly || typeof what !== 'string' || r.year === year));
   const old = same < 0 ? undefined : log.recent.splice(same, 1)[0];
   log.recent.unshift({ year, source, amount: got + (old?.year === year ? old.amount : 0), ...about });
   log.recent.length = Math.min(log.recent.length, K(ctx).recent);
