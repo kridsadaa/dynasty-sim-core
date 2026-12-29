@@ -3055,6 +3055,64 @@
       }
     }
   },
+  "home.kin_drinks": {
+    "id":"home.kin_drinks","textKey":"event.kin_drinks","contextTags":[],"roles":{"actor":{},"kin":{}},"trigger":{"weight":0},"percepts":[],
+    "texts": [
+      {"key":"event.kin_drinks"}
+    ],
+    "options": [
+      {"id":"water","textKey":"event.kin_drinks.do.water","talk":"water","effects":[]},
+      {"id":"coins","textKey":"event.kin_drinks.do.coins","talk":"coins","effects":[]},
+      {"id":"talk","textKey":"event.kin_drinks.do.talk","risk":{"base":0.4,"factors":[{"source":"bond","role":"kin","axis":"affection","weight":-0.2,"reasonKey":"affection"},{"source":"skill","skill":"speech","weight":-0.3,"reasonKey":"speech"}],"hintKey":"risk.kin_drinks_quarrel","successKey":"outcome.kin_drinks.ok","fail":{"textKey":"outcome.kin_drinks.bad","effects":[{"op":"stress","role":"kin","delta":-0.05},{"op":"stress","role":"actor","delta":0.06},{"op":"bond","role":"kin","toward":"actor","affection":-0.12}]}},"effects":[{"op":"stress","role":"kin","delta":-0.2},{"op":"bond","role":"kin","toward":"actor","affection":0.05}]},
+      {"id":"leave","textKey":"event.kin_drinks.do.leave","effects":[], "replies": [
+          {"key":"event.kin_drinks.leave.any"}
+        ] }
+    ],
+    "nodes": {
+      "water": {
+        "replies": [
+          {"key":"event.kin_drinks.water.far","when":[{"type":"relation","role":"kin","kind":"affection","by":"role","max":0.3}],"why":"talk.manner.away"},
+          {"key":"event.kin_drinks.water.grief","when":[{"type":"trouble","role":"kin","in":["grief"],"now":true}]},
+          {"key":"event.kin_drinks.water.money","when":[{"type":"trouble","role":"kin","in":["money"],"now":true}]},
+          {"key":"event.kin_drinks.water.sick","when":[{"type":"trouble","role":"kin","in":["kin_ill"],"now":true}]},
+          {"key":"event.kin_drinks.water.crowded","when":[{"type":"trouble","role":"kin","in":["crowded"],"now":true}]},
+          {"key":"event.kin_drinks.water.any"}
+        ],
+        "options": [
+          {"id":"pay","textKey":"event.kin_drinks.do.pay","conditions":[{"type":"purse","min":4}],"effects":[{"op":"wealth","role":"actor","delta":-4},{"op":"prestige","role":"actor","delta":-1},{"op":"stress","role":"kin","delta":-0.08}], "replies": [
+              {"key":"event.kin_drinks.pay.any"}
+            ] },
+          {"id":"monk","textKey":"event.kin_drinks.do.monk","conditions":[{"type":"purse","min":5}],"effects":[{"op":"wealth","role":"actor","delta":-5},{"op":"stress","role":"kin","delta":-0.2},{"op":"merit","role":"actor","delta":1}], "replies": [
+              {"key":"event.kin_drinks.monk.any"}
+            ] },
+          {"id":"forbid","textKey":"event.kin_drinks.do.forbid","risk":{"base":0.25,"factors":[{"source":"bond","role":"kin","axis":"affection","weight":-0.2,"reasonKey":"affection"},{"source":"skill","skill":"speech","weight":-0.3,"reasonKey":"speech"}],"hintKey":"risk.kin_drinks_quarrel","successKey":"outcome.kin_drinks.ok","fail":{"textKey":"outcome.kin_drinks.bad","effects":[{"op":"stress","role":"kin","delta":-0.05},{"op":"stress","role":"actor","delta":0.06},{"op":"bond","role":"kin","toward":"actor","affection":-0.12}]}},"effects":[{"op":"stress","role":"kin","delta":-0.2},{"op":"bond","role":"kin","toward":"actor","affection":0.05}]},
+          {"id":"sit","textKey":"event.kin_drinks.do.sit","effects":[{"op":"stress","role":"kin","delta":-0.1},{"op":"stress","role":"actor","delta":0.03},{"op":"bond","role":"kin","toward":"actor","affection":0.05}], "replies": [
+              {"key":"event.kin_drinks.sit.far","when":[{"type":"relation","role":"kin","kind":"affection","by":"role","max":0.3}]},
+              {"key":"event.kin_drinks.sit.any"}
+            ] }
+        ]
+      },
+      "coins": {
+        "replies": [
+          {"key":"event.kin_drinks.coins.hot","when":[{"type":"nature","role":"kin","trait":"neuroticism","min":0.55}],"why":"talk.manner.cross","sign":"talk.sign.kin_hot","effects":[{"op":"bond","role":"kin","toward":"actor","affection":-0.03}]},
+          {"key":"event.kin_drinks.coins.any","sign":"talk.sign.kin_plain"}
+        ],
+        "options": [
+          {"id":"pay","textKey":"event.kin_drinks.do.pay","conditions":[{"type":"purse","min":4}],"effects":[{"op":"wealth","role":"actor","delta":-4},{"op":"prestige","role":"actor","delta":-1},{"op":"stress","role":"kin","delta":-0.08}], "replies": [
+              {"key":"event.kin_drinks.pay.any"}
+            ] },
+          {"id":"monk","textKey":"event.kin_drinks.do.monk","conditions":[{"type":"purse","min":5}],"effects":[{"op":"wealth","role":"actor","delta":-5},{"op":"stress","role":"kin","delta":-0.2},{"op":"merit","role":"actor","delta":1}], "replies": [
+              {"key":"event.kin_drinks.monk.any"}
+            ] },
+          {"id":"forbid","textKey":"event.kin_drinks.do.forbid","risk":{"base":0.4,"factors":[{"source":"bond","role":"kin","axis":"affection","weight":-0.2,"reasonKey":"affection"},{"source":"skill","skill":"speech","weight":-0.3,"reasonKey":"speech"}],"hintKey":"risk.kin_drinks_quarrel","successKey":"outcome.kin_drinks.ok","fail":{"textKey":"outcome.kin_drinks.bad","effects":[{"op":"stress","role":"kin","delta":-0.05},{"op":"stress","role":"actor","delta":0.06},{"op":"bond","role":"kin","toward":"actor","affection":-0.12}]}},"effects":[{"op":"stress","role":"kin","delta":-0.2},{"op":"bond","role":"kin","toward":"actor","affection":0.05}]},
+          {"id":"sit","textKey":"event.kin_drinks.do.sit","effects":[{"op":"stress","role":"kin","delta":-0.1},{"op":"stress","role":"actor","delta":0.03},{"op":"bond","role":"kin","toward":"actor","affection":0.05}], "replies": [
+              {"key":"event.kin_drinks.sit.far","when":[{"type":"relation","role":"kin","kind":"affection","by":"role","max":0.3}]},
+              {"key":"event.kin_drinks.sit.any"}
+            ] }
+        ]
+      }
+    }
+  },
   "festival.holy_day": {
     "id": "festival.holy_day",
     "textKey": "event.holy_day",
@@ -8845,7 +8903,6 @@
     ]
   },
   "home.kin_troubled": {"id":"home.kin_troubled","textKey":"event.kin_troubled","contextTags":[],"roles":{"actor":{},"kin":{}},"trigger":{"weight":0},"percepts":[],"options":[{"id":"listen","textKey":"event.kin_troubled.listen","effects":[{"op":"stress","role":"kin","delta":-0.12},{"op":"stress","role":"actor","delta":0.03},{"op":"bond","role":"kin","toward":"actor","affection":0.06}]},{"id":"money","textKey":"event.kin_troubled.money","conditions":[{"type":"trouble","role":"kin","in":["money","labor"]},{"type":"purse","min":6}],"effects":[{"op":"wealth","role":"actor","delta":-6},{"op":"wealth","role":"kin","delta":6},{"op":"stress","role":"kin","delta":-0.18},{"op":"bond","role":"kin","toward":"actor","affection":0.04}]},{"id":"temple","textKey":"event.kin_troubled.temple","conditions":[{"type":"templeStay","role":"kin"},{"type":"purse","min":4}],"effects":[{"op":"wealth","role":"actor","delta":-4},{"op":"stress","role":"kin","delta":-0.24}]},{"id":"brush","textKey": "event.kin_troubled.brush", "conditions": [{ "type": "fit", "role": "kin" }],"effects":[{"op":"wealth","role":"actor","delta":2},{"op":"stress","role":"kin","delta":0.05},{"op":"bond","role":"kin","toward":"actor","affection":-0.1}]}]},
-  "home.kin_drinks": {"id":"home.kin_drinks","textKey":"event.kin_drinks","contextTags":[],"roles":{"actor":{},"kin":{}},"trigger":{"weight":0},"percepts":[],"options":[{"id":"talk","textKey":"event.kin_drinks.talk","risk":{"base":0.4,"factors":[{"source":"bond","role":"kin","axis":"affection","weight":-0.2,"reasonKey":"affection"},{"source":"skill","skill":"speech","weight":-0.3,"reasonKey":"speech"}],"hintKey":"risk.kin_drinks_quarrel","successKey":"outcome.kin_drinks.ok","fail":{"textKey":"outcome.kin_drinks.bad","effects":[{"op":"stress","role":"kin","delta":-0.05},{"op":"stress","role":"actor","delta":0.06},{"op":"bond","role":"kin","toward":"actor","affection":-0.12}]}},"effects":[{"op":"stress","role":"kin","delta":-0.2},{"op":"bond","role":"kin","toward":"actor","affection":0.05}]},{"id":"monk","textKey":"event.kin_drinks.monk","conditions":[{"type":"purse","min":5}],"effects":[{"op":"wealth","role":"actor","delta":-5},{"op":"stress","role":"kin","delta":-0.2},{"op":"merit","role":"actor","delta":1}]},{"id":"leave","textKey":"event.kin_drinks.leave","effects":[{"op":"wealth","role":"actor","delta":-4},{"op":"prestige","role":"actor","delta":-1},{"op":"stress","role":"kin","delta":-0.08}]}]},
   "home.snap": {"id":"home.snap","textKey":"event.snap","contextTags":[],"roles":{"actor":{},"kin":{}},"trigger":{"weight":0},"percepts":[],"options":[{"id":"sorry","textKey":"event.snap.sorry","effects":[{"op":"stress","role":"actor","delta":0.02},{"op":"bond","role":"kin","toward":"actor","affection":0.02}]},{"id":"silent","textKey":"event.snap.silent","effects":[{"op":"bond","role":"kin","toward":"actor","affection":-0.1}]},{"id":"walk","textKey":"event.snap.walk","effects":[{"op":"stress","role":"actor","delta":-0.05},{"op":"wealth","role":"actor","delta":-2},{"op":"bond","role":"kin","toward":"actor","affection":-0.05}]}]},
   "home.neighbours": {"id":"home.neighbours","textKey":"event.neighbours","contextTags":[],"roles":{"actor":{}},"trigger":{"weight":0},"percepts":[],"options":[{"id":"take","textKey":"event.neighbours.take","effects":[{"op":"wealth","role":"actor","delta":8},{"op":"stress","role":"actor","delta":-0.08},{"op":"prestige","role":"actor","delta":-0.5}]},{"id":"half","textKey":"event.neighbours.half","effects":[{"op":"wealth","role":"actor","delta":4},{"op":"stress","role":"actor","delta":-0.05}]},{"id":"decline","textKey":"event.neighbours.decline","effects":[{"op":"stress","role":"actor","delta":0.03},{"op":"prestige","role":"actor","delta":0.5}]}]},
   "raise.tired": {"id": "raise.tired", "textKey": "event.raise_tired", "loreRefs": ["event.descendant_raising_options"], "contextTags": [], "roles": {"actor": {}, "child": {}, "other": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "stop", "textKey": "event.raise_tired.stop", "conditions": [{"type": "raise", "action": "stop", "role": "child"}], "effects": [{"op": "raise", "action": "stop", "role": "child"}]}, {"id": "swap", "textKey": "event.raise_tired.swap", "conditions": [{"type": "raise", "action": "swap", "role": "child"}], "effects": [{"op": "raise", "action": "swap", "role": "child"}]}, {"id": "goOn", "textKey": "event.raise_tired.goOn", "conditions": [{"type": "raise", "action": "goOn", "role": "child"}], "effects": [{"op": "raise", "action": "goOn", "role": "child"}, {"op": "stress", "role": "child", "delta": 0.05}]}]},

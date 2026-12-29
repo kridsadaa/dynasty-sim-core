@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkTalk, everyOption, everyReply, MAX_EXCHANGES } from '../content';
 import { ageOf, makeCtx, yearOf, yearStart, type Ctx } from '../core/ctx';
-import type { Character, GameEventDef } from '../core/types';
+import type { Character, GameEventDef, TroubleCause } from '../core/types';
 import { eventView } from '../engine/views';
 import { loadContent } from '../simcompetent';
 import { setRelation, spawnLocal } from './acquaintance';
 import { tickOutings } from './chores';
 import { chooseOption, prepareEvent, prepareFollowUp, replyTo, restoreEvent, snapshotEvent, type PendingEventSnapshot, type PreparedEvent } from './events';
-import { emptyState, joinHousehold, marry } from './factory';
+import { emptyState, joinHousehold, livingSpouse, marry } from './factory';
 import { startIntent } from './intent';
 import { bootstrapScenario } from './scenario';
 import { forget, leaning, mayCourt, recalled, remember } from './talk';
@@ -33,6 +33,16 @@ function meet(seed: number, o: { year?: number; sex?: 'm' | 'f'; age?: number; f
   for (const t of Object.keys(them.personality) as Array<keyof Character['personality']>) them.personality[t] = ctx.rng.next();
   me.stress = ctx.rng.next() * 0.6;
   return { ctx, me, them };
+}
+/** ใส่เรื่องหนักใจให้ พร้อมสภาพจริงที่ทำให้เรื่องนั้นยังเป็นอยู่ตอนนี้ */
+function grieve(ctx: Ctx, who: Character, me: Character, cause: TroubleCause) {
+  const day = ctx.state.meta.day;
+  const house = ctx.state.households[me.householdId!]!;
+  if (cause === 'money') for (const id of house.memberIds) ctx.state.characters[id]!.social.wealth = 0;
+  if (cause === 'kin_ill') { if (!livingSpouse(ctx, me)) marry(ctx, me, who); me.illYear = yearOf(ctx, day); }
+  if (cause === 'crowded') for (let i = 0; i < 30; i++) joinHousehold(ctx, spawnLocal(ctx, me, { sex: 'f', age: 30, distance: 'near' }), house);
+  who.stress = Math.max(who.stress, 0.6);
+  who.troubles = [{ cause, amount: 0.5, day }];
 }
 /** เคยไปด้วยกันมาแล้วหนหนึ่ง และจบไปอย่างเงียบๆ */
 function met(ctx: Ctx, event: string, me: Character, role: string, them: Character) {
@@ -127,15 +137,18 @@ test('เดินทุกทาง: มีทางเลือกเปิด
     marry(pair.ctx, pair.me, pair.them, T - (s % 4 === 2 ? 25 : s % 8 === 1 ? 8 : 1) * 365);
     joinHousehold(pair.ctx, pair.them, pair.ctx.state.households[pair.me.householdId!]!);
     pair.ctx.state.relations[`${pair.them.id}|${pair.me.id}|affection`] = { from: pair.them.id, to: pair.me.id, kind: 'affection', strength: s % 5 === 0 ? 0.1 : 0.6, sinceDay: T } as never;
-    const cause = ['money', 'kin_ill', 'crowded', 'labor', 'grief', undefined][s % 6];
-    const house = pair.ctx.state.households[pair.me.householdId!]!;
-    const folk = house.memberIds.map((id) => pair.ctx.state.characters[id]!);
-    if (cause === 'money') for (const c of folk) c.social.wealth = 0;
-    else pair.me.social.wealth = 20;
-    if (cause === 'kin_ill') pair.me.illYear = yearOf(pair.ctx, T);
-    if (cause === 'crowded') for (let i = 0; i < 30; i++) joinHousehold(pair.ctx, spawnLocal(pair.ctx, pair.me, { sex: 'f', age: 30, distance: 'near' }), house);
-    if (cause) { pair.them.stress = 0.6; pair.them.troubles = [{ cause, amount: 0.5, day: T }] as never; }
+    pair.me.social.wealth = 20;
+    const cause = (['money', 'kin_ill', 'crowded', 'labor', 'grief', undefined] as const)[s % 6];
+    if (cause) grieve(pair.ctx, pair.them, pair.me, cause);
     explore(pair.ctx.state, (c) => prepareEvent(c, 'outing.pond_home', { actor: pair.me.id, spouse: pair.them.id }));
+    const drunk = meet(s * 41, { sex });
+    joinHousehold(drunk.ctx, drunk.them, drunk.ctx.state.households[drunk.me.householdId!]!);
+    drunk.them.stress = 0.9;
+    drunk.ctx.state.relations[`${drunk.them.id}|${drunk.me.id}|affection`] = { from: drunk.them.id, to: drunk.me.id, kind: 'affection', strength: s % 7 === 0 ? 0.1 : 0.6, sinceDay: 0 } as never;
+    drunk.me.social.wealth = 20;
+    const why = ([undefined, 'grief', 'money', 'kin_ill', 'crowded', 'labor'] as const)[s % 6];
+    if (why) grieve(drunk.ctx, drunk.them, drunk.me, why);
+    explore(drunk.ctx.state, (c) => prepareEvent(c, 'home.kin_drinks', { actor: drunk.me.id, kin: drunk.them.id }));
     const kid = meet(s * 31, { sex, age: 13, friend: true });
     if (s % 3 === 1) met(kid.ctx, 'outing.pond_friends', kid.me, 'friend', kid.them);
     if (s % 3 === 0) remember(kid.ctx, kid.me, kid.them.id, 'swear');
