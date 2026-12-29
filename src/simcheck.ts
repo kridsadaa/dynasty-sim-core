@@ -33,6 +33,7 @@ import { buyHouseholdLand, buyHouseholdSlave, expandHousehold, freeHouseholdSlav
 import { draftCallEvent, draftToday } from './systems/draft';
 import { openPerks, perkById, perkRiskMult, perkState, perkSum } from './systems/perks';
 import { focusCost, unlockPerk, hasPerk, legacyLevel, mortalityShield, setSkillFocus, SKILL_TRACKS, skillsMonthTick, skillsYearTick, LEGACY_TRACKS, unlockDynastyLegacy, unlockNextPerk } from './systems/skills';
+import { CAUSES } from './systems/raisedWife';
 import { jealousyEvent, livingWives, minorWifeProblem, takeMinorWife } from './systems/wives';
 import { advanceDay, lifeMilestones } from './systems/world';
 import { allowedAt, whereabouts } from './systems/whereabouts';
@@ -3408,7 +3409,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   for (const e of Object.values(content.events)) {
     if (e.id === 'family.legend_truth') continue;
     const keys = new Set<string>([e.textKey]);
-    for (const o of e.options) { keys.add(o.textKey); if (o.replyKey) keys.add(o.replyKey); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
+    for (const o of e.options) { keys.add(o.textKey); if (o.replyKey) for (const t of o.replyKey.includes('$tell') ? CAUSES : ['']) keys.add(o.replyKey.replace('$tell', t)); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
     const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(['home.kin_troubled', 'home.kin_drinks', 'home.snap', 'home.crowded_quarrel'].includes(e.id) ? ['worry'] : []), ...(e.id === 'home.ask_leave' ? ['people'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'raise.tired' ? ['plan', 'why'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {plan} {why} มาจาก raiseMenu.ts, {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
     for (const k of keys) {
       const t = textTh[k];

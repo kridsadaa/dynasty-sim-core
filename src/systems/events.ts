@@ -440,7 +440,7 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
     report.outcome = { failed, textKey: failed ? opt.risk.fail.textKey : opt.risk.successKey };
     if (failed) effects = opt.risk.fail.effects;
   } else if (opt.replyKey) {
-    report.outcome = { failed: false, textKey: opt.replyKey };
+    report.outcome = { failed: false, textKey: opt.replyKey.replace('$tell', p.instance.vars['tell'] ?? '') };
   }
 
   for (const e of [...effects, ...p.extraEffects]) {

@@ -20,7 +20,8 @@ import { livingWives, partCouple } from './wives';
 // ============================================================================
 
 type Act = Extract<Effect, { op: 'raisedWife' }>['action'];
-export type Cause = 'bullied' | 'neglected' | 'heavy';
+export const CAUSES = ['bullied', 'neglected', 'heavy'] as const;
+export type Cause = (typeof CAUSES)[number];
 
 /** กี่ครั้งที่ผัวเลือกทางนี้ตอนเมียหลวงกีดกันนาง */
 const spoke = (man: Character, option: string, wife: Character): number =>

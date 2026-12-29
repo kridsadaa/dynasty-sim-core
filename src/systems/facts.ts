@@ -95,7 +95,7 @@ type FactCondition = FactOf<'period' | 'place' | 'at' | 'kin' | 'household' | 'p
 export function factHolds(ctx: Ctx, actor: Character, c: FactCondition, who: (role: string) => Character | undefined): boolean {
   switch (c.type) {
     case 'period': return c.in.includes(periodOf(yearOf(ctx, ctx.state.meta.day)));
-    case 'place': return inCapital(ctx, actor);
+    case 'place': return inCapital(ctx, actor) && (c.visiting === undefined || c.visiting === (placeOf(ctx, actor) !== capitalAt(ctx)));
     case 'at': return c.in.includes(whereabouts(ctx, actor));
     case 'kin': {
       const of = c.role ? who(c.role) : actor;

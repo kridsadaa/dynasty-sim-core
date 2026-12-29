@@ -204,6 +204,30 @@ test('อยู่ต่างเมือง: เรื่องใหญ่เ
   assert.ok(news.length > 2);
 });
 
+test('เดินทางไปดูกระบวนเรือแล้ว: ตัวเลือกไม่พูดเหมือนอยู่หน้าเรือนหรือไม่ได้ไป', () => {
+  const { ctx, me } = game(6, 2340);
+  me.sex = 'm'; me.social.estate = 'phrai_luang'; delete me.office; aged(ctx, me, 30); me.social.wealth = 40;
+  const open = () => {
+    const v = eventView(ctx, prepareEvent(ctx, 'festival.barge_watch', { actor: me.id }, { rowerNote: '' } as never), text);
+    return v.options.map((o) => `${o.id}:${o.text}`);
+  };
+  const home = open();
+  assert.ok(home.includes(`porch:${text['event.barge_watch.porch']}`) && home.some((o) => o.startsWith('work:')));
+  const hh = ctx.state.households[me.householdId!]!;
+  hh.placeId = Object.keys(content.places).find((id) => id !== hh.placeId && content.places[id]!.inLaws)!;
+  const ask = prepareEvent(ctx, 'visit.capital', { actor: me.id }, { go: 'festival.barge_watch', rowerNote: '', news: '' } as never);
+  const next = prepareFollowUp(ctx, ask, chooseOption(ctx, ask, 'go'));
+  assert.equal(next?.def.id, 'festival.barge_watch');
+  const there = eventView(ctx, next!, text).options.map((o) => `${o.id}:${o.text}`);
+  assert.deepEqual(there, [`close:${text['event.barge_watch.close.visit']}`, `porch:${text['event.barge_watch.porch.visit']}`]);
+});
+
+test('ตายร้าย: บอกว่าตายในคราวไหน', () => {
+  const { ctx, me } = game(6, 2340);
+  const v = eventView(ctx, prepareEvent(ctx, 'family.death_bad', { actor: me.id, deceased: me.id }, { tie: 'พ่อ', cause: 'situation:smallpox' } as never), text);
+  assert.ok(v.text.includes(ctx.tags.label('situation:smallpox')), v.text);
+});
+
 test('ทุกเรื่องที่มีหลายบท: ในสภาพที่คับที่สุดยังมีบทที่จริง', () => {
   const states: Array<[string, (ctx: Ctx, me: Character) => void]> = [
     ['อยู่คนเดียว ไม่มีบ่าว', (ctx, me) => { const hh = ctx.state.households[me.householdId!]!; hh.memberIds = [me.id]; hh.retainers = { that: 0, phrai: 0 } as never; }],

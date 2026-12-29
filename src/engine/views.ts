@@ -1180,7 +1180,9 @@ function footingLine(ctx: Ctx, p: PreparedEvent): string | undefined {
 export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventView {
   const vars = eventVars(ctx, p, text);
   // เรื่องที่ทำให้บาดเจ็บ (body.wound_infected) ส่งมาเป็น key หัวเรื่อง — หัวเรื่องที่มีช่องเติมหรือไม่มีข้อความไม่ต้องแสดง
-  if ('cause' in vars) vars['cause'] = text[vars['cause']!] && !text[vars['cause']!]!.includes('{') ? `${text[vars['cause']!]} ` : '';
+  if ('cause' in vars) vars['cause'] = text[vars['cause']!] && !text[vars['cause']!]!.includes('{') ? `${text[vars['cause']!]} `
+    // ญาติตาย (mourning.ts) ส่งมาเป็น tag ของสาเหตุ
+    : ctx.tags.def(p.instance.vars['cause']!) ? vars['cause']! : '';
   const willNote = (id: string) => {
     const r = p.resist.get(id);
     if (!r) return undefined;

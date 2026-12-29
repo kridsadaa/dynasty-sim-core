@@ -150,6 +150,9 @@ test('แต่ละทางให้ผลต่างกัน ตรงก�
   assert.notEqual(h.wife.householdId, h.me.householdId);
   assert.equal(h.me.social.wealth, purse, 'ไม่มีการแบ่งทรัพย์แบบหย่า');
   assert.ok(!h.ctx.state.familyNodes[h.me.familyNodeId]!.spouseIds.includes(h.wife.familyNodeId));
+  // ขอให้อยู่ต่อ: นางตอบตามเหตุจริงของนาง
+  h = home(); p = beg(h);
+  assert.ok(text[chooseOption(h.ctx, p, 'mend').outcome!.textKey!]!.includes('ไม่มีใครเดินมาหา'));
   // มีลูก: ไม่มีทางเรียกค่าตัว · ลูกเล็กไปกับแม่ได้ ลูกโตอยู่กับพ่อและน้อยใจ
   h = home();
   const small = child(h, 3), big = child(h, 11);

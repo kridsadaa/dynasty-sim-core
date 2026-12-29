@@ -862,7 +862,7 @@ export type ConditionFact =
   // ---- ข้อเท็จจริงจากชีวิตจริงของตัวละคร (systems/facts.ts) ใช้เลือกบทเป็นหลัก — role ไม่ใส่ = actor ----
   | { type: 'period'; in: Period[] }
   /** อยู่ในเมืองหลวงตอนนี้ (รวมวันที่เดินทางเข้าไปดูเอง) */
-  | { type: 'place'; in: 'capital' }
+  | { type: 'place'; in: 'capital'; /** true = มาจากต่างเมือง · false = เรือนอยู่ที่นั่น */ visiting?: boolean }
   /** ที่อยู่ของ actor ตอนนี้ (systems/whereabouts.ts) — บทของคนในทัพกับคนที่เรือนต่างกัน */
   | { type: 'at'; in: Whereabouts[] }
   /** พ่อ/แม่/คู่ครองยังอยู่ (home = อยู่เรือนเดียวกันด้วย) */
@@ -1064,6 +1064,7 @@ export interface EventOption {
   /** 'name' = ผู้เล่นพิมพ์ชื่อเอง — UI ถามชื่อก่อนส่งตัวเลือกนี้ */
   input?: 'name';
   /** บทตอบ/ฉากต่อของตัวเลือกที่ไม่เสี่ยง (ใช้แทน risk.successKey) — แสดงเป็นบรรทัดผลเหมือน outcome */
+  /** ลงท้าย .$tell = เลือกคำตอบตามเหตุที่เล่า (ตัวแปร tell) */
   replyKey?: string;
   /** คำใบ้ที่เขียนเอง ใช้แทนคำใบ้อัตโนมัติจาก effect (เช่น ภาคทัณฑ์: "เป็นที่พอใจ" อ่านแล้วผิดความหมาย) */
   hintKey?: string;
