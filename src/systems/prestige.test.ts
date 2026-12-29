@@ -95,6 +95,14 @@ test('ปีละเท่าไร: นับสามคนแรก รว�
   near(kinRows(g.ctx, g.me).reduce((n, r) => n + r.perYear, 0), K.cap / 2);
 });
 
+test('บันทึกบอกชื่อคนที่ให้มากที่สุดเมื่อมากพอให้รู้สึก ปีละไม่เกินหนึ่งบรรทัด', () => {
+  const g = clan();
+  g.serve(g.add('ก', { father: g.father }), 1);
+  assert.equal(kinPrestigeYearTick(g.ctx), undefined);
+  g.serve(g.add('ข', { father: g.father }), 3);
+  assert.match(kinPrestigeYearTick(g.ctx)!, /น้องชาย\(ข\).*บารมี \+0\.6$/);
+});
+
 test('ญาติต้องโทษ: ตามความใกล้ รวมไม่เกินเพดานต่อปี ไม่ต่ำกว่าศูนย์ ปีใหม่นับใหม่', () => {
   const g = clan();
   const brother = g.serve(g.add('คง', { father: g.father }), 3);
@@ -122,6 +130,13 @@ test('ขึ้นขั้นสามได้ครั้งละคน ต�
   a.serviceYears = K.luang.years - 1;
   assert.equal(luangPost(g.ctx, a), undefined, 'ยังรับราชการไม่นานพอ');
   a.serviceYears = 20;
+  // กองตระเวน: ขั้นสามคือเจ้ากรม → ย้ายไปกรมที่วิชาถึง ไม่มีวิชาอื่นก็อยู่ที่เดิม
+  const guard = g.serve(g.add('ค', { father: g.father }), 2, 'patrol');
+  guard.skills = { combat: 90 };
+  assert.equal(luangPost(g.ctx, guard), undefined);
+  guard.skills = { combat: 90, literacy: K.luang.skill };
+  assert.equal(luangPost(g.ctx, guard)!.dept.id, 'royal_scholars');
+  delete guard.office;
   luck(g.ctx, (p) => p === K.luang.chance);
   const { lines, events } = sonCareerYearTick(g.ctx);
   assert.deepEqual([a, b].map((c) => postOf(g.ctx, c)!.rank).sort(), [2, 3]);

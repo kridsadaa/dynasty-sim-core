@@ -92,11 +92,14 @@ export function kinRows(ctx: Ctx, me: Character): KinRow[] {
   return rows.map((r, i) => ({ ...r, perYear: i < B.top ? r.perYear * scale : 0 }));
 }
 
-/** 1 ม.ค.: บารมีรายปีจากตำแหน่งที่ญาติครองอยู่ — ลงที่มาอย่างเดียว ไม่ขึ้นบันทึก */
-export function kinPrestigeYearTick(ctx: Ctx): void {
+/** 1 ม.ค.: บารมีรายปีจากตำแหน่งที่ญาติครองอยู่ — คืนหนึ่งบรรทัดบอกว่าใครให้มากที่สุด เมื่อมากพอให้รู้สึก (tell) */
+export function kinPrestigeYearTick(ctx: Ctx): string | undefined {
   const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
-  if (!isAlive(me)) return;
-  for (const r of kinRows(ctx, me)) addPrestige(ctx, dynastyOf(ctx, me), r.perYear, 'kin', `${kinName(ctx, me, r.ch)}เป็น${r.post}`, true);
+  if (!isAlive(me)) return undefined;
+  const rows = kinRows(ctx, me);
+  for (const r of rows) addPrestige(ctx, dynastyOf(ctx, me), r.perYear, 'kin', `${kinName(ctx, me, r.ch)}เป็น${r.post}`, true);
+  const top = rows[0];
+  return top && top.perYear >= K(ctx).tell ? `ปีนี้คนเกรงใจตระกูลเราเพราะ${kinName(ctx, me, top.ch)}เป็น${top.post} · บารมี +${+top.perYear.toFixed(1)}` : undefined;
 }
 
 /** ญาติได้เลื่อนตำแหน่ง */

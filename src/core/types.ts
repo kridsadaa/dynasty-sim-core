@@ -1572,7 +1572,7 @@ export interface Balance {
     promise: { minAge: number; gap: number; candidates: number; offerDays: number; minDays: number; retryDays: number; delayDays: number; maxDelays: number; breakPrestige: number };
   };
   /** บารมีจากญาติ (systems/prestige.ts): perYear ตามขั้นตำแหน่ง · near [ใกล้, กลาง, ห่าง] · luang = ญาติขึ้นขั้น 3 ได้ครั้งละคน */
-  kinPrestige: { perYear: number[]; near: [number, number, number]; top: number; cap: number; halfAbove: number; removed: number; trial: number; lossCap: number; recent: number; luang: { skill: number; years: number; clean: number; chance: Unit }; trialChance: Unit };
+  kinPrestige: { perYear: number[]; near: [number, number, number]; top: number; cap: number; halfAbove: number; removed: number; trial: number; lossCap: number; recent: number; /** ปีที่ญาติคนเดียวให้ถึงเท่านี้ บันทึกบอกชื่อ */ tell: number; luang: { skill: number; years: number; clean: number; chance: Unit }; trialChance: Unit };
   /** แต้มวิชา (systems/skillxp.ts): แต้มแรกของสาย แต้มถัดไปแพงขึ้นทีละ pointStep · practice = ความชำนาญจากการกระทำที่ตรงสาย */
   skills: { firstPoint: number; pointStep: number; practiceShare: number; practiceYearCap: number; practiceAct: number };
   trauma: {

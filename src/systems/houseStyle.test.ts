@@ -140,6 +140,8 @@ test('บารมีได้ครั้งเดียวต่อแบบ�
   assert.equal(go('thai'), 0);
   assert.equal(go('brick'), 0);
   assert.deepEqual(dyn.homeStyles, ['panya', 'brick']);
+  assert.equal(dyn.prestigeLog!.sum.house, dyn.prestigeLog!.recent.reduce((n, r) => n + r.amount, 0), 'ลงที่มาว่าเรือน');
+  assert.match(dyn.prestigeLog!.recent.map((r) => r.what).join('|'), /ตึก.*หลังแรกของตระกูล.*ปั้นหยา.*หลังแรกของตระกูล/);
   const far = game(2450, 3);
   far.hh.placeId = 'nakhonchaisi' as never;
   assert.equal(stylePlan(far.ctx, far.me, far.hh, 'panya').prestige, 1.5);

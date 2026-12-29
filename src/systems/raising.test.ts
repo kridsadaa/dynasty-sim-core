@@ -733,7 +733,7 @@ test('มหาดเล็กครบสองปีและอายุ 18 �
   chooseOption(h.ctx, p, open[0]!.id);
   assert.equal(rank(h.ctx, son), 1);
   assert.equal(dyn.prestige, before + 1);
-  h.ctx.rng.chance = (n: number) => n > 0.03; // เลื่อนทุกครั้งที่ครบปี ไม่ทำผิด
+  h.ctx.rng.chance = (n: number) => n > 0.03 && n !== h.ctx.content.balance.kinPrestige.luang.chance; // เลื่อนทุกครั้งที่ครบปี ไม่ทำผิด ขั้นสามอยู่ใน prestige.test.ts
   const mine = h.me.social.wealth;
   for (let i = 0; i < 30; i++) { h.ctx.state.meta.day += 365; sonCareerYearTick(h.ctx); }
   assert.equal(rank(h.ctx, son), 2);
