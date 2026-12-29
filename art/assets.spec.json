@@ -8526,7 +8526,7 @@
       "id": "scene.kin_drinks",
       "style": "reality",
       "tags": [
-        "event:home.kin_drinks",
+        "text:event.kin_drinks",
         "period:old",
         "period:early",
         "period:turn"
