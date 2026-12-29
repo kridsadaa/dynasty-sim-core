@@ -7747,6 +7747,128 @@
       "alt": "ในห้องประชุมกระทรวง คนหนึ่งยืนกล่าวโทษ มือวางบนแฟ้ม อีกคนนั่งฟัง เสมียนก้มหน้าจด",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.lotus_stuck",
+      "file": "art/scene.lotus_stuck.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lotus_m.stuck",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "เรือสองลำติดกอบัว ฝ่ายหญิงมีดอกบัวเต็มตัก ฝ่ายชายเอื้อมหยิบไม้ถ่อที่ปักเลนอยู่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lotus_sunk",
+      "file": "art/scene.lotus_sunk.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lotus_f.sunk",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "เรือคว่ำกลางบึง คนในน้ำชูบัวมัดใหญ่ไว้ไม่ให้เปียก หญิงในเรืออีกลำเอามือปิดปากหัวเราะ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lotus_quiet",
+      "file": "art/scene.lotus_quiet.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lotus_m.again",
+        "text:event.lotus_m.again_quiet",
+        "text:event.lotus_m.again_told",
+        "text:event.lotus_f.again",
+        "text:event.lotus_f.again_told",
+        "now:event.lotus_m.date.any",
+        "now:event.lotus_f.date.any",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "ชายหญิงนั่งคุยกันอยู่คนละลำเรือ ริมบึงฝั่งที่เงียบ ยามแดดอ่อน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lotus_rivermouth",
+      "file": "art/scene.lotus_rivermouth.webp",
+      "style": "reality",
+      "tags": [
+        "now:event.lotus_m.arrived.far",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "เรือเล็กออกมาถึงปากคลอง แม่น้ำกว้างข้างหน้ามีเรือข้าวแล่นอยู่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.pond_home",
+      "file": "art/scene.pond_home.webp",
+      "style": "reality",
+      "tags": [
+        "event:outing.pond_home",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "คู่ผัวเมียเก็บบัวด้วยกันในเรือลำเดียวหน้าเรือน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.pond_old",
+      "file": "art/scene.pond_old.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.pond_home.old",
+        "sex:f",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "คู่ผัวเมียสูงวัยลงเรือกันทีละคน คนหนึ่งจับหลัก อีกคนจับแขนไว้",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.kin_drinks",
+      "file": "art/scene.kin_drinks.webp",
+      "style": "reality",
+      "tags": [
+        "event:home.kin_drinks",
+        "period:old",
+        "period:early",
+        "period:turn"
+      ],
+      "alt": "คนเดินขึ้นบันไดเรือนกลางดึก ก้าวข้ามขั้นหนึ่ง บนชานมีคนนั่งรออยู่ในที่มืด",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.holyday_raft",
+      "file": "art/scene.holyday_raft.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.holy_day.bells"
+      ],
+      "alt": "พระพายเรือบิณฑบาตระหว่างเรือนแพ คนถือขันข้าวนั่งรออยู่ที่บันไดขั้นล่าง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lanterns_raft",
+      "file": "art/scene.lanterns_raft.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lanterns.raft",
+        "text:event.lanterns.ship"
+      ],
+      "alt": "คนในเรือนแพใช้ไม้เขี่ยโคมกระดาษไปตามน้ำ คนบนเรือจีนหย่อนโคมแดงลงมา",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

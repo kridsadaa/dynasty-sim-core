@@ -1243,7 +1243,7 @@ export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventVie
       effects: effects.get(o)!,
     })),
     triggered: [...new Set(p.hits.map((h) => describeTrait(ctx, h.trait)))],
-    artTags: eventArtTags(p.def.id, ctx.tags.expand(p.instance.resolvedTags), p.instance.node === undefined ? textKey : openingKey(p), ctx.state.characters[p.instance.bindings['actor']!]?.sex),
+    artTags: eventArtTags(p.def.id, [...ctx.tags.expand(p.instance.resolvedTags), `period:${periodOf(yearOf(ctx, ctx.state.meta.day))}`, ...(p.instance.node === undefined ? [] : [`now:${textKey}`])], p.instance.node === undefined ? textKey : openingKey(p), ctx.state.characters[p.instance.bindings['actor']!]?.sex),
   };
 }
 

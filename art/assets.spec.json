@@ -8436,6 +8436,127 @@
       "alt": "ในห้องประชุมกระทรวง คนหนึ่งยืนกล่าวโทษ มือวางบนแฟ้ม อีกคนนั่งฟัง เสมียนก้มหน้าจด",
       "subject": "Around 1900 in a ministry room one official accuses another across a long table while a clerk writes.",
       "loreRefs": []
+    },
+    {
+      "id": "scene.lotus_stuck",
+      "style": "reality",
+      "tags": [
+        "text:event.lotus_m.stuck",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "เรือสองลำติดกอบัว ฝ่ายหญิงมีดอกบัวเต็มตัก ฝ่ายชายเอื้อมหยิบไม้ถ่อที่ปักเลนอยู่",
+      "subject": "Two boats stuck among lotus around 1780; a woman with a lap full of flowers, a man reaches for her pole standing in the mud.",
+      "loreRefs": [
+        "kinship.lotus_boat_meeting"
+      ]
+    },
+    {
+      "id": "scene.lotus_sunk",
+      "style": "reality",
+      "tags": [
+        "text:event.lotus_f.sunk",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "เรือคว่ำกลางบึง คนในน้ำชูบัวมัดใหญ่ไว้ไม่ให้เปียก หญิงในเรืออีกลำเอามือปิดปากหัวเราะ",
+      "subject": "A capsized boat; a man neck-deep in the pond holds up a dry bundle of lotus while a woman in another boat laughs.",
+      "loreRefs": [
+        "kinship.lotus_boat_meeting"
+      ]
+    },
+    {
+      "id": "scene.lotus_quiet",
+      "style": "reality",
+      "tags": [
+        "text:event.lotus_m.again",
+        "text:event.lotus_m.again_quiet",
+        "text:event.lotus_m.again_told",
+        "text:event.lotus_f.again",
+        "text:event.lotus_f.again_told",
+        "now:event.lotus_m.date.any",
+        "now:event.lotus_f.date.any",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "ชายหญิงนั่งคุยกันอยู่คนละลำเรือ ริมบึงฝั่งที่เงียบ ยามแดดอ่อน",
+      "subject": "A man and a woman talk from two boats on the quiet side of the pond in late light.",
+      "loreRefs": [
+        "kinship.lotus_boat_meeting"
+      ]
+    },
+    {
+      "id": "scene.lotus_rivermouth",
+      "style": "reality",
+      "tags": [
+        "now:event.lotus_m.arrived.far",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "เรือเล็กออกมาถึงปากคลอง แม่น้ำกว้างข้างหน้ามีเรือข้าวแล่นอยู่",
+      "subject": "A small boat reaches the canal mouth; the wide river and rice barges lie ahead.",
+      "loreRefs": [
+        "kinship.lotus_boat_meeting"
+      ]
+    },
+    {
+      "id": "scene.pond_home",
+      "style": "reality",
+      "tags": [
+        "event:outing.pond_home",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "คู่ผัวเมียเก็บบัวด้วยกันในเรือลำเดียวหน้าเรือน",
+      "subject": "A married couple in their late thirties gather lotus in one boat near their house.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.pond_old",
+      "style": "reality",
+      "tags": [
+        "text:event.pond_home.old",
+        "sex:f",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "คู่ผัวเมียสูงวัยลงเรือกันทีละคน คนหนึ่งจับหลัก อีกคนจับแขนไว้",
+      "subject": "An old couple step into a boat one at a time, one holding the post, the other steadying.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.kin_drinks",
+      "style": "reality",
+      "tags": [
+        "event:home.kin_drinks",
+        "period:old",
+        "period:early",
+        "period:turn"
+      ],
+      "alt": "คนเดินขึ้นบันไดเรือนกลางดึก ก้าวข้ามขั้นหนึ่ง บนชานมีคนนั่งรออยู่ในที่มืด",
+      "subject": "Deep night: someone climbs the house stairs unsteadily; another waits in the dark by a water bowl.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.holyday_raft",
+      "style": "reality",
+      "tags": [
+        "text:event.holy_day.bells"
+      ],
+      "alt": "พระพายเรือบิณฑบาตระหว่างเรือนแพ คนถือขันข้าวนั่งรออยู่ที่บันไดขั้นล่าง",
+      "subject": "A monk paddles between floating houses around 1820; a man waits on the lowest step with a bowl of rice.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.lanterns_raft",
+      "style": "reality",
+      "tags": [
+        "text:event.lanterns.raft",
+        "text:event.lanterns.ship"
+      ],
+      "alt": "คนในเรือนแพใช้ไม้เขี่ยโคมกระดาษไปตามน้ำ คนบนเรือจีนหย่อนโคมแดงลงมา",
+      "subject": "A couple nudge paper lanterns along from their floating house around 1820; a junk sailor lowers a red lantern.",
+      "loreRefs": []
     }
   ]
 }
