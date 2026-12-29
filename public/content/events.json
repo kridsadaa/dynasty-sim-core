@@ -8945,15 +8945,16 @@
     "texts": [
       {"key":"event.repair.storm","when":[{"type":"homeIs","style":"thai","stormed":true}]},
       {"key":"event.repair.hut","when":[{"type":"homeIs","style":"bamboo"}]},
-      {"key":"event.repair.worn","when":[{"type":"homeIs","style":"thai","min":0.7}]},
-      {"key":"event.repair.child","when":[{"type":"homeIs","style":"thai"},{"type":"household","has":"child"}]},
+      {"key":"event.repair.worn","when":[{"type":"homeIs","style":"thai","min":0.7},{"type":"household","has":"others"}]},
+      {"key":"event.repair.worn_alone","when":[{"type":"homeIs","style":"thai","min":0.7}]},
+      {"key":"event.repair.child","when":[{"type":"homeIs","style":"thai"},{"type":"household","has":"runner"},{"type":"household","has":"child"}]},
       {"key":"event.repair.elder","when":[{"type":"homeIs","style":"thai"},{"type":"household","has":"elder"}]},
       {"key":"event.repair"}
     ],
     "roles": {"actor":{}}, "trigger": {"weight":0}, "percepts": [],
     "options": [
-      {"id":"hire","textKey":"event.repair.hire","conditions":[{"type":"home","action":"hire"}],"effects":[{"op":"home","role":"actor","action":"hire"}]},
-      {"id":"hands","textKey":"event.repair.hands","conditions":[{"type":"home","action":"hands"}],"effects":[{"op":"home","role":"actor","action":"hands"}]},
+      {"id":"hire","textKey":"event.repair.hire","effects":[{"op":"home","role":"actor","action":"hire"}]},
+      {"id":"hands","textKey":"event.repair.hands","effects":[{"op":"home","role":"actor","action":"hands"}]},
       {"id":"leave","textKey":"event.repair.leave","hintKey":"hint.repair.leave","effects":[]}
     ]
   },

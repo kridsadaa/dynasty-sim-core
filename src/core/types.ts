@@ -568,6 +568,8 @@ export interface HouseState {
   warned?: number;
   /** ปีที่หลังคาเปิดตอนหน้าฝน */
   stormed?: number;
+  /** ขั้นที่ปลูกขึ้นใหม่ในราคาถูกเพราะเก็บไม้บนที่เดิม — ขายต่อได้ตามที่จ่าย */
+  salvaged?: number;
   unsafe?: true;
   /** ไม่มีเงินซ่อม บอกไปแล้ว */
   short?: true;
@@ -830,7 +832,8 @@ export interface InstitutionDef {
 }
 
 /** ข้อเท็จจริงเรื่องคนในเรือน (systems/facts.ts): child = เด็กในเรือน · ownChild = ลูกของเราในเรือน · elder = คนแก่ · servant = ทาสหรือไพร่ · others = มีใครอยู่ด้วย (รวมบ่าว) */
-export type HouseholdFact = 'child' | 'ownChild' | 'elder' | 'servant' | 'others';
+/** runner = เด็กที่วิ่งเล่นได้แล้ว ไม่ใช่ทารก */
+export type HouseholdFact = 'child' | 'runner' | 'ownChild' | 'elder' | 'servant' | 'others';
 /** ช่วงของคำประจำยุค (docs/design-era-life.md ข2): old –2324 · early 2325–2410 · turn 2411–2453 · modern 2454– */
 export type Period = 'old' | 'early' | 'turn' | 'modern';
 
@@ -1891,7 +1894,7 @@ export interface Balance {
   };
   matchmaking: { candidates: number; searchDays: number; sameEstateShare: Unit; maxWives: number };
   /** เส้นแบ่งของข้อเท็จจริงที่บทอ้าง (systems/facts.ts): อ่านออก (literacy) · เด็ก · คนแก่ · ท้องแก่/กลาง (วันที่เหลือ) — ของเกม */
-  facts: { readsAt: number; childUnder: number; elderFrom: number; lateDays: number; midDays: number };
+  facts: { readsAt: number; childUnder: number; runsFrom: number; elderFrom: number; lateDays: number; midDays: number };
   /** บทสนทนา (systems/talk.ts) — ของเกม */
   talk: {
     /** เรื่องคุยยาวเรื่องใหม่ห่างกันอย่างน้อยกี่วัน (นัดที่ตกลงกันไว้ไม่นับ) */

@@ -150,7 +150,7 @@
     "minorWifeFamiliarity": 0.4, "slaveConcubineHurt": 0.5, "jealousyChance": 0.3, "jealousyGap": 0.1, "jealousyGapFull": 0.25, "jealousySlaveFactor": 2, "visitColdAt": 0.35, "visitFirstDays": 60
   },
   "matchmaking": { "candidates": 4, "searchDays": 180, "sameEstateShare": 0.7, "maxWives": 3 },
-  "facts": { "readsAt": 10, "childUnder": 12, "elderFrom": 55, "lateDays": 90, "midDays": 150 },
+  "facts": { "readsAt": 10, "childUnder": 12, "runsFrom": 4, "elderFrom": 55, "lateDays": 90, "midDays": 150 },
   "talk": { "gapDays": 730, "repeatYears": 12, "people": 12, "topics": 10,
     "leaning": { "base": 0.38, "familiar": 0.3, "friend": 0.3, "gratitude": 0.25, "grudge": -0.6, "agreeable": 0.3, "bold": 0.15, "estate": -0.05, "refused": -0.15, "speech": 0.002 },
     "refusedYears": 3, "knowsWish": 0.05, "agreed": 0.1,

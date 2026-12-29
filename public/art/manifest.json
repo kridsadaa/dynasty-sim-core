@@ -7906,7 +7906,13 @@
       "file": "art/scene.house_hut.webp",
       "style": "reality",
       "tags": [
-        "house:hut"
+        "house:hut",
+        "text:event.repair.hut",
+        "text:event.resettle",
+        "text:event.resettle.big",
+        "text:event.resettle.again",
+        "text:event.resettle_heard",
+        "text:event.resettle_heard.poor"
       ],
       "alt": "เรือนไม้ไผ่หลังเล็กมุงจากริมน้ำ มีเพิงครัวและเรือลำหนึ่งผูกอยู่",
       "width": 1024,

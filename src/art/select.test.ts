@@ -141,7 +141,9 @@ const PORTRAIT_TAGS = new Set([
 
 test('เรือนทุกขั้นมีภาพของขั้นนั้น', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
-  assert.deepEqual(pickArt(real, 'reality', ['house:hut'])?.tags, ['house:hut']);
+  assert.equal(pickArt(real, 'reality', ['house:hut'])?.id, 'scene.house_hut');
+  assert.equal(pickArt(real, 'reality', ['event:house.repair', 'text:event.repair.hut'])?.id, 'scene.house_hut');
+  assert.equal(pickArt(real, 'reality', ['event:house.repair', 'text:event.repair.worn'])?.id, 'scene.study_roof');
   for (const t of HOUSE_TIERS) assert.deepEqual(pickArt(real, 'reality', [`house:${t.tier}`])?.tags, [`house:${t.tier}`]);
 });
 

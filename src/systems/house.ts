@@ -127,11 +127,14 @@ export function moveHouse(ctx: Ctx, hh: Household, to: PlaceId): string {
     s.wear = Math.min(1, s.wear + B(ctx).ferryWear);
     return ` รื้อ${old.name}ลงแพข้ามฟากไปได้ทุกหลัง ไม้บางตัวเข้าที่เดิมไม่สนิท`;
   }
-  const got = Math.round((houseValue(ctx, old.tier) - houseValue(ctx, 1)) * (1 - s.wear) * B(ctx).saleRate);
+  // ส่วนที่ปลูกด้วยไม้เก่าในราคาถูก ขายได้ตามส่วนที่จ่าย ไม่ใช่กำไร
+  const cheap = (1 - B(ctx).returnRate) * (houseValue(ctx, Math.min(old.tier, s.salvaged ?? 1)) - houseValue(ctx, 1));
+  const got = Math.round((houseValue(ctx, old.tier) - houseValue(ctx, 1) - cheap) * (1 - s.wear) * B(ctx).saleRate);
   const head = ctx.state.characters[hh.headId];
   if (head) head.social.wealth += got;
   shrink(ctx, hh);
   delete s.unsafe;
+  delete s.salvaged;
   return ` ${old.name}รื้อไปปลูกได้หลังเดียว ที่เหลือขายได้ ${got} ตำลึง`;
 }
 
@@ -152,6 +155,7 @@ export function grown(ctx: Ctx, hh: Household, from: number): void {
   const to = houseTierOf(hh).tier;
   s.wear = s.style === 'bamboo' ? 0 : s.wear * houseValue(ctx, from) / houseValue(ctx, to);
   if (s.style === 'bamboo') s.since = today(ctx);
+  if (salvage(ctx, hh, to) < 1) s.salvaged = to;
   s.style = 'thai';
   delete s.unsafe;
   delete s.warned;
@@ -401,8 +405,9 @@ export function houseYearTick(ctx: Ctx): string[] {
       out.push('ปีนี้ไม่มีเงินซื้อไม้ซื้อจากมาซ่อมเรือน ตรงไหนรั่วก็เอาขันรองไว้');
     }
   }
-  if (before <= tired && s.wear > tired) out.push(s.style === 'bamboo' ? 'จากบนหลังคาเริ่มกรอบ กวาดใบที่ร่วงบนพื้นได้ทุกเช้า' : 'กระดานนอกชานแผ่นหนึ่งยวบลงเวลาเหยียบ คนในเรือนจำได้แล้วว่าแผ่นไหน');
-  if (before <= worn && s.wear > worn) out.push(s.style === 'bamboo' ? 'ฝาไผ่หลุดไปอีกช่อง กลางคืนลมเข้าจนไต้ดับ' : 'ฝนลงทีต้องย้ายที่นอนหนีน้ำกันทั้งคืน แขกที่มาเรือนนั่งแล้วแหงนดูหลังคา');
+  const alone = living(ctx, hh).length + (hh.retainers?.that ?? 0) < 2;
+  if (before <= tired && s.wear > tired) out.push(s.style === 'bamboo' ? 'จากบนหลังคาเริ่มกรอบ กวาดใบที่ร่วงบนพื้นได้ทุกเช้า' : alone ? 'กระดานนอกชานแผ่นหนึ่งยวบลงเวลาเหยียบ เดินผ่านทีไรก็ต้องก้าวข้าม' : 'กระดานนอกชานแผ่นหนึ่งยวบลงเวลาเหยียบ คนในเรือนจำได้แล้วว่าแผ่นไหน');
+  if (before <= worn && s.wear > worn) out.push(s.style === 'bamboo' ? 'ฝาไผ่หลุดไปอีกช่อง กลางคืนลมเข้าจนไต้ดับ' : `ฝนลงทีต้องย้ายที่นอนหนีน้ำ${alone ? '' : 'กัน'}ทั้งคืน แขกที่มาเรือนนั่งแล้วแหงนดูหลังคา`);
   if (s.wear <= unsafe) { delete s.unsafe; if (s.wear + gain <= unsafe) delete s.warned; }
   else if (s.warned !== undefined && s.warned < year && !s.unsafe) {
     s.unsafe = true;
@@ -509,6 +514,8 @@ export function repairEvent(ctx: Ctx): PreparedEvent | null {
   const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
   const hh = isAlive(me) ? homeOf(ctx, me) : undefined;
   if (!me || !hh || ageOf(ctx, me) < 16 || manageProblem(ctx, me, hh)) return null;
+  // ซ่อมทางไหนก็ไม่ได้ เหลือแค่ปล่อยไว้ ไม่ต้องหยุดถาม
+  if (homeProblem(ctx, me, 'hire') && homeProblem(ctx, me, 'hands')) return null;
   const { asked: last, stormed, wear } = stateOf(ctx, hh);
   const torn = stormed === today(ctx) && last !== stormed;
   if (!torn && wear < B(ctx).askAt) return null;
@@ -525,6 +532,8 @@ export function homeNotes(ctx: Ctx, hh: Household): string[] {
   const lost = hh.lostHouse;
   const out: string[] = [];
   if (hh.placeId === 'ayutthaya' && (year === 2308 || year === 2309)) out.push('ถ้ากรุงแตก เรือนในกรุงจะเสียทุกหลัง ไม่ว่าคนอยู่หรือหนี');
+  const sewer = hh.sewerId && ctx.state.characters[hh.sewerId];
+  if (sewer && isAlive(sewer) && sewer.householdId === hh.id) out.push(`${sewer.name}รับเย็บผ้าอยู่ที่เรือน ได้ปีละราว ${B(ctx).sewing.yearly} ตำลึง`);
   if (lost) out.push(`${HOUSE_TIERS[lost.tier - 1]!.name}ที่${placeName(ctx, lost.placeId)}เสียไปกับกรุงเมื่อปี ${lost.year}${lost.placeId === hh.placeId ? ` ขยายบนที่เดิมจ่าย ${Math.round(100 * B(ctx).returnRate)} ใน 100 ส่วน จนกว่าจะเท่าหลังเก่า` : ''}`);
   if (sheltered(ctx, hh)) out.push(`เพิ่งตั้งเรือนใหม่ คนที่แน่นเรือนยังทนกันได้ถึงสิ้นปี ${yearOf(ctx, hh.shelterUntil!) - 1}`);
   if (isHut(hh) && !sheltered(ctx, hh)) out.push(`เรือนไม้ไผ่จุคนได้น้อยกว่าเรือนไม้ ${B(ctx).unsafeRoom} คน กันฝนไม่อยู่ ไปสู่ขอใครผู้ใหญ่ก็ลังเล`);

@@ -441,19 +441,22 @@ test('บทซ่อมเรือนทุกฉบับขึ้นได�
   const make: Record<string, () => Game> = {
     'event.repair.hut': () => { const g = game(2350, 1, 0.65); g.hh.house!.style = 'bamboo'; return g; },
     'event.repair.storm': () => { const g = game(2350, 1, 0.5); g.hh.house!.stormed = 2350; return g; },
-    'event.repair.worn': () => game(2350, 1, 0.75),
+    'event.repair.worn': () => { const g = game(2350, 1, 0.75); g.add('m', 25); return g; },
+    'event.repair.worn_alone': () => game(2350, 1, 0.75),
     'event.repair.child': () => { const g = game(2350, 1, 0.65); g.add('m', 8); return g; },
     'event.repair.elder': () => { const g = game(2350, 1, 0.65); g.add('f', 70); return g; },
     'event.repair': () => game(2350, 1, 0.65),
   };
   assert.deepEqual(Object.keys(make).sort(), content.events['house.repair']!.texts!.map((t) => t.key).sort());
   for (const [key, of] of Object.entries(make)) {
-    const g = of(); g.add('m', 25);
+    const g = of();
+    if (key !== 'event.repair.worn_alone') g.add('m', 25);
     const p = repairEvent(g.ctx)!;
     assert.equal(p.instance.textKey, key);
     assert.deepEqual(shown(g, p).options.length, 3);
     assert.equal(repairEvent(g.ctx), null);
-    chooseOption(g.ctx, p, 'hands');
+    if (key === 'event.repair.worn_alone') assert.match(eventView(g.ctx, p, text).options.find((o) => o.id === 'hands')!.note!, /ต้องมี 2 คน/);
+    chooseOption(g.ctx, p, p.locked.has('hands') ? 'hire' : 'hands');
     assert.ok(g.hh.house!.wear < 0.5);
   }
 });
@@ -567,9 +570,55 @@ test('จักรเย็บผ้า: ถามครั้งเดียว
   const [purse, stress] = [g.me.social.wealth, wife.stress];
   assert.deepEqual(goodsYearTick(g.ctx), []);
   assert.ok(g.me.social.wealth === purse + B.sewing.yearly && wife.stress > stress);
+  const daughter = g.add('f', 20);
+  assert.match(playerView(g.ctx, text).household!.state.notes.join(), new RegExp(`${wife.name}รับเย็บผ้า`));
   wife.householdId = null;
+  assert.equal(goodsYearTick(g.ctx)[0], `${daughter.name}รับจักรเย็บผ้าต่อจาก${wife.name}`);
+  daughter.householdId = null;
   assert.match(goodsYearTick(g.ctx)[0]!, /คลุมผ้า/);
   assert.equal(g.hh.sewerId, undefined);
+});
+
+test('จักรให้คนที่มีคู่แล้วเย็บก่อนลูกสาวที่ยังโสด', () => {
+  const g = game(2433);
+  g.hh.placeId = 'bangkok';
+  g.add('f', 18);
+  const wed = g.add('f', 34);
+  const nodes = g.ctx.state.familyNodes;
+  nodes[wed.familyNodeId]!.spouseIds.push(g.me.familyNodeId);
+  assert.equal(sewingEvent(g.ctx)!.instance.bindings['kin'], wed.id);
+});
+
+test('อยู่คนเดียว: บันทึกไม่พูดถึงคนอื่นในเรือน · ซ่อมทางไหนก็ไม่ได้ก็ไม่ถามและไม่กินรอบแปดปี', () => {
+  const lines = (n: number, wear: number) => { const g = game(2350, 1, wear); for (let i = 0; i < n; i++) g.add('m', 25); setHouseCare(g.ctx, g.me, 'leave'); return g.year(1).join(); };
+  assert.ok(!/คนในเรือน/.test(lines(0, 0.39)) && /คนในเรือน/.test(lines(1, 0.39)));
+  assert.ok(!/น้ำกัน/.test(lines(0, 0.69)) && /น้ำกัน/.test(lines(1, 0.69)));
+  const tram = (n: number) => { const g = game(2433); g.hh.placeId = 'bangkok'; for (let i = 0; i < n; i++) g.add('m', 25); g.ctx.state.meta.goods = Object.fromEntries(['glass', 'kerosene', 'dollar'].map((id) => [id, 2433])); return goodsYearTick(g.ctx).join(); };
+  assert.match(tram(1), /ลับโค้ง/);
+  assert.match(tram(2), /เถียงกัน/);
+  const poor = game(2350, 1, 0.65);
+  poor.me.social.wealth = 1;
+  assert.equal(repairEvent(poor.ctx), null);
+  poor.me.social.wealth = 100;
+  assert.ok(repairEvent(poor.ctx));
+});
+
+test('ทารกยังวิ่งไม่ได้: บทเด็กวิ่งบนนอกชานไม่ขึ้น', () => {
+  const g = game(2350, 1, 0.65);
+  g.add('m', 1);
+  assert.notEqual(repairEvent(g.ctx)!.instance.textKey, 'event.repair.child');
+});
+
+test('ปลูกบนที่เดิมราคาถูกแล้วย้ายไกล ขายได้ตามที่จ่าย ไม่มีกำไร', () => {
+  const g = fallen(4);
+  g.ctx.state.meta.day = yearStart(g.ctx, 2311);
+  const money = g.me.social.wealth;
+  homeAct(g.ctx, g.me, 'return');
+  while ((g.hh.tier ?? 1) < 4) { expandHousehold(g.ctx, g.me); g.ctx.state.meta.day += 400; }
+  const spent = money - g.me.social.wealth;
+  const before = g.me.social.wealth;
+  moveHouse(g.ctx, g.hh, 'thonburi');
+  assert.ok(g.me.social.wealth - before < spent * B.saleRate, `${spent} ${g.me.social.wealth - before}`);
 });
 
 test('โคมแก้วกับกระจกบานใหญ่เข้าเฉพาะเรือนขุนนางขั้นสูง รถรางเฉพาะเมืองหลวง', () => {

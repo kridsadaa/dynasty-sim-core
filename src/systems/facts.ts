@@ -51,6 +51,7 @@ export function householdHas(ctx: Ctx, ch: Character, fact: HouseholdFact): bool
     case 'servant': return servants;
     case 'others': return servants || housemates(ctx, ch).length > 0;
     case 'child': return housemates(ctx, ch).some((c) => ageOf(ctx, c) < F.childUnder);
+    case 'runner': return housemates(ctx, ch).some((c) => ageOf(ctx, c) >= F.runsFrom && ageOf(ctx, c) < F.childUnder);
     case 'ownChild': return livingChildren(ctx, ch).some((c) => c.householdId !== null && c.householdId === ch.householdId);
     case 'elder': return housemates(ctx, ch).some((c) => ageOf(ctx, c) >= F.elderFrom);
   }
