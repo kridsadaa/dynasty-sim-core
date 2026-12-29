@@ -264,8 +264,6 @@
       "style": "reality",
       "tags": [
         "group:outing",
-        "event:outing.lotus_f",
-        "event:outing.lotus_m",
         "event:outing.pond_friends"
       ],
       "alt": "เรือลำเล็กกลางบึงบัว",
@@ -8556,6 +8554,41 @@
       ],
       "alt": "คนในเรือนแพใช้ไม้เขี่ยโคมกระดาษไปตามน้ำ คนบนเรือจีนหย่อนโคมแดงลงมา",
       "subject": "A couple nudge paper lanterns along from their floating house around 1820; a junk sailor lowers a red lantern.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.lotus_late",
+      "style": "reality",
+      "tags": [
+        "event:outing.lotus_m",
+        "event:outing.lotus_f",
+        "period:turn"
+      ],
+      "alt": "ชายหญิงคุยกันอยู่คนละลำเรือกลางบึงบัว ฝ่ายหญิงมีดอกบัวเต็มตะกร้า",
+      "subject": "Around 1900 a man and a woman talk from two boats among lotus.",
+      "loreRefs": [
+        "kinship.lotus_boat_meeting"
+      ]
+    },
+    {
+      "id": "scene.pond_home_late",
+      "style": "reality",
+      "tags": [
+        "event:outing.pond_home",
+        "period:turn"
+      ],
+      "alt": "คู่ผัวเมียเก็บบัวด้วยกันในเรือลำเดียวหน้าเรือน",
+      "subject": "Around 1900 a married couple of about forty gather lotus in one boat before their house.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.fair_river",
+      "style": "reality",
+      "tags": [
+        "text:event.temple_fair.boats"
+      ],
+      "alt": "เรือมางานวัดจอดเรียงกันหน้าท่า คนเดินข้ามเรือขึ้นฝั่ง คนขายขนมพายเรือเข้ามายื่นถาด",
+      "subject": "Around 1820 fair-goers step across moored boats to a temple landing; a sweet seller holds up a tray.",
       "loreRefs": []
     }
   ]

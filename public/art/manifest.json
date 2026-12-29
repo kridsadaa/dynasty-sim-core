@@ -210,8 +210,6 @@
       "style": "reality",
       "tags": [
         "group:outing",
-        "event:outing.lotus_f",
-        "event:outing.lotus_m",
         "event:outing.pond_friends"
       ],
       "alt": "เรือลำเล็กกลางบึงบัว",
@@ -7867,6 +7865,42 @@
         "text:event.lanterns.ship"
       ],
       "alt": "คนในเรือนแพใช้ไม้เขี่ยโคมกระดาษไปตามน้ำ คนบนเรือจีนหย่อนโคมแดงลงมา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lotus_late",
+      "file": "art/scene.lotus_late.webp",
+      "style": "reality",
+      "tags": [
+        "event:outing.lotus_m",
+        "event:outing.lotus_f",
+        "period:turn"
+      ],
+      "alt": "ชายหญิงคุยกันอยู่คนละลำเรือกลางบึงบัว ฝ่ายหญิงมีดอกบัวเต็มตะกร้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.pond_home_late",
+      "file": "art/scene.pond_home_late.webp",
+      "style": "reality",
+      "tags": [
+        "event:outing.pond_home",
+        "period:turn"
+      ],
+      "alt": "คู่ผัวเมียเก็บบัวด้วยกันในเรือลำเดียวหน้าเรือน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.fair_river",
+      "file": "art/scene.fair_river.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.temple_fair.boats"
+      ],
+      "alt": "เรือมางานวัดจอดเรียงกันหน้าท่า คนเดินข้ามเรือขึ้นฝั่ง คนขายขนมพายเรือเข้ามายื่นถาด",
       "width": 1024,
       "height": 576
     }
