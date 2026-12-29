@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { buildContentDB } from './content';
 import { ageOf, dayOfYear, isAlive, makeCtx, yearOf, yearStart, type Ctx } from './core/ctx';
 import type { Character, ContentDB, GameEventDef, LegacyTrackId, SkillTrackId } from './core/types';
-import { chooseOption, prepareFollowUp, type PreparedEvent } from './systems/events';
+import { chooseOption, prepareFollowUp, replyTo, type PreparedEvent } from './systems/events';
 import { emptyState } from './systems/factory';
 import { heirCandidates, performHandover } from './systems/handover';
 import { planIntent, startIntent, targetProblem } from './systems/intent';
@@ -79,13 +79,17 @@ function worth(effects: Effects | undefined): number {
   return sum;
 }
 
-function pick(p: PreparedEvent) {
+/** คนเล่นเป็นชอบคุยต่อมากกว่าตัดบท เมื่อผลอย่างอื่นพอกัน */
+const CURIOUS = 1;
+
+function pick(ctx: Ctx, p: PreparedEvent) {
   const open = p.options.filter((o) => !p.locked.has(o.id));
   const known = open.find((o) => o.id === CHOICE[p.def.id]);
   if (known) return known;
   const score = (o: (typeof open)[number]) => {
     const r = o.risk?.base ?? 0;
-    return (1 - r) * worth(o.effects) + r * (worth(o.risk?.fail?.effects) - 1);
+    const reply = worth(replyTo(ctx, p, o)?.effects) + (o.talk !== undefined ? CURIOUS : 0);
+    return reply + (1 - r) * worth(o.effects) + r * (worth(o.risk?.fail?.effects) - 1);
   };
   return [...open].sort((a, b) => score(b) - score(a))[0];
 }
@@ -236,7 +240,7 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
     for (let p: PreparedEvent | null = start; p; ) {
       if (!p.instance.node) events[p.def.id] = (events[p.def.id] ?? 0) + 1;
       watch.event?.(ctx, p);
-      const o = policy === 'random' ? ctx.rng.pick(p.options.filter((x) => !p!.locked.has(x.id))) : pick(p);
+      const o = policy === 'random' ? ctx.rng.pick(p.options.filter((x) => !p!.locked.has(x.id))) : pick(ctx, p);
       if (!o) break;
       p = prepareFollowUp(ctx, p, chooseOption(ctx, p, o.id));
     }
