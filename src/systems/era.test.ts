@@ -10,6 +10,7 @@ import { loadContent } from '../simcompetent';
 import { checkCondition, chooseOption, prepareEvent } from './events';
 import { emptyState, marry, spawnCharacter } from './factory';
 import { offspringCount, periodOf, tieClass } from './facts';
+import { goodsYearTick, isGoodsLine } from './goods';
 import { habitOption, routineOption } from './festivals';
 import { capitalAt } from './places';
 import { bootstrapScenario } from './scenario';
@@ -166,6 +167,41 @@ test('ของกำนัลและลานมวย: ตอบอย่า
   assert.equal(habitOption(ctx, me, ask('skill.muay_sparring')), undefined, 'ลงซ้อมอาจเจ็บตัว');
   for (let i = 0; i < 2; i++) chooseOption(ctx, ask('skill.muay_sparring'), 'watch');
   assert.equal(habitOption(ctx, me, ask('skill.muay_sparring')), 'watch');
+});
+
+test('ชวนลงหุ้น: ไม่เอาสองครั้งแล้วไม่ถามทุกปี แต่ไม่ลงเงินแทนผู้เล่น', () => {
+  const { ctx, me } = game(2370);
+  const ask = () => prepareEvent(ctx, 'trade.junk_offer', { actor: me.id });
+  for (let i = 0; i < 3; i++) chooseOption(ctx, ask(), 'small');
+  me.social.wealth = 50;
+  assert.equal(habitOption(ctx, me, ask()), undefined);
+  for (let i = 0; i < 2; i++) chooseOption(ctx, ask(), 'decline');
+  assert.equal(habitOption(ctx, me, ask()), 'decline');
+});
+
+test('ของใหม่เข้าเรือน: ปีละอย่าง อย่างละครั้ง ไม่มาก่อนปีของมัน เซฟที่เลยปีนั้นไปนานไม่ย้อนเล่า ไม่แตะตัวสุ่ม', () => {
+  const run = (from: number, to: number, away = false, wealth = 200) => {
+    const { ctx, me } = game(from, away);
+    const got: Array<[number, string]> = [];
+    const rng = JSON.stringify(ctx.rng);
+    for (let y = from; y <= to; y++) {
+      ctx.state.meta.day = yearStart(ctx, y);
+      for (const c of Object.values(ctx.state.characters)) c.social.wealth = 0;
+      me.social.wealth = wealth;
+      const lines = goodsYearTick(ctx);
+      assert.ok(lines.length <= 1);
+      for (const l of lines) { assert.ok(isGoodsLine(l)); got.push([y, l]); }
+    }
+    assert.equal(JSON.stringify(ctx.rng), rng);
+    return got;
+  };
+  const city = run(2390, 2489), town = run(2390, 2489, true);
+  assert.equal(new Set(city.map(([, l]) => l)).size, city.length);
+  const rules = JSON.parse(readFileSync('lore/anachronisms.json', 'utf8')) as Array<{ term: string; validFrom?: number }>;
+  for (const [y, l] of [...city, ...town]) for (const r of rules) assert.ok(!(r.validFrom && y < r.validFrom && l.includes(r.term)), `${y} ${l}`);
+  assert.ok(city.some(([, l]) => l.includes('ไฟฟ้า')) && !town.some(([, l]) => l.includes('ไฟฟ้า')));
+  assert.deepEqual(run(2390, 2489, false, 1), []);
+  assert.ok(!run(2488, 2489).some(([, l]) => /ก๊าด|เหรียญ/.test(l)));
 });
 
 test('ย่างเข้าวัยชราไม่ใช่เหตุให้ถามงานประจำปีใหม่', () => {

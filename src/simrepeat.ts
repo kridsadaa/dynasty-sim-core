@@ -12,6 +12,7 @@ import { loadContent, playCompetent, type Policy } from './simcompetent';
 import { eraAt } from './systems/eras';
 import type { PreparedEvent } from './systems/events';
 import { periodOf } from './systems/facts';
+import { isGoodsLine } from './systems/goods';
 
 export interface Seen {
   game: number;
@@ -61,7 +62,7 @@ export function record(content: ContentDB, games: number, policy: Policy = 'comp
       },
       signal: (ctx, s) => {
         if (s.type === 'habit') seen.push({ ...at(ctx), kind: 'auto', event: s.prepared.def.id, text: s.prepared.def.id });
-        if (s.type === 'log') seen.push({ ...at(ctx), kind: 'log', event: s.kind, text: s.line.includes('ตั้งครรภ์') ? 'ตั้งครรภ์' : s.kind });
+        if (s.type === 'log') seen.push({ ...at(ctx), kind: 'log', event: s.kind, text: s.line.includes('ตั้งครรภ์') ? 'ตั้งครรภ์' : s.kind, ...(isGoodsLine(s.line) ? { only: true as const } : {}) });
       },
       year: (ctx) => {
         const era = eraAt(ctx).id;

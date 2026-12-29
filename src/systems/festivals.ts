@@ -106,8 +106,8 @@ export function canCourt(ctx: Ctx, ch: Character): boolean {
 const STAGES: Array<[number, string]> = [[13, 'child'], [20, 'youth'], [55, 'adult'], [Infinity, 'elder']];
 const stageOf = (ctx: Ctx, ch: Character) => STAGES.find(([max]) => ageOf(ctx, ch) < max)![1];
 
-/** เรื่องที่สุ่มมาบ่อยและไม่มีอะไรต่างจากคราวก่อน — กลายเป็นนิสัยได้เหมือนงานประจำปี ถ้าทางที่เลือกไม่เสี่ยง */
-const HABITUAL = new Set(['career.gift_offered', 'skill.muay_sparring']);
+/** เรื่องที่มาบ่อยและไม่มีอะไรต่างจากคราวก่อน → ตัวเลือกที่กลายเป็นนิสัยได้เหมือนงานประจำปี (ไม่ลงเงินหรือเสี่ยงเจ็บตัวแทนผู้เล่น) */
+const HABITUAL = new Map([['career.gift_offered', ['accept', 'refuse', 'report']], ['skill.muay_sparring', ['sword', 'watch']], ['trade.junk_offer', ['decline']]]);
 
 /** คนที่ตัวเลือกนี้เกี่ยวข้อง (role อื่นนอกจาก actor ที่ effect อ้างถึง) — เปลี่ยนคนแล้วต้องถามใหม่ */
 function involved(p: PreparedEvent, optionId: string): string {
@@ -127,7 +127,8 @@ function involved(p: PreparedEvent, optionId: string): string {
 export function habitOption(ctx: Ctx, ch: Character, p: PreparedEvent): string | undefined {
   const h = ch.habits?.[p.def.id];
   if (!h || h.until === undefined || ctx.state.meta.day >= h.until) return undefined;
-  if (HABITUAL.has(p.def.id) && !harmless(ch, p, h.optionId)) return undefined;
+  const may = HABITUAL.get(p.def.id);
+  if (may && (!may.includes(h.optionId) || !harmless(ch, p, h.optionId))) return undefined;
   if (h.stage !== stageOf(ctx, ch) || h.with !== involved(p, h.optionId)) return undefined;
   return p.options.some((o) => o.id === h.optionId) && !p.locked.has(h.optionId) ? h.optionId : undefined;
 }

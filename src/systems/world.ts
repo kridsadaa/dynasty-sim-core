@@ -21,6 +21,7 @@ import { besieged } from './war';
 import { endSlaveEstate, householdMonthTick, servantsYearTick } from './servants';
 import { draftCallEvent, draftToday } from './draft';
 import { surnameYearTick } from './surname';
+import { goodsYearTick } from './goods';
 import { skillsMonthTick, skillsYearTick } from './skills';
 import { pointLine } from './skillxp';
 import { drowningEvent, elderPreceptsEvent, kinIllnessAwayEvent, parentIllnessEvent, topknotEvent, kinYearTick } from './lifeEvents';
@@ -310,6 +311,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     }
     endSlaveEstate(ctx);
     for (const line of surnameYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
+    if (atHome) for (const line of goodsYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
     for (const hh of Object.values(S.households)) {
       const logs = [...householdYearTick(ctx, hh.id), ...servantsYearTick(ctx, hh.id)];
       if (player && hh.memberIds.includes(player.id)) for (const line of logs) out.push({ type: 'log', kind: 'household', line });
@@ -367,7 +369,6 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   // ลงหุ้นสำเภา ร.2–3 (junk.ts): ชวนต้นปี รู้ผลต้นปีถัดไป
   const junk = junkToday(ctx);
   for (const line of junk.lines) out.push({ type: 'log', kind: 'household', line });
-  for (const prepared of junk.events) out.push({ type: 'event', prepared });
   const barge = bargeToday(ctx);
   for (const line of barge.lines) out.push({ type: 'log', kind: 'family', line });
   /** ทำตามเคยได้ → ลงบันทึกแทนการถาม · told = บทที่เล่าไปแล้วก่อนเตรียมเรื่องนี้ (ปีที่ไม่ถาม ผู้เล่นไม่เห็นบท จึงไม่นับว่าเล่า) */
@@ -390,6 +391,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const told = toldNow();
     ask(prepareEvent(ctx, req.event, req.bindings, req.vars), told);
   }
+  for (const prepared of junk.events) ask(prepared, junk.told);
 
   // เหตุการณ์ของผู้เล่น
   // ในทัพไม่มีเรื่องสุ่มเลย (ข้ามก่อนทอย ลำดับสุ่มเหมือนก่อนมี whereabouts) · ที่อื่นกรองตาม trigger.at ใน pickEvent

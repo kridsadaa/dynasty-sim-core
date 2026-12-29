@@ -256,7 +256,7 @@ test('ทุกเรื่องที่มีหลายบท: ในสภ
     if ((def.trigger.requires ?? []).some((c) => !checkCondition(ctx, me, c, b))) continue;
     const place = content.historyEvents.filter((h) => h.event === def.id);
     if (name === 'ต่างเมือง' && place.length && place.every((h) => h.place)) continue;
-    const p = prepareEvent(ctx, def.id, b);
+    const p = prepareEvent(ctx, def.id, b, ('rowerNote' in (def.variables ?? {}) ? { rowerNote: '' } : {}) as never);
     for (const l of untrue(ctx, p, text[p.instance.textKey!]!)) if (!l.includes('อายุ')) bad.push(`${name} → ${l}`);
   }
   assert.deepEqual(bad, []);

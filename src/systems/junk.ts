@@ -17,6 +17,8 @@ import { addStress } from './stress';
 export interface JunkTick {
   events: PreparedEvent[];
   lines: string[];
+  /** บทที่เล่าไปแล้วก่อนเตรียมเรื่องชวนลงหุ้น — ปีที่ไม่ถามคืนกลับ (world.ts ask) */
+  told?: Record<string, [number, number]>;
 }
 
 /** เรียกทุกวันจาก world.ts — ชวนลงหุ้นวัน offerDay และรู้ผลวัน resolveDay ของปีถัดไป */
@@ -40,6 +42,7 @@ export function junkToday(ctx: Ctx): JunkTick {
   if (doy !== J.offerDay || pending || year < J.years[0] || year > J.years[1]) return out;
   if (!isAlive(player) || whereabouts(ctx, player) !== 'home' || ageOf(ctx, player) < J.minAge || !ctx.rng.chance(J.offerChance)) return out;
   if (purse(ctx, player) < J.stake.small) return out; // ไม่มีทุนพอแม้หุ้นเล็ก — ไม่มีใครมาชวน
+  if (S.meta.told) out.told = { ...S.meta.told };
   out.events.push(prepareEvent(ctx, 'trade.junk_offer', { actor: player.id }));
   return out;
 }

@@ -2014,6 +2014,8 @@ export interface GameState {
     playerDynastyId: DynastyId;
     /** บทฉบับไหนเล่าไปแล้วเมื่อปีไหน กี่ครั้ง (EventText.key) — เซฟเก่าไม่มี = ยังไม่เคยเล่า */
     told?: Record<string, [year: number, times: number]>;
+    /** ของใหม่ที่เข้าเรือนแล้ว → ปี (systems/goods.ts) — เซฟเก่าไม่มี */
+    goods?: Record<string, number>;
     /** เดินทางเข้าเมืองหลวงไปดูงานใหญ่ถึงวันนี้ (historyEvents.ts) */
     visitCapitalUntil?: Day;
     /** ชื่อที่ผู้เล่นพิมพ์ตั้งเองในเซฟนี้ — เข้าตัวสุ่มชื่อของ NPC ที่เกิดทีหลังด้วย (optional: เซฟเก่าไม่มี) */
