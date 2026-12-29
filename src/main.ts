@@ -315,7 +315,7 @@ function homeStateBox({ state: s, eyes, tierName, tierDesc }: HouseholdView): HT
 /** ปลูกเรือนแบบอื่นแทนหลังเดิม — ข้อดีข้อเสียและคนที่คงไม่ชอบขึ้นครบก่อนกด */
 function stylesBox(h: HouseholdView): HTMLElement {
   const box = el('div', undefined, 'house-box');
-  box.append(el('h2', 'ปลูกเรือนแบบอื่น'), el('div', `${h.hut ? '' : `ปลูกใหม่ทั้งหลังแล้วขาย${h.tierName}ไป `}ระหว่างรอช่างเรือนจุคนได้น้อยลง คนในเรือนเหนื่อยกับงานช่างและขนย้าย · อยู่อย่างเดิมต่อไปก็ไม่เสียอะไร`, 'muted'));
+  box.append(el('h2', 'ปลูกเรือนแบบอื่น'), el('div', `${h.hut ? '' : `ปลูกใหม่ทั้งหลังแล้วขาย${h.tierName}ไป `}ระหว่างรอช่าง${h.buildSqueeze ? 'เรือนจุคนได้น้อยลง ' : ''}คนในเรือนเหนื่อยกับงานช่างและขนย้าย${h.hut || h.state.tone === 'bad' ? '' : ' · อยู่อย่างเดิมต่อไปก็ไม่เสียอะไร'}`, 'muted'));
   for (const s of h.styles) {
     box.append(choice(coin(`${s.name} (${s.cost} ตำลึง)`), s.hint, s.problem, async () => {
       if (!confirm(coin(`ปลูก${s.name} จ่าย ${s.cost} ตำลึง?`))) return;
@@ -377,7 +377,7 @@ function renderHouse(h: HouseholdView | undefined) {
     b.disabled = !exp.canAfford;
     actRow.append(b);
   } else {
-    actRow.append(el('span', 'ขยายเรือนถึงขั้นสูงสุดแล้ว', 'muted'));
+    actRow.append(el('span', h.full ?? 'ขยายเรือนถึงขั้นสูงสุดแล้ว', 'muted'));
   }
   if (h.buyLand) {
     const bl = h.buyLand;

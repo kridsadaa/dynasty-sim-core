@@ -9,7 +9,7 @@ import { displayName, livingChildren, livingParents, livingSpouse, singleLabel }
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
 import { warBadges } from '../systems/war';
-import { CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseDesc, houseName, isHut, lookOf as houseLook, stateOf, STYLE_LABEL, tierName, waysBack } from '../systems/house';
+import { buildSqueeze, CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseDesc, houseName, isHut, lookOf as houseLook, stateOf, STYLE_LABEL, tierName, waysBack } from '../systems/house';
 import { eyeLines, eyesOn, houseReason, styledHome, stylePlan, styleProblem, stylesFor, styleTraits } from '../systems/houseStyle';
 import { raiseActHints, raiseNow } from '../systems/raiseMenu';
 import { noteText, SKILL_TH } from '../systems/raising';
@@ -2010,7 +2010,7 @@ function stylesView(ctx: Ctx, me: Character, hh: Household): HouseholdView['styl
   if (canManage(ctx, me) !== hh || hh.building) return [];
   return stylesFor(ctx, hh).map((id) => {
     const p = stylePlan(ctx, me, hh, id);
-    const { good, bad } = styleTraits(ctx, id);
+    const { good, bad } = styleTraits(ctx, hh, id);
     const problem = styleProblem(ctx, me, id);
     const care = careCost(ctx, styledHome(ctx, hh, id), 'mend');
     return {
@@ -2069,6 +2069,8 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   const expCost = expandHouseCost(ctx, hh);
   const growNo = growProblem(ctx, hh);
   const nextTier = HOUSE_TIERS.find((t) => t.tier === tierDef.tier + 1);
+  // แบบนี้ใหญ่ได้เท่านี้: ไม่มีปุ่มขยายให้กด บอกเหตุผลอย่างเดียว
+  const full = !!nextTier && nextTier.tier > ctx.content.balance.house.styles[isHut(hh) ? 'thai' : stateOf(ctx, hh).style].tiers[1];
   const lCost = landCost(ctx, hh);
   const slaveBuyCost = 8;
 
@@ -2090,7 +2092,9 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
     landPlots,
     lines,
     canManage: manage,
-    expand: nextTier && expCost !== null ? {
+    ...(full ? { full: growNo } : {}),
+    buildSqueeze: buildSqueeze(ctx, hh) > 0,
+    expand: nextTier && expCost !== null && !full ? {
       nextName: tierName(nextTier.tier, isHut(hh) ? 'thai' : stateOf(ctx, hh).style),
       nextCapacity: nextTier.capacity - (ctx.content.balance.house.styles[stateOf(ctx, hh).style].room ?? 0),
       cost: expCost,

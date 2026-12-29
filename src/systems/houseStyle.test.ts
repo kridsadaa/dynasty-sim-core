@@ -328,3 +328,69 @@ test('เล่นจริงทีละวัน: สั่งปลูกแ
   assert.equal(houseReason(ctx, Object.values(back.characters)[1], back.characters[back.meta.playerCharacterId]), undefined);
   assert.ok(styleCost(ctx, hh, 'panya') > 0);
 });
+
+test('หนีไข้อยู่ต่างเมือง เรือนที่ปลูกเสร็จรอจนกลับมาแล้วจึงย้ายเข้า', () => {
+  const g = game(2446, 3);
+  startStyle(g.ctx, g.me, 'panya');
+  g.ctx.state.meta.plague = { householdId: g.hh.id, placeId: 'phetchaburi' } as never;
+  assert.deepEqual(later(g, 24), []);
+  assert.ok(g.hh.building);
+  delete g.ctx.state.meta.plague;
+  assert.match(later(g, 0)[0]!, /เสร็จแล้ว/);
+});
+
+test('คนในเรือนคนมีเงินไม่ถูกนับว่าจนกว่า เด็กก็ไม่ว่าอะไร คนจนจริงยังไม่กล้าขึ้นไปหา', () => {
+  const g = game(2446, 3, 'panya');
+  const rich = g.add(45, { home: null, wealth: 500 });
+  const home = createHousehold(g.ctx, rich);
+  const wife = g.add(40, { home, wealth: 3 });
+  assert.equal(houseEyes(g.ctx, wife, g.me, 'panya'), undefined);
+  const poor = g.add(40, { home: null, wealth: 3 });
+  createHousehold(g.ctx, poor);
+  assert.equal(houseEyes(g.ctx, poor, g.me, 'panya')!.why, 'ไม่กล้าขึ้นไปหา');
+  assert.equal(houseEyes(g.ctx, g.add(4, { home: null, wealth: 0 }), g.me, 'panya'), undefined);
+});
+
+test('ปลูกแบบอื่นแล้วเสียสิทธิ์ปลูกคืนที่เดิม บอกก่อนกด', () => {
+  const notes = (g: Game) => playerView(g.ctx, text).household!.styles[0]!.notes.map((n) => n.text).join('|');
+  const g = game(2330);
+  assert.doesNotMatch(notes(g), /ที่เดิม/);
+  g.hh.lostHouse = { tier: 3, style: 'thai', placeId: g.hh.placeId, year: 2310 };
+  assert.match(notes(g), /จะไม่ได้ปลูกคืนบนที่เดิมในราคาถูกอีก/);
+  g.hh.lostHouse.placeId = 'ayutthaya';
+  assert.match(notes(g), /กลับไปปลูกบนที่เดิมที่.+ไม่ได้อีก/);
+  g.hh.tier = 2;
+  assert.doesNotMatch(notes(g), /ที่เดิม/, 'กลับไม่ได้อยู่แล้ว ไม่มีอะไรให้เสีย');
+});
+
+test('ย้ายเมืองตอนไม่มีเงิน บอกเท่าที่จ่ายจริง', () => {
+  const g = game(2446, 1, 'shop');
+  g.me.social.wealth = 0;
+  const got = saleOf(g.ctx, g.hh);
+  const line = moveHouse(g.ctx, g.hh, 'nakhonchaisi');
+  const paid = Number(/จ่ายไป (\d+) ตำลึง/.exec(line)![1]);
+  assert.equal(paid, Math.min(H.boardValue, got));
+  assert.equal(g.me.social.wealth, got - paid);
+});
+
+test('เรือนที่ใหญ่สุดของแบบนี้ไม่มีปุ่มขยาย บอกแต่เหตุผล', () => {
+  const v = playerView(game(2446, H.styles.shop.tiers[1], 'shop').ctx, text).household!;
+  assert.equal(v.expand, undefined);
+  assert.match(v.full!, /ใหญ่ได้เท่านี้/);
+  assert.ok(playerView(game(2446, 1).ctx, text).household!.expand);
+});
+
+test('คำบอกบนหน้าเรือนตรงกับที่เกิดจริง', () => {
+  const near = game(2320, 3, 'panya');
+  near.hh.placeId = 'bangkok';
+  assert.match(playerView(near.ctx, text).household!.state.notes.join('|'), /ข้ามฟากไปได้ทั้งหลัง/);
+  const row = game(2446, 1, 'shop');
+  const before = houseCapacity(row.ctx, row.hh);
+  row.hh.building = { style: 'thai', tier: 1, ready: 1e9, by: row.me.id, cost: 1 };
+  assert.equal(houseCapacity(row.ctx, row.hh), before);
+  assert.doesNotMatch(playerView(row.ctx, text).household!.state.notes.join('|'), /จุคนได้น้อยลง/);
+  const thai = game(2446, 2);
+  thai.hh.building = { style: 'panya', tier: 3, ready: 1e9, by: thai.me.id, cost: 1 };
+  assert.match(playerView(thai.ctx, text).household!.state.notes.join('|'), /จุคนได้น้อยลง 2 คน/);
+  assert.match(playerView(game(2430).ctx, text).household!.styles.find((s) => s.id === 'raft')!.notes.map((n) => n.text).join('|'), /ตอนนี้ไม่มีใครค้าขาย/);
+});

@@ -5,7 +5,7 @@ import { isBound } from './facts';
 import { purse, spend } from './marriage';
 import { foundBranch, moveProblem, noBuildingNow, unitName, unitsOf, type Unit } from './branching';
 import { capitalAt, placeName, refugeOf, routeDays, spokenPlace } from './places';
-import { canManage, houseDiscountFactor, houseTierOf, HOUSE_TIERS, landHands } from './servants';
+import { houseCapacity, canManage, houseDiscountFactor, houseTierOf, HOUSE_TIERS, landHands } from './servants';
 import { practice } from './skillxp';
 import { standing } from './standing';
 import { addStress, easeStress } from './stress';
@@ -172,10 +172,11 @@ export function moveHouse(ctx: Ctx, hh: Household, to: PlaceId): string {
   if (s.style !== 'bamboo' && s.style !== 'thai' && !(s.style === 'panya' && near)) {
     const got = saleOf(ctx, hh);
     const board = Math.round(B(ctx).boardValue * houseDiscountFactor(ctx, head));
-    if (head) head.social.wealth += got - Math.min(board, got + Math.max(0, head.social.wealth));
+    const paid = Math.min(board, got + Math.max(0, Math.floor(head?.social.wealth ?? 0))); // เงินไม่พอก็ปลูกเท่าที่มี
+    if (head) head.social.wealth += got - paid;
     if (old.tier > 1) shrink(ctx, hh);
     hh.house = { style: 'thai', wear: 0, at: today(ctx), since: today(ctx), ...(s.care ? { care: s.care } : {}) };
-    return ` ${name}ขายไว้ที่เดิมได้ ${got} ตำลึง ปลูก${HOUSE_TIERS[0]!.name}อยู่ก่อน ${board} ตำลึง${left}`;
+    return ` ${name}ขายไว้ที่เดิมได้ ${got} ตำลึง ปลูก${HOUSE_TIERS[0]!.name}อยู่ก่อน${paid ? ` จ่ายไป ${paid} ตำลึง` : ''}${left}`;
   }
   if (old.tier === 1) return left;
   if (near) {
@@ -605,6 +606,12 @@ export function repairEvent(ctx: Ctx): PreparedEvent | null {
 
 // ---- หน้าเรือน ----
 
+/** ระหว่างรอช่างเรือนจุคนได้น้อยลงกี่คน — เรือนที่จุได้น้อยสุดอยู่แล้วไม่ลดอีก */
+export function buildSqueeze(ctx: Ctx, hh: Household): number {
+  const { building, ...free } = hh;
+  return houseCapacity(ctx, free) - houseCapacity(ctx, { ...free, building: building ?? { style: 'thai', tier: 1, ready: ctx.state.meta.day, by: hh.headId, cost: 0 } });
+}
+
 /** เรื่องที่ควรรู้ล่วงหน้าเกี่ยวกับเรือนหลังนี้ */
 export function homeNotes(ctx: Ctx, hh: Household): string[] {
   const year = today(ctx);
@@ -614,15 +621,20 @@ export function homeNotes(ctx: Ctx, hh: Household): string[] {
   const sewer = hh.sewerId && ctx.state.characters[hh.sewerId];
   if (sewer && isAlive(sewer) && sewer.householdId === hh.id) out.push(`${sewer.name}รับเย็บผ้าอยู่ที่เรือน ได้ปีละราว ${B(ctx).sewing.yearly} ตำลึง`);
   if (lost) out.push(`${HOUSE_TIERS[lost.tier - 1]!.name}ที่${placeName(ctx, lost.placeId)}เสียไปกับกรุงเมื่อปี ${lost.year}${lost.placeId === hh.placeId ? ` ขยายบนที่เดิมจ่าย ${Math.round(100 * B(ctx).returnRate)} ใน 100 ส่วน จนกว่าจะเท่าหลังเก่า` : ''}`);
-  if (hh.building) out.push(`ช่างกำลังปลูก${tierName(hh.building.tier, hh.building.style)} อีกราว ${Math.max(1, Math.ceil((hh.building.ready - ctx.state.meta.day) / 30))} เดือนจึงจะได้ย้ายเข้า ระหว่างนี้ของกับคนช่างกินที่ จุคนได้น้อยลง ${B(ctx).unsafeRoom} คน`);
+  const squeeze = buildSqueeze(ctx, hh);
+  if (hh.building) out.push(`ช่างกำลังปลูก${tierName(hh.building.tier, hh.building.style)} อีกราว ${Math.max(1, Math.ceil((hh.building.ready - ctx.state.meta.day) / 30))} เดือนจึงจะได้ย้ายเข้า ระหว่างนี้ของกับคนช่างกินที่${squeeze ? ` จุคนได้น้อยลง ${squeeze} คน` : ''}`);
   if (sheltered(ctx, hh)) out.push(`เพิ่งตั้งเรือนใหม่ คนที่แน่นเรือนยังทนกันได้ถึงสิ้นปี ${yearOf(ctx, hh.shelterUntil!) - 1}`);
   if (isHut(hh) && !sheltered(ctx, hh)) out.push(`เรือนไม้ไผ่จุคนได้น้อยกว่าเรือนไม้ ${B(ctx).unsafeRoom} คน กันฝนไม่อยู่ ไปสู่ขอใครผู้ใหญ่ก็ลังเล`);
   else if (wellKept(ctx, hh)) out.push('เรือนดูแลไว้ดี คนในเรือนหายเหนื่อยเร็ว ไปสู่ขอใครก็มีหน้า');
-  if (stateOf(ctx, hh).unsafe) out.push(`ห้องริมนอนไม่ได้ เรือนจุคนได้น้อยลง ${B(ctx).unsafeRoom} คนจนกว่าจะซ่อม`);
+  if (stateOf(ctx, hh).unsafe) {
+    const { unsafe: _, ...sound } = stateOf(ctx, hh);
+    const fewer = houseCapacity(ctx, { ...hh, house: sound }) - houseCapacity(ctx, hh);
+    out.push(`บางส่วนของเรือนนอนไม่ได้${fewer ? ` เรือนจุคนได้น้อยลง ${fewer} คน` : ''}จนกว่าจะซ่อม`);
+  }
   const serves = ctx.state.characters[hh.headId]?.office || ctx.state.characters[ctx.state.meta.playerCharacterId]?.office;
   const style = stateOf(ctx, hh).style;
   if (style !== 'bamboo' && (houseTierOf(hh).tier > 1 || style !== 'thai') && !serves && hh.placeId !== capitalAt(ctx)) {
-    out.push(`ถ้าได้ตำแหน่งราชการ เรือนต้องย้ายไปเมืองหลวง ${style === 'thai' ? 'ถ้าไกลจะรื้อไปได้หลังเดียว ที่เหลือต้องขาย' : style === 'raft' && floats(ctx, hh.placeId, capitalAt(ctx)) ? 'เรือนแพล่องไปได้ทั้งหลัง' : `${STYLE_LABEL[style]}ต้องขายไว้ที่นี่`}`);
+    out.push(`ถ้าได้ตำแหน่งราชการ เรือนต้องย้ายไปเมืองหลวง ${style === 'thai' ? 'ถ้าไกลจะรื้อไปได้หลังเดียว ที่เหลือต้องขาย' : style === 'raft' && floats(ctx, hh.placeId, capitalAt(ctx)) ? 'เรือนแพล่องไปได้ทั้งหลัง' : style === 'panya' && shortMove(ctx, hh.placeId, capitalAt(ctx)) ? 'ข้ามฟากไปได้ทั้งหลัง' : `${STYLE_LABEL[style]}ต้องขายไว้ที่นี่`}`);
   }
   return out;
 }

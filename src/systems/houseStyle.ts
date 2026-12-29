@@ -5,7 +5,7 @@ import { officeRank } from './career';
 import { homeProblem, houseName, houseValue, isHut, saleOf, stateOf, tierName } from './house';
 import { occupationOf } from './livelihood';
 import { purse, spend } from './marriage';
-import { capitalAt, placeName } from './places';
+import { capitalAt, placeName, refugeOf } from './places';
 import { canManage, houseCapacity, houseDiscountFactor, houseMembersCount, houseTierOf } from './servants';
 import { practice } from './skillxp';
 import { addStress } from './stress';
@@ -107,7 +107,7 @@ export function buildingTick(ctx: Ctx): string[] {
   const out: string[] = [];
   for (const hh of Object.values(ctx.state.households)) {
     const b = hh.building;
-    if (!b || ctx.state.meta.day < b.ready) continue;
+    if (!b || ctx.state.meta.day < b.ready || refugeOf(ctx, hh)) continue; // หนีไข้อยู่ต่างเมือง กลับมาแล้วจึงย้ายเข้า
     const old = houseName(hh);
     const got = saleOf(ctx, hh);
     const head = ctx.state.characters[hh.headId];
@@ -162,8 +162,10 @@ export function houseEyes(ctx: Ctx, from: Character, owner: Character, style: Ho
   const year = today(ctx);
   const modern = NEW_LOOK.includes(style);
   const front = SHOP_FRONT.includes(style);
-  const poorer = from.householdId !== owner.householdId && (from.dynastyId === null || from.dynastyId !== owner.dynastyId)
-    && (from.local ? from.social.estate.startsWith('phrai') && owner.social.wealth >= E.richFrom : from.social.wealth * 3 < owner.social.wealth);
+  // คนในเรือนคนมีเงินไม่ใช่คนจน ถึงเงินของตัวเองจะน้อย
+  const means = (c: Character) => Math.max(c.social.wealth, ctx.state.characters[homeOf(ctx, c)?.headId as Character['id']]?.social.wealth ?? 0);
+  const poorer = ageOf(ctx, from) >= 15 && from.householdId !== owner.householdId && (from.dynastyId === null || from.dynastyId !== owner.dynastyId)
+    && (from.local ? from.social.estate.startsWith('phrai') && owner.social.wealth >= E.richFrom : means(from) * 3 < means(owner));
   const see: [number, string] | undefined =
     ageOf(ctx, from) >= B(ctx).elderFrom && year < E.elderUntil ? (modern ? [-3, 'ร้อน ไม่มีชานให้ลมเดิน'] : front ? [-1, 'แคบ ไม่มีชานให้นั่ง'] : style === 'thai' ? [3, 'ปลูกตามอย่างปู่ย่า'] : undefined)
     : from.office ? (front ? [-2, 'ไม่สมกับคนมีหน้าที่ราชการ'] : modern && year >= E.officeFrom ? [4, 'รับแขกได้สมหน้า'] : undefined)
@@ -220,16 +222,22 @@ export function eyeLines(eyes: Eye[], ahead: boolean): Array<{ text: string; goo
 // ---- คำบอกข้อดีข้อเสีย ----
 
 /** ข้อดีข้อเสียของแบบนี้เทียบกับเรือนไทย — ตัวเลขจาก balance เดียวกับที่ใช้จริง */
-export function styleTraits(ctx: Ctx, style: HouseStyle): { good: string[]; bad: string[] } {
+export function styleTraits(ctx: Ctx, hh: Household, style: HouseStyle): { good: string[]; bad: string[] } {
   const s = S(ctx, style);
+  const sells = hh.memberIds.some((id) => { const c = ctx.state.characters[id]; return isAlive(c) && occupationOf(ctx, c)?.work?.rice === 'trades'; });
+  // ปลูกแบบใหม่แล้วเรื่องหลังเดิมก่อนกรุงแตกเป็นอันจบ (settle) — บอกเฉพาะที่ยังมีให้เสียจริง
+  const lost = hh.lostHouse;
+  const back = !lost ? '' : lost.placeId === hh.placeId ? 'ปลูกแบบอื่นแล้วจะไม่ได้ปลูกคืนบนที่เดิมในราคาถูกอีก'
+    : houseTierOf(hh).tier === 1 ? `ปลูกที่นี่แล้วจะกลับไปปลูกบนที่เดิมที่${placeName(ctx, lost.placeId)}ไม่ได้อีก` : '';
   return {
     good: [
-      ...(s.trade ? [`คนค้าขายในเรือนได้เพิ่ม ${Math.round(100 * s.trade)} ใน 100 ส่วน`] : []),
+      ...(s.trade ? [`คนค้าขายในเรือนได้เพิ่ม ${Math.round(100 * s.trade)} ใน 100 ส่วน${sells ? '' : ' (ตอนนี้ไม่มีใครค้าขาย)'}`] : []),
       ...(style === 'raft' ? ['ย้ายไปเมืองอื่นตามแม่น้ำได้ทั้งหลัง'] : []),
       ...(style === 'brick' ? ['ปล่อยไว้ก็ไม่ทรุดเร็ว ลมแรงหลังคาไม่เปิด'] : []),
       ...(style === 'thai' ? ['ย้ายเมืองไกลยังรื้อไปได้หลังหนึ่ง'] : []),
     ],
     bad: [
+      ...(back ? [back] : []),
       ...(s.plots ? [`ไม่มีลาน คนในเรือนทำนาเองได้น้อยลง ${s.plots} แปลง`] : []),
       ...(s.room ? [`ห้องแคบ จุคนน้อยกว่าเรือนขนาดเดียวกัน ${s.room} คน`] : []),
       ...(style === 'raft' ? ['ไม้แช่น้ำ ทรุดเร็ว'] : []),

@@ -362,6 +362,10 @@ export interface HouseholdView {
   lines: string[];
   canManage: boolean;
   expand?: { nextName: string; nextCapacity: number; cost: number; canAfford: boolean; problem?: string };
+  /** แบบนี้ใหญ่กว่านี้ไม่ได้แล้ว เพราะอะไร */
+  full?: string;
+  /** ระหว่างรอช่างเรือนหลังนี้จุคนได้น้อยลงจริง */
+  buildSqueeze: boolean;
   /** แบบเรือนอื่นที่ปลูกแทนได้ในเมืองนี้ปีนี้ · notes = ข้อดีข้อเสียและคนจริงที่จะเห็น */
   styles: Array<{ id: HouseStyle; name: string; cost: number; hint: string; notes: Array<{ text: string; tone: 'good' | 'bad' | 'info' }>; problem?: string }>;
   /** คนที่เห็นเรือนที่เราเลือกปลูกแล้วว่าอย่างไร */
