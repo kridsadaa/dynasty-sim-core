@@ -256,6 +256,12 @@ test('เรื่องของคนสองคนมีเฉพาะ 18 �
     }
   }
   assert.ok(yes > 500);
+  // เซฟที่ค้างกลางเรื่อง แล้วคนหนึ่งอายุไม่ถึง 18 ตอนโหลด (ข้อมูลเพี้ยน) → เรื่องไม่ขึ้น
+  me.birthDay = them.birthDay = ctx.state.meta.day - 20 * 366;
+  const held = snapshotEvent(prepareEvent(ctx, 'outing.lotus_m', { actor: me.id, stranger: them.id }));
+  assert.ok(restoreEvent(ctx, held));
+  them.birthDay = ctx.state.meta.day - 16 * 365;
+  assert.equal(restoreEvent(ctx, held), null);
   let trips = 0;
   for (let s = 1; s <= 40; s++) for (const sex of ['m', 'f'] as const) {
     const k = meet(s * 7, { sex, age: 11 + (s % 7), friend: true });
