@@ -9,19 +9,20 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { buildContentDB } from './content';
 import { ageOf, dayOfYear, isAlive, makeCtx, yearOf, yearStart, type Ctx } from './core/ctx';
-import type { Character, ContentDB, GameEventDef, LegacyTrackId, SkillTrackId } from './core/types';
+import type { Character, ContentDB, GameEventDef, Household, LegacyTrackId, SkillTrackId } from './core/types';
 import { chooseOption, prepareFollowUp, replyTo, type PreparedEvent } from './systems/events';
 import { emptyState } from './systems/factory';
 import { heirCandidates, performHandover } from './systems/handover';
 import { planIntent, startIntent, targetProblem } from './systems/intent';
 import { interactionsFor, performInteraction, type InteractionId } from './systems/interactions';
-import { occupationProblem, setOccupation, workTrades, yearlyIncome } from './systems/livelihood';
+import { occupationOf, occupationProblem, setOccupation, workTrades, yearlyIncome } from './systems/livelihood';
 import { myYoung } from './systems/raising';
 import { purse } from './systems/marriage';
 import { dropMatches, findMatches, matchProblem } from './systems/matchmaking';
 import { hasPerk, openPerks, perkById, perkState, SKILL_TRACKS } from './systems/perks';
 import { bootstrapScenario } from './systems/scenario';
 import { growProblem, homeAct, homeProblem } from './systems/house';
+import { eyesOn, startStyle, styleCost, styleProblem, stylesFor } from './systems/houseStyle';
 import { buyHouseholdLand, canManage, expandHouseCost, expandHousehold, houseCapacity, houseMembersCount, landCap, landCost, landOf, nextPlotYield } from './systems/servants';
 import { FOCUS_AGE, LEGACY_TRACKS, legacyCost, legacyLevel, setSkillFocus, unlockDynastyLegacy, unlockPerk } from './systems/skills';
 import { buildCost, buildFor, buildProblem, keeperOf, staysWhy, unitsOf } from './systems/branching';
@@ -130,6 +131,25 @@ const REGAIN = process.env.BOT_NO_REGAIN !== '1';
 /** เรือนใหญ่สุดที่ตระกูลเคยอยู่ในเกมนี้ — คนเล่นเป็นอยากได้คืนก่อนซื้อที่นาเพิ่ม (วัดเป้า "กลับถึงขั้นเดิม" ใน design ค3) */
 const biggest = new WeakMap<Ctx['state'], number>();
 
+/** sim:competent แบบอยู่เรือนไทยตลอด — แยกผลของกฎออกจากผลของบอต */
+const RESTYLE = process.env.BOT_NO_STYLE !== '1';
+/** ปลูกเรือนแบบอื่นอย่างคนเล่นเป็น: คนค้าขายที่นาน้อยเอาหน้าร้าน คนมีเงินเหลือสามเท่าเอาปั้นหยาหรือตึก เรือนที่สุดแบบแล้วคนแน่นก็ย้าย · มีคนในเรือนไม่ชอบก็ไม่ปลูก */
+function restyle(ctx: Ctx, me: Character, hh: Household): boolean {
+  const now = hh.house?.style ?? 'thai';
+  const money = purse(ctx, me);
+  const full = houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh);
+  if (!RESTYLE || hh.building || (now !== 'thai' && !full)) return false;
+  const trades = hh.memberIds.some((id) => occupationOf(ctx, ctx.state.characters[id]!)?.work.rice === 'trades') && landOf(ctx, hh) <= 2 && !me.office;
+  const want = stylesFor(ctx, hh).filter((s) => {
+    const front = s === 'raft' || s === 'shop';
+    if (styleProblem(ctx, me, s) || (front ? !trades || full || (hh.tier ?? 1) > 2 : money < 3 * styleCost(ctx, hh, s))) return false;
+    return s !== 'thai' && money > styleCost(ctx, hh, s) + 40 && !eyesOn(ctx, hh, s, me).some((e) => e.v < 0 && e.who.householdId === hh.id);
+  });
+  const pick = (['brick', 'panya', 'shop', 'raft'] as const).find((s) => want.includes(s));
+  if (pick) startStyle(ctx, me, pick);
+  return !!pick;
+}
+
 function runHousehold(ctx: Ctx, me: Character, policy: Policy): void {
   const home = me.householdId ? ctx.state.households[me.householdId] : undefined;
   if (home) biggest.set(ctx.state, Math.max(biggest.get(ctx.state) ?? 1, home.tier ?? 1, home.lostHouse?.tier ?? 1));
@@ -141,6 +161,7 @@ function runHousehold(ctx: Ctx, me: Character, policy: Policy): void {
     const full = landOf(ctx, hh) >= landCap(hh);
     if ((!hh.lostHouse || hh.resettle) && homeProblem(ctx, me, 'board') === undefined) homeAct(ctx, me, 'board');
     else if (expand !== null && !growProblem(ctx, hh) && money > expand + 40 && ((REGAIN && (hh.tier ?? 1) < biggest.get(ctx.state)!) || full || houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh) - 1)) expandHousehold(ctx, me);
+    else if (restyle(ctx, me, hh)) { /* ปลูกแล้ว ปีนี้ไม่ซื้อที่นา */ }
     else if (!full && money > landCost(ctx, hh) + 30 && (policy === 'plain' || landCost(ctx, hh) <= PAYBACK_YEARS * nextPlotYield(ctx, hh))) buyHouseholdLand(ctx, me);
   }
   if (!me.office && me.social.estate !== 'monk') {
