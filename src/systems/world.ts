@@ -424,7 +424,7 @@ function ordinationEvent(ctx: Ctx): PreparedEvent | null {
  *  - หลาน (ลูกของลูกผู้เล่น): ถามหลานคนแรกเสมอ คนต่อไปบางครั้ง เฉพาะเมื่อตอนนั้นไม่มีหลานคนอื่นเหลืออยู่
  *    หรือเกิดในปีที่เพิ่งเสียคนใกล้ตัวไป — นอกนั้นพ่อแม่ตั้งเอง ลงบันทึกบรรทัดเดียว (เคยถามเกมละ 30 กว่าครั้ง)
  */
-function namingEvent(ctx: Ctx, kid: Character, parent: Character, spouse: Character): PreparedEvent | null {
+export function namingEvent(ctx: Ctx, kid: Character, parent: Character, spouse: Character): PreparedEvent | null {
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
   if (!player || !isAlive(player)) return null;
   if (parent.id === player.id || spouse.id === player.id) {

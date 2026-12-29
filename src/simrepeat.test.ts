@@ -35,6 +35,14 @@ test('นับความซ้ำแยกเกม ชีวิต ระย
   assert.deepEqual(r.topEvents[0], ['p', 2]);
 });
 
+test('ส่วนแบ่งของ 14 เรื่องแรก และปีที่มีของเฉพาะช่วง', () => {
+  const many = Array.from({ length: 16 }, (_, i) => ask(1, 'x', 2412 + i, `e${i}`));
+  const r = measure({ games: 1, years: { b: 40 }, lateYears: 20, seen: [...many, ask(1, 'x', 2430, 'e0'), ask(1, 'x', 2300, 'old', { only: true }), ask(1, 'x', 2412, 'p', { only: true }), ask(1, 'x', 2412, 'q', { only: true }), { ...ask(1, 'x', 2420, 'r', { only: true }), kind: 'auto' }] });
+  assert.equal(r.topShare, 15 / 20);
+  assert.equal(r.onlyYears, 3 / 40);
+  assert.equal(r.onlyYearsLate, 2 / 20, 'สองเรื่องในปีเดียวกันนับปีเดียว');
+});
+
 const text = JSON.parse(readFileSync('public/content/text.th.json', 'utf8')) as Record<string, string>;
 /** บทวันพระที่คนอายุเท่านี้ได้อ่านใน 40 ครั้ง */
 function holyDays(age: number): Set<string> {
@@ -54,7 +62,9 @@ function holyDays(age: number): Set<string> {
   return out;
 }
 
-test('ผู้ใหญ่ได้บทวันพระครบทุกแบบ และเป็นฉบับผู้ใหญ่ทุกบท', () => {
-  assert.deepEqual([...holyDays(40)].sort(), ['event.holy_day.adult', 'event.holy_day.v2.adult', 'event.holy_day.v3.adult']);
-  assert.deepEqual([...holyDays(9)].sort(), ['event.holy_day', 'event.holy_day.v2', 'event.holy_day.v3']);
+test('วันพระปี 2300: ครบทุกฉบับที่จริงกับคนนั้น ฉบับคนอายุมากเฉพาะคนอายุมาก และไม่มีฉบับของช่วงอื่น', () => {
+  const all = ['event.holy_day', 'event.holy_day.cat', 'event.holy_day.net', 'event.holy_day.shaven'];
+  assert.deepEqual([...holyDays(40)].sort(), all);
+  assert.deepEqual([...holyDays(9)].sort(), all);
+  assert.deepEqual([...holyDays(60)].sort(), [...all, 'event.holy_day.grey'].sort());
 });
