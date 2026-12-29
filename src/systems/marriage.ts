@@ -1,5 +1,5 @@
 import { formatLunarDay, formatSolar } from '../core/calendar';
-import { ageOf, isAlive, lunarOf, solarOf, yearOf, grown, grownDay, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, lunarOf, solarOf, yearOf, grown, grownDay, type Ctx } from '../core/ctx';
 import type { Character, CharacterId, Estate, MarriageStep } from '../core/types';
 import { familiarity, setRelation } from './acquaintance';
 import { livingParents, livingSpouse, singleLabel, wed } from './factory';
@@ -417,7 +417,7 @@ export function marriageStatus(ctx: Ctx, ch: Character): string[] {
   }
   // พ้นวัยออกเรือนแล้วยังไม่เคยมีคู่
   const age = ageOf(ctx, ch);
-  const never = ch.social.estate !== 'monk' && (S.familyNodes[ch.familyNodeId]?.spouseIds.length ?? 0) === 0 && !ch.betrothal && !ch.eloped;
+  const never = !inRobe(ch) && (S.familyNodes[ch.familyNodeId]?.spouseIds.length ?? 0) === 0 && !ch.betrothal && !ch.eloped;
   if (never && age > ctx.content.balance.world.marriageAge[ch.sex][1]) out.push(`${singleLabel(ctx, ch.sex, age)} — พ้นวัยออกเรือนแล้วยังไม่มีคู่`);
   return out;
 }

@@ -3,6 +3,7 @@ import type { Character, CharacterId, Distance, RelationKind, TradeDef } from '.
 import { livingSpouse, marriedShare, marriesThisYear, namesInUse, pickName, singleSpawnAge, spawnCharacter, spouseNamesOfDynasty } from './factory';
 import { institutionActive } from './eras';
 import { forget } from './talk';
+import { templeTies } from './vassa';
 
 // ============================================================================
 // คนรู้จักนอกตระกูล — เพื่อนบ้าน คนต่างตำบล คนต่างเมืองที่พบในงานวัด
@@ -134,6 +135,7 @@ export const DISTANCE_TH: Record<Distance, string> = { near: 'ละแวกบ
 
 /** "ลูกสาวบ้านช่างทอง" — ใช้ใน log และแผงคนที่รู้จัก */
 export function localOrigin(ctx: Ctx, ch: Character): string {
+  if (ch.social.estate === 'monk') return 'พระที่วัด';
   const who = ageOf(ctx, ch) < 25 ? (ch.sex === 'f' ? 'ลูกสาว' : 'ลูกชาย') : 'คน';
   return `${who}บ้าน${tradeOf(ctx, ch)?.label.th ?? ''}`;
 }
@@ -151,6 +153,7 @@ export function meetPeople(ctx: Ctx, keep: Iterable<CharacterId> = []): string[]
   const intentTargets = new Set([...Object.values(S.intents).map((i) => i.targetId), ...awaited]);
   if (player.betrothal) intentTargets.add(player.betrothal.toId);
   if (player.eloped) intentTargets.add(player.eloped.withId);
+  for (const id of templeTies(ctx, player)) intentTargets.add(id);
   // คู่หมั้นของลูกหลาน และบ้านที่ถามมาให้เลือก (promise.ts)
   for (const c of Object.values(S.characters)) {
     if (c.promise && c.local) intentTargets.add(c.id);
@@ -165,7 +168,7 @@ export function meetPeople(ctx: Ctx, keep: Iterable<CharacterId> = []): string[]
   const known = knownLocals(ctx, player);
   // ออกเรือนไปนอกฉาก — คนที่กำลังถูกเกี้ยวอยู่ก็อาจถูกคนอื่นชิงไป (tickIntents แจ้งเอง)
   for (const ch of known) {
-    if (!isSingle(ctx, ch) || !marriesThisYear(ctx, ch.sex, ageOf(ctx, ch)) || awaited.has(ch.id)) continue;
+    if (!isSingle(ctx, ch) || ch.social.estate === 'monk' || !marriesThisYear(ctx, ch.sex, ageOf(ctx, ch)) || awaited.has(ch.id)) continue;
     ch.local!.wed = true;
     if (familiarity(ctx, player.id, ch.id) >= 0.3 && !intentTargets.has(ch.id)) out.push(`${ch.name}ออกเรือนไปแล้ว`);
   }

@@ -2,7 +2,7 @@
 //  ผู้เล่นจำลองสามแบบ: สุ่ม / เล่นดี / ตั้งใจบวช · โปรเซสเดียว เกมละราว 2–8 วินาทีต่อแบบ
 //  ดูอย่างเดียว ไม่ทอยลูกเต๋าของเกม · ตัวเลขเป็นของเกม ไม่ใช่ข้อมูลประวัติศาสตร์
 import { pathToFileURL } from 'node:url';
-import { ageOf, isAlive, type Ctx } from './core/ctx';
+import { ageOf, inRobe as robed, isAlive, type Ctx } from './core/ctx';
 import type { Character, ContentDB } from './core/types';
 import { loadContent, playCompetent, type Policy } from './simcompetent';
 import { livingSpouse } from './systems/factory';
@@ -29,11 +29,14 @@ export interface MonkLife {
   robeKinds: number;
   layDays: number;
   layAsked: number;
+  /** พรรษาที่อยู่ครบ: อยู่กี่วัน เจอกี่ฉาก (รวมวันออกพรรษา) · ออกก่อนกี่หน */
+  stays: Array<{ days: number; scenes: number }>;
+  early: number;
   /** ช่วงที่เป็นพระไม่สึก (วัน) */
   monkDays: number;
 }
 
-const inRobe = (ctx: Ctx, me: Character) => isMonk(me) && whereabouts(ctx, me) === 'temple';
+const inRobe = (ctx: Ctx, me: Character) => robed(me) && whereabouts(ctx, me) === 'temple';
 
 export function watchMonks(content: ContentDB, games: number, policy: Policy, offset = 0): MonkLife[] {
   const all: MonkLife[] = [];
@@ -42,6 +45,7 @@ export function watchMonks(content: ContentDB, games: number, policy: Policy, of
     let life: MonkLife | undefined;
     let kinds = new Set<string>();
     let hadOrdained = false;
+    let stay = { days: 0, scenes: 0 };
     const at = (ctx: Ctx): Character | undefined => {
       const me = ctx.state.characters[ctx.state.meta.playerCharacterId]!;
       if (me.id !== id) {
@@ -50,7 +54,7 @@ export function watchMonks(content: ContentDB, games: number, policy: Policy, of
         hadOrdained = me.ordainedYear !== undefined;
         life = me.sex !== 'm' ? undefined : {
           from: ageOf(ctx, me), to: 0, askedFirst: false, askedLife: false, before: hadOrdained, ordained: false, lived: false, lateYears: 0, lateWed: 0,
-          robeDays: 0, robeAsked: 0, robeKinds: 0, layDays: 0, layAsked: 0, monkDays: 0,
+          robeDays: 0, robeAsked: 0, robeKinds: 0, layDays: 0, layAsked: 0, stays: [], early: 0, monkDays: 0,
         };
         if (life) all.push(life);
       }
@@ -62,6 +66,7 @@ export function watchMonks(content: ContentDB, games: number, policy: Policy, of
         if (!me || !life || p.instance.node) return;
         if (p.def.id === 'ritual.ordination') life.askedFirst = true;
         if (p.def.id === 'ritual.late_ordination') life.askedLife = true;
+        if (me.robe && p.def.id.startsWith('vassa.')) stay.scenes++;
         if (inRobe(ctx, me)) { life.robeAsked++; kinds.add(p.def.id); life.robeKinds = kinds.size; }
         else if (ageOf(ctx, me) >= 20) life.layAsked++;
       },
@@ -74,6 +79,8 @@ export function watchMonks(content: ContentDB, games: number, policy: Policy, of
         if (inRobe(ctx, me)) { life.robeDays++; if (life.ordained) life.lived = true; }
         else if (age >= 20) life.layDays++;
         if (isMonk(me)) life.monkDays++;
+        if (me.robe) stay.days++;
+        else if (stay.days) { if (me.rains?.full) life.stays.push(stay); else life.early++; stay = { days: 0, scenes: 0 }; }
       },
       year: (ctx) => {
         const me = at(ctx);
@@ -96,10 +103,13 @@ export function rows(all: MonkLife[]): Array<[string, string]> {
   const late = men.filter((l) => l.to >= 50);
   const monks = men.filter((l) => l.monkDays > 0);
   const first = men.filter((l) => l.ordained);
+  const stays = men.flatMap((l) => l.stays);
   const years = median(monks.map((l) => l.monkDays / 365));
   return [
     ['ชายผู้ใหญ่ที่ผู้เล่นคุม (คน)', String(men.length)],
     ['ชายที่บวชครั้งแรกแล้วไปอยู่วัดจริง', `${first.filter((l) => l.lived).length} จาก ${first.length}`],
+    ['พรรษาที่อยู่ครบ: วันในวัด (มัธยฐาน / น้อยสุด)', stays.length ? `${median(stays.map((s) => s.days))} / ${Math.min(...stays.map((s) => s.days))} (${stays.length} พรรษา ออกก่อน ${sum(men.map((l) => l.early))})` : '–'],
+    ['พรรษาที่อยู่ครบ: ฉากที่เจอ (มัธยฐาน / น้อยสุด)', stays.length ? `${median(stays.map((s) => s.scenes))} / ${Math.min(...stays.map((s) => s.scenes))}` : '–'],
     ['ชายผู้ใหญ่ที่เคยถูกถามเรื่องบวชครั้งแรก', part(men.filter((l) => l.askedFirst).length, men.length)],
     ['ชายที่ผู้เล่นเริ่มคุมหลังอายุ 21', part(men.filter((l) => l.from > 21).length, men.length)],
     ['ในนั้น ได้บวชระหว่างที่คุม', part(men.filter((l) => l.from > 21 && (l.ordained || l.monkDays > 0)).length, men.filter((l) => l.from > 21).length)],

@@ -1,4 +1,4 @@
-import { ageOf, isAlive, must, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, must, type Ctx } from '../core/ctx';
 import type { Character, Dynasty, LegacyTrackId, SkillTrackId } from '../core/types';
 import { purse, spend } from './marriage';
 import { hasPerk, openPerks, perkById, perkState, perkSum, SKILL_TRACKS } from './perks';
@@ -231,7 +231,7 @@ export function skillsMonthTick(ctx: Ctx): { lines: string[]; ready: string[] } 
       player.skills['literacy'] = Math.min(100, (player.skills['literacy'] ?? 0) + 15);
     }
   }
-  if (!player.focus) return { lines: log, ready };
+  if (!player.focus || inRobe(player)) return { lines: log, ready }; // บวชอยู่ ครูกับค่าครูหยุดไว้ก่อน
   const track = SKILL_TRACKS.find((t) => t.id === player.focus);
   if (!track) return { lines: log, ready };
 

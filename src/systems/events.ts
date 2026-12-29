@@ -33,6 +33,8 @@ import { recordHabit } from './festivals';
 import { disrobeNovice, markNursing, markTopknot } from './lifeEvents';
 import { eraAt } from './eras';
 import { factHolds } from './facts';
+import { robeAct, robeHolds } from './vassa';
+import { placeOf } from './places';
 import { forget, remember, talkAllowed, talkHolds } from './talk';
 import { enlist } from './draft';
 import { takeSurname } from './surname';
@@ -304,6 +306,12 @@ function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
     }
     case 'slaves':
       return ((ch.householdId && ctx.state.households[ch.householdId]?.retainers?.that) || 0) >= (c.min ?? 1);
+    case 'robe':
+      return robeHolds(ctx, ch, c.is);
+    case 'epidemic': {
+      const p = ctx.state.meta.epidemic?.places[placeOf(ctx, ch)];
+      return !!p && p.arrivedDay !== undefined && !p.over;
+    }
     case 'married':
       return !!livingSpouse(ctx, ch);
     case 'noOffice':
@@ -706,13 +714,10 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       }
       case 'ordain':
-        if (e.forLife || e.leave) {
-          report.notes.push(...(e.leave ? leaveMonkhood(ctx, ch) : ordainForLife(ctx, ch)));
-          break;
-        }
-        ch.ordainedYear = yearOf(ctx, ctx.state.meta.day);
-        ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, ctx.content.balance.ordination.literacy);
-        report.notes.push(`${ch.name}เข้าพิธีอุปสมบท เล่าเรียนหนังสือกับพระอาจารย์ที่วัด — อ่านออกเขียนได้`);
+        report.notes.push(...(e.leave ? leaveMonkhood(ctx, ch) : ordainForLife(ctx, ch)));
+        break;
+      case 'robe':
+        report.notes.push(...robeAct(ctx, ch, e, who));
         break;
       case 'intent': {
         // ความตั้งใจที่ role ทำอยู่ (คนละไม่เกินหนึ่ง) — ไม่มีแล้ว (เพิ่งจบ) ก็ไม่ต้องทำอะไร

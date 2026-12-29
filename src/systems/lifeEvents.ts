@@ -1,4 +1,4 @@
-import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character, TagId } from '../core/types';
 import { prepareEvent, type PreparedEvent } from './events';
 import { spawnLocal } from './acquaintance';
@@ -160,7 +160,7 @@ export function kinYearTick(ctx: Ctx): string[] {
 function yearWorries(ctx: Ctx, ch: Character): void {
   const S = ctx.state;
   const B = ctx.content.balance.stress;
-  if (ageOf(ctx, ch) < 15 || ch.social.estate === 'monk') return;
+  if (ageOf(ctx, ch) < 15 || inRobe(ch)) return;
   const year = yearOf(ctx, S.meta.day) - 1;
   const hh = S.households[ch.householdId!];
   // เรือนที่ลูกเป็นหัวและมีเงิน ไม่ใช่เรือนที่เงินขาด แม้กระเป๋าของพ่อแม่จะว่าง (houseShort ดูทั้งเรือน)

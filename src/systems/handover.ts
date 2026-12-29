@@ -1,7 +1,7 @@
 import { campaignShockExempt } from './campaign';
 import { tallyYear } from './tally';
 import { DAYS_PER_YEAR } from '../core/calendar';
-import { ageOf, isAlive, must, newId, yearOf, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, must, newId, yearOf, type Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type { Character, Dynasty, FamilyNode, FamilyTaboo, HistoricalEvent, Item, KinRelation, Parentage, Relation, TagId } from '../core/types';
 import { livingSpouse, pickCaregiverChild } from './factory';
@@ -712,7 +712,7 @@ export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[]
     for (const c of Object.values(ctx.state.characters)) {
       if (!isAlive(c) || isGraced(ctx, c) || (!ev.shock.everyone && !c.dynastyId && !inOldCapital(c))) continue;
       if (ev.shock.ages && (ageOf(ctx, c) < ev.shock.ages[0] || ageOf(ctx, c) > ev.shock.ages[1])) continue;
-      if (ev.kind === 'war' && ev.shock.ages && c.social.estate === 'monk') continue; // พระไม่ถูกเกณฑ์
+      if (ev.kind === 'war' && ev.shock.ages && inRobe(c)) continue; // พระไม่ถูกเกณฑ์
       if (campaignShockExempt(ctx, c, ev.tag)) continue; // คนในเรือนผู้เล่นที่ถูกเกณฑ์ ตายได้เฉพาะจากตัวเลือก
       const whereMult = (ev.tag === 'history:fall_of_ayutthaya' ? warDeathMult(ctx, c.id) : 1) * (ev.kind === 'plague' ? plagueDeathMult(ctx, c, ev.year) : 1);
       if (!ctx.rng.chance((ev.shock.deathRiskBySex?.[c.sex] ?? ev.shock.deathRisk) * whereMult)) continue;

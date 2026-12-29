@@ -52,13 +52,14 @@ const CHOICE: Record<string, string> = {
   'marriage.minor_wife': 'decline', 'family.adopt_child': 'take', 'family.child_wedding': 'bless', 'trade.junk_offer': 'decline',
   'marriage.divorce': 'reconcile', 'slavewife.beg': 'mend', 'slavewife.fled': 'let_go', 'visit.capital': 'stay', 'slaves2448.abolition': 'free',
   'house.repair': 'hire', 'house.resettle': 'board', 'house.resettle_heard': 'board', 'goods.sewing': 'work',
-  'raise.tired': 'goOn', 'raise.promise_day': 'wed', 'raise.palace_return': 'quiet',
+  'vassa.end': 'leave', 'raise.tired': 'goOn', 'raise.promise_day': 'wed', 'raise.palace_return': 'quiet',
 };
 for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['', '_f', '_old']) CHOICE[`war${y}.levy${who}`] = 'pay';
 
 /** คนตั้งใจบวช: ตัวเลือกที่เลือกเสมอ เรียงตามที่อยากได้ */
 const DEVOUT: Record<string, string[]> = {
-  'ritual.ordination': ['grand', 'quiet'], 'ritual.late_ordination': ['ordain'], 'monk.leave': ['stay'],
+  'ritual.ordination': ['grand', 'quiet'], 'ordain.wish': ['quiet', 'grand', 'bare'], 'ordain.wife': ['ask', 'keep', 'keep_grand', 'bare'],
+  'vassa.eve': ['mother', 'father', 'wife', 'foe', 'sleep'], 'vassa.end': ['leave'], 'ritual.late_ordination': ['ordain'], 'monk.leave': ['stay'],
   'career.present_page': ['stay'], 'career.petition': ['stay'], 'career.recall': ['stay'],
 };
 
@@ -83,6 +84,7 @@ function worth(effects: Effects | undefined): number {
       case 'bond': sum += 4 * ((e.affection ?? 0) - (e.awe ?? 0)); break;
       case 'feud': case 'forfeit': case 'divorce': sum -= 15; break;
       case 'ordain': sum += 1; break;
+      case 'robe': if (['wish', 'begin'].includes((raw as { action: string }).action)) sum += 1; break;
     }
   }
   return sum;
@@ -304,6 +306,11 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
           if (interactionsFor(ctx, me, w).some((a) => a.id === 'visit' && !a.problem)) performInteraction(ctx, me, w, 'visit');
         }
       }
+    }
+    // คนตั้งใจบวชขอบวชเองจากเมนูเมื่อขอได้ (บวชแล้วสึก แล้วกลับไปบวชอีก จนถึงวัยที่ถูกถามเรื่องบวชไม่สึก)
+    if (policy === 'ordain' && isAlive(me) && S.meta.day % 30 === 5 && interactionsFor(ctx, me, me).some((a) => a.id === 'ordain' && !a.problem)) {
+      const asked = performInteraction(ctx, me, me, 'ordain');
+      if ('event' in asked && asked.event) resolve(asked.event);
     }
     for (const sig of advanceDay(ctx)) {
       watch.signal?.(ctx, sig);

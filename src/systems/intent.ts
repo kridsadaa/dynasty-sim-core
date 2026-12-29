@@ -1,5 +1,5 @@
 import { yearsToDays } from '../core/calendar';
-import { ageOf, isAlive, must, newId, grown, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, must, newId, grown, type Ctx } from '../core/ctx';
 import type { Character, Estate, Intent, IntentApproachDef, IntentDef, IntentKindId } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, relationStrength, setRelation, spawnLocal, tradeOf } from './acquaintance';
 import { scarModifiers } from './body';
@@ -79,11 +79,11 @@ function payer(ctx: Ctx, ch: Character): Character {
 export function targetProblem(ctx: Ctx, def: IntentDef, actor: Character, target: Character): string | null {
   if (!isAlive(actor) || !isAlive(target) || actor.id === target.id || !target.local) return 'invalid';
   if (ageOf(ctx, actor) < def.minAge) return 'age';
+  if (inRobe(actor)) return 'monk';
   if (def.target === 'befriend') {
     return relationStrength(ctx, actor.id, target.id, 'friend') >= 0.5 ? 'friends' : null;
   }
   if (target.sex === actor.sex) return 'invalid';
-  if (actor.social.estate === 'monk') return 'monk';
   if (!grown(ctx, actor)) return 'age';
   if (!grown(ctx, target) || ageOf(ctx, target) < def.minAge) return 'young';
   // ชายที่มีเมียแล้วเกี้ยวหญิงอื่นได้ถ้ารับเมียน้อยไหว — สำเร็จแล้วรับเป็นเมียน้อย (ดู tickIntents)

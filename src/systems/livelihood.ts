@@ -1,4 +1,4 @@
-import { ageOf, isAlive, must, yearOf, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, must, yearOf, type Ctx } from '../core/ctx';
 import type { Character, CharacterId, HistoricalEvent, Household, LifeGoal, PlaceId, TagId, TradeDef } from '../core/types';
 import { prepareEvent, type PreparedEvent } from './events';
 import { livingChildren } from './factory';
@@ -85,7 +85,7 @@ export function yearlyIncome(ctx: Ctx, ch: Character, t = occupationOf(ctx, ch))
 /** ทำไม่ได้เพราะอะไร (undefined = ทำได้) */
 export function occupationProblem(ctx: Ctx, ch: Character, t: WorkTrade): string | undefined {
   if (ch.office) return 'รับราชการอยู่';
-  if (ch.social.estate === 'monk') return 'บวชอยู่';
+  if (inRobe(ch)) return 'บวชอยู่';
   if (ageOf(ctx, ch) < LB(ctx).minAge) return `ต้องอายุ ${LB(ctx).minAge} ปีขึ้นไป`;
   if (t.work.sex && t.work.sex !== ch.sex) return 'ไม่มีใครรับเข้าทำ';
   if ((ch.skills[t.skill] ?? 0) < t.work.minSkill) return 'ฝีมือยังไม่ถึง ต้องไปฝากตัวหัดก่อน';
@@ -109,7 +109,7 @@ export function setOccupation(ctx: Ctx, ch: Character, id: string | null): strin
 export function livelihoodMonthTick(ctx: Ctx): void {
   const L = LB(ctx);
   for (const ch of Object.values(ctx.state.characters)) {
-    if (!ch.occupation || !isAlive(ch)) continue;
+    if (!ch.occupation || !isAlive(ch) || inRobe(ch)) continue;
     if (ch.office) {
       delete ch.occupation; // เข้ารับราชการแล้ว
       continue;
@@ -150,7 +150,7 @@ export function goalOffers(ctx: Ctx, ch: Character): GoalOffer[] {
   const G = LB(ctx).goals;
   const age = ageOf(ctx, ch);
   const money = purse(ctx, ch);
-  const adult = age < LB(ctx).minAge ? `ต้องอายุ ${LB(ctx).minAge} ปีขึ้นไป` : ch.social.estate === 'monk' ? 'บวชอยู่' : ch.office ? 'รับราชการอยู่' : undefined;
+  const adult = age < LB(ctx).minAge ? `ต้องอายุ ${LB(ctx).minAge} ปีขึ้นไป` : inRobe(ch) ? 'บวชอยู่' : ch.office ? 'รับราชการอยู่' : undefined;
   const poor = (n: number) => (money < n ? `ต้องมีเงิน ${n} ตำลึง` : undefined);
   const text = (kind: LifeGoal['kind'], cost: string) => `ราว ${G[kind].years} ปี · ${cost} · โอกาสสำเร็จราว ${Math.round(goalOdds(ctx, ch, { kind, push: 0 }) * 100)}%`;
   const out: GoalOffer[] = workTrades(ctx)

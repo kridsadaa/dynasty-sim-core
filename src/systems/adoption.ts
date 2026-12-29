@@ -1,4 +1,4 @@
-import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character } from '../core/types';
 import { prepareEvent, type PreparedEvent } from './events';
 import { livingSpouse, namesInUse, pickName, spawnCharacter } from './factory';
@@ -18,7 +18,7 @@ export const ADOPT_AGE = [1, 6] as const; // ขวบ — ไม่เกิน
 const ASKED = 'adopt:asked';
 
 export function adoptionEvent(ctx: Ctx, me: Character): PreparedEvent | null {
-  if (!isAlive(me) || ageOf(ctx, me) < ASK_FROM || me.social.estate === 'monk' || me.pregnancy || livingSpouse(ctx, me)?.pregnancy) return null;
+  if (!isAlive(me) || ageOf(ctx, me) < ASK_FROM || inRobe(me) || me.pregnancy || livingSpouse(ctx, me)?.pregnancy) return null;
   const last = me.marks?.[ASKED];
   if (last !== undefined && ctx.state.meta.day - last < ASK_GAP_DAYS) return null;
   if (heirCandidates(ctx, me).length || !ctx.rng.chance(ASK_CHANCE)) return null;
