@@ -7669,6 +7669,153 @@
       "alt": "คนเดินทางหิ้วห่อผ้าลงเรือค้าที่ท่าน้ำหัวเมืองยามเช้า คนเรือถือถ่อรออยู่",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.fair_tram",
+      "file": "art/scene.fair_tram.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.temple_fair.tram_crowd"
+      ],
+      "alt": "ผู้คนลงจากรถรางหน้าประตูวัดตอนพลบค่ำ พ่อจูงลูกสองคนไปงานวัด",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.fair_bulb",
+      "file": "art/scene.fair_bulb.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.temple_fair.bulb",
+        "text:event.temple_fair.bicycle",
+        "text:event.temple_fair.gate"
+      ],
+      "alt": "ไฟฟ้าดวงหนึ่งส่องร้านขายของในลานวัดยามค่ำ จักรยานสองคันพิงกำแพงวัด",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.fair_river",
+      "file": "art/scene.fair_river.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.temple_fair.boats",
+        "text:event.temple_fair.tongues"
+      ],
+      "alt": "เรือมางานวัดจอดซ้อนกันหน้าท่า คนขายขนมชาวจีนยื่นถาดให้คนที่เดินข้ามเรือ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.holyday_road",
+      "file": "art/scene.holyday_road.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.holy_day.jacket",
+        "text:event.holy_day.school",
+        "text:event.holy_day.road"
+      ],
+      "alt": "หลวงตานั่งบนศาลา ชายสวมเสื้อขาวคุกเข่าถวายของ เด็กนักเรียนนั่งเรียงอยู่ด้านหลัง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.holyday_street",
+      "file": "art/scene.holyday_street.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.holy_day.street",
+        "text:event.holy_day.flowers"
+      ],
+      "alt": "พระสามรูปเดินบิณฑบาตบนถนนก่อนสว่าง ไฟฟ้าริมถนนยังไม่ดับ มีคนใส่บาตรหน้าบ้าน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.holyday_raft",
+      "file": "art/scene.holyday_raft.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.holy_day.bells",
+        "text:event.holy_day.tea"
+      ],
+      "alt": "พระพายเรือมารับบาตรหน้าเรือนแพยามเช้า ร้านคนจีนข้างๆ รินน้ำชา",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lanterns_electric",
+      "file": "art/scene.lanterns_electric.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lanterns.electric",
+        "text:event.lanterns.elder_light",
+        "text:event.lanterns.trousers"
+      ],
+      "alt": "ชายสูงวัยกับคนหนุ่มสาวลอยกระทงริมตลิ่งคืนเดือนเพ็ญ ฝั่งตรงข้ามมีไฟฟ้าเรียงเป็นแถว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lanterns_kerosene",
+      "file": "art/scene.lanterns_kerosene.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lanterns.kerosene",
+        "text:event.lanterns.steamer"
+      ],
+      "alt": "คนบนท่าปล่อยกระทงรูปเรือไฟใต้แสงตะเกียงน้ำมันก๊าด",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lanterns_raft",
+      "file": "art/scene.lanterns_raft.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lanterns.raft",
+        "text:event.lanterns.ship"
+      ],
+      "alt": "สองคนลอยกระทงหน้าเรือนแพคืนเดือนเพ็ญ เรือสำเภาจีนจอดอยู่กลางน้ำ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.bathing_late",
+      "file": "art/scene.bathing_late.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.bathing.sleeves",
+        "text:event.bathing.chair"
+      ],
+      "alt": "ผู้เฒ่านั่งเก้าอี้กลางชานเรือนรับน้ำรดมือ ผู้หญิงนุ่งซิ่นสวมเสื้อแขนสั้นคุกเข่ารดน้ำให้",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.gift_office",
+      "file": "art/scene.gift_office.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.gift_offered.envelope",
+        "text:event.gift_offered.hat"
+      ],
+      "alt": "ข้าราชการมองซองที่วางอยู่บนโต๊ะ คู่ความยืนถือหมวกอยู่ตรงหน้า",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.accused_office",
+      "file": "art/scene.accused_office.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.rival_accuses.chair",
+        "text:event.rival_accuses.file",
+        "text:event.rival_accuses.meeting"
+      ],
+      "alt": "ในห้องประชุมกระทรวง คนหนึ่งยืนกล่าวโทษ มือวางบนแฟ้ม อีกคนนั่งฟัง เสมียนก้มหน้าจด",
+      "width": 1024,
+      "height": 576
     }
   ]
 }
