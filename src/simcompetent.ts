@@ -56,6 +56,12 @@ const CHOICE: Record<string, string> = {
 };
 for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['', '_f', '_old']) CHOICE[`war${y}.levy${who}`] = 'pay';
 
+/** คนตั้งใจบวช: ตัวเลือกที่เลือกเสมอ เรียงตามที่อยากได้ */
+const DEVOUT: Record<string, string[]> = {
+  'ritual.ordination': ['grand', 'quiet'], 'ritual.late_ordination': ['ordain'], 'monk.leave': ['stay'],
+  'career.present_page': ['stay'], 'career.petition': ['stay'], 'career.recall': ['stay'],
+};
+
 type Effects = GameEventDef['options'][number]['effects'];
 /** น้ำหนักของผลแต่ละอย่างในสายตาคนเล่นเป็น (ค่าของนโยบายนี้ ไม่ใช่ของเกม) */
 function worth(effects: Effects | undefined): number {
@@ -243,16 +249,21 @@ export interface CompetentLife { from: number; age: number; perks: number; alive
 export interface AgeSample { age: number; money: number; perks: number; stress: number; merit: number; land: number; house: number }
 /** ความหนักใจทุก 1 ม.ค.: จำนวนคน-ปีต่อช่วง 0.05 (ผู้เล่น / ผู้ใหญ่อื่นในเรือนผู้เล่น) */
 export interface MindCount { me: number[]; kin: number[] }
-/** plain = เล่นเป็นแบบก่อน 0.16.0 (ไม่รู้จักทางคลายใจ) · random = เลือกตัวเลือกของ event แบบสุ่มและไม่ทำอย่างอื่น */
-export type Policy = 'competent' | 'plain' | 'random';
+/**
+ * plain = เล่นเป็นแบบก่อน 0.16.0 (ไม่รู้จักทางคลายใจ) · random = เลือกตัวเลือกของ event แบบสุ่มและไม่ทำอย่างอื่น
+ * ordain = คนตั้งใจบวช: สุ่มเหมือน random แต่รับบวชทุกครั้ง ขอบวชเองถ้าเมนูให้ขอ ไม่ขอสึก และไม่เข้ารับราชการ (simmonk.ts)
+ */
+export type Policy = 'competent' | 'plain' | 'random' | 'ordain';
 export interface CompetentGame { lives: CompetentLife[]; samples: AgeSample[]; extinct: boolean; mind: MindCount; events: Record<string, number>; young: YoungCount }
 /** ลูกหลานของผู้เล่น: วิชาที่เก่งที่สุดตอนอายุ 18 · ของผู้สืบตอนรับช่วง · ลูกชายอายุ 30 ที่รับราชการ */
 export interface YoungCount { at18: number[]; heir: number[]; sons30: number; serving30: number }
 const SAMPLE_AGES = [20, 60, 80];
+/** ผู้เล่นจำลองที่ไม่ทำอะไรเองนอกจากตอบเรื่องที่ถูกถาม */
+const HAPHAZARD = new Set<Policy>(['random', 'ordain']);
 
 /** เล่นหนึ่งเกมจนจบเรื่องหรือสิ้นสาย */
 /** ดูเกมระหว่างเล่นโดยไม่เปลี่ยนอะไร (simrepeat.ts) */
-export interface Watch { event?: (ctx: Ctx, p: PreparedEvent) => void; signal?: (ctx: Ctx, s: ReturnType<typeof advanceDay>[number]) => void; year?: (ctx: Ctx) => void; end?: (ctx: Ctx) => void }
+export interface Watch { event?: (ctx: Ctx, p: PreparedEvent) => void; signal?: (ctx: Ctx, s: ReturnType<typeof advanceDay>[number]) => void; year?: (ctx: Ctx) => void; day?: (ctx: Ctx) => void; end?: (ctx: Ctx) => void }
 
 export function playCompetent(content: ContentDB, seed: number, policy: Policy = 'competent', watch: Watch = {}): CompetentGame {
   const ctx = makeCtx(emptyState(seed * 7919), content);
@@ -271,14 +282,16 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
     for (let p: PreparedEvent | null = start; p; ) {
       if (!p.instance.node) events[p.def.id] = (events[p.def.id] ?? 0) + 1;
       watch.event?.(ctx, p);
-      const o = policy === 'random' ? ctx.rng.pick(p.options.filter((x) => !p!.locked.has(x.id))) : pick(ctx, p);
+      const open = p.options.filter((x) => !p!.locked.has(x.id));
+      const wish = policy === 'ordain' ? DEVOUT[p.def.id]?.map((id) => open.find((x) => x.id === id)).find((x) => x) : undefined;
+      const o = wish ?? (HAPHAZARD.has(policy) ? ctx.rng.pick(open) : pick(ctx, p));
       if (!o) break;
       p = prepareFollowUp(ctx, p, chooseOption(ctx, p, o.id));
     }
   };
   while (S.meta.day < end) {
     const me = player();
-    if (policy !== 'random' && isAlive(me) && S.meta.day % 30 === 5) {
+    if (!HAPHAZARD.has(policy) && isAlive(me) && S.meta.day % 30 === 5) {
       train(ctx, me);
       claimLegacy(ctx, me);
       if (ageOf(ctx, me) >= 16) {
@@ -308,6 +321,7 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
       }
     }
     const now = player();
+    watch.day?.(ctx);
     if (dayOfYear(ctx, S.meta.day) === 0 && isAlive(now)) {
       watch.year?.(ctx);
       for (const c of myYoung(ctx, now)) {
