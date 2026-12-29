@@ -282,6 +282,18 @@ export interface Character {
   noviceUntilYear?: number;
   /** ปีล่าสุดที่ผู้เล่นได้สอนวิชาให้ (family.teach_child) */
   taughtYear?: number;
+  /** เรื่องที่ผู้ใหญ่ให้ทำอยู่ ทีละเรื่อง (systems/raising.ts) */
+  raising?: Raising;
+  /** ผู้ใหญ่เลี้ยงมาอย่างไร — 8 เรื่องล่าสุด */
+  raised?: RaisedNote[];
+  /** ค่านิสัยแต่เกิดของข้อที่เคยถูกฝึก — ฝึกแล้วขยับได้ไม่ไกลจากนี้ */
+  bornNature?: Partial<Personality>;
+  /** วิชาที่เรียนครบแล้วฝึกต่อเองได้ นอกจากวิชาที่ถนัด (homelife.ts kinSkillsYearTick) */
+  secondSkill?: string;
+  /** ผู้ใหญ่สองบ้านหมั้นไว้ให้ (systems/promise.ts) — มีทั้งสองฝ่าย คนละเรื่องกับ betrothal ซึ่งเป็นของผู้เล่น */
+  promise?: FamilyPromise;
+  /** บ้านที่ไปถามมาแล้วยังไม่ได้เลือก */
+  promiseOffers?: { day: Day; ids: CharacterId[] };
   /** ปีที่ขึ้นมาสืบตระกูลแทนผู้เล่นคนก่อน — พี่น้องอาจน้อยใจในปีถัดไป (homelife.ts) */
   succeededYear?: number;
   /** อาชีพนอกราชการ (TradeDef.id ที่มี work) — systems/livelihood.ts; เซฟเก่าไม่มี */
@@ -479,6 +491,46 @@ export interface Household {
   /** วันที่ปล่อยทาสครั้งล่าสุด — จำกัดการเก็บบุญจากการปล่อยทาสและกันการซื้อทาสคืนอัตโนมัติทันที */
   lastFreedDay?: number;
 }
+
+export type RaisingKind = 'skill' | 'habit' | 'temple' | 'palace';
+/** เรื่องที่เด็กคนหนึ่งกำลังทำตามที่ผู้ใหญ่จัดให้ (systems/raising.ts) */
+export interface Raising {
+  kind: RaisingKind;
+  /** วิชาหรือนิสัยที่ฝึก */
+  what?: string;
+  /** ไม่มี = ตำราประจำตระกูล วัด หรือวัง */
+  teacherId?: CharacterId;
+  byId: CharacterId;
+  startDay: Day;
+  years: number;
+  /** ปีที่นับแล้ว ไม่รวมปีที่ต้องหยุด */
+  done: number;
+  gained: number;
+  /** ปีที่ไม่ได้ผล */
+  poor: number;
+  /** ปีติดกันที่ไม่มีเงินจ่าย */
+  unpaid?: number;
+  /** ไม่อยากทำแต่ถูกสั่ง */
+  forced?: true;
+  /** ปีที่แล้วไม่ได้ผลทั้งที่ถูกสั่ง — ยังไม่ได้ถามผู้เล่น (raise.tired) */
+  tired?: true;
+  /** ระดับหนังสือก่อนไปวัด */
+  from?: number;
+}
+export interface RaisedNote {
+  year: number;
+  to: number;
+  kind: RaisingKind | 'office' | 'promise';
+  what?: string;
+  /** ชื่อครูหรือคู่หมั้น เก็บเป็นคำ คนนั้นหายจากเซฟแล้วยังอ่านได้ */
+  with?: string;
+  result: 'done' | 'partly' | 'stopped' | 'failed';
+  gained?: number;
+  forced?: true;
+}
+export interface FamilyPromise { toId: CharacterId; byId: CharacterId; madeDay: Day; weddingDay: Day; /** กี่หนที่ฝ่ายเราขอเลื่อน */ delays: number; /** ฐานะของอีกฝ่ายวันที่หมั้น */ estate?: Estate; /** ถามแล้วรอคำตอบอยู่ */ asked?: true }
+/** ตัวเลือกใน event raise.* (systems/raising.ts raiseActProblem / raiseAct) */
+export type RaiseAction = 'stop' | 'goOn' | 'swap' | 'leaveOffice' | 'feast' | 'quiet' | 'wed' | 'delay' | 'breakOff';
 
 export type HouseAction = 'build' | 'go' | 'wait' | 'expand';
 export type SlaveCare = 'stingy' | 'normal' | 'generous';
@@ -773,6 +825,8 @@ export type Condition =
   | { type: 'fit'; /** ไม่ระบุ = ผู้เล่น */ role?: string }
   /** ทำเรื่องเรือนนี้ได้ตอนนี้ (systems/branching.ts) — ถามกติกาเดียวกับปุ่มในหน้าเรือน */
   | { type: 'house'; action: HouseAction; role: string }
+  /** ตัวเลือกนี้ทำกับลูกหลานใน role ได้ตอนนี้ (raising.ts) · dept = ให้อยู่กรมนี้ */
+  | { type: 'raise'; action: RaiseAction | 'dept'; role: string; dept?: string }
   /** เรื่องที่ role หนักใจอยู่มีข้อใดข้อหนึ่งในนี้ (Character.troubles) */
   | { type: 'trouble'; role: string; in: TroubleCause[] }
   /** (role = เช็กคนนั้นแทน actor) ไปนอนวัดได้: กรุงไม่ถูกล้อม ไม่ท้อง ไม่ป่วยหนัก ไม่มีแผลหนัก (worries.ts templeStayProblem) */
@@ -814,6 +868,8 @@ export type Effect =
   | { op: 'stress'; role: string; delta: number }
   /** ครอบครัวของ role ในเรือนผู้เล่น: ปลูกเรือนให้ / ให้ไปตั้งเรือนเอง / ขอให้ทนไปก่อน / ขยายเรือน (branching.ts) */
   | { op: 'house'; role: string; action: HouseAction }
+  /** เรื่องเลี้ยงดู ราชการ หรือการหมั้นของลูกหลานใน role (raising.ts) */
+  | { op: 'raise'; role: string; action: RaiseAction | 'dept'; dept?: string }
   /** ความรู้สึกของ role ที่มีต่อ toward เปลี่ยน — ส่วนที่ติดลบ (ถูกดุ) แรงขึ้นตามความดุของ toward */
   | { op: 'bond'; role: string; toward: string; affection?: number; awe?: number }
   /** ต่อด้วย event ถัดไปทันที (ใช้ role/ตัวแปรชุดเดิม) ด้วยโอกาส chance */
@@ -970,7 +1026,7 @@ export interface EventOption {
 }
 
 /** ที่อยู่ตอนนี้ของตัวละคร (systems/whereabouts.ts) */
-export type Whereabouts = 'home' | 'army' | 'temple';
+export type Whereabouts = 'home' | 'army' | 'temple' | 'palace';
 
 export interface GameEventDef {
   id: EventDefId;
@@ -1277,7 +1333,7 @@ export interface Balance {
   livelihood: {
     price: Partial<Record<HistoricalEvent['kind'], number>>; swing: Unit; townSwing: Unit; foodShare: Unit; famineHarvest: Unit;
     craftDrop: number; tradeSpread: number; practice: number; practiceCap: number; minAge: number;
-    schoolAges: [number, number]; schoolLiteracy: number; goalSkillBonus: number; shopReturn: number; push: Unit; setbackChance: Unit; newsMaxDays: number;
+    schoolLiteracy: number; goalSkillBonus: number; shopReturn: number; push: Unit; setbackChance: Unit; newsMaxDays: number;
     goals: Record<LifeGoal['kind'], { years: number; cost: number; odds: Unit; perSkill: number }>;
   };
   homelife: {
@@ -1286,6 +1342,21 @@ export interface Balance {
     parentGain: number; teachMin: number; teachAges: [number, number]; teachEveryYears: number; teachChance: Unit; teachGain: number; manualCap: number;
   };
   epochYear: number;
+  /** เลี้ยงและส่งเสริมลูกหลาน (systems/raising.ts, sonCareer.ts, promise.ts) — ตัวเลขทั้งหมดเป็นของเกม */
+  raising: {
+    minGuardianAge: number; ages: [number, number]; years: number;
+    /** เริ่มมาไม่ถึงเท่านี้ในวันขึ้นปีใหม่ ยังไม่นับเป็นปี */
+    minDays: number; keepNotes: number;
+    skill: { cost: number; gain: number; halfFrom: number; teacherMin: number; teacherLead: number; pupils: number; poor: Unit; affection: number; aptitude: number; heavy: number; fit: [number, number] };
+    second: { gain: number; ages: [number, number]; cap: number };
+    habit: { gain: number; olderFrom: number; older: number; same: number; opposite: number; poor: Unit; maxShift: number; range: [number, number]; firmHurt: number };
+    temple: { ages: [number, number]; years: number; cost: number; literacy: number };
+    palace: { ages: [number, number]; leaveAge: number; period: [number, number]; entryCost: number; cost: number; craft: number; literacy: number; prestige: number; sinsot: number; missHome: number; wealth: number; feastCost: number };
+    refuse: { base: number; affection: number; agree: number; heavy: number; recent: number; recentYears: number; fear: number; still: number; bow: number; mother: number; choose: number; orderAt: number; refuseAt: number };
+    order: { affection: number; awe: number; stress: number; poor: Unit };
+    office: { pageAges: [number, number]; deptAges: [number, number]; page: Unit; dept: Unit; mine: Unit; patron: Unit; /** [ตำลึง, โอกาสที่เพิ่ม] */ gifts: Array<[number, number]>; per10: number; skillMax: number; skillBase: number; cap: Unit; retryYears: number; /** ส่วนของรายได้ที่ลูกเหลือเก็บต่อปี */ keep: Unit; atOnce: number; pageYears: number; deptAge: number; promote: Unit; habit: [number, number]; offence: Unit; prestige: number };
+    promise: { minAge: number; gap: number; candidates: number; offerDays: number; minDays: number; retryDays: number; delayDays: number; maxDelays: number; breakPrestige: number };
+  };
   /** แต้มวิชา (systems/skillxp.ts): แต้มแรกของสาย แต้มถัดไปแพงขึ้นทีละ pointStep · practice = ความชำนาญจากการกระทำที่ตรงสาย */
   skills: { firstPoint: number; pointStep: number; practiceShare: number; practiceYearCap: number; practiceAct: number };
   trauma: {

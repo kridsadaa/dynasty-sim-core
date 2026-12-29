@@ -142,7 +142,7 @@ export function goalOdds(ctx: Ctx, ch: Character, g: Pick<LifeGoal, 'kind' | 'tr
   return Math.min(0.95, Math.max(0.05, D.odds + goalSkill(ctx, ch, g) * D.perSkill + g.push + perkSum(ch, 'goal')));
 }
 
-/** เป้าหมายที่ตั้งได้ตอนนี้ */
+/** เป้าหมายที่ตั้งได้ตอนนี้ — ส่งลูกไปเรียนที่วัดย้ายไปอยู่หน้าต่างของเด็กแล้ว (raising.ts) เป้าเดิมในเซฟเก่ายังทำต่อจนจบ */
 export function goalOffers(ctx: Ctx, ch: Character): GoalOffer[] {
   const G = LB(ctx).goals;
   const age = ageOf(ctx, ch);
@@ -153,11 +153,6 @@ export function goalOffers(ctx: Ctx, ch: Character): GoalOffer[] {
   const out: GoalOffer[] = workTrades(ctx)
     .filter((t) => (ch.skills[t.skill] ?? 0) < t.work.minSkill && (!t.work.sex || t.work.sex === ch.sex))
     .map((t) => ({ id: `trade:${t.id}`, label: `ฝากตัวหัดเป็น${t.label.th}`, hint: text('trade', `ปีละ ${G.trade.cost} ตำลึง`), problem: adult ?? poor(G.trade.cost) }));
-  for (const kid of livingChildren(ctx, ch)) {
-    const a = ageOf(ctx, kid);
-    if (kid.sex !== 'm' || a < LB(ctx).schoolAges[0] || a > LB(ctx).schoolAges[1] || kid.householdId !== ch.householdId) continue;
-    out.push({ id: `school:${kid.id}`, label: `ส่ง${kid.name}ไปเรียนหนังสือที่วัด`, hint: text('school', `ปีละ ${G.school.cost} ตำลึง`), problem: poor(G.school.cost) });
-  }
   out.push({ id: 'shop', label: 'ลงทุนตั้งแพค้าขาย', hint: text('shop', `ลงทุน ${G.shop.cost} ตำลึง ล้มแล้วทุนหาย`), problem: adult ?? poor(G.shop.cost) });
   return out;
 }
@@ -167,13 +162,13 @@ export function startGoal(ctx: Ctx, ch: Character, id: string): string {
   const offer = goalOffers(ctx, ch).find((o) => o.id === id);
   if (!offer) throw new Error('ตั้งเป้าหมายนี้ไม่ได้');
   if (offer.problem) throw new Error(offer.problem);
-  const [kind, ref] = id.split(':') as [LifeGoal['kind'], string | undefined];
+  const [kind, ref] = id.split(':') as ['trade' | 'shop', string | undefined];
   const D = LB(ctx).goals[kind];
   spend(ctx, ch, D.cost);
   const day = ctx.state.meta.day;
   ch.goal = {
     kind, startDay: day, dueDay: day + D.years * 365, push: 0,
-    ...(kind === 'trade' ? { trade: ref! } : {}), ...(kind === 'school' ? { childId: ref as CharacterId } : {}),
+    ...(kind === 'trade' ? { trade: ref! } : {}),
   };
   return `${ch.name}ตั้งใจจะ${offer.label.replace(/^ลงทุน/, '')} จ่ายไป ${D.cost} ตำลึง`;
 }

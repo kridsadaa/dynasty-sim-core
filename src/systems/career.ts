@@ -92,6 +92,9 @@ function titleOf(post: OfficePostDef, name: string | undefined): string | null {
   return post.title.replace('{name}', name ?? '');
 }
 
+/** ชื่อที่ใช้เรียกตำแหน่งตอนนี้ — มหาดเล็กและบางกรมไม่มีบรรดาศักดิ์ ใช้ชื่อตำแหน่งแทน */
+export const postName = (ctx: Ctx, ch: Character): string => (ch.office && !ch.social.title ? postOf(ctx, ch)?.label.th : ch.social.title) ?? '';
+
 /** ราชทินนามที่ใช้ได้ในขั้นนี้ */
 const namePool = (dept: DepartmentDef, post: OfficePostDef) => post.names ?? dept.names;
 
@@ -127,7 +130,7 @@ function addPrestige(ctx: Ctx, ch: Character, delta: number): void {
 }
 
 /** ผู้ใหญ่ที่ฝากตัวไว้ ยังมีชีวิตและยังเอ็นดู (ความผูกพันถึงเกณฑ์) */
-function activePatron(ctx: Ctx, ch: Character) {
+export function activePatron(ctx: Ctx, ch: Character) {
   return Object.values(ctx.state.relations).find((r) => r.from === ch.id && r.kind === 'patron' && r.strength >= 0.6
     && isAlive(ctx.state.characters[r.to]) && opinion(ctx, r.to, ch.id) > 0);
 }
@@ -167,7 +170,7 @@ export const FRIEND_HELP_HINT = 'ถ้าสนิทกัน บ้านข�
 /**
  * เพื่อนที่ฝากฝังไว้เสียหน้าเมื่อผู้เล่นต้องโทษ — ความเป็นเพื่อนลดทั้งสองทาง (ตัวเลขของเกม)
  */
-function blameFriend(ctx: Ctx, ch: Character): string[] {
+export function blameFriend(ctx: Ctx, ch: Character, culprit = ch): string[] {
   const f = nobleFriend(ctx, ch);
   if (!f) return [];
   const B = ctx.content.balance.career.friendBlame;
@@ -175,7 +178,7 @@ function blameFriend(ctx: Ctx, ch: Character): string[] {
     const rel = ctx.state.relations[`${from}|${to}|friend`];
     if (rel) rel.strength = Math.max(0, rel.strength - B);
   }
-  return [`${f.name}เสียหน้าที่เคยช่วยพูดให้${ch.name} จึงห่างเหินไป`];
+  return [`${f.name}เสียหน้าที่เคยช่วยพูดให้${culprit.name} จึงห่างเหินไป`];
 }
 
 /**
@@ -190,11 +193,11 @@ export function offenceMultiple(ch: Character): number {
  * ผู้ทูลรับรองต้องรับผิดชอบคนที่ตนฝาก (lore: social.official_sponsor_and_kin_liability)
  * — ผู้เล่นถูกลดขั้น/ถอดเพราะความผิด → ความผูกพันกับผู้ใหญ่ลดลง (ตัวเลขของเกม)
  */
-function blamePatron(ctx: Ctx, ch: Character): string[] {
+export function blamePatron(ctx: Ctx, ch: Character, culprit = ch): string[] {
   const rel = Object.values(ctx.state.relations).find((r) => r.from === ch.id && r.kind === 'patron' && isAlive(ctx.state.characters[r.to]));
   if (!rel) return [];
   rel.strength = Math.max(0, rel.strength - ctx.content.balance.career.patronBlame);
-  return [`${ctx.state.characters[rel.to]!.name}ถูกตำหนิที่รับรอง${ch.name} จึงไม่ค่อยอยากช่วยเหมือนก่อน`];
+  return [`${ctx.state.characters[rel.to]!.name}ถูกตำหนิที่รับรอง${culprit.name} จึงไม่ค่อยอยากช่วยเหมือนก่อน`];
 }
 
 /** ริบทรัพย์ตอนถูกถอดครั้งที่ removeAtOffence (ถอดเพราะลดจนหลุดขั้นแรกไม่ริบ) */

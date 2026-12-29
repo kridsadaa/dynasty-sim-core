@@ -9,6 +9,9 @@ import { renderLegend, retellLegend, seedLegendsFromLife, type DriftOp } from '.
 import { pruneState, type PruneReport } from './prune';
 import { addOrReinforceTrait } from './traits';
 import { applyCareer } from './career';
+import { promiseTakesOver } from './promise';
+import { raisedTakesOver } from './raising';
+import { endRaising } from './raised';
 import { drawFictionEvents } from './fiction';
 import { CAPTIVE_TAG, fallLeaverLines, unearthBuried, WAR_CASH_LOSS_MULT, warCaptureMult, warDeathMult, warWhere } from './war';
 import { addStress, meritWeight } from './stress';
@@ -69,6 +72,7 @@ export function markDead(ctx: Ctx, ch: Character, cause: TagId): void {
   ch.deathDay = ctx.state.meta.day;
   ch.deathCause = cause;
   if (cause !== CAPTIVE_TAG) tallyYear(ctx, 'died'); // ถูกกวาดต้อน ไม่มีใครรู้ว่าตาย
+  endRaising(ctx, ch);
   snapshotToNode(ctx, ch);
   // ความตั้งใจของคนตายจบลงทันที — ถ้าตระกูลสิ้นสายจะไม่มีรอบรายเดือนมาเก็บกวาดให้
   for (const i of Object.values(ctx.state.intents)) if (i.actorId === ch.id) delete ctx.state.intents[i.id];
@@ -340,6 +344,8 @@ export function performHandover(
   if (opts.asPlayer !== false) {
     ctx.state.meta.playerCharacterId = heir.id;
     heir.succeededYear = yearOf(ctx, ctx.state.meta.day);
+    raisedTakesOver(ctx, heir);
+    promiseTakesOver(ctx, heir);
   }
   const prune = pruneState(ctx);
   const drifted = driftLine(prune);

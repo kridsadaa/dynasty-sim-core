@@ -18,6 +18,7 @@ import { doable, doList, MAX_ITEMS, snoozed, type DoId, type Snoozed } from './u
 import { termList, termRow } from './ui/glossary';
 import { facePicker, endTip, resetTips, startPage, tipBox, tipSeen, whenText } from './ui/start';
 import { GROUPS, makeLog, type LogGroup, type Story } from './ui/log';
+import { interactionBody, type InteractionAct } from './ui/interact';
 import { homeFaces, peopleGroups, type GroupId, type PeopleHost } from './ui/people';
 import { icon, type IconId } from './ui/icons';
 import { changeOf, changeText, remember, settle, shortWord, type VitalsMemory } from './ui/vitals';
@@ -450,6 +451,7 @@ function familySections(h: HouseholdView): HTMLElement[] {
   };
   if (h.elders.length) {
     const box = el('div', undefined, 'house-box');
+    box.id = 'elders';
     box.append(el('h2', 'ญาติสูงวัยที่ไม่มีคนดูแล'));
     for (const r of h.elders) {
       const row = el('div', undefined, 'fam');
@@ -457,8 +459,9 @@ function familySections(h: HouseholdView): HTMLElement[] {
       for (const o of r.options) {
         const cell = el('div', undefined, 'fam-care');
         cell.append(button(o.label, async () => {
-          if (confirm(`${o.label}? ${o.hint}`)) await go({ type: 'family', act: 'care', id: r.id, who: o.who })();
+          if (confirm(`${o.label}? ${o.hint}${o.warn ? `\n\n${o.warn}` : ''}`)) await go({ type: 'family', act: 'care', id: r.id, who: o.who })();
         }, 'fam-act'), el('div', o.hint, 'muted'));
+        if (o.warn) cell.append(el('div', o.warn, 'fam-worry'));
         row.append(cell);
       }
       box.append(row);
@@ -807,6 +810,7 @@ function renderReadyBar() {
       }
       showTab(i.page);
       // พาไปถึงที่ทำได้เลย ไม่ใช่แค่ต้นหน้า
+      if (i.id === 'care') document.getElementById('elders')?.scrollIntoView({ block: 'start' });
       if (i.id === 'aim') {
         const at = i.page === 'house' ? $('goals') : $('known').querySelector<HTMLDetailsElement>('.g-others');
         if (at instanceof HTMLDetailsElement) at.open = true;
@@ -1143,11 +1147,11 @@ function showKnown(people: KnownPersonView[]) {
   renderReadyBar();
 }
 
-/** เมนู ⋯: สิ่งที่ทำกับคนนี้ได้ (ทำไม่ได้ก็บอกเหตุผล) — หยุดเวลาไว้ระหว่างเลือก */
-async function openActions(targetId: string) {
+/** หน้าต่างสิ่งที่ทำกับคนนี้ได้ (ui/interact.ts) — หยุดเวลาไว้ระหว่างเลือก · again = เปิดต่อหลังทำบางอย่างที่ต้องเลือกต่อ */
+async function openActions(targetId: string, again?: { page: string; wasPlaying: boolean }) {
   if (modalOpen()) return;
-  const wasPlaying = clock.playing;
-  if (wasPlaying) await clockCmd({ type: 'pause' });
+  const wasPlaying = again?.wasPlaying ?? clock.playing;
+  if (clock.playing) await clockCmd({ type: 'pause' });
   if (modalOpen()) return;
   const resume = () => {
     if (wasPlaying && !modalOpen()) void clockCmd({ type: 'play' });
@@ -1160,35 +1164,34 @@ async function openActions(targetId: string) {
     resume();
     return;
   }
-  const buttons = v.actions.map((a) => {
-    const b = el('button', undefined, 'opt') as HTMLButtonElement;
-    b.append(el('strong', a.label));
-    if (a.problem) b.append(el('span', `ทำไม่ได้: ${a.problem}`, 'note'));
-    else if (a.hint) b.append(el('span', a.hint, 'note'));
-    b.disabled = !!a.problem;
-    b.onclick = async () => {
-      try {
-        const r = await engine.request({ type: 'interact', targetId, action: a.id });
-        closeModal();
-        closeInspect();
-        for (const l of r.lines) write(l, 'choice');
-        await refresh();
-        if (r.plan) return void openPlan(targetId, r.plan, wasPlaying);
-        if (r.events?.[0]) return renderEvent(r.events[0]);
-        resume();
-      } catch (e) {
-        modal.append(el('p', errorText(e), 'error'));
-      }
-    };
-    return b;
-  });
-  const back = leave('ปิด', () => {
-    closeModal();
-    resume();
-  });
-  const row = el('div', undefined, 'row');
-  row.append(back);
-  openModal(el('h2', v.title ?? `ทำอะไรกับ${v.name}`), ...buttons, row);
+  const run = async (a: InteractionAct) => {
+    if (a.confirm && !confirm(a.confirm)) return;
+    try {
+      const r = await engine.request({ type: 'interact', targetId, action: a.id, ...(a.arg === undefined ? {} : { arg: a.arg }) });
+      closeModal();
+      closeInspect();
+      for (const l of r.lines) write(l, 'choice');
+      await refresh();
+      if (r.plan) return void openPlan(targetId, r.plan, wasPlaying);
+      if (r.events?.[0]) return renderEvent(r.events[0]);
+      if (r.page) return void openActions(targetId, { page: r.page, wasPlaying });
+      resume();
+    } catch (e) {
+      modal.querySelector('.error')?.remove();
+      modal.append(el('p', errorText(e), 'error'));
+    }
+  };
+  const show = (page?: string) => {
+    const row = el('div', undefined, 'row');
+    row.append(leave('ปิด', () => {
+      closeModal();
+      resume();
+    }));
+    openModal(...interactionBody(v, page, { run: (a) => void run(a), go: show }), row);
+    modal.classList.add('acts');
+    modal.scrollTop = 0;
+  };
+  show(again?.page);
 }
 
 /** ปุ่มหาคู่ / เลือกบ่าวในเรือนเป็นเมียบ่าว: ได้รายชื่อมาดูตัว เลือกแล้วไปเกี้ยวหรือรับเป็นเมียน้อย — หยุดเวลาไว้ระหว่างเลือก */
@@ -1506,7 +1509,7 @@ function renderInspect(v: InspectView, reveal: boolean) {
   top.append(el('h2', `${v.sex === 'm' ? '♂' : '♀'} ${v.name}`));
   if (v.characterId) {
     const id = v.characterId;
-    top.append(button('⋯ ทำอะไรกับคนนี้', () => void openActions(id)));
+    top.append(button(v.actLabel ?? 'ไปหา', () => void openActions(id)));
   }
   const shut = button('', closeInspect, 'shut');
   shut.append(icon('prev'), icon('close'), el('span', 'ปิด'));

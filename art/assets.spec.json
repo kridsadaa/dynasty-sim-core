@@ -7957,6 +7957,46 @@
       "alt": "สำรับข้าวที่เหลือเกือบเต็มชามวางอยู่บนพื้น ด้านหลังมีคนนอนหันหลังห่มผ้าอยู่บนเสื่อ",
       "subject": "A nearly untouched rice tray on the floor; behind it an adult lies on a mat facing the wall under a blanket.",
       "loreRefs": []
+    },
+    {
+      "id": "scene.raise_tired",
+      "style": "reality",
+      "tags": [
+        "event:raise.tired"
+      ],
+      "alt": "เด็กไว้จุกนั่งหันหลังอยู่ริมนอกชาน สมุดปิดวางอยู่ข้างตัว ผู้ใหญ่นั่งรออยู่ห่างๆ",
+      "subject": "A clothed child with a topknot, seen from behind, sits at the veranda edge beside a closed manuscript; an older adult waits nearby.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.raise_son_dept",
+      "style": "reality",
+      "tags": [
+        "event:raise.son_dept"
+      ],
+      "alt": "ชายหนุ่มนั่งพับเพียบปรึกษาผู้ใหญ่ในเรือนยามเย็น มีห่อผ้าเล็กวางข้างตัว",
+      "subject": "A young man back from service, a small bundle beside him, asks advice of an older parent at dusk.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.raise_palace_return",
+      "style": "reality",
+      "tags": [
+        "event:raise.palace_return"
+      ],
+      "alt": "หญิงสาวยืนหน้าบันไดเรือน หีบใบเล็กวางข้างเท้า เรือที่มาส่งพายห่างออกไป",
+      "subject": "A young woman stands at the foot of the family stair with a small chest; the boat that brought her leaves.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.raise_promise_day",
+      "style": "reality",
+      "tags": [
+        "event:raise.promise_day"
+      ],
+      "alt": "พานขันหมากวางเรียงอยู่กลางเรือน ผู้ใหญ่ผมขาวกับลูกนั่งคุยกันอยู่ด้านหลัง",
+      "subject": "Trays of wedding gifts in the hall; behind them a white-haired parent and a grown child talk quietly.",
+      "loreRefs": []
     }
   ]
 }

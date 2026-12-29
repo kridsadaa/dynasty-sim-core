@@ -33,6 +33,7 @@ function perform(c: Ctx, item: DoItem, v: DoState): void {
   if (item.id === 'train') return void setSkillFocus(c, me, v.player.skills.tracks.find((t) => t.canTrain)!.id);
   if (item.id === 'perk') return void unlockPerk(me, v.player.skills.tracks.find((t) => t.canUnlock)!.perks.find((p) => p.state === 'open')!.id);
   if (item.id === 'legacy') return void unlockDynastyLegacy(c, me, v.dynasty!.legacies.find((l) => l.canUnlock)!.id);
+  if (item.id === 'care') { const e = v.player.household!.elders[0]!; return void familyCommand(c, me, { act: 'care', id: e.id, who: e.options[0]!.who }); }
   const fam = v.player.household?.families.filter((f) => f.build && !f.build.sizes[0]!.problem) ?? [];
   if (item.id === 'branch') return void familyCommand(c, me, { act: 'build', id: fam.find((f) => f.leavingSoon)!.id });
   if (item.id === 'crowded' && !v.player.household!.expand?.canAfford) return void familyCommand(c, me, { act: 'build', id: fam[0]!.id });

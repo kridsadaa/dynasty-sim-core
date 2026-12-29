@@ -115,11 +115,15 @@ export function kinSkillsYearTick(ctx: Ctx): void {
       const skill = aptitudeOf(ch);
       gain(ch, skill, H.kinSkillGain, H.kinSkillCap[0] + knack(ch, skill) * (H.kinSkillCap[1] - H.kinSkillCap[0]));
     }
-    if (age < 7 || age > 16) continue;
+    // วิชาที่เคยเรียนครบ ฝึกต่อเองได้ (raising.ts)
+    const again = ctx.content.balance.raising.second;
+    if (ch.secondSkill && age >= again.ages[0] && age <= again.ages[1]) gain(ch, ch.secondSkill, again.gain, again.cap);
+    if (age < 7 || age > 16 || ch.raising?.kind === 'palace' || ch.raising?.kind === 'temple') continue;
     const parents = livingParents(ctx, ch).filter((p) => sameHouse(ch, p));
     const quick = 1 + Math.max(0, ...parents.map((p) => perkSum(p, 'children')));
     for (const skill of TEACHABLE) {
       const best = Math.max(0, ...parents.map((p) => p.skills[skill] ?? 0));
+      if (ch.raising?.kind === 'skill' && ch.raising.what === skill) continue; // กำลังเรียนวิชานี้จริงจัง ไม่นับซ้ำ
       if (best >= H.teachMin) gain(ch, skill, H.parentGain * quick, best);
     }
   }
@@ -149,7 +153,7 @@ export function teachChildEvent(ctx: Ctx): PreparedEvent | null {
   if (!isAlive(me)) return null;
   const year = yearOf(ctx, ctx.state.meta.day);
   const canTeach = (kid: Character) => !!familyManual(ctx, me) || TEACHABLE.some((s) => (me.skills[s] ?? 0) >= H.teachMin && (me.skills[s] ?? 0) > (kid.skills[s] ?? 0) + 3);
-  const kid = livingChildren(ctx, me).find((k) => sameHouse(me, k) && whereabouts(ctx, k) === 'home'
+  const kid = livingChildren(ctx, me).find((k) => sameHouse(me, k) && !k.raising && whereabouts(ctx, k) === 'home'
     && ageOf(ctx, k) >= H.teachAges[0] && ageOf(ctx, k) <= H.teachAges[1] && year - (k.taughtYear ?? -99) >= H.teachEveryYears && canTeach(k));
   if (!kid || !ctx.rng.chance(H.teachChance)) return null;
   kid.taughtYear = year;
@@ -162,7 +166,7 @@ export function palaceSchoolEvent(ctx: Ctx): PreparedEvent | null {
   const year = yearOf(ctx, ctx.state.meta.day);
   if (!isAlive(me) || me.social.estate !== 'noble' || year < 2425 || isFictionYear(ctx, year) || placeOf(ctx, me) !== 'bangkok') return null;
   const kid = livingChildren(ctx, me).find((k) => k.sex === 'm' && sameHouse(me, k) && whereabouts(ctx, k) === 'home'
-    && ageOf(ctx, k) >= 9 && ageOf(ctx, k) <= 13 && k.marks?.school === undefined);
+    && ageOf(ctx, k) >= 9 && ageOf(ctx, k) <= 13 && !k.raising && k.marks?.school === undefined);
   return kid ? prepareEvent(ctx, 'family.palace_school', { actor: me.id, child: kid.id }) : null;
 }
 

@@ -1,5 +1,5 @@
 import { yearsToDays } from '../core/calendar';
-import { ageOf, isAlive, must, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, must, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId, ChoreDomainDef, ChoreTaskDef, TagId } from '../core/types';
 import { singlePeer } from './acquaintance';
 import { capability } from './body';
@@ -152,7 +152,7 @@ export function applyChore(
 }
 
 /**
- * วัยรุ่นที่ยังไม่มีคู่: บางครั้งชวนกันพายเรือไปเก็บดอกบัวเอง — เรือโคลงตกน้ำ คนต่างเพศมาช่วย/ไปช่วยเขา
+ * หนุ่มสาววัยออกเรือนที่ยังไม่มีคู่: บางครั้งชวนกันพายเรือไปเก็บดอกบัวเอง — เรือโคลงตกน้ำ คนต่างเพศมาช่วย/ไปช่วยเขา
  * (ฉากแต่งจากภาพจำในละคร lore: kinship.lotus_boat_meeting) คนต่างเพศเป็นคนรู้จักที่ยังไม่มีคู่ ไม่มีก็เป็นคนใหม่ละแวกบ้าน
  */
 export function tickOutings(ctx: Ctx, away: number): ChoreEventRequest[] {
@@ -161,7 +161,7 @@ export function tickOutings(ctx: Ctx, away: number): ChoreEventRequest[] {
   const ch = S.characters[S.meta.playerCharacterId];
   if (!isAlive(ch) || away >= 1 || livingSpouse(ctx, ch) || ch.betrothal || ch.eloped) return [];
   const age = ageOf(ctx, ch);
-  if (age < C.outingAge[0] || age > C.outingAge[1] || !ctx.rng.chance(C.outingsPerYear / 12)) return [];
+  if (!grown(ctx, ch) || age < C.outingAge[0] || age > C.outingAge[1] || !ctx.rng.chance(C.outingsPerYear / 12)) return [];
   const other = must(singlePeer(ctx, ch, true), 'peer');
   return [{ event: ch.sex === 'f' ? 'outing.lotus_f' : 'outing.lotus_m', bindings: { actor: ch.id, stranger: other.id }, vars: {} }];
 }

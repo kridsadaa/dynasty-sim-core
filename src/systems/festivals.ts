@@ -1,5 +1,5 @@
 import { yearsToDays } from '../core/calendar';
-import { ageOf, isAlive, lunarOf, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, lunarOf, grown, type Living, type Ctx } from '../core/ctx';
 import type { Character, CharacterId } from '../core/types';
 import { setRelation, singlePeer, spawnLocal } from './acquaintance';
 import type { ChoreEventRequest } from './chores';
@@ -83,7 +83,7 @@ export function companions(ctx: Ctx, ch: Character): { beloved?: CharacterId; ch
   const S = ctx.state;
   const court = Object.values(S.intents).find((i) => i.actorId === ch.id && ctx.content.intents[i.kind]?.target === 'court');
   const beloved = [livingSpouse(ctx, ch)?.id, ch.betrothal?.toId, ch.eloped?.withId, court?.targetId]
-    .map((id) => (id ? S.characters[id] : undefined)).find(isAlive);
+    .map((id) => (id ? S.characters[id] : undefined)).find((c): c is Living => isAlive(c) && grown(ctx, ch, c));
   const child = livingChildren(ctx, ch)
     .filter((k) => k.householdId && k.householdId === ch.householdId && ageOf(ctx, k) >= 3 && ageOf(ctx, k) <= 12 && whereabouts(ctx, k) === 'home')
     .sort((a, b) => b.birthDay - a.birthDay)[0];
@@ -93,7 +93,7 @@ export function companions(ctx: Ctx, ch: Character): { beloved?: CharacterId; ch
 export function canCourt(ctx: Ctx, ch: Character): boolean {
   const age = ageOf(ctx, ch);
   const [min, max] = ctx.content.balance.festivals.peerAge;
-  return age >= min && age <= max && !livingSpouse(ctx, ch) && !ch.betrothal && !ch.eloped;
+  return grown(ctx, ch) && age >= min && age <= max && !livingSpouse(ctx, ch) && !ch.betrothal && !ch.eloped;
 }
 
 // ---------------------------------------------------------------------------

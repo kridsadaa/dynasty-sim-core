@@ -7,7 +7,7 @@ import { icon, type IconId } from './icons';
 //  ขึ้นเฉพาะเรื่องที่กดแล้วทำได้จริง (เงินพอ อายุถึง มีสิทธิ์สั่ง) — เรือนแน่นแต่เงินไม่พอขยายจึงไม่ขึ้น
 // ============================================================================
 
-export type DoId = 'train' | 'crowded' | 'branch' | 'perk' | 'legacy' | 'aim' | 'buy';
+export type DoId = 'train' | 'crowded' | 'branch' | 'care' | 'perk' | 'legacy' | 'aim' | 'buy';
 export type DoPage = 'skills' | 'house' | 'legacy' | 'known';
 export interface DoItem { id: DoId; icon: IconId; title: string; detail: string; page: DoPage }
 export interface DoState { player: CharacterView; dynasty: DynastyView | null; known: readonly KnownPersonView[] }
@@ -27,6 +27,8 @@ export function doable({ player: p, dynasty, known }: DoState): DoItem[] {
   if (h?.crowded && !grow && canBuild[0]) out.push({ id: 'crowded', icon: 'house', page: 'house', title: `ปลูกเรือนแยกให้${canBuild[0].name}`, detail: `อยู่กัน ${h.members} คน จุได้ ${h.capacity} คน ${price(canBuild[0])}` });
   const going = canBuild.find((f) => f.leavingSoon);
   if (going && !(h!.crowded && !grow)) out.push({ id: 'branch', icon: 'house', page: 'house', title: `${going.name}จะแยกเรือนปีหน้า`, detail: `ปลูกเรือนให้ได้ ${price(going)}` });
+  const elder = h?.elders[0];
+  if (elder) out.push({ id: 'care', icon: 'people', page: 'house', title: `${elder.name}ไม่มีคนดูแล`, detail: h!.elders.length > 1 ? `ญาติสูงวัย ${h!.elders.length} คนไม่มีคนวัยทำงานอยู่ด้วย ส่งคนไปอยู่ดูแลได้` : 'ส่งคนในเรือนเราไปอยู่ด้วยได้' });
   const perks = s.tracks.filter((t) => t.canUnlock);
   if (perks.length) out.push({ id: 'perk', icon: 'star', page: 'skills', title: 'ใช้แต้มวิชาที่เก็บไว้', detail: perks.map((t) => `สาย${t.name} ${t.points} แต้ม`).join(' · ') });
   if (dynasty?.legacies.some((l) => l.canUnlock)) out.push({ id: 'legacy', icon: 'legacy', page: 'legacy', title: 'จารึกมรดกตระกูล', detail: 'บารมีของตระกูลพอแล้ว' });

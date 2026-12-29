@@ -7,8 +7,10 @@ import { capability, seriousWound } from '../systems/body';
 import { meritEffectiveness, type EventReport, type PreparedEvent } from '../systems/events';
 import { displayName, livingChildren, livingParents, livingSpouse, singleLabel } from '../systems/factory';
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
-import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier } from '../systems/career';
+import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
 import { warBadges } from '../systems/war';
+import { raiseActHints, raiseNow } from '../systems/raiseMenu';
+import { noteText, SKILL_TH } from '../systems/raising';
 import { whereabouts } from '../systems/whereabouts';
 import { draftReleaseYear, isDrafted } from '../systems/draft';
 import { institutionActive } from '../systems/eras';
@@ -582,33 +584,72 @@ const cardOf = (ctx: Ctx, me: Character, c: Character) => ({
   care: careNeed(ctx, c),
 });
 
-/** ญาติเรียกกันว่าอะไร (มองจากผู้เล่น) */
+/** ญาติเรียกกันว่าอะไร (มองจากผู้เล่น) — ไล่ตามผัง คนกลางที่ตายไปแล้วไม่ทำให้คนที่ยังอยู่หลุดหาย */
 function kinTies(ctx: Ctx, me: Character): Map<Character, string> {
+  const N = ctx.state.familyNodes;
   const out = new Map<Character, string>();
+  const living = (n: FamilyNode | undefined) => { const c = n?.characterId ? ctx.state.characters[n.characterId] : undefined; return isAlive(c) ? c : undefined; };
+  const nodes = (ids: ReadonlyArray<FamilyNode['id'] | null | undefined>) => ids.map((id) => (id ? N[id] : undefined)).filter((n): n is FamilyNode => !!n);
   const older = (c: Character) => c.birthDay < me.birthDay;
+  const mine = N[me.familyNodeId];
   const grand = new Map<Character, string>();
-  for (const p of livingParents(ctx, me)) {
-    out.set(p, p.sex === 'm' ? 'พ่อ' : 'แม่');
-    for (const sib of livingChildren(ctx, p)) {
-      if (sib === me || out.has(sib)) continue;
-      out.set(sib, `${older(sib) ? 'พี่' : 'น้อง'}${sib.sex === 'm' ? 'ชาย' : 'สาว'}`);
+  for (const p of nodes([mine?.fatherId, mine?.motherId])) {
+    const parent = living(p);
+    if (parent) out.set(parent, p.sex === 'm' ? 'พ่อ' : 'แม่');
+    for (const s of nodes(p.childIds)) {
+      const sib = living(s);
+      if (sib === me || s === mine || (sib && out.has(sib))) continue;
+      if (sib) out.set(sib, `${older(sib) ? 'พี่' : 'น้อง'}${sib.sex === 'm' ? 'ชาย' : 'สาว'}`);
       // ลูกของพี่น้อง — สำคัญเมื่อพี่น้องขึ้นสืบต่อแทนพี่/น้องที่ตาย ลูกของผู้ตายกลายเป็นหลาน
-      for (const n of livingChildren(ctx, sib)) out.set(n, n.sex === 'm' ? 'หลานชาย' : 'หลานสาว');
+      for (const k of nodes(s.childIds)) { const n = living(k); if (n) out.set(n, n.sex === 'm' ? 'หลานชาย' : 'หลานสาว'); }
     }
     // ฝ่ายพ่อ: ปู่ ย่า · ฝ่ายแม่: ตา ยาย
-    for (const g of livingParents(ctx, p)) grand.set(g, p.sex === 'm' ? (g.sex === 'm' ? 'ปู่' : 'ย่า') : g.sex === 'm' ? 'ตา' : 'ยาย');
+    for (const g of nodes([p.fatherId, p.motherId])) { const c = living(g); if (c) grand.set(c, p.sex === 'm' ? (g.sex === 'm' ? 'ปู่' : 'ย่า') : g.sex === 'm' ? 'ตา' : 'ยาย'); }
   }
   for (const [g, tie] of grand) out.set(g, tie);
   const spouse = livingSpouse(ctx, me);
   if (spouse) out.set(spouse, me.sex === 'm' ? 'เมีย' : 'ผัว');
   if (me.sex === 'm') for (const w of livingWives(ctx, me)) if (w.wifeRank === 'minor') out.set(w, w.social.estate === 'that' ? 'เมียบ่าว (เมียน้อย)' : 'เมียน้อย');
-  for (const kid of livingChildren(ctx, me)) {
-    out.set(kid, kid.sex === 'm' ? 'ลูกชาย' : 'ลูกสาว');
-    const inLaw = livingSpouse(ctx, kid);
-    if (inLaw) out.set(inLaw, kid.sex === 'm' ? `ลูกสะใภ้ (เมีย${kid.name})` : `ลูกเขย (ผัว${kid.name})`);
-    for (const g of livingChildren(ctx, kid)) out.set(g, g.sex === 'm' ? 'หลานชาย' : 'หลานสาว');
-  }
+  const down = (from: FamilyNode | undefined, words: readonly string[]) => {
+    for (const n of nodes(from?.childIds ?? [])) {
+      const c = living(n);
+      if (c) {
+        out.set(c, `${words[0]}${c.sex === 'm' ? 'ชาย' : 'สาว'}`);
+        const inLaw = words[0] === 'ลูก' ? livingSpouse(ctx, c) : undefined;
+        if (inLaw) out.set(inLaw, c.sex === 'm' ? `ลูกสะใภ้ (เมีย${c.name})` : `ลูกเขย (ผัว${c.name})`);
+      }
+      if (words.length > 1) down(n, words.slice(1));
+    }
+  };
+  down(mine, ['ลูก', 'หลาน', 'เหลน']);
   return out;
+}
+
+/** คำบนปุ่มและหัวหน้าต่างของสิ่งที่ทำกับคนนี้ได้ — ดูจากว่าเป็นอะไรกับผู้เล่นตอนนี้ */
+export function interactionTitle(ctx: Ctx, me: Character, target: Character, tie = kinTies(ctx, me).get(target)): string {
+  if (tie) {
+    if (/^(พ่อ|แม่|ปู่|ย่า|ตา|ยาย)$/.test(tie)) return `ปรนนิบัติ${target.name}`;
+    if (/^(ลูกชาย|ลูกสาว|หลาน|เหลน|เมีย|ผัว)/.test(tie)) return `ดูแล${target.name}`;
+  }
+  return tie || (target.householdId && target.householdId === me.householdId) ? `คุยกับ${target.name}` : `ไปหา${target.name}`;
+}
+
+/** นิสัยที่เด่นของคนนี้เป็นคำ ไม่เกินสองข้อ */
+function natureWords(ch: Character): string[] {
+  const W: Array<[keyof Personality, string, string]> = [['boldness', 'ใจกล้า', 'ขี้กลัว'], ['agreeableness', 'ว่าง่าย', 'ดื้อ'], ['resilience', 'หนักแน่น', 'ใจอ่อนไหว'], ['pride', 'ทะนงตัว', 'ถ่อมตัว']];
+  return W.map(([k, hi, lo]) => ({ d: Math.abs(ch.personality[k] - 0.5), w: ch.personality[k] > 0.5 ? hi : lo }))
+    .filter((x) => x.d >= 0.12).sort((a, b) => b.d - a.d).slice(0, 2).map((x) => x.w);
+}
+const AT_TH = { army: 'ไปทัพ', temple: 'อยู่วัด', palace: 'อยู่ในวัง' } as const;
+/** ตอนนี้อยู่ที่ไหน มองจากผู้เล่น */
+const placeWord = (ctx: Ctx, me: Character, c: Character): string => {
+  const at = whereabouts(ctx, c);
+  return at !== 'home' ? AT_TH[at] : c.householdId && c.householdId === me.householdId ? 'อยู่เรือนเดียวกัน' : 'อยู่คนละเรือน';
+};
+/** วิชาที่เก่งที่สุด — ไม่มีวิชาที่ถึง 5 คืน undefined */
+function bestSkill(ch: Character, text: TextTable): string | undefined {
+  const [k, v] = Object.entries(ch.skills).sort((a, b) => b[1] - a[1])[0] ?? [];
+  return k && v! >= 5 ? `${SKILL_TH[k] ?? t(text, 'skill', k)} ${Math.round(v!)}` : undefined;
 }
 
 function closeness(f: number): string {
@@ -637,8 +678,8 @@ export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
     const inHousehold = Boolean(c.householdId && c.householdId === me.householdId);
     return {
       id: c.id, nodeId: c.familyNodeId, name: c.name, age: ageOf(ctx, c), tie, kin: true, inHousehold,
-      statuses: statusBadges(ctx, c, text),
-      detail: inHousehold ? 'อยู่เรือนเดียวกัน' : 'อยู่คนละเรือน',
+      statuses: statusBadges(ctx, c, text), actLabel: interactionTitle(ctx, me, c, tie),
+      detail: [placeWord(ctx, me, c), ...raiseNow(ctx, c).slice(0, c.office ? 0 : 1)].join(' · '),
       actions: [], focus: false, worry: worryText(ctx, c, text), ...cardOf(ctx, me, c),
     };
   });
@@ -651,8 +692,9 @@ export function knownView(ctx: Ctx, text: TextTable): KnownPersonView[] {
       return {
         id: c.id, nodeId: c.familyNodeId, name: c.name, age,
         tie: me.betrothal?.toId === c.id ? 'คู่หมั้น' : me.eloped?.withId === c.id ? 'อยู่ด้วยกัน (ยังไม่ได้แต่ง)'
-          : relationStrength(ctx, me.id, c.id, 'friend') >= 0.5 ? 'เพื่อนสนิท' : 'คนรู้จัก',
-        kin: false, inHousehold: false,
+          : c.promise && ctx.state.characters[c.promise.toId] ? `คู่หมั้นของ${ctx.state.characters[c.promise.toId]!.name}`
+            : relationStrength(ctx, me.id, c.id, 'friend') >= 0.5 ? 'เพื่อนสนิท' : 'คนรู้จัก',
+        kin: false, inHousehold: false, actLabel: interactionTitle(ctx, me, c),
         statuses: [...(current?.targetId === c.id ? [{ label: `กำลัง${text[ctx.content.intents[current.kind]?.textKey ?? ''] ?? 'ผูกมิตร'}`, tone: 'good' as const }] : []), ...statusBadges(ctx, c, text)],
         detail: [localOrigin(ctx, c), DISTANCE_TH[c.local!.distance], status, closeness(familiarity(ctx, me.id, c.id)),
           c.sex !== me.sex && isSingle(ctx, c) && familiarity(ctx, me.id, c.id) >= 0.25 ? familyTalk(ctx, c) : null,
@@ -1043,6 +1085,14 @@ function houseEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventEffect
   });
 }
 
+/** op 'raise': ผลมาจากกติกาเดียวกับที่ทำจริง (raiseMenu.ts) */
+function raiseEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventEffect[] {
+  return effects.flatMap((e) => {
+    const child = e.op === 'raise' && ctx.state.characters[p.instance.bindings[e.role] ?? ('' as Character['id'])];
+    return e.op === 'raise' && child ? raiseActHints(ctx, p.actor, child, e.action, e.dept).map((h) => fx(h.icon, h.text, h.tone)) : [];
+  });
+}
+
 /** ทุกอย่างที่บอกได้ก่อนเลือก เรียงตามที่แสดง ความเสี่ยงอยู่ท้าย */
 function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][number], text: TextTable, vars: Record<string, string>, story: string): EventEffect[] {
   const own = text[ageKey(ctx, p, o.textKey, text)] ?? o.textKey;
@@ -1055,7 +1105,7 @@ function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][n
   const match = o.effects.find((e) => e.op === 'marry');
   const [child, partner] = match?.op === 'marry' ? [match.role, match.with].map((r) => ctx.state.characters[p.instance.bindings[r] ?? ('' as Character['id'])]) : [];
   const sinsot = child && partner ? npcSinsot(ctx, child, partner) : 0;
-  const sure = once([...(told ?? []), ...houseEffects(ctx, p, o.effects), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
+  const sure = once([...(told ?? []), ...houseEffects(ctx, p, o.effects), ...raiseEffects(ctx, p, o.effects), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
     ...(o.hintKey ? [] : othersFeel(o.effects, vars, said))]);
   // จ่ายเท่ากันทั้งสำเร็จและพลาด → บอกครั้งเดียว ไม่ให้อ่านเหมือนจ่ายสองรอบ
   const paid = new Set(sure.filter((e) => e.icon === 'money').map((e) => e.text));
@@ -1066,8 +1116,9 @@ function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][n
 /** ความเกี่ยวข้องกับผู้เล่น: ญาติเรียกตามญาติ คนนอกเรียกตามที่ผู้เล่นรู้อยู่แล้ว */
 function tieWord(ctx: Ctx, me: Character, c: Character, tie: string | undefined): string {
   const mine = (kind: Parameters<typeof relationStrength>[3]) => relationStrength(ctx, me.id, c.id, kind);
+  const engaged = c.local && c.promise && ctx.state.characters[c.promise.toId];
   return tie ?? (me.betrothal?.toId === c.id ? 'คู่หมั้น' : mine('patron') >= 0.3 ? 'ผู้ใหญ่ที่นับถือ'
-    : mine('grudge') >= 0.3 || mine('rival') >= 0.3 ? 'ไม่ถูกกัน' : mine('friend') >= 0.5 ? 'เพื่อนสนิท' : c.local ? 'คนรู้จัก' : estateLabel(ctx, c.social.estate));
+    : engaged ? `คู่หมั้นของ${engaged.name}` : mine('grudge') >= 0.3 || mine('rival') >= 0.3 ? 'ไม่ถูกกัน' : mine('friend') >= 0.5 ? 'เพื่อนสนิท' : c.local ? 'คนรู้จัก' : estateLabel(ctx, c.social.estate));
 }
 
 /** คนที่ข้อความเอ่ยชื่อแล้วเท่านั้น — คนที่ข้อความไม่บอกชื่อ (เช่นคนร้าย) ห้ามโผล่ */
@@ -1349,6 +1400,7 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
   section('นิสัย', (Object.keys(PERSONALITY_TH) as Array<keyof Personality>).map((k) => `${PERSONALITY_TH[k]} ${percent(ch.personality[k])}`));
   section('ทักษะ', Object.entries(ch.skills).filter(([, v]) => v > 0)
     .map(([k, v]) => `${ctx.content.chores.skillLabels[k] ?? t(text, 'skill', k)} ${Math.round(v)}`));
+  section('ผู้ใหญ่เลี้ยงมาอย่างไร', [...raiseNow(ctx, ch), ...(ch.raised ?? []).map(noteText).reverse()]);
   section('ความสัมพันธ์', Object.values(S.relations).filter((r) => r.from === ch.id)
     .sort((a, b) => Math.abs(b.strength) - Math.abs(a.strength))
     .map((r) => `${RELATION_TH[r.kind]}กับ${charName(r.to)} (${percent(r.strength)})`));
@@ -1369,7 +1421,7 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
     status: isAlive(ch) ? 'ยังมีชีวิต' : `ถึงแก่กรรม${cause ? ` (${ctx.tags.label(cause)})` : ''}`,
     statuses: statusBadges(ctx, ch, text),
     facts, sections, links,
-    ...(isAlive(ch) && ch.id !== S.meta.playerCharacterId ? { characterId: ch.id } : {}),
+    ...(isAlive(ch) && ch.id !== S.meta.playerCharacterId ? { characterId: ch.id, actLabel: interactionTitle(ctx, must(S.characters[S.meta.playerCharacterId], 'player'), ch) } : {}),
     portraitTags: personTags(ctx, ch),
   };
 }
@@ -1406,7 +1458,7 @@ function leftBehind(ctx: Ctx, dead: Character): string {
 }
 
 /** ผู้เล่นตายและมีผู้สืบได้มากกว่าหนึ่งคน → ให้เลือก (ตัวเลือกแรก = ตามธรรมเนียม) */
-export function heirChoiceView(ctx: Ctx): EventView | null {
+export function heirChoiceView(ctx: Ctx, text: TextTable): EventView | null {
   const dead = ctx.state.characters[ctx.state.meta.playerCharacterId];
   if (!dead || isAlive(dead)) return null;
   const cands = heirCandidates(ctx, dead).slice(0, MAX_HEIR_OPTIONS);
@@ -1429,6 +1481,9 @@ export function heirChoiceView(ctx: Ctx): EventView | null {
         effects: [
           ...(i === 0 ? [fx('key', 'ตามธรรมเนียม')] : []),
           ch.householdId && ch.householdId === dead.householdId ? fx('people', 'อยู่เรือนเดียวกัน เล่นต่อที่เรือนนี้') : fx('people', `อยู่คนละเรือน จะไปเล่นต่อที่เรือนนั้น${leftBehind(ctx, dead)}`, 'warn'),
+          ...[bestSkill(ch, text)].filter((x): x is string => !!x).map((x) => fx('skill', `เก่งที่สุดคือ${x}`)),
+          ...(ch.office ? [fx('office', `รับราชการเป็น${postName(ctx, ch)}`)] : []),
+          ...(ch.raised?.length ? [fx('people', noteText(ch.raised.at(-1)!))] : []),
           fx('money', share && totalW ? `ได้มรดกราว ${pct(share.weight / totalW)}%` : 'ไม่ได้ส่วนมรดก'),
         ],
       };
@@ -1783,6 +1838,11 @@ function familiesView(ctx: Ctx, me: Character, hh: Household): Pick<HouseholdVie
   const out = leaveHomeUnit(ctx, me);
   const alive = branchHouses(ctx, me);
   const lone = out ? leftAlone(ctx, hh, out.u).map((c) => c.name) : [];
+  /** ส่งคนกลุ่มนี้ไปแล้ว ใครในเรือนเราจะไม่มีคนดูแลเสียเอง */
+  const careWarn = (who: Character[]) => {
+    const left = leftAlone(ctx, hh, { members: who }).map((c) => (c.id === me.id ? 'เรา' : c.name));
+    return left.length ? { warn: `${left.join('กับ')}จะไม่เหลือคนวัยทำงานอยู่ดูแล` } : {};
+  };
   const mineAt = (h: Household) => h.branchOf || h.id === hh.branchOf ? undefined : h.memberIds.map((id) => S.characters[id]).find((c) => isAlive(c) && c.id !== h.headId && livingChildren(ctx, me).includes(c))?.name;
   return {
     families,
@@ -1801,9 +1861,9 @@ function familiesView(ctx: Ctx, me: Character, hh: Household): Pick<HouseholdVie
       };
     }),
     elders: careRequests(ctx, me).slice(0, 3).map((r) => ({
-      id: r.hh.id,
+      id: r.hh.id, name: r.elder.name,
       text: `${r.elder.name} ${elderTie(ctx, me, r.elder)} อายุ ${ageOf(ctx, r.elder)} ปี ${houseMembersCount(ctx, r.hh) > 1 ? 'ไม่มีคนวัยทำงานอยู่ด้วย' : 'อยู่เรือนคนเดียว'} ถ้าไม่ส่งใครไป ก็อยู่กันอย่างเดิม อาจมีญาติเรือนอื่นมาดูแลภายหลัง`,
-      options: r.options.slice(0, 3).map((o) => ({ who: o.who[0]!.id, label: `ให้${o.name}ไปอยู่ดูแล`, hint: `ย้ายไปอยู่เรือนนั้นเลย ${o.who.length} คน (${o.who.map((c) => `${c.name} ${ageOf(ctx, c)} ปี`).join(' · ')}) เรือนเราเหลือ ${houseMembersCount(ctx, hh) - o.who.length} คน · ${r.elder.name}ผูกพันกับเรามากขึ้น` })),
+      options: r.options.slice(0, 3).map((o) => ({ who: o.who[0]!.id, label: `ให้${o.name}ไปอยู่ดูแล`, hint: `ย้ายไปอยู่เรือนนั้นเลย ${o.who.length} คน (${o.who.map((c) => `${c.name} ${ageOf(ctx, c)} ปี`).join(' · ')}) เรือนเราเหลือ ${houseMembersCount(ctx, hh) - o.who.length} คน · ${r.elder.name}ผูกพันกับเรามากขึ้น`, ...careWarn(o.who) })),
     })),
     lostBranches: (S.meta.branches ?? []).filter((b) => b.id !== hh.id && !alive.some((h) => h.id === b.id)).map((b) => `เรือนที่${b.name}แยกไปปี ${b.year}`),
   };
@@ -1897,8 +1957,22 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
   };
 }
 
-export function interactionView(ctx: Ctx, targetId: string): InteractionView {
+const GROUPS: InteractionView['groups'] = [
+  { id: 'current', title: 'กำลังทำ' }, { id: 'heart', title: 'ใจ' }, { id: 'know', title: 'ผูกสัมพันธ์' }, { id: 'teach', title: 'สอนที่เรือน' }, { id: 'future', title: 'อนาคต' }, { id: 'secret', title: 'เรื่องลับ' },
+];
+const PAGES = [{ id: 'skill', title: 'สอนวิชาให้' }, { id: 'habit', title: 'ฝึกนิสัยให้' }, { id: 'office', title: 'ฝากราชการให้' }, { id: 'promise', title: 'หมั้นไว้ให้' }];
+
+export function interactionView(ctx: Ctx, targetId: string, text: TextTable): InteractionView {
   const me = must(ctx.state.characters[ctx.state.meta.playerCharacterId], 'player');
   const target = targetId === SELF ? me : must(ctx.state.characters[targetId as Character['id']], 'คนนี้');
-  return { name: target.name, ...(target === me ? { title: 'หาทางคลายใจ (ปีละครั้ง)' } : {}), actions: interactionsFor(ctx, me, target) };
+  const actions = interactionsFor(ctx, me, target);
+  const tie = target === me ? undefined : kinTies(ctx, me).get(target);
+  const best = bestSkill(target, text);
+  return {
+    name: target.name,
+    title: target === me ? 'หาทางคลายใจ (ปีละครั้ง)' : interactionTitle(ctx, me, target, tie),
+    ...(tie ? { about: [`${tie} อายุ ${ageOf(ctx, target)} ปี`, placeWord(ctx, me, target), best && `เก่งที่สุดคือ${best}`, ...natureWords(target)].filter(Boolean).join(' · ') } : {}),
+    current: target === me ? [] : raiseNow(ctx, target), past: target === me ? [] : (target.raised ?? []).map(noteText),
+    groups: GROUPS, pages: PAGES.map((p) => ({ id: p.id, title: `${p.title}${target.name}` })), actions,
+  };
 }

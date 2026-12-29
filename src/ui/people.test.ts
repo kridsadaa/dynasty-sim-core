@@ -5,7 +5,7 @@ import type { KnownPersonView } from '../engine/protocol';
 import { groupPeople } from './people';
 
 const person = (id: string, more: Partial<KnownPersonView>): KnownPersonView => ({
-  id, nodeId: id, name: id, age: 30, tie: 'น้องชาย', kin: true, inHousehold: true, statuses: [], detail: '', actions: [], focus: false,
+  id, nodeId: id, name: id, age: 30, tie: 'น้องชาย', actLabel: `คุยกับ${id}`, kin: true, inHousehold: true, statuses: [], detail: '', actions: [], focus: false,
   portraitTags: [], feeling: 'เฉยๆ', care: null, ...more,
 });
 

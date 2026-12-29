@@ -6,7 +6,7 @@ import { buildContentDB } from '../content';
 import { yearsToDays } from '../core/calendar';
 import { isAlive, makeCtx, yearStart, type Ctx } from '../core/ctx';
 import type { Character, GameState, Household } from '../core/types';
-import { migrate } from '../engine/persistence';
+import { CURRENT_SCHEMA, migrate } from '../engine/persistence';
 import { choiceResult, choiceSnapshot, eventView, heirChoiceView, playerView, treeView } from '../engine/views';
 import {
   askBranch, askStay, careRequests, leaveHome, readyToLeave, sendProblem, branchHouses, branchYearTick, buildCost, buildFor, buildProblem, crowdDeath, crowding, crowdStress, crowdYear, familyCommand, helpProblem, keeperOf,
@@ -327,7 +327,7 @@ test('เซฟ schema 9 ที่คนล้น: ทยอยแยก ไม�
   const old = JSON.parse(JSON.stringify(h.ctx.state)) as GameState;
   old.meta.schemaVersion = 9;
   migrate(old);
-  assert.equal(old.meta.schemaVersion, 10);
+  assert.equal(old.meta.schemaVersion, CURRENT_SCHEMA);
   assert.equal(old.households[h.hh.id]!.oldCrowd, true);
   const ctx = makeCtx(old, content);
   const hh = old.households[h.hh.id]!;
@@ -503,7 +503,7 @@ test('เลือกผู้สืบ: บอกว่าอยู่เรื
   setKeeper(h.ctx, h.me, h.hh, unitOf(h.ctx, h.hh, h.son.id)!);
   sendAway(h.ctx, h.me, h.hh, unitOf(h.ctx, h.hh, h.girl.id)!);
   markDead(h.ctx, h.me, 'situation:old_age');
-  const fx = heirChoiceView(h.ctx)!.options.map((o) => [o.id, o.effects!.some((e) => /เรือนเดียวกัน/.test(e.text))] as const);
+  const fx = heirChoiceView(h.ctx, {})!.options.map((o) => [o.id, o.effects!.some((e) => /เรือนเดียวกัน/.test(e.text))] as const);
   const map = new Map(fx);
   assert.equal(map.get(h.son.id), true);
   if (map.has(h.girl.id)) assert.equal(map.get(h.girl.id), false);
@@ -555,6 +555,18 @@ test('ผู้ตรวจ B1: ไม่ดึงคนจากเรือน
   h.child('m', 17, h.me, 'น้อย');
   h.child('f', 19, h.me, 'บัว'); // ลูกสาวคนสุดท้อง = คนอยู่ดูแลเรือนเรา
   assert.deepEqual(careRequests(h.ctx, h.me)[0]!.options.map((o) => o.name), ['แก้ว'], 'น้อยอายุ 17 กับบัวที่อยู่ดูแลไม่อยู่ในตัวเลือก');
+});
+
+test('ส่งคนไปดูแลญาติ: เตือนเมื่อเราที่สูงวัยจะไม่เหลือคนวัยทำงาน · คนที่หมั้นไว้ไม่อยู่ในตัวเลือก', () => {
+  const setup = (age: number) => { const h = withGran(); h.me.birthDay = h.ctx.state.meta.day - yearsToDays(age); h.gran.birthDay = h.ctx.state.meta.day - yearsToDays(88); const girl = h.child('f', 22, h.me, 'แก้ว'); h.child('f', 14, h.me, 'บัว'); return { ...h, girl }; };
+  const warn = (h: ReturnType<typeof setup>) => playerView(h.ctx, text).household!.elders[0]!.options.find((o) => o.who === h.girl.id)!.warn;
+  const old = setup(63);
+  for (const c of old.hh.memberIds.map((id) => old.ctx.state.characters[id]!)) if (c.id === old.wife.id) c.birthDay = old.ctx.state.meta.day - yearsToDays(64);
+  assert.match(warn(old) ?? '', /เรา.*จะไม่เหลือคนวัยทำงานอยู่ดูแล/);
+  assert.equal(warn(setup(45)), undefined);
+  const h = setup(45);
+  h.girl.promise = { toId: h.wife.id, byId: h.me.id, madeDay: 0, weddingDay: h.ctx.state.meta.day + 100, delays: 0 };
+  assert.ok(!careRequests(h.ctx, h.me).some((r) => r.options.some((o) => o.who.includes(h.girl))));
 });
 
 test('ผู้ตรวจ B2: ครอบครัวที่เลือกให้อยู่ดูแลเรือนเราไม่ถูกดึงไป และ keeperId ยังชี้คนในเรือน', () => {
@@ -705,7 +717,7 @@ test('คำบอกของคนอยู่ดูแลและหน้�
   sendAway(h.ctx, h.me, h.hh, unitOf(h.ctx, h.hh, h.girl.id)!);
   joinHousehold(h.ctx, h.keeper, h.ctx.state.households[h.girl.householdId!]!); // ลูกสาวอีกคนไปอยู่เรือนอื่น
   markDead(h.ctx, h.me, 'situation:old_age');
-  const opts = heirChoiceView(h.ctx)!.options;
+  const opts = heirChoiceView(h.ctx, text)!.options;
   const say = (id: string) => opts.find((o) => o.id === id)!.effects!.map((e) => e.text).join(' ');
   assert.match(say(h.keeper.id), /ที่นา 6 แปลง ทาส 5 คนของเรือนนี้ไม่ตามไป/);
   assert.doesNotMatch(say(h.son.id), /ไม่ตามไป/);

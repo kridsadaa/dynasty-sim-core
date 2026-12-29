@@ -57,6 +57,7 @@
 | `barge.ts` | ขบวนเรือหลวงเดือน 12 (`meta.barge`) — ดูหัวข้อ "ขบวนเรือหลวงเดือน 12" ด้านล่าง และ [design-barge-procession.md](design-barge-procession.md) |
 | `homelife.ts` | เรื่องในเรือน: เลื่อน/ลดยศแล้วกลับบ้าน สอนวิชาลูก ลูกน้อยใจ ทรัพย์ซ่อน แม่ผัวลูกสะใภ้; `husbandYearTick` ราชการของสามี; `kinSkillsYearTick` วิชาของญาติโตตามวัย |
 | `branching.ts` | คนในเรือนและการแยกเรือน: ครอบครัวย่อย (`unitsOf` คนหนึ่งอยู่ได้ครอบครัวเดียว) ใครอยู่ต่อ (`staysWhy` `keeperOf`) ปลูกเรือนให้ ขอให้อยู่ ให้ไปเอง เรือนญาติ (`branchHouses`) ผลของเรือนแน่น (`crowdYear` `crowdDeath`) รอบปีทุก 1 ม.ค. (`branchYearTick`) — ทุกคำสั่งมี `...Problem` ที่ปุ่ม เงื่อนไข event และตอนทำจริงใช้ร่วมกัน · ตัวเลขอยู่ใน `balance.household` — [design-household.md](design-household.md) |
+| `raising.ts` · `sonCareer.ts` · `promise.ts` · `raiseMenu.ts` | เลี้ยงและส่งเสริมลูกหลาน: สอนวิชา ฝึกนิสัย เรียนที่วัด อยู่ในวัง (`Character.raising` จบแล้วจดลง `raised` ด้วย `raised.ts` ซึ่งเรียกจากวันแต่งและวันตายด้วย) · ฝากลูกชายเข้ารับราชการและราชการของลูกรายปี · หมั้นไว้ให้ (`Character.promise` อยู่ทั้งสองฝ่าย แยกจาก `betrothal` ของผู้เล่น) · ปุ่มและ event `raise.*` — ทุกอย่างผ่าน `Gate` ตัวเดียว (undefined = ได้ · null = ไม่มีทางทำได้ ไม่แสดง · คำ = เหตุผล) ดู [design-raising.md](design-raising.md) |
 | `livelihood.ts` | อาชีพนอกราชการ ราคาข้าว เป้าหมายหลายปี (`Character.goal`) ข่าวตามระยะ (`meta.news`) — [design-livelihood.md](design-livelihood.md) |
 | `monk.ts` | บวชไม่สึก: ฐานะ `monk` ไม่มีเรือน อาชีพ หรือตำแหน่ง (`layLife` เก็บฐานะเดิมไว้ตอนลาสิกขา); รับมรดกเป็นคนท้ายสุด; ไม่ตายจากศึกที่เกณฑ์คน |
 | `achievements.ts` + `src/card.ts` | ความสำเร็จ 16 ข้อ (`meta.achieved` ต่อเกม, localStorage ต่อเครื่อง), ฉายาชีวิต `lifeEpithet`, การ์ดภาพ 1080×1350 วาดด้วย canvas |
@@ -83,6 +84,7 @@
 | `src/ui/actions.ts` | "ทำได้ตอนนี้": `doable` เรียงตามความสำคัญ ขึ้นเฉพาะที่กดแล้วทำได้จริง (`actions.test.ts` ลองทำจริงหลายชีวิต) · "ไว้ก่อน" จำใน `nowSnooze` · บรรทัด "ต่อไป" มาจาก `CharacterView.next` |
 | `src/ui/start.ts` | หน้าเริ่มเกม (`startPage` อยู่ในหน้าเซฟตอนยังไม่เริ่มเล่น) และคำแนะนำครั้งแรก 3 จุด (`TIPS` จำใน `tipsSeen`) |
 | `src/ui/glossary.ts` | ศัพท์เก่า ปุ่ม ? ใต้ข้อความ · เพิ่มคำต้องมี id ใน `lore/entries` |
+| `src/ui/interact.ts` | หน้าต่างสิ่งที่ทำกับคนหนึ่งได้: หมวด หน้าที่สองพร้อมปุ่มกลับ และที่ผ่านมา · หัวหน้าต่างมาจาก `interactionTitle` (`views.ts`) |
 | `src/ui/people.ts` | การ์ดคนและกลุ่มในหน้าผู้คน กับหน้าคนในเรือนใต้แถวครอบครัว · "ต้องดูแลตอนนี้" ใช้ `careNeed` (`views.ts`) เกณฑ์เดียวกับแถวครอบครัว และนับเฉพาะญาติในเรือน · การ์ดบอกความรู้สึกเป็นคำ (`feeling`) ห้ามส่งตัวเลข · ภาพของคนมาจาก `personTags` ที่เดียว |
 | `src/systems/looks.ts` | แบบหน้า 5 แบบ (`look` 0–4 บน FamilyNode, tag `look:n` ของภาพ): ลูกคนแรกเหมือนพ่อหรือแม่ พี่น้องเพศเดียวกันไม่ซ้ำจนเกิน 5 คน คนเดิมใช้แบบเดิมทุกวัย · ไม่ใช้ RNG ของเกม · เกมใหม่: หน้าปู่ย่าตายายมาจาก seed (`seedLook`) หรือแบบที่ผู้เล่นเลือก (`newGame.look`) พ่อและตัวเอกหน้าตามปู่ · เซฟเก่าแจกตอนโหลด (`fillLooks`) คนนอกเลือกจาก id · บทบาทมีครบห้าแบบ (ขุนนางแบบหน้า 1–4 ใช้ภาพร่วมทุกกรมตามขั้น · ขุนนางชราแบบหน้า 0 ใช้ภาพเดียวกันทุกขั้น) · ชุดหลัง 2454 มีครบห้าแบบ (`_late.1`–`.4`) |
 | `src/art/faces.ts` | จุดตัดหน้าของภาพคนทุกภาพ · `npm run art:faces` ตัดเป็น `public/art/faces/<id>.webp` 160 px ที่ `faceOf` ใช้ (เพิ่ม `-- ไฟล์.png` ได้แผ่นรวมไว้ตรวจ) · เปลี่ยนหรือเพิ่มภาพคน: `art:ingest` → เติมจุดตัด → `art:faces` ลืมแล้ว `faces.test.ts` เตือน |
@@ -92,7 +94,7 @@
 ### เนื้อหาและเครื่องมือ
 | ที่อยู่ | หน้าที่ |
 |---|---|
-| `public/content/events.json` | event ทั้งหมด (226 event ณ 2026-12-29) — ผล (`effects`) ชนิดเช่น `bond` `relation` `stress` `merit` `wealth` `favor` `skill` `career` |
+| `public/content/events.json` | event ทั้งหมด (230 event ณ 2026-12-29) — ผล (`effects`) ชนิดเช่น `bond` `relation` `stress` `merit` `wealth` `favor` `skill` `career` |
 | `public/content/rules.json` | `history` (เหตุการณ์ประวัติศาสตร์ + shock; ฟิลด์ `lasts` กำหนดปีของ badge) และกติกาอื่น |
 | `public/content/balance.json` | ตัวเลขสมดุล (ตายรายปี, มรดก, เทศกาล, ราชการ ฯลฯ) |
 | `public/content/` อื่นๆ | `offices` `chores` `intents` `tags` `names` `anatomy` `traitKinds` และข้อความไทย (`text.th.json`) |
@@ -114,6 +116,7 @@
 | [design-choice-risk.md](design-choice-risk.md), [design-tradeoffs.md](design-tradeoffs.md) | ความเสี่ยงที่ผูกกับตัวเลือก; ข้อแลกเปลี่ยนได้อย่างเสียอย่างใน event |
 | [design-official-punishment.md](design-official-punishment.md), [design-rank-portraits.md](design-rank-portraits.md) | โทษขุนนางและการขออภัยโทษ; ภาพตัวละครตามขั้นยศ |
 | [design-sick-child.md](design-sick-child.md), [design-barge-procession.md](design-barge-procession.md) | ลูกไข้หนัก; ขบวนเรือหลวงเดือน 12 |
+| [design-raising.md](design-raising.md) | เลี้ยงและส่งเสริมลูกหลาน อายุ 18 ของเรื่องคู่ (PLAN 18b ขั้น 5) |
 | [design-household.md](design-household.md) | คนในเรือน การแยกเรือน ปลูกเรือนให้ลูกหลาน เรือนแน่น |
 | [design-livelihood.md](design-livelihood.md) | อาชีพ ราคาข้าว เป้าหมายหลายปี ข่าวตามระยะ |
 | [design-travel.md](design-travel.md) | เมือง สายน้ำ การเดินทาง (PLAN 4b — ทำถึงขั้น 3: ที่ตั้งเรือน โรคลามตามแผนที่ เลือกเส้นทาง) |
@@ -165,6 +168,7 @@
 ### ศึกหลังเสียกรุง (เก้าทัพ ท่าดินแดง)
 - **เรื่องในเรือนปีละครั้งกระจายคนละวัน = `YEARLY_HOME_EVENTS` (systems/world.ts)** เพิ่มเรื่องใหม่ที่ไม่ผูกกับวันขึ้นปีที่นี่ อย่าใส่ในรอบ 1 ม.ค. (หน้าต่างจะซ้อนกัน)
 - **ที่อยู่ตอนนี้ = `whereabouts(ctx, ch)` (systems/whereabouts.ts)** คืน `home` / `army` (atWar) / `temple` (isNovice หรือ estate monk) — ที่เดียวที่ world.ts (`atHome` งด intent แต่งงาน งานบุญ เรื่องในเรือน event ราชการ), intent.ts `awayLabor`, barge.ts, festivals.ts `companions`, views.ts แผงตัวละคร ใช้ตัดสิน · event ประกาศ `trigger.at` (ไม่ใส่ = `['home']`): `war2xxx.*` home+army, `body.*` ทุกที่, `family.death`/`family.death_bad` home+temple, `novice.*` temple — `pickEvent` กรองตาม `allowedAt` · `sim:check` [5h4h] ตรวจทุก event ที่ส่งถึงผู้เล่นใน [1] [5h4d] [5h4g] · ย้ายไปอยู่ใกล้คนที่หมายปอง (intent) ยังนับเป็น home (แรงงานคิดใน awayLabor) · **เพิ่มสถานะใหม่ (ถูกกวาดต้อน บวชตลอดชีวิต ราชการหัวเมือง):** เพิ่มชนิดใน `Whereabouts` (types.ts) + ใน `whereabouts()` แล้วใส่ `trigger.at` ให้ event ที่เกิดที่นั่นได้
+- **เรื่องคู่ทุกอย่างเริ่มที่ `WED_AGE` 18 (`core/ctx.ts`)** — ทางใหม่ที่ทำให้คนแต่ง เกี้ยว ค้างเรือน หรือตั้งครรภ์ ต้องผ่าน `grown()` · `adult.test.ts` เล่นสุ่มแล้วสแกนหาคนอายุต่ำกว่านี้ แม้ตั้งตัวเลขในเนื้อหาให้ต่ำ
 - **ย้ายครอบครัวออกจากเรือน = `foundBranch` (systems/branching.ts) ทางเดียว** — จด `branchOf` และ `meta.branches` ให้เรือนใหม่ยังเป็นญาติที่ผู้เล่นติดต่อได้ · `Character.moveOutDay` = วันที่เร็วที่สุดที่แยกได้ ไม่ใช่วันย้ายจริง (ย้ายทุก 1 ม.ค. ปีละไม่เกิน `leavePerYear`)
 - **เรื่องเดียวเล่าหลายแบบตามสถานะจริง:** ระบบที่สร้างเรื่องใส่ `vars.tell` แล้ว `variantKey` หาข้อความ `<textKey>.<tell>` ถ้าไม่มีใช้ข้อความปกติ
 - **ห้ามย้ายคนออกจากเรือนผู้เล่นเองโดยไม่บอก:** `careForElder` ข้ามเรือนผู้เล่น ผู้เล่นส่งคนไปเองผ่าน `careRequests`/`sendCare` · ทางที่ย้ายเองได้มีแค่การแยกเรือนตามกำหนดซึ่งหน้าเรือนบอกล่วงหน้าและมีบรรทัดในบันทึก

@@ -1,5 +1,5 @@
 import { yearsToDays } from '../core/calendar';
-import { ageOf, isAlive, must, newId, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, must, newId, grown, type Ctx } from '../core/ctx';
 import type { Character, Estate, Intent, IntentApproachDef, IntentDef, IntentKindId } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, relationStrength, setRelation, spawnLocal, tradeOf } from './acquaintance';
 import { scarModifiers } from './body';
@@ -83,7 +83,8 @@ export function targetProblem(ctx: Ctx, def: IntentDef, actor: Character, target
   }
   if (target.sex === actor.sex) return 'invalid';
   if (actor.social.estate === 'monk') return 'monk';
-  if (ageOf(ctx, target) < def.minAge) return 'young';
+  if (!grown(ctx, actor)) return 'age';
+  if (!grown(ctx, target) || ageOf(ctx, target) < def.minAge) return 'young';
   // ชายที่มีเมียแล้วเกี้ยวหญิงอื่นได้ถ้ารับเมียน้อยไหว — สำเร็จแล้วรับเป็นเมียน้อย (ดู tickIntents)
   if (livingSpouse(ctx, actor) && minorWifeProblem(ctx, actor)) return 'married';
   if (actor.betrothal || actor.eloped) return 'betrothed';
@@ -314,7 +315,7 @@ export function arrangedMatchEvent(ctx: Ctx): PreparedEvent | null {
   const player = S.characters[S.meta.playerCharacterId];
   if (!isAlive(player)) return null;
   const age = ageOf(ctx, player);
-  if (age < W.marriageAge[player.sex][0] || age > I.arrangedMaxAge) return null;
+  if (!grown(ctx, player) || age < W.marriageAge[player.sex][0] || age > I.arrangedMaxAge) return null;
   if ((S.familyNodes[player.familyNodeId]?.spouseIds.length ?? 0) > 0 || player.betrothal || player.eloped) return null;
   const current = activeIntent(ctx, player.id);
   if (current && ctx.content.intents[current.kind]?.target === 'court') return null;

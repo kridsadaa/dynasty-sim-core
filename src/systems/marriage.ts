@@ -1,5 +1,5 @@
 import { formatLunarDay, formatSolar } from '../core/calendar';
-import { ageOf, isAlive, lunarOf, solarOf, yearOf, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, lunarOf, solarOf, yearOf, grown, grownDay, type Ctx } from '../core/ctx';
 import type { Character, CharacterId, Estate, MarriageStep } from '../core/types';
 import { familiarity, setRelation } from './acquaintance';
 import { livingParents, livingSpouse, singleLabel, wed } from './factory';
@@ -40,7 +40,9 @@ export function sinsotFor(ctx: Ctx, a: Character, b: Character): number {
   const M = ctx.content.balance.marriage;
   const { groom, bride } = sides(a, b);
   const base = M.sinsotByEstate[bride.social.estate];
-  return Math.round(base * (ESTATE_RANK[groom.social.estate] < ESTATE_RANK[bride.social.estate] ? M.marryUpFactor : 1));
+  // หัดงานในวังมาจนครบ ผู้ใหญ่เรียกสินสอดได้มากขึ้น (raising.ts)
+  const trained = bride.marks?.['raise:palace'] !== undefined ? ctx.content.balance.raising.palace.sinsot : 1;
+  return Math.round(base * trained * (ESTATE_RANK[groom.social.estate] < ESTATE_RANK[bride.social.estate] ? M.marryUpFactor : 1));
 }
 
 /**
@@ -206,7 +208,7 @@ export function applyMarriageStep(ctx: Ctx, step: MarriageStep, actor: Character
     case 'serveElope': {
       const e = actor.eloped;
       delete actor.eloped;
-      if (!e || !isAlive(other) || livingSpouse(ctx, actor) || livingSpouse(ctx, other)) break;
+      if (!e || !isAlive(other) || !grown(ctx, actor, other) || livingSpouse(ctx, actor) || livingSpouse(ctx, other)) break;
       const amount = step === 'settleElope' ? e.amount : Math.round(e.amount * M.servicePays);
       notes.push(`ไปขอขมาพ่อแม่${other.name} จ่ายค่าน้ำนมค่าเลี้ยงดูและค่าปรับ${step === 'settleElope' ? '' : 'ส่วนแรก'} (${paidText(actor, pay(ctx, actor, amount))})`);
       notes.push(`แต่งงานกันตามประเพณี — ${wed(ctx, actor, other)}`);
@@ -231,7 +233,7 @@ export function applyMarriageStep(ctx: Ctx, step: MarriageStep, actor: Character
 }
 
 const isFree = (ctx: Ctx) => (c: Character) =>
-  isAlive(c) && !livingSpouse(ctx, c) && !c.local?.wed && !c.eloped && !isElopedPartner(ctx, c);
+  isAlive(c) && grown(ctx, c) && !c.promise && !livingSpouse(ctx, c) && !c.local?.wed && !c.eloped && !isElopedPartner(ctx, c);
 
 /** ขั้นตอนเดียวกันเมื่อผู้เล่นเป็นฝ่ายหญิง — other คือชาย บ้านเขาเป็นฝ่ายมาสู่ขอและออกเงิน */
 function applyBrideStep(ctx: Ctx, step: MarriageStep, actor: Character, other: Character): StepResult {
@@ -283,7 +285,7 @@ function applyBrideStep(ctx: Ctx, step: MarriageStep, actor: Character, other: C
     case 'serveElope': {
       const e = actor.eloped;
       delete actor.eloped;
-      if (!e || !isAlive(other) || livingSpouse(ctx, actor) || livingSpouse(ctx, other)) break;
+      if (!e || !isAlive(other) || !grown(ctx, actor, other) || livingSpouse(ctx, actor) || livingSpouse(ctx, other)) break;
       const { his, hers } = settleRunaway(ctx, actor, e.amount);
       notes.push(`กลับไปกราบขอขมาพ่อแม่ ${other.name}ช่วยออกค่าน้ำนมค่าเลี้ยงดูกึ่งหนึ่ง ${his} ตำลึง${hers ? ` ${actor.name}ออกเองอีก ${hers} ตำลึง` : ''}`);
       notes.push(`แต่งงานกันตามประเพณี — ${wed(ctx, actor, other)}`);
@@ -343,6 +345,8 @@ export function tickMarriage(ctx: Ctx): { lines: string[]; events: MarriageEvent
       if (!isAlive(to) || livingSpouse(ctx, ch) || livingSpouse(ctx, to) || to.local?.wed) {
         delete ch.betrothal;
         lines.push(to && !isAlive(to) ? `${to.name}คู่หมั้นถึงแก่กรรมก่อนวันแต่ง` : 'การหมั้นหมายเป็นอันยกเลิก');
+      } else if (!grown(ctx, ch, to)) {
+        b.weddingDay = Math.max(b.weddingDay, grownDay(ctx, ch, to)); // หมั้นไว้ในเซฟเก่าตั้งแต่ยังเด็ก — รอให้ครบวัยทั้งสองคน
       } else if (day >= b.weddingDay && !b.called) {
         b.called = true;
         events.push({ event: isBride(ch) ? 'marriage.wedding_f' : 'marriage.wedding', bindings: bind(to) });
@@ -354,6 +358,8 @@ export function tickMarriage(ctx: Ctx): { lines: string[]; events: MarriageEvent
       if (!isAlive(partner)) {
         delete ch.eloped;
         if (partner) lines.push(`${partner.name}ถึงแก่กรรมก่อนได้แต่งงานกันตามประเพณี`);
+      } else if (!grown(ctx, ch, partner)) {
+        e.dueDay = Math.max(e.dueDay, grownDay(ctx, ch, partner));
       } else if (day >= e.dueDay && !e.called && isBride(ch) && !livingParents(ctx, ch).length) {
         // ไม่มีพ่อแม่จะตามมาทวงค่าน้ำนม — อยู่กินกันไปจนนับเป็นผัวเมีย
         delete ch.eloped;

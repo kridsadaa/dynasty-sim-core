@@ -1,15 +1,16 @@
 import { daysInYear, yearsToDays } from '../core/calendar';
-import { dayOfYear, isAlive, must, newId, yearOf, yearsBetween, yearStart, type Ctx } from '../core/ctx';
+import { dayOfYear, isAlive, must, newId, yearOf, yearsBetween, yearStart, WED_AGE, grown, type Ctx } from '../core/ctx';
 import type {
   Character, Day, Dynasty, DynastyId, Estate, FamilyNode, GameState, Household, HouseholdId, Parentage, Personality,
 } from '../core/types';
 import { capitalAt, inLawTown, placeName } from './places';
 import { giveLook } from './looks';
+import { endRaising } from './raised';
 
 export function emptyState(seed: number): GameState {
   return {
     meta: {
-      schemaVersion: 10, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
+      schemaVersion: 11, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
       seed, rngState: seed, day: 0, nextSerial: 1,
       playerCharacterId: '' as Character['id'], playerDynastyId: '' as DynastyId,
     },
@@ -249,6 +250,7 @@ function dedupeInLawName(ctx: Ctx, member: Character, incoming: Character): void
 export function marry(ctx: Ctx, a: Character, b: Character, sinceDay = ctx.state.meta.day): void {
   dedupeInLawName(ctx, a, b);
   dedupeInLawName(ctx, b, a);
+  for (const c of [a, b]) endRaising(ctx, c); // ออกเรือนแล้ว เรื่องที่ผู้ใหญ่จัดให้เรียนจบลง
   const na = must(ctx.state.familyNodes[a.familyNodeId], 'a');
   const nb = must(ctx.state.familyNodes[b.familyNodeId], 'b');
   na.spouseIds.push(nb.id);
@@ -265,8 +267,11 @@ export function marry(ctx: Ctx, a: Character, b: Character, sinceDay = ctx.state
  *  - ครบ stayYears คู่ที่อยู่บ้านพ่อแม่แยกเรือนออกไป (ดู lifeMilestones)
  */
 export function wed(ctx: Ctx, ch: Character, spouse: Character): string {
+  // ทุกทางที่พาไปแต่งงานกันอายุไว้ก่อนแล้ว — ด่านสุดท้ายเผื่อเรื่องค้างจากเซฟเก่า
+  if (!grown(ctx, ch, spouse)) return `${ch.name}กับ${spouse.name}ยังไม่ถึงวัยออกเรือน จึงยังไม่ได้แต่ง`;
   const W = ctx.content.balance.world;
   const day = ctx.state.meta.day;
+  const left = ch.raising ? ` ${ch.name}เลิกเรียนกับผู้ใหญ่ตั้งแต่วันนี้` : '';
   marry(ctx, ch, spouse);
   ch.marriedDay = day;
   const town = inLawTown(ctx, ch, spouse.local && spouse.local.distance === 'far');
@@ -279,19 +284,19 @@ export function wed(ctx: Ctx, ch: Character, spouse: Character): string {
     joinHousehold(ctx, spouse, parentsHome ?? createHousehold(ctx, ch));
     ch.moveOutDay = day + stay;
     if (town) ch.moveOutTown = town;
-    return `${ch.name}แต่งงานกับ${spouse.name} เขยเข้ามาอยู่เรือนพ่อแม่ฝ่ายหญิง`;
+    return `${ch.name}แต่งงานกับ${spouse.name} เขยเข้ามาอยู่เรือนพ่อแม่ฝ่ายหญิง${left}`;
   }
   if (parentsHome && ctx.rng.chance(W.patrilocalChance)) {
     joinHousehold(ctx, spouse, parentsHome);
     ch.moveOutDay = day + stay;
     if (town) ch.moveOutTown = town;
-    return `${ch.name}แต่งงานกับ${spouse.name} พาเมียมาอยู่เรือนพ่อแม่`;
+    return `${ch.name}แต่งงานกับ${spouse.name} พาเมียมาอยู่เรือนพ่อแม่${left}`;
   }
   // ไปอยู่กับครอบครัวภรรยา — ครอบครัวฝ่ายหญิงไม่ได้จำลอง จึงนับเป็นเรือนใหม่ของคู่นี้
   const home = createHousehold(ctx, ch);
   if (town) home.placeId = town;
   joinHousehold(ctx, spouse, home);
-  return `${ch.name}แต่งงานกับ${spouse.name} ไปอยู่กับครอบครัวเมีย${town ? `ที่${placeName(ctx, town)}` : ''}`;
+  return `${ch.name}แต่งงานกับ${spouse.name} ไปอยู่กับครอบครัวเมีย${town ? `ที่${placeName(ctx, town)}` : ''}${left}`;
 }
 
 export function createDynasty(ctx: Ctx, name: string, founder: Character, faction: string | null): Dynasty {
@@ -321,10 +326,16 @@ export function createHousehold(ctx: Ctx, head: Character): Household {
 // ---- อายุออกเรือน (lore: kinship.marry_young_1680s) ----
 // ในช่วงอายุ [min, max] แต่ละปีมีโอกาสเท่ากัน ครบ max แล้วส่วนใหญ่แต่ง ที่เหลือ (neverMarryChance) ครองโสดตลอดชีวิต
 
+/** ช่วงอายุออกเรือน — ไม่ต่ำกว่า WED_AGE ไม่ว่าเนื้อหาตั้งไว้เท่าไร */
+export function wedAges(ctx: Ctx, sex: 'm' | 'f'): [number, number] {
+  const [min, max] = ctx.content.balance.world.marriageAge[sex];
+  return [Math.max(WED_AGE, min), Math.max(WED_AGE, max)];
+}
+
 /** ปีนี้ออกเรือนไหม — เรียกปีละครั้งกับคนที่ยังไม่มีคู่ */
 export function marriesThisYear(ctx: Ctx, sex: 'm' | 'f', age: number): boolean {
   const W = ctx.content.balance.world;
-  const [min, max] = W.marriageAge[sex];
+  const [min, max] = wedAges(ctx, sex);
   if (age < min || age > max) return false;
   // ออกเรือนปีละ (1 − q)/n ของทั้งรุ่นเท่ากันทุกปี → โอกาสของคนที่ยังเหลือ = (1 − q)/(n − ปีที่ผ่านไป × (1 − q))
   const n = max - min + 1;
@@ -335,7 +346,7 @@ export function marriesThisYear(ctx: Ctx, sex: 'm' | 'f', age: number): boolean 
 /** ส่วนของคนอายุนี้ที่ออกเรือนไปแล้ว รวมรอบของปีนี้ — คนนอกถูกสร้างหลังรอบออกเรือนประจำปี จึงไม่ได้ทอยปีนี้อีก */
 export function marriedShare(ctx: Ctx, sex: 'm' | 'f', age: number): number {
   const W = ctx.content.balance.world;
-  const [min, max] = W.marriageAge[sex];
+  const [min, max] = wedAges(ctx, sex);
   if (age < min) return 0;
   return (1 - W.neverMarryChance) * Math.min(1, (age - min + 1) / (max - min + 1));
 }
@@ -345,7 +356,7 @@ export function marriedShare(ctx: Ctx, sex: 'm' | 'f', age: number): number {
  * — สร้างหลังรอบออกเรือนของปีนั้นแล้ว ถ้าสร้างตอนอายุครบช่วงพอดีจะไม่มีโอกาสออกเรือนอีกเลย
  */
 export function singleSpawnAge(ctx: Ctx, sex: 'm' | 'f', age: number, lo: number): number {
-  return Math.min(ctx.content.balance.world.marriageAge[sex][1] - 1, Math.max(lo, age));
+  return Math.max(lo, Math.min(wedAges(ctx, sex)[1] - 1, age));
 }
 
 /**
@@ -353,14 +364,14 @@ export function singleSpawnAge(ctx: Ctx, sex: 'm' | 'f', age: number, lo: number
  * ผู้ชายยังไม่พบคำเฉพาะ · ยังไม่ถึงวัยคืน null
  */
 export function singleLabel(ctx: Ctx, sex: 'm' | 'f', age: number): string | null {
-  if (age < 15) return null;
+  if (age < WED_AGE) return null;
   if (age <= ctx.content.balance.world.marriageAge[sex][1]) return 'ยังไม่ออกเรือน';
   return sex === 'f' ? 'สาวแก่' : 'ไม่ออกเรือน';
 }
 
 /** อายุคู่ครองเพศ sex ของคนอายุ partnerAge: อยู่ในช่วงอายุออกเรือน ภรรยาอ่อนกว่า สามีแก่กว่า */
 export function spouseAgeFor(ctx: Ctx, sex: 'm' | 'f', partnerAge: number): number {
-  const [min, max] = ctx.content.balance.world.marriageAge[sex];
+  const [min, max] = wedAges(ctx, sex);
   const pick = min + Math.floor(ctx.rng.range(0, max - min + 1));
   return sex === 'f' ? Math.min(pick, Math.max(min, partnerAge - 1)) : Math.max(pick, partnerAge + 1);
 }

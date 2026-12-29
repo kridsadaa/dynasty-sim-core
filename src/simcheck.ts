@@ -206,7 +206,7 @@ function demographyReport(): void {
 
 // event ที่ส่งถึงผู้เล่นต้องเกิดในที่ที่ actor อยู่ (whereabouts.ts, trigger.at) — ตรวจหลังรันโลก ([5h4h])
 const misplaced = new Map<string, number>();
-const awayEvents = { army: 0, temple: 0 };
+const awayEvents = { army: 0, temple: 0, palace: 0 };
 /** งานประจำปี (PLAN ข้อ 16 ก) ที่เด้งถาม เทียบกับทุกเรื่องที่เด้งถาม — สรุปผลใน [5d2] */
 const asked = { yearly: 0, all: 0 };
 const checkWhereabouts = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
@@ -3393,7 +3393,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
     if (e.id === 'family.legend_truth') continue;
     const keys = new Set<string>([e.textKey]);
     for (const o of e.options) { keys.add(o.textKey); if (o.replyKey) keys.add(o.replyKey); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
-    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(['home.kin_troubled', 'home.kin_drinks', 'home.snap', 'home.crowded_quarrel'].includes(e.id) ? ['worry'] : []), ...(e.id === 'home.ask_leave' ? ['people'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
+    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(['home.kin_troubled', 'home.kin_drinks', 'home.snap', 'home.crowded_quarrel'].includes(e.id) ? ['worry'] : []), ...(e.id === 'home.ask_leave' ? ['people'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'raise.tired' ? ['plan', 'why'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {plan} {why} มาจาก raiseMenu.ts, {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
     for (const k of keys) {
       const t = textTh[k];
       if (t === undefined) { badText.push(`${e.id}: ไม่มีข้อความ ${k}`); continue; }

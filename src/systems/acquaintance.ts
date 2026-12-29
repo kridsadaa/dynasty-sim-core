@@ -1,4 +1,4 @@
-import { ageOf, isAlive, must, yearOf, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, must, yearOf, WED_AGE, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId, Distance, RelationKind, TradeDef } from '../core/types';
 import { livingSpouse, marriedShare, marriesThisYear, namesInUse, pickName, singleSpawnAge, spawnCharacter, spouseNamesOfDynasty } from './factory';
 import { institutionActive } from './eras';
@@ -45,7 +45,7 @@ export function tradeOf(ctx: Ctx, ch: Character): TradeDef | undefined {
 
 /** คนนอกที่ยังไม่มีคู่ (ไม่ได้ออกเรือนนอกฉาก และไม่มีคู่ครองในฉาก) */
 export const isSingle = (ctx: Ctx, ch: Character) =>
-  !ch.local?.wed && !livingSpouse(ctx, ch) && !Object.values(ctx.state.characters).some((c) => c.eloped?.withId === ch.id);
+  !ch.local?.wed && !ch.promise && !livingSpouse(ctx, ch) && !Object.values(ctx.state.characters).some((c) => c.eloped?.withId === ch.id);
 
 export interface LocalOpts {
   sex: 'm' | 'f';
@@ -73,17 +73,17 @@ export function spawnLocal(ctx: Ctx, knower: Character, o: LocalOpts): Character
 }
 
 /**
- * คนนอกต่างเพศที่ยังไม่มีคู่และอายุใกล้กัน (ไม่เกิน 6 ปี อย่างน้อย 13) — สุ่มจากคนที่ ch รู้จัก
+ * คนนอกต่างเพศที่ยังไม่มีคู่และอายุใกล้กัน (ไม่เกิน 6 ปี และถึงวัยออกเรือนแล้ว — WED_AGE) — สุ่มจากคนที่ ch รู้จัก
  * ไม่มีและ spawn → คนใหม่ละแวกบ้าน; ได้ใครมาก็อย่างน้อยเคยเห็นหน้ากัน
  */
 export function singlePeer(ctx: Ctx, ch: Character, spawn: boolean): Character | undefined {
   const sex = ch.sex === 'm' ? 'f' : 'm';
   // อายุราวคราวเดียวกัน แต่ไม่เลยช่วงออกเรือนของอีกฝ่าย (คนใหม่ไม่ใช่สาวแก่)
-  const age = singleSpawnAge(ctx, sex, ageOf(ctx, ch), 13);
+  const age = singleSpawnAge(ctx, sex, ageOf(ctx, ch), WED_AGE);
   const close = (c: Character) => Math.abs(ageOf(ctx, c) - age) <= 6;
-  const candidates = knownLocals(ctx, ch).filter((c) => c.sex === sex && isSingle(ctx, c) && close(c) && ageOf(ctx, c) >= 13);
+  const candidates = knownLocals(ctx, ch).filter((c) => c.sex === sex && isSingle(ctx, c) && close(c) && grown(ctx, c));
   let other = ctx.rng.pick(candidates);
-  if (!other && spawn) other = spawnLocal(ctx, ch, { sex, age: singleSpawnAge(ctx, sex, age + Math.floor(ctx.rng.range(-2, 3)), 13), distance: 'near', single: true });
+  if (!other && spawn) other = spawnLocal(ctx, ch, { sex, age: singleSpawnAge(ctx, sex, age + Math.floor(ctx.rng.range(-2, 3)), WED_AGE), distance: 'near', single: true });
   if (other && familiarity(ctx, ch.id, other.id) <= 0) setRelation(ctx, ch.id, other.id, 'acquaintance', 0.05);
   return other;
 }
@@ -149,6 +149,11 @@ export function meetPeople(ctx: Ctx, keep: Iterable<CharacterId> = []): string[]
   const intentTargets = new Set([...Object.values(S.intents).map((i) => i.targetId), ...awaited]);
   if (player.betrothal) intentTargets.add(player.betrothal.toId);
   if (player.eloped) intentTargets.add(player.eloped.withId);
+  // คู่หมั้นของลูกหลาน และบ้านที่ถามมาให้เลือก (promise.ts)
+  for (const c of Object.values(S.characters)) {
+    if (c.promise && c.local) intentTargets.add(c.id);
+    if (c.promiseOffers && S.meta.day - c.promiseOffers.day < ctx.content.balance.raising.promise.offerDays) for (const id of c.promiseOffers.ids) intentTargets.add(id);
+  }
 
   // คนนอกที่ผู้เล่นไม่รู้จักแล้ว (รุ่นก่อนรู้จัก ทายาทไม่ได้รับต่อ) → ลบ
   for (const ch of Object.values(S.characters)) {
@@ -183,11 +188,11 @@ export function meetPeople(ctx: Ctx, keep: Iterable<CharacterId> = []): string[]
   const single = !livingSpouse(ctx, player);
   const meet = Math.min(cap - alive.length, cap - alive.length >= 3 ? 2 : 1);
   for (let i = 0; i < meet; i++) {
-    const opposite = single && age >= 14 && age <= 35 && ctx.rng.chance(L.oppositeSexWhenSingle);
+    const opposite = single && age >= WED_AGE && age <= 35 && ctx.rng.chance(L.oppositeSexWhenSingle);
     const sex = opposite ? (player.sex === 'm' ? 'f' : 'm') : ctx.rng.chance(0.5) ? player.sex : player.sex === 'm' ? 'f' : 'm';
     // วัยหนุ่มสาวต่างเพศที่ยังไม่มีคู่: อยู่ในช่วงอายุออกเรือน ผู้หญิงมักอ่อนกว่า · อื่นๆ รุ่นราวคราวเดียวกัน (ออกเรือนแล้วหรือยังตามวัย)
     const r = ctx.rng.range(0, 1);
-    const inRange = (a: number) => singleSpawnAge(ctx, sex, a, W.marriageAge[sex][0] - 2);
+    const inRange = (a: number) => singleSpawnAge(ctx, sex, a, W.marriageAge[sex][0]);
     const otherAge = opposite
       ? inRange(sex === 'f' ? age - 1 - Math.floor(r * 7) : age + 1 + Math.floor(r * 7))
       : Math.max(3, age - 3 + Math.floor(r * 7));

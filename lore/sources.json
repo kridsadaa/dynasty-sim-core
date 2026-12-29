@@ -1550,5 +1550,19 @@
 {"id": "src.kanokluck_2563_retirement", "title": "กนกลักษณ์ จุ๋ยมณี: การขยายเวลาเกษียณอายุราชการ (วารสารวิชาการนิติศาสตร์ มหาวิทยาลัยทักษิณ ปีที่ 8 ฉบับที่ 10)", "kind": "secondary", "composedYear": 2563, "describesPeriod": [2325, 2563], "reliability": 3, "url": "https://so06.tci-thaijo.org/index.php/lawtsu/article/download/240712/164978", "notes": "หน้า 51–52 สรุปมาตรา 5 และ 16 ของ พ.ร.บ. เบี้ยบำนาญ ร.ศ. 120 (ราชกิจจาฯ เล่ม 18 หน้า 702) — ยังไม่ได้อ่านตัวบทเอง"},
 {"id": "src.thaipbs_women_dress", "title": "สันทัด โพธิสา: ย้อนเวลา สืบทางวัฒนธรรม หญิงไทยโบราณ แต่งกายแบบไหน? (Thai PBS)", "kind": "secondary", "composedYear": 2569, "describesPeriod": [2325, 2489], "reliability": 3, "url": "https://www.thaipbs.or.th/now/content/4447", "notes": "ไล่ตามรัชกาล ไม่ให้ปีและไม่แยกชาวบ้านกับคนมีฐานะ"},
 {"id": "src.wikipedia_raj_pattern", "title": "Wikipedia: Raj pattern", "kind": "secondary", "composedYear": 2569, "describesPeriod": [2413, 2484], "reliability": 2, "url": "https://en.wikipedia.org/wiki/Raj_pattern", "notes": "เครื่องแต่งกายข้าราชการและคนชั้นสูงในกรุงเทพฯ"},
-{"id": "src.thailand_foundation_ruean_thai", "title": "Thailand Foundation: Ruean Thai — Understanding Traditional Thai Houses", "kind": "secondary", "composedYear": 2569, "describesPeriod": [1893, 2489], "reliability": 2, "url": "https://thailandfoundation.or.th/?p=530402", "notes": "ส่วนเรือนภาคกลางไม่ให้ช่วงปี"}
+{"id": "src.thailand_foundation_ruean_thai", "title": "Thailand Foundation: Ruean Thai — Understanding Traditional Thai Houses", "kind": "secondary", "composedYear": 2569, "describesPeriod": [1893, 2489], "reliability": 2, "url": "https://thailandfoundation.or.th/?p=530402", "notes": "ส่วนเรือนภาคกลางไม่ให้ช่วงปี"},
+  {
+    "id": "src.posrithong_2567_inner_court",
+    "title": "บทความเรื่องสตรีในราชสำนักฝ่ายใน (Journal of Liberal Arts, Thammasat University 24(2))",
+    "author": "Natanaree Posrithong",
+    "kind": "secondary",
+    "composedYear": 2567,
+    "describesPeriod": [
+      2411,
+      2453
+    ],
+    "reliability": 4,
+    "url": "https://so03.tci-thaijo.org/index.php/liberalarts/article/view/278265",
+    "notes": "งานวิชาการชั้นรอง อ่านหน้า 438, 441, 444 แล้ว"
+  }
 ]

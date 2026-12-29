@@ -7251,6 +7251,50 @@
       "alt": "สำรับข้าวที่เหลือเกือบเต็มชามวางอยู่บนพื้น ด้านหลังมีคนนอนหันหลังห่มผ้าอยู่บนเสื่อ",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.raise_tired",
+      "file": "art/scene.raise_tired.webp",
+      "style": "reality",
+      "tags": [
+        "event:raise.tired"
+      ],
+      "alt": "เด็กไว้จุกนั่งหันหลังอยู่ริมนอกชาน สมุดปิดวางอยู่ข้างตัว ผู้ใหญ่นั่งรออยู่ห่างๆ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.raise_son_dept",
+      "file": "art/scene.raise_son_dept.webp",
+      "style": "reality",
+      "tags": [
+        "event:raise.son_dept"
+      ],
+      "alt": "ชายหนุ่มนั่งพับเพียบปรึกษาผู้ใหญ่ในเรือนยามเย็น มีห่อผ้าเล็กวางข้างตัว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.raise_palace_return",
+      "file": "art/scene.raise_palace_return.webp",
+      "style": "reality",
+      "tags": [
+        "event:raise.palace_return"
+      ],
+      "alt": "หญิงสาวยืนหน้าบันไดเรือน หีบใบเล็กวางข้างเท้า เรือที่มาส่งพายห่างออกไป",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.raise_promise_day",
+      "file": "art/scene.raise_promise_day.webp",
+      "style": "reality",
+      "tags": [
+        "event:raise.promise_day"
+      ],
+      "alt": "พานขันหมากวางเรียงอยู่กลางเรือน ผู้ใหญ่ผมขาวกับลูกนั่งคุยกันอยู่ด้านหลัง",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

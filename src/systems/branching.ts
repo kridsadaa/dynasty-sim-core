@@ -140,7 +140,7 @@ export function noBuildingNow(ctx: Ctx, hh: Household): string | undefined {
 
 const pregnant = (ctx: Ctx, c: Character) => !!c.pregnancy || (c.pregnantUntilDay !== undefined && ctx.state.meta.day <= c.pregnantUntilDay);
 /** ขนของย้ายเรือนตอนนี้ไม่ไหวเพราะอะไร */
-function unwell(ctx: Ctx, c: Character): string | undefined {
+export function unwell(ctx: Ctx, c: Character): string | undefined {
   if (pregnant(ctx, c)) return `${c.name}ท้องอยู่ รอคลอดก่อน`;
   if (c.illYear === yearOf(ctx, ctx.state.meta.day)) return `${c.name}ป่วยหนักอยู่`;
   if (c.woundIds.some((id) => ctx.state.wounds[id] && seriousWound(ctx.state.wounds[id]!))) return `แผลของ${c.name}ยังไม่หาย`;
@@ -284,8 +284,8 @@ export function setKeeper(ctx: Ctx, me: Character, hh: Household, u: Unit): stri
   return `${me.name}ให้${unitName(ctx, hh, u)}อยู่ดูแลเรือนนี้ต่อไป`;
 }
 
-/** ครอบครัวนี้ออกไปแล้ว คนสูงวัยคนไหนจะไม่เหลือคนวัยทำงานอยู่ด้วย */
-export function leftAlone(ctx: Ctx, hh: Household, u: Unit): Character[] {
+/** คนกลุ่มนี้ออกไปแล้ว คนสูงวัยคนไหนจะไม่เหลือคนวัยทำงานอยู่ด้วย */
+export function leftAlone(ctx: Ctx, hh: Household, u: Pick<Unit, 'members'>): Character[] {
   const rest = members(ctx, hh).filter((c) => !u.members.includes(c));
   return rest.some((c) => working(ctx, c)) ? [] : rest.filter((c) => ageOf(ctx, c) >= H(ctx).elderAge);
 }
@@ -522,7 +522,7 @@ function careFrom(ctx: Ctx, h: Household, to: Household): CareOption[] {
   }
   const mates = spousesAt(ctx, hd, h);
   for (const c of members(ctx, h)) {
-    if (c === hd || c === keeper || mates.includes(c) || isPlayer(ctx, c) || dynastyHead(ctx, c) || !working(ctx, c) || ageOf(ctx, c) < 18 || onlyChild(c) || c.betrothal || unwell(ctx, c)
+    if (c === hd || c === keeper || mates.includes(c) || isPlayer(ctx, c) || dynastyHead(ctx, c) || !working(ctx, c) || ageOf(ctx, c) < 18 || onlyChild(c) || c.betrothal || c.promise || unwell(ctx, c)
       || whereabouts(ctx, c) !== 'home' || spousesAt(ctx, c, h).length || kidsAt(ctx, c, h).length) continue;
     out.push({ who: [c], distance: dist.get(c.familyNodeId) ?? 99, name: c.name });
   }

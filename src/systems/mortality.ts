@@ -8,6 +8,7 @@ import { mortalityShield } from './skills';
 import { institutionActive } from './eras';
 import { bandEffects } from './stress';
 import { crowdDeath } from './branching';
+import { whereabouts } from './whereabouts';
 
 // ============================================================================
 // ความตายรายปี — ทอยทุก 1 ม.ค. ด้วยอายุตลอดปีที่เพิ่งผ่านไป (เด็กที่เกิดวันนี้ยังไม่ทอย)
@@ -148,7 +149,7 @@ export function hardToRaiseEvent(ctx: Ctx): PreparedEvent | null {
 export function inoculationEvent(ctx: Ctx): PreparedEvent | null {
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
   if (!isAlive(player) || !institutionActive(ctx, 'inoculation')) return null;
-  const kid = livingChildren(ctx, player).find((k) => !k.hadSmallpox && !k.inoculationOffered && ageOf(ctx, k) >= 1 && ageOf(ctx, k) < 15);
+  const kid = livingChildren(ctx, player).find((k) => !k.hadSmallpox && !k.inoculationOffered && whereabouts(ctx, k) === 'home' && ageOf(ctx, k) >= 1 && ageOf(ctx, k) < 15);
   if (!kid) return null;
   kid.inoculationOffered = true;
   return prepareEvent(ctx, 'health.inoculation', { actor: player.id, child: kid.id });

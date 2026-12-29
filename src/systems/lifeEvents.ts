@@ -24,7 +24,7 @@ export function topknotEvent(ctx: Ctx): PreparedEvent | null {
   const B = ctx.content.balance.life;
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
   if (!isAlive(player)) return null;
-  const kid = livingChildren(ctx, player).find((k) => k.topknotCutYear === undefined && B.topknotAges.includes(ageOf(ctx, k)));
+  const kid = livingChildren(ctx, player).find((k) => k.topknotCutYear === undefined && whereabouts(ctx, k) === 'home' && B.topknotAges.includes(ageOf(ctx, k)));
   return kid ? prepareEvent(ctx, 'ritual.topknot', { actor: player.id, child: kid.id }) : null;
 }
 

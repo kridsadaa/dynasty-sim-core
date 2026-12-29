@@ -34,9 +34,10 @@ export function pruneState(ctx: Ctx): PruneReport {
   const dist = kinDistances(ctx, player.familyNodeId);
   const ancestors = ancestorSet(ctx, player.familyNodeId);
 
+  // คู่หมั้นของลูกหลานที่เพิ่งตาย รอให้ promise.ts แจ้งก่อน
   // L0 → L1 — ยกเว้นคนตายที่ event ยังไม่ได้ตอบอ้างถึงอยู่ (งานศพที่ตายวันเดียวกับ handover) ยุบรอบหน้า
   const pending = new Set(Object.values(S.eventLog).filter((e) => e.optionId === null).flatMap((e) => Object.values(e.bindings)));
-  collapseCharacters(ctx, Object.values(S.characters).filter((ch) => !isAlive(ch) && ch.id !== player.id && !pending.has(ch.id)), report);
+  collapseCharacters(ctx, Object.values(S.characters).filter((ch) => !isAlive(ch) && ch.id !== player.id && !pending.has(ch.id) && !ch.promise), report);
 
   // ญาติห่างไกลที่ยังมีชีวิต → แยกไปอยู่ที่อื่น
   driftAway(ctx, dist, ancestors, pending, report);
@@ -174,7 +175,7 @@ function driftAway(
   const pinned = pinnedNodes(ctx);
   const bound = new Set<string>();
   for (const c of Object.values(S.characters)) {
-    for (const id of [c.betrothal?.toId, c.eloped?.withId, c.service?.hostId, c.social.patronId]) if (id) bound.add(id);
+    for (const id of [c.betrothal?.toId, c.eloped?.withId, c.service?.hostId, c.social.patronId, c.promise?.toId]) if (id) bound.add(id);
   }
   const far = (c: Character) =>
     isAlive(c) && !c.local && c.id !== S.meta.playerCharacterId && (dist.get(c.familyNodeId) ?? Infinity) > B.driftKinDistance &&

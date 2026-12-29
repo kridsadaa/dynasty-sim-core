@@ -61,7 +61,7 @@
   },
   "mortality": { "infant": 0.2, "young": 0.025, "child": 0.004, "adult": 0.008, "oldFrom": 50, "oldBase": 0.015, "oldDoublingYears": 8, "oldMax": 0.35, "oldShieldFrom": 75, "oldShieldFull": 85, "oldShieldPower": 2.5, "centuryFrom": 100, "centuryBase": 0.12, "centuryStep": 0.03, "playerAdultScale": 0.97, "illMult": 1.6, "graveIllnessDiceShare": 0.5, "oldAgeCause": 60, "smallpoxYearChance": 0.12, "smallpoxAttack": 0.5, "smallpoxFatality": 0.25, "smallpoxScarChance": 0.5 },
   "constitution": { "inherit": 0.5, "fecundPerSD": 0.25, "talkAt": 0.8, "riskPerSD": 0.25, "hardToRaiseBelow": -1, "hardToRaiseAge": 1 },
-  "world": { "eventsPerYear": 3, "repeatDamp": 0.5, "marriageAge": { "f": [15, 18], "m": [18, 22] }, "neverMarryChance": 0.05, "births": { "minGapYears": 2, "yearlyChance": 0.35, "maxMotherAge": 40, "dueDays": [30, 270] }, "childbirthDeathRisk": 0.012, "stayYears": [1, 3], "patrilocalChance": 0.35, "noviceAge": 8, "noviceChance": 0.5, "noviceYears": 3, "grandchildNamingChance": 0.5 },
+  "world": { "eventsPerYear": 3, "repeatDamp": 0.5, "marriageAge": { "f": [18, 21], "m": [18, 22] }, "neverMarryChance": 0.05, "births": { "minGapYears": 2, "yearlyChance": 0.35, "maxMotherAge": 40, "dueDays": [30, 270] }, "childbirthDeathRisk": 0.012, "stayYears": [1, 3], "patrilocalChance": 0.35, "noviceAge": 8, "noviceChance": 0.5, "noviceYears": 3, "grandchildNamingChance": 0.5 },
   "chores": {
     "ageRange": [5, 15],
     "sessionsPerYear": 3,
@@ -69,13 +69,12 @@
     "autoNoAt": -0.35,
     "askAgainYears": 2,
     "practiceGain": 1.5,
-    "outingAge": [13, 20],
+    "outingAge": [18, 22],
     "outingsPerYear": 0.5
   },
   "livelihood": {
     "price": { "famine": 2.4, "war": 1.2, "plague": 1.15, "boon": 0.8 }, "swing": 0.15, "townSwing": 0.1, "foodShare": 0.5, "famineHarvest": 0.45,
-    "craftDrop": 0.4, "tradeSpread": 1.5, "practice": 1.5, "practiceCap": 60, "minAge": 15,
-    "schoolAges": [8, 13], "schoolLiteracy": 22, "goalSkillBonus": 5, "shopReturn": 45, "push": 0.12, "setbackChance": 0.6, "newsMaxDays": 20,
+    "craftDrop": 0.4, "tradeSpread": 1.5, "practice": 1.5, "practiceCap": 60, "minAge": 15, "schoolLiteracy": 22, "goalSkillBonus": 5, "shopReturn": 45, "push": 0.12, "setbackChance": 0.6, "newsMaxDays": 20,
     "goals": {
       "trade": { "years": 2, "cost": 3, "odds": 0.55, "perSkill": 0.01 },
       "school": { "years": 3, "cost": 2, "odds": 0.65, "perSkill": 0 },
@@ -98,7 +97,7 @@
     "lanternChance": 0.45,
     "bathingMonth": 5,
     "bathingChance": 0.5,
-    "peerAge": [13, 25],
+    "peerAge": [18, 25],
     "habitStreak": 2,
     "habitYears": 10,
     "routineYears": 12,
@@ -134,7 +133,7 @@
     "minorWifeFamiliarity": 0.4, "slaveConcubineHurt": 0.5, "jealousyChance": 0.3, "jealousySlaveFactor": 2, "visitColdAt": 0.35, "visitFirstDays": 60
   },
   "matchmaking": { "candidates": 4, "searchDays": 180, "sameEstateShare": 0.7, "maxWives": 3 },
-  "wives": { "age": [25, 50], "minWealth": 60, "chance": 0.08, "wifeAge": [16, 24], "divorceAt": 0, "divorceChance": 0.3, "wealthShare": 0.2 },
+  "wives": { "age": [25, 50], "minWealth": 60, "chance": 0.08, "wifeAge": [18, 24], "divorceAt": 0, "divorceChance": 0.3, "wealthShare": 0.2 },
   "stress": {
     "bands": {
       "calm": { "work": 1, "risk": 0, "sick": 0, "death": 1, "quarrel": 0, "ordain": 1 },
@@ -211,6 +210,18 @@
     "fadeChance": 0.3,
     "distanceWeights": { "near": 0.55, "town": 0.35, "far": 0.1 },
     "oppositeSexWhenSingle": 0.65
+  },
+  "raising": {
+    "minGuardianAge": 18, "ages": [7, 17], "years": 3, "minDays": 180, "keepNotes": 8,
+    "skill": { "cost": 1, "gain": 4, "halfFrom": 50, "teacherMin": 20, "teacherLead": 5, "pupils": 2, "poor": 0.1, "affection": 0.3, "aptitude": 0.2, "heavy": 0.2, "fit": [0.6, 1.4] },
+    "second": { "gain": 0.6, "ages": [18, 45], "cap": 60 },
+    "habit": { "gain": 0.04, "olderFrom": 13, "older": 0.6, "same": 1.25, "opposite": 0.6, "poor": 0.25, "maxShift": 0.15, "range": [0.15, 0.85], "firmHurt": 0.03 },
+    "temple": { "ages": [8, 13], "years": 3, "cost": 2, "literacy": 40 },
+    "palace": { "ages": [8, 13], "leaveAge": 18, "period": [2411, 2453], "entryCost": 8, "cost": 4, "craft": 3, "literacy": 2, "prestige": 2, "sinsot": 1.2, "missHome": 0.02, "wealth": 200, "feastCost": 3 },
+    "refuse": { "base": 0.35, "affection": 0.35, "agree": 0.2, "heavy": 0.1, "recent": 0.1, "recentYears": 3, "fear": 0.4, "still": 0.4, "bow": 0.3, "mother": 0.2, "choose": 0.3, "orderAt": 0.35, "refuseAt": 0.6 },
+    "order": { "affection": 0.08, "awe": 0.05, "stress": 0.06, "poor": 0.15 },
+    "office": { "pageAges": [13, 20], "deptAges": [21, 35], "page": 0.25, "dept": 0.12, "mine": 0.08, "patron": 0.12, "gifts": [[0, 0], [8, 0.07], [20, 0.15]], "per10": 0.05, "skillMax": 0.15, "skillBase": 20, "cap": 0.7, "retryYears": 3, "atOnce": 1, "keep": 0.3, "pageYears": 2, "deptAge": 18, "promote": 0.08, "habit": [0.7, 1.3], "offence": 0.02, "prestige": 1 },
+    "promise": { "minAge": 16, "gap": 4, "candidates": 4, "offerDays": 180, "minDays": 90, "retryDays": 365, "delayDays": 365, "maxDelays": 3, "breakPrestige": 1 }
   },
   "prune": { "keepKinDistance": 3, "driftKinDistance": 6, "eventLogMaxAgeDays": 3600, "lightMemoryKeep": 3 }
 }

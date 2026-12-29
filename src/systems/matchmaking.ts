@@ -1,10 +1,10 @@
-import { ageOf, isAlive, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId } from '../core/types';
 import { familiarity, forgetLocal, setRelation, spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
 import { inLawNames, livingSpouse, spouseAgeFor } from './factory';
 import { activeIntent } from './intent';
-import { livingWives, minorWifeProblem } from './wives';
+import { livingWives, minorWifeProblem, rollWifeAge } from './wives';
 
 // ============================================================================
 // หาคู่ — ผู้เล่นถามผู้ใหญ่ที่รู้จักหลายบ้านว่าบ้านไหนมีลูกหลานยังไม่ออกเรือน ได้รายชื่อมาดูตัว
@@ -25,7 +25,7 @@ export function matchProblem(ctx: Ctx, me: Character): { mode: MatchMode } | { p
   if (wait > 0) return { problem: `เพิ่งถามหาไป รออีกราว ${Math.ceil(wait / 30)} เดือน` };
   if (me.betrothal || me.eloped) return { problem: 'หมั้นหมายหรือมีคนอยู่ด้วยแล้ว' };
   if (!livingSpouse(ctx, me)) {
-    if (age < B.world.marriageAge[me.sex][0]) return { problem: 'ยังไม่ถึงวัยออกเรือน' };
+    if (!grown(ctx, me) || age < B.world.marriageAge[me.sex][0]) return { problem: 'ยังไม่ถึงวัยออกเรือน' };
     const cur = activeIntent(ctx, me.id);
     if (cur && ctx.content.intents[cur.kind]?.target === 'court') return { problem: 'กำลังเกี้ยวคนอื่นอยู่' };
     return { mode: 'court' };
@@ -49,7 +49,7 @@ export function findMatches(ctx: Ctx, me: Character): { mode: MatchMode; people:
     const own = sameEstate.length && ctx.rng.chance(B.matchmaking.sameEstateShare);
     const trade = ctx.rng.weighted(own ? sameEstate : ctx.content.trades, (t) => t.weight);
     const otherAge = m.mode === 'minor_wife'
-      ? B.wives.wifeAge[0] + Math.floor(ctx.rng.range(0, B.wives.wifeAge[1] - B.wives.wifeAge[0] + 1))
+      ? rollWifeAge(ctx)
       : spouseAgeFor(ctx, sex, age);
     const ch = spawnLocal(ctx, me, {
       sex, age: otherAge, distance: ctx.rng.chance(0.5) ? 'near' : 'town', trade: trade ?? undefined, single: true,
@@ -76,6 +76,7 @@ export function minorWifeProposal(ctx: Ctx, me: Character, other: Character): Pr
   const m = matchProblem(ctx, { ...me, matchSearchDay: undefined });
   if ('problem' in m || m.mode !== 'minor_wife') throw new Error('problem' in m ? m.problem : 'ตอนนี้รับเมียน้อยไม่ได้');
   if (!isAlive(other) || !other.local || other.local.wed) throw new Error(`${other.name}ออกเรือนไปแล้ว`);
+  if (!grown(ctx, me, other)) throw new Error(`${other.name}ยังเด็ก`);
   const wife = livingWives(ctx, me).find((w) => w.wifeRank !== 'minor') ?? livingWives(ctx, me)[0]!;
   return prepareEvent(ctx, 'marriage.minor_wife', { actor: me.id, spouse: wife.id, other: other.id });
 }

@@ -1,4 +1,4 @@
-import { ageOf, isAlive, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId } from '../core/types';
 import { familiarity, isSingle, relationStrength, setRelation, spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
@@ -8,12 +8,13 @@ import { canServe, FRIEND_HELP_HINT, nobleHouse } from './career';
 import { purse, spend } from './marriage';
 import { minorWifeProposal } from './matchmaking';
 import { houseCapacity, houseMembersCount } from './servants';
-import { livingWives, minorWifeProblem, takeMinorWife } from './wives';
+import { livingWives, minorWifeProblem, rollWifeAge, takeMinorWife } from './wives';
 import { adjustBond, bond } from './will';
 import { institutionActive } from './eras';
 import { addStress, bandOf, easeStress, isHeavy } from './stress';
 import { templeStayProblem, worstWorry } from './worries';
 import { besieged } from './war';
+import { isRaise, performRaise, raiseActions } from './raiseMenu';
 import { whereabouts } from './whereabouts';
 
 // ============================================================================
@@ -26,11 +27,13 @@ import { whereabouts } from './whereabouts';
 //  จ้างคนลอบฆ่า              → event วางแผน (เฉพาะคนนอกตระกูล) — สำเร็จแล้วบาปติดตัว พลาดแล้วความแตก
 //  ลอบเป็นชู้ / ปล่อยข่าวใส่ร้าย → event สายมืด (dark.ts)
 //  คลายใจ (balance.stress.relief)  → พักงาน/ไปวัด/ปรับทุกข์ รวมกันปีละครั้ง · ช่วยคนอื่นปีละครั้งต่อคน — ทุกทางมีราคา
+//  เลี้ยงดูลูกหลาน (raise_*) อยู่ที่ raiseMenu.ts · group/page บอกหน้าจอว่าอยู่หมวดหรือหน้าไหน
 //  ตัวเลขทั้งหมดเป็นค่าของเกม
 // ============================================================================
 
 /** ทางคลายใจของตัวเอง (rest temple) — เป้าคือตัวผู้เล่น · confide = ปรับทุกข์กับคนสนิท · comfort/respite = ช่วยคนใกล้ตัวที่หนักใจ */
-export type InteractionId = 'rest' | 'temple' | 'confide' | 'comfort' | 'respite' | 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
+export type InteractionId = 'open' | 'raise_skill' | 'raise_habit' | 'raise_temple' | 'raise_palace' | 'raise_office' | 'raise_search' | 'raise_promise' | 'raise_stop' | 'raise_break'
+  | 'rest' | 'temple' | 'confide' | 'comfort' | 'respite' | 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
 
 /** targetId แทนตัวผู้เล่นเอง (หน้าจอไม่ถือ id ของผู้เล่น) */
 export const SELF = 'self';
@@ -38,13 +41,27 @@ export const SELF = 'self';
 const AFFAIR_DAYS = 180;
 const SLANDER_DAYS = 365;
 
+/** หมวดในหน้าต่าง เรียงตามที่แสดง */
+export type InteractionGroup = 'current' | 'heart' | 'know' | 'teach' | 'future' | 'secret';
+const GROUP: Partial<Record<InteractionId, InteractionGroup>> = { befriend: 'know', court: 'know', minor_wife: 'know', affair: 'secret', slander: 'secret', assassin: 'secret' };
+
 export interface Interaction {
   id: InteractionId;
+  /** เลือกอะไรในเรื่องนี้ เช่น วิชากับครู (raiseMenu.ts) */
+  arg?: string;
+  group?: InteractionGroup;
+  /** อยู่ในหน้าที่สองหน้านี้ · opens = ปุ่มที่เปิดหน้านั้น (id 'open' ทำเองไม่ได้) */
+  page?: string;
+  opens?: string;
+  /** หัวข้อย่อยในหน้าที่สอง */
+  head?: string;
   label: string;
   /** ทำไม่ได้ตอนนี้ — เหตุผล (ปุ่มยังแสดงแต่กดไม่ได้) */
   problem?: string;
   /** ข้อความสั้นใต้ปุ่ม: ราคา ผลที่คาดได้ */
   hint?: string;
+  /** ถามซ้ำก่อนทำ (เรื่องที่เอาคืนไม่ได้) */
+  confirm?: string;
 }
 
 /** ใส่ร้ายนับรวมทุกคน (ปีละครั้ง) — ไม่งั้นไล่ใส่ร้ายทั้งย่านในวันเดียวเพื่อปั๊มความโปรดปรานได้ */
@@ -107,8 +124,12 @@ function heartActs(ctx: Ctx, me: Character, target: Character): Interaction[] {
 }
 
 export function interactionsFor(ctx: Ctx, me: Character, target: Character): Interaction[] {
-  const B = ctx.content.balance.interactions;
   if (!isAlive(me) || !isAlive(target)) return [];
+  return [...plainActs(ctx, me, target), ...(me.id === target.id ? [] : raiseActions(ctx, me, target))].map((a) => ({ ...a, group: a.group ?? GROUP[a.id] ?? 'heart' }));
+}
+
+function plainActs(ctx: Ctx, me: Character, target: Character): Interaction[] {
+  const B = ctx.content.balance.interactions;
   if (me.id === target.id) return selfCare(ctx, me);
   const out: Interaction[] = heartActs(ctx, me, target);
   const intents = ctx.content.intents;
@@ -132,11 +153,11 @@ export function interactionsFor(ctx: Ctx, me: Character, target: Character): Int
   }
   if (target.local && me.sex === 'm' && target.sex === 'f' && livingSpouse(ctx, me)) {
     const problem = minorWifeProblem(ctx, me)
-      ?? (!isSingle(ctx, target) ? 'อีกฝ่ายมีคู่แล้ว' : ageOf(ctx, target) < 15 ? 'อีกฝ่ายยังเด็ก'
+      ?? (!isSingle(ctx, target) ? 'อีกฝ่ายมีคู่แล้ว' : !grown(ctx, me, target) ? 'อีกฝ่ายยังเด็ก'
         : familiarity(ctx, me.id, target.id) < B.minorWifeFamiliarity ? 'ยังไม่คุ้นเคยกันพอ — ลองเกี้ยวก่อน' : null);
     out.push({ id: 'minor_wife', label: 'สู่ขอเป็นเมียน้อย', problem: problem ?? undefined, hint: 'เสียเงินและเมียหลวงไม่พอใจ' });
   }
-  if (isMySpouse(ctx, me, target)) {
+  if (isMySpouse(ctx, me, target) && grown(ctx, me, target)) {
     out.push({
       id: 'visit', label: me.sex === 'm' ? `ไปค้างเรือน${target.name}` : `ดูแลเอาใจ${target.name}`,
       problem: waitText(ctx, me, 'visit', target, B.visitDays),
@@ -144,7 +165,7 @@ export function interactionsFor(ctx: Ctx, me: Character, target: Character): Int
     });
   }
   out.push({
-    id: 'gift', label: 'ให้ของกำนัล', hint: `${B.giftCost} ตำลึง · ${target.name}รู้สึกดีขึ้น`,
+    id: 'gift', label: whereabouts(ctx, target) === 'home' ? 'ให้ของกำนัล' : 'ฝากของไปให้', hint: `${B.giftCost} ตำลึง · ${target.name}รู้สึกดีขึ้น`,
     problem: waitText(ctx, me, 'gift', target, B.giftDays) ?? (ageOf(ctx, me) < 12 ? 'ยังเด็กเกินไป'
       : purse(ctx, me) < B.giftCost ? 'เงินไม่พอ' : undefined),
   });
@@ -152,7 +173,7 @@ export function interactionsFor(ctx: Ctx, me: Character, target: Character): Int
   const spouse = livingSpouse(ctx, me);
   const affairWithHer = me.sex === 'm' && target.sex === 'f' && !!target.local?.wed;
   const affairOfHers = me.sex === 'f' && target.sex === 'm' && !!spouse;
-  if (target.local && (affairWithHer || affairOfHers) && ageOf(ctx, me) >= 18 && ageOf(ctx, target) >= 18 && me.social.estate !== 'monk' && target.social.estate !== 'monk') {
+  if (target.local && (affairWithHer || affairOfHers) && grown(ctx, me, target) && me.social.estate !== 'monk' && target.social.estate !== 'monk') {
     out.push({
       id: 'affair', label: 'ลอบเป็นชู้', hint: 'คลายใจ · บาป · ถ้าความแตกเสียชื่อและเสียค่าปรับ',
       problem: waitText(ctx, me, 'affair', target, AFFAIR_DAYS)
@@ -175,13 +196,14 @@ export function interactionsFor(ctx: Ctx, me: Character, target: Character): Int
 }
 
 /** event: ฉากที่ตามมาหลังทำสิ่งนั้น — lines ที่มีมาด้วยลงบันทึกก่อนแสดง event */
-export type InteractionResult = { plan: string } | { event: PreparedEvent; lines?: string[] } | { lines: string[] };
+export type InteractionResult = { plan: string } | { event: PreparedEvent; lines?: string[] } | { lines: string[]; /** เปิดหน้าต่างเดิมต่อที่หน้านี้ */ page?: string };
 
-export function performInteraction(ctx: Ctx, me: Character, target: Character, id: InteractionId): InteractionResult {
+export function performInteraction(ctx: Ctx, me: Character, target: Character, id: InteractionId, arg?: string): InteractionResult {
   const B = ctx.content.balance.interactions;
-  const act = interactionsFor(ctx, me, target).find((a) => a.id === id);
+  const act = interactionsFor(ctx, me, target).find((a) => a.id === id && a.arg === arg && id !== 'open');
   if (!act) throw new Error('ทำกับคนนี้ไม่ได้');
   if (act.problem) throw new Error(act.problem);
+  if (isRaise(id)) return { lines: performRaise(ctx, me, target, id, arg), ...(id === 'raise_search' ? { page: 'promise' } : {}) };
   const day = ctx.state.meta.day;
   const mark = () => ((me.lastActs ??= {})[lastKey(id, target)] = day);
   const R = ctx.content.balance.stress.relief;
@@ -259,6 +281,7 @@ export function performInteraction(ctx: Ctx, me: Character, target: Character, i
       return { lines };
     }
   }
+  throw new Error('ทำกับคนนี้ไม่ได้');
 }
 
 /** ท้องหนึ่งนับว่าเป็นช่วงเดียวกันถ้าห่างจากครั้งก่อนไม่เกินเท่านี้ — ท้องใหม่ถึงขึ้นฉากท้องแก่อีกครั้ง */
@@ -319,7 +342,7 @@ export function findSlaveConcubines(ctx: Ctx, me: Character): Character[] {
   for (let i = 0; i < count; i++) {
     const ch = spawnLocal(ctx, me, {
       sex: 'f', distance: 'near', single: true, ...(that ? { trade: that } : {}),
-      age: B.wives.wifeAge[0] + Math.floor(ctx.rng.range(0, B.wives.wifeAge[1] - B.wives.wifeAge[0] + 1)),
+      age: rollWifeAge(ctx),
       avoid: new Set([...avoid, ...people.map((p) => p.name)]),
     });
     ch.social.estate = 'that';
@@ -331,13 +354,13 @@ export function findSlaveConcubines(ctx: Ctx, me: Character): Character[] {
 export function takeSlaveConcubine(ctx: Ctx, me: Character, chosen?: Character): string[] {
   const no = slaveConcubineProblem(ctx, me);
   if (no) throw new Error(no);
-  if (chosen && (!isAlive(chosen) || !chosen.local || chosen.local.wed)) throw new Error(`รับ${chosen.name}เป็นเมียไม่ได้`);
+  if (chosen && (!isAlive(chosen) || !chosen.local || chosen.local.wed || !grown(ctx, chosen))) throw new Error(`รับ${chosen.name}เป็นเมียไม่ได้`);
   const hh = ctx.state.households[me.householdId!]!;
   const B = ctx.content.balance;
   const that = ctx.content.trades.find((t) => t.estate === 'that');
   const woman = chosen ?? spawnLocal(ctx, me, {
     sex: 'f', distance: 'near', single: true, ...(that ? { trade: that } : {}),
-    age: B.wives.wifeAge[0] + Math.floor(ctx.rng.range(0, B.wives.wifeAge[1] - B.wives.wifeAge[0] + 1)),
+    age: rollWifeAge(ctx),
   });
   woman.social.estate = 'that';
   hh.retainers!.that--;

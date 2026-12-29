@@ -98,7 +98,7 @@ function story(seed: number, verbose: boolean): boolean {
   father.social.title = 'หมื่นอินทรรักษา';
   const hh = createHousehold(ctx, father);
   const mother = spawnCharacter(ctx, {
-    name: 'แย้ม', sex: 'f', birthYear: 2262, estate: 'noble', householdId: hh.id, personality: { neuroticism: 0.85 },
+    name: 'แย้ม', sex: 'f', birthYear: 2261, estate: 'noble', householdId: hh.id, personality: { neuroticism: 0.85 },
   });
   const minorWife = spawnCharacter(ctx, { name: 'จันทร์', sex: 'f', birthYear: 2264, estate: 'phrai_som', householdId: hh.id });
   marry(ctx, father, mother);

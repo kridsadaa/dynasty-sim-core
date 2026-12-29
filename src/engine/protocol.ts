@@ -62,7 +62,7 @@ export type Command =
   | { type: 'unlockLegacy'; trackId: 'court' | 'warrior' | 'wealth' | 'kin' | 'wisdom' }
   /** เมนูตัวละคร (⋯): สิ่งที่ทำกับคนนี้ได้ / ทำ */
   | { type: 'viewInteractions'; targetId: string }
-  | { type: 'interact'; targetId: string; action: string }
+  | { type: 'interact'; targetId: string; action: string; arg?: string }
   | { type: 'findSlaveConcubines' }
   | { type: 'takeSlaveConcubine'; targetId?: string };
 
@@ -108,16 +108,22 @@ export interface ReplyData {
   unlockPerk: { line: string; player: CharacterView };
   unlockLegacy: { line: string; dynasty: DynastyView; player: CharacterView };
   viewInteractions: InteractionView;
-  interact: { lines: string[]; plan?: string; events?: EventView[] };
+  interact: { lines: string[]; plan?: string; events?: EventView[]; page?: string };
   findSlaveConcubines: MatchView;
   takeSlaveConcubine: { lines: string[] };
 }
 
 export interface InteractionView {
   name: string;
-  /** หัวหน้าต่าง — ไม่มี = "ทำอะไรกับ…" */
-  title?: string;
-  actions: Array<{ id: string; label: string; problem?: string; hint?: string }>;
+  title: string;
+  /** "ลูกชาย อายุ 11 ปี · อยู่เรือน" */
+  about?: string;
+  /** สิ่งที่กำลังทำตามที่ผู้ใหญ่จัดให้ และเรื่องที่เคยจัดให้ */
+  current: string[];
+  past: string[];
+  groups: Array<{ id: string; title: string }>;
+  pages: Array<{ id: string; title: string }>;
+  actions: Array<{ id: string; label: string; problem?: string; hint?: string; arg?: string; group?: string; page?: string; opens?: string; head?: string; confirm?: string }>;
 }
 
 export interface MatchView {
@@ -321,7 +327,7 @@ export interface HouseholdView {
   /** ผู้เล่นที่ไม่ใช่หัวเรือนพาครอบครัวแยกไปเอง */
   leave?: { hint: string; warn?: string; problem?: string };
   /** ญาติสูงวัยที่ไม่มีคนวัยทำงานอยู่ด้วย และใครในเรือนเราไปอยู่ดูแลได้ */
-  elders: Array<{ id: string; text: string; options: Array<{ who: string; label: string; hint: string }> }>;
+  elders: Array<{ id: string; name: string; text: string; options: Array<{ who: string; label: string; hint: string; warn?: string }> }>;
   title: string;
   /** ขั้นของเรือน 1–4 — ใช้เลือกภาพ `house:<ขั้น>` */
   tier: number;
@@ -505,6 +511,8 @@ export interface KnownPersonView {
   age: number;
   /** พ่อ แม่ พี่ชาย ภรรยา ลูกสาว / เพื่อนสนิท คนรู้จัก */
   tie: string;
+  /** หัวข้อหน้าต่างสิ่งที่ทำกับคนนี้ได้ ใช้เป็นคำบนปุ่ม */
+  actLabel: string;
   kin: boolean;
   /** อยู่เรือนเดียวกับผู้เล่นไหม (ใช้แยกหมวดคนในเรือน vs ญาติต่างเรือน) */
   inHousehold: boolean;
@@ -642,6 +650,8 @@ export interface InspectView {
   sections: Array<{ title: string; items: string[] }>;
   /** ตัวละครที่ยังอยู่ในฉาก — เปิดเมนู ⋯ ได้ (ไม่มี = เหลือแต่ชื่อในผัง) */
   characterId?: string;
+  /** คำบนปุ่มเปิดเมนูของคนนี้ */
+  actLabel?: string;
   /** ชื่อญาติใน facts ที่กดเปิดดูต่อได้ — key คือหัวข้อของ fact */
   links?: Record<string, Array<{ name: string; nodeId: string }>>;
   /** tag สำหรับเลือกภาพตัวละคร (portrait) */

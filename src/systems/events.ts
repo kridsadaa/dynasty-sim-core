@@ -1,6 +1,6 @@
 import { comingPlagueYear } from './epidemic';
 import { travelOptions } from './travel';
-import { ageOf, lunarOf, must, newId, yearOf, type Ctx, isAlive } from '../core/ctx';
+import { ageOf, lunarOf, must, newId, yearOf, grown, type Ctx, isAlive } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type {
   Character, Condition, Effect, EventInstance, EventOption, GameEventDef, Percept,
@@ -18,6 +18,7 @@ import { applyMarriageStep, canPay, purse, settleNpcSinsot, spend } from './marr
 import { buryValuables, joinTaksin, leaveCity, stayInCity, warWhere } from './war';
 import { templeStayProblem } from './worries';
 import { houseAct, houseActProblem } from './branching';
+import { raiseAct, raiseActProblem } from './raiseMenu';
 import { applyBarge } from './barge';
 import { applyJunk } from './junk';
 import { applyCampaign, campaignIs, forfeitKin } from './campaign';
@@ -228,6 +229,8 @@ function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return isFit(ctx, c.role ? ctx.state.characters[bindings[c.role]!] : ch);
     case 'house':
       return !houseActProblem(ctx, ch, ctx.state.characters[bindings[c.role]!], c.action);
+    case 'raise':
+      return raiseActProblem(ctx, ch, ctx.state.characters[bindings[c.role]!], c.action, c.dept) === undefined;
     case 'trouble': {
       const who = ctx.state.characters[bindings[c.role]!];
       return !!who?.troubles?.some((t) => c.in.includes(t.cause));
@@ -497,6 +500,9 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
       case 'house':
         report.notes.push(houseAct(ctx, p.actor, ch, e.action));
         break;
+      case 'raise':
+        report.notes.push(...raiseAct(ctx, p.actor, ch, e.action, e.dept));
+        break;
       case 'adopt':
         report.notes.push(adoptChild(ctx, ch));
         break;
@@ -612,7 +618,7 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
       case 'marry': {
         const other = who(e.with);
         // event ค้างอยู่นานจนมีคนแต่งงานไปก่อน → ไม่แต่งซ้อน
-        if (!other || other.deathDay !== null || livingSpouse(ctx, ch) || livingSpouse(ctx, other) || other.local?.wed) break;
+        if (!other || other.deathDay !== null || !grown(ctx, ch, other) || livingSpouse(ctx, ch) || livingSpouse(ctx, other) || other.local?.wed) break;
         // สินสอดตามแบบคู่ NPC: ฝ่ายชายในตระกูลจ่ายออก ฝ่ายหญิงในตระกูลได้เข้าเรือน
         const sinsot = settleNpcSinsot(ctx, ch, other);
         report.notes.push(`${wed(ctx, ch, other)}${sinsot ? ` (สินสอด ${sinsot} ตำลึง)` : ''}`);

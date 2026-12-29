@@ -1,5 +1,5 @@
 import { institutionActive } from './eras';
-import { ageOf, isAlive, type Ctx } from '../core/ctx';
+import { ageOf, isAlive, grown, WED_AGE, type Ctx } from '../core/ctx';
 import type { Character } from '../core/types';
 import { spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
@@ -40,6 +40,13 @@ export function minorWifeProblem(ctx: Ctx, man: Character): string | null {
   return null;
 }
 
+/** อายุของหญิงที่มีคนเสนอมาเป็นเมียน้อย — ไม่ต่ำกว่า WED_AGE ไม่ว่าเนื้อหาตั้งไว้เท่าไร */
+export function rollWifeAge(ctx: Ctx): number {
+  const [min, max] = ctx.content.balance.wives.wifeAge;
+  const lo = Math.max(WED_AGE, min);
+  return lo + Math.floor(ctx.rng.range(0, Math.max(lo, max) - lo + 1));
+}
+
 /** ผู้เล่นชายที่แต่งงานแล้ว มีฐานะ และยังไม่มีเมียน้อย → บางปีมีคนเสนอหญิงมาเป็นเมียกลางนอก */
 export function minorWifeEvent(ctx: Ctx): PreparedEvent | null {
   const B = ctx.content.balance.wives;
@@ -50,14 +57,14 @@ export function minorWifeEvent(ctx: Ctx): PreparedEvent | null {
   const age = ageOf(ctx, player);
   if (age < B.age[0] || age > B.age[1] || player.social.wealth < B.minWealth || !ctx.rng.chance(B.chance)) return null;
   const other = spawnLocal(ctx, player, {
-    sex: 'f', age: B.wifeAge[0] + Math.floor(ctx.rng.range(0, B.wifeAge[1] - B.wifeAge[0] + 1)), distance: 'near', single: true,
+    sex: 'f', age: rollWifeAge(ctx), distance: 'near', single: true,
   });
   return prepareEvent(ctx, 'marriage.minor_wife', { actor: player.id, spouse: wives[0]!.id, other: other.id });
 }
 
 /** effect takeWife: รับ other เป็นเมียน้อยของ actor — ย้ายเข้าเรือน ลูกที่เกิดจากนางเป็นบุตรภรรยาน้อย */
 export function takeMinorWife(ctx: Ctx, man: Character, woman: Character): string {
-  if (!isAlive(woman) || woman.local?.wed) return '';
+  if (!isAlive(woman) || woman.local?.wed || !grown(ctx, man, woman)) return '';
   marry(ctx, man, woman);
   woman.wifeRank = 'minor';
   woman.marriedDay = ctx.state.meta.day;

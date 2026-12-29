@@ -19,7 +19,7 @@ import { fillLooks } from '../systems/looks';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 10;
+export const CURRENT_SCHEMA = 11;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -79,6 +79,22 @@ const migrations: Record<number, (s: GameState) => void> = {
     for (const hh of Object.values(s.households)) {
       const living = hh.memberIds.filter((id) => s.characters[id]?.deathDay === null).length;
       if (living > ([8, 12, 17, 24][(hh.tier ?? 1) - 1] ?? 24)) hh.oldCrowd = true;
+    }
+  },
+  // เรื่องคู่ครองทุกอย่างเริ่มที่อายุ 18 (core/ctx.ts WED_AGE): คู่ที่แต่งไปแล้วยังเป็นคู่กัน วันนัดแต่งเลื่อนเองใน tickMarriage
+  //  การเกี้ยวเลิกเองใน tickIntents · ครรภ์ของคนที่ยังไม่ถึงวัยตัดออก · บันทึกการเลี้ยงดู (systems/raising.ts) เริ่มว่าง ไม่แต่งย้อนหลัง
+  //  เรื่องเกี้ยวหรือเที่ยวด้วยกันที่ค้างรอคำตอบและมีคนอายุไม่ถึง 18 ตัดทิ้ง (โหลดแล้วไม่มี instance = ไม่ขึ้นหน้าจอ — events.ts restoreEvent)
+  10: (s) => {
+    const young = (id: string | undefined) => { const c = id ? s.characters[id as keyof typeof s.characters] : undefined; return !!c && fullYears(2280, c.birthDay, s.meta.day) < 18; };
+    for (const e of Object.values(s.eventLog)) {
+      if (e.optionId !== null || !/^(festival|outing|intent\.court)\./.test(e.defId)) continue;
+      const others = ['stranger', 'beloved', 'target'].map((r) => e.bindings[r]).filter(Boolean);
+      if (others.length && [e.bindings['actor'], ...others].some(young)) delete s.eventLog[e.id];
+    }
+    for (const ch of Object.values(s.characters)) {
+      if (!ch.pregnancy || fullYears(2280, ch.birthDay, s.meta.day) >= 18) continue;
+      delete ch.pregnancy;
+      delete ch.pregnantUntilDay;
     }
   },
 };

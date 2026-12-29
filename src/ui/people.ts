@@ -59,7 +59,7 @@ export function personCard(p: KnownPersonView, host: PeopleHost): HTMLElement {
   // ป้ายติดตัวไปนาน (ขี้โรค เด็กเลี้ยงยาก) เป็นสีจาง ไม่ให้ปนกับเรื่องที่ต้องดูแล
   for (const s of p.statuses) state.append(el('span', s.label, `pill ${s.tone === 'warn' && !s.row ? 'info' : s.tone}`));
   const acts = el('div', undefined, 'c-acts');
-  const act = button(`ทำอะไรกับ${p.name}`, () => host.act(p.id));
+  const act = button(p.actLabel, () => host.act(p.id));
   act.prepend(icon('talk'));
   const past = button('ประวัติ', () => host.open(p.nodeId));
   past.setAttribute('aria-label', `ดูประวัติ${p.name}`);

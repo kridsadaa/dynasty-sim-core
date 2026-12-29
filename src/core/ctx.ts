@@ -52,6 +52,18 @@ export const ageOf = (ctx: Ctx, ch: Character, day: Day = ctx.state.meta.day): n
 
 export type Living = Character & { deathDay: null };
 
+/** อายุต่ำสุดของเรื่องคู่ครองทุกอย่าง: แต่งงาน เกี้ยว รับเมีย หนีตาม ค้างเรือนเมีย ตั้งครรภ์ ฉากหนุ่มสาว — ทั้งสองฝ่าย ทั้งผู้เล่นและคนอื่น (การเลือกของเกม) */
+export const WED_AGE = 18;
+export const grown = (ctx: Ctx, ...people: Character[]): boolean => people.every((c) => ageOf(ctx, c) >= WED_AGE);
+/** วันแรกที่ทุกคนอายุครบ WED_AGE */
+export function grownDay(ctx: Ctx, ...people: Character[]): Day {
+  return Math.max(...people.map((c) => {
+    let day = c.birthDay + Math.floor(WED_AGE * 365.25) - 2;
+    while (ageOf(ctx, c, day) < WED_AGE) day++;
+    return day;
+  }));
+}
+
 export const isAlive = (ch: Character | undefined): ch is Living => !!ch && ch.deathDay === null;
 /** กำลังเป็นเณรอยู่ที่วัด (world.ts lifeMilestones) — ไม่อยู่เรือน: งดงานบ้าน เทศกาล เรื่องสุ่มในบ้าน */
 export const isNovice = (ctx: Ctx, ch: Character): boolean =>

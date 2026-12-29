@@ -1,6 +1,6 @@
 import { DAYS_PER_YEAR } from '../core/calendar';
 import { tallyYear } from './tally';
-import { ageOf, dayOfYear, isAlive, lunarOf, must, yearOf, yearsBetween, type Ctx } from '../core/ctx';
+import { ageOf, dayOfYear, isAlive, lunarOf, must, yearOf, yearsBetween, grown, type Ctx } from '../core/ctx';
 import type { Character, GameEventDef, TagId } from '../core/types';
 import { tickWounds, woundOrigin, woundText, type WoundOutcome } from './body';
 import { chooseOption, prepareEvent, prepareFollowUp, requirementsMet, type EventReport, type PreparedEvent } from './events';
@@ -26,6 +26,10 @@ import { tickChores, tickOutings } from './chores';
 import { habitOption, routineOption, tickFestivals } from './festivals';
 import { arrangedMatchEvent, awayLabor, tickIntents } from './intent';
 import { withArmy } from './campaign';
+import { promiseToday } from './promise';
+import { promiseDayEvent, raiseYearEvent } from './raiseMenu';
+import { raisingYearTick } from './raising';
+import { sonCareerYearTick } from './sonCareer';
 import { allowedAt, whereabouts } from './whereabouts';
 import { bargeToday } from './barge';
 import { epidemicToday } from './epidemic';
@@ -76,6 +80,7 @@ const WOUND_RESULT_TH: Record<WoundOutcome['result'], string> = {
  */
 export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) => PreparedEvent | null }> = [
   { day: 20, make: (ctx) => inoculationEvent(ctx) },
+  { day: 35, make: (ctx) => raiseYearEvent(ctx) },
   { day: 95, make: (ctx) => draftCallEvent(ctx) },
   { day: 50, make: (ctx) => divorceEvent(ctx) },
   { day: 85, make: (ctx) => jealousyEvent(ctx) },
@@ -270,6 +275,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     for (const line of mortalityYearTick(ctx)) out.push({ type: 'log', kind: 'death', line });
     for (const line of kinYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
     kinSkillsYearTick(ctx);
+    for (const line of raisingYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     for (const line of kinMonkYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     for (const line of skillsYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
     // เรื่องในเรือนที่ต้องอยู่บ้านถึงจะเลือกได้ — ไม่อยู่เรือนก็ข้ามไป (whereabouts)
@@ -315,6 +321,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const inEvents = out.flatMap((o) => (o.type === 'event' ? Object.values(o.prepared.instance.bindings) : []));
     for (const line of meetPeople(ctx, inEvents)) out.push({ type: 'log', kind: 'people', line });
     // ราชการ: ถวายตัว รายได้ตามตำแหน่ง เลื่อนยศ/ถูกลงโทษ
+    for (const line of sonCareerYearTick(ctx)) out.push({ type: 'log', kind: 'career', line });
     const career = careerYearTick(ctx);
     for (const line of career.lines) out.push({ type: 'log', kind: 'career', line });
     // ไปทัพอยู่: ถวายตัว/ฝากตัว/เข้าเฝ้ารับยศรอปีหน้า (careerYearTick ทอยใหม่ทุกปี)
@@ -340,6 +347,11 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
       if (prepared) out.push({ type: 'event', prepared });
     }
   }
+
+  // วันแต่งที่ผู้ใหญ่สองบ้านนัดไว้ (promise.ts)
+  const promised = promiseToday(ctx, atHome);
+  for (const line of promised.lines) out.push({ type: 'log', kind: 'family', line });
+  if (promised.ask) out.push({ type: 'event', prepared: promiseDayEvent(ctx, promised.ask) });
 
   // event ตามปฏิทินประวัติศาสตร์ (ศึกพม่า 2308–2310 ฯลฯ — rules.json historyEvents)
   for (const line of draftToday(ctx)) out.push({ type: 'log', kind: 'career', line });
@@ -525,7 +537,7 @@ export function lifeMilestones(
       delete ch.noviceUntilYear;
       out.push(`${ch.name}สึกจากเณรกลับมาอยู่เรือน`);
     }
-    if (ch.sex === 'm' && age === W.noviceAge && ctx.rng.chance(W.noviceChance)) {
+    if (ch.sex === 'm' && age === W.noviceAge && !ch.raising && ctx.rng.chance(W.noviceChance)) {
       ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, 40);
       ch.noviceUntilYear = year + W.noviceYears;
       ch.topknotCutYear ??= year;
@@ -544,7 +556,7 @@ export function lifeMilestones(
 
     const neverMarried = (ctx.state.familyNodes[ch.familyNodeId]?.spouseIds.length ?? 0) === 0;
     // ผู้เล่นไม่ถูกจับแต่ง — เกี้ยวเอง หรือรับ/ปฏิเสธคู่ที่ผู้ใหญ่ทาบทาม (arrangedMatchEvent)
-    if (neverMarried && !isMonk(ch) && ch.id !== ctx.state.meta.playerCharacterId && marriesThisYear(ctx, ch.sex, age)) {
+    if (neverMarried && !ch.promise && !isMonk(ch) && ch.id !== ctx.state.meta.playerCharacterId && marriesThisYear(ctx, ch.sex, age)) {
       const line = marryOut(ctx, ch, year, onChildWedding);
       if (line) out.push(line);
     }
@@ -623,6 +635,8 @@ export function deliverBirths(
 function conceives(ctx: Ctx, ch: Character, mother: Character, year: number): boolean {
   const B = ctx.content.balance.world.births;
   const since = mother.marriedDay ?? must(ch.marriedDay, 'marriedDay');
+  // คู่ที่แต่งกันตั้งแต่ก่อนอายุครบ 18 ในเซฟเก่ายังเป็นผัวเมียกัน แต่ไม่ตั้งครรภ์จนกว่าจะครบวัยทั้งสองคน
+  if (!grown(ctx, mother, mother === ch ? must(livingSpouse(ctx, ch), 'husband') : ch)) return false;
   if (yearsBetween(ctx, since) < 1 || ageOf(ctx, mother) > B.maxMotherAge) return false;
   const nodes = ctx.state.familyNodes;
   const last = Math.max(-Infinity, ...(nodes[mother.familyNodeId]?.childIds ?? []).map((id) => nodes[id]?.birthYear ?? -Infinity));

@@ -190,7 +190,7 @@ function step(c: Ctx, days: number, lines: LogLine[]): 'done' | 'event' | 'heir'
 
 /** ผู้สืบที่ต้องเลือก (ถ้ามี) มาก่อน event อื่น */
 function pendingViews(c: Ctx) {
-  const heir = heirChoiceView(c);
+  const heir = heirChoiceView(c, text);
   return [...(heir ? [heir] : []), ...[...pending.values()].map((p) => eventView(c, p, text))];
 }
 
@@ -425,17 +425,17 @@ async function handle(cmd: Command): Promise<unknown> {
       return pendingViews(c);
     }
     case 'viewInteractions':
-      return interactionView(need(), cmd.targetId);
+      return interactionView(need(), cmd.targetId, text);
     case 'interact': {
       const c = need();
       const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
-      const r = performInteraction(c, me, cmd.targetId === SELF ? me : must(c.state.characters[cmd.targetId as CharacterId], 'คนนี้'), cmd.action as InteractionId);
+      const r = performInteraction(c, me, cmd.targetId === SELF ? me : must(c.state.characters[cmd.targetId as CharacterId], 'คนนี้'), cmd.action as InteractionId, cmd.arg);
       if ('plan' in r) return { lines: [], plan: r.plan };
       if ('event' in r) {
         pending.set(r.event.instance.id, r.event);
         return { lines: r.lines ?? [], events: pendingViews(c) };
       }
-      return { lines: r.lines };
+      return { lines: r.lines, ...(r.page ? { page: r.page } : {}) };
     }
     case 'findSlaveConcubines': {
       const c = need();

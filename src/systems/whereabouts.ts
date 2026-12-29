@@ -4,7 +4,7 @@ import { atWar } from './campaign';
 import { isDrafted } from './draft';
 
 // ============================================================================
-// ที่อยู่ตอนนี้ (PLAN ข้อ 5b) — ตัวละครอยู่เรือน อยู่วัด หรืออยู่ในทัพ
+// ที่อยู่ตอนนี้ (PLAN ข้อ 5b) — ตัวละครอยู่เรือน อยู่วัด อยู่ในวัง หรืออยู่ในทัพ
 //  ที่เดียวที่ตอบคำถามนี้: world.ts งดเรื่องในเรือน, intent.ts awayLabor, barge.ts, festivals.ts companions, views.ts แผงตัวละคร
 //  event ประกาศที่ที่เกิดได้ใน trigger.at (ไม่ใส่ = เฉพาะที่เรือน) — pickEvent กรองตามนี้ และ sim:check ตรวจทุก event ที่ส่งถึงผู้เล่น
 //  ย้ายไปอยู่ใกล้บ้านคนที่หมายปอง (intent) ยังนับเป็นเรือน — แรงงานที่หายไปคิดใน awayLabor
@@ -14,6 +14,7 @@ import { isDrafted } from './draft';
 export function whereabouts(ctx: Ctx, ch: Character): Whereabouts {
   if (atWar(ctx, ch) || isDrafted(ctx, ch)) return 'army';
   if (isNovice(ctx, ch) || ch.social.estate === 'monk') return 'temple';
+  if (ch.raising?.kind === 'palace') return 'palace'; // ไปอยู่กับผู้ใหญ่ฝ่ายใน (raising.ts)
   return 'home';
 }
 

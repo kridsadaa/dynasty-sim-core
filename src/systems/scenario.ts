@@ -9,7 +9,7 @@ import { seedLook } from './looks';
  * ฉากเริ่มต้น (ปลายอยุธยา พ.ศ. 2288): ลูกชายคนโตวัย 7 ขวบของขุนนางชั้นผู้น้อย
  * โลกมีอดีตมาก่อน: พ่อแม่แต่งกันมา 9 ปี มีน้องคนหนึ่ง ปู่ล่วงลับแล้ว ย่า ตา ยายยังอยู่ และมีผู้ใหญ่ข้างบ้าน
  * ตัวเลขปีของเรื่องหลังเป็นของเกม (ไม่ได้มาจากเอกสาร) แต่ตั้งให้ตรงกฎของระบบ:
- * แม่ออกเรือนอายุ 17 พ่ออายุ 22 (ในช่วง balance.world.marriageAge) ลูกห่างกัน 3 ปี (balance.world.births)
+ * แม่ออกเรือนอายุ 18 พ่ออายุ 22 (ในช่วง balance.world.marriageAge) ลูกห่างกัน 3 ปี (balance.world.births)
  * TODO: ย้ายไปเป็น scenarios.json เมื่อมีหลายฉาก
  */
 /**
@@ -32,7 +32,7 @@ export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา', look =
 
   // ปู่ย่า ตายาย — อยู่กับลูกคนอื่น (ลูกสาวคนสุดท้องอยู่ดูแลพ่อแม่ lore: kinship.youngest_daughter_house) จึงไม่มีเรือนในฉาก
   const grandfather = elder('m', 2233);
-  const grandmother = elder('f', 2239);
+  const grandmother = elder('f', 2237);
   // พ่อหน้าเหมือนปู่ ตัวเอกหน้าเหมือนพ่อ แม่หน้าเหมือนยาย (looks.giveLook) จึงตั้งที่รุ่นปู่ย่าตายาย
   const face = (ch: Character, l: number) => { ctx.state.familyNodes[ch.familyNodeId]!.look = l; };
   face(grandfather, look);
@@ -42,7 +42,7 @@ export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา', look =
   grandfather.deathCause = 'situation:old_age';
   snapshotToNode(ctx, grandfather);
   const maternalGrandfather = elder('m', 2239);
-  const maternalGrandmother = elder('f', 2244);
+  const maternalGrandmother = elder('f', 2242);
   face(maternalGrandfather, seedLook(ctx.state.meta.seed, 'maternal_grandfather'));
   face(maternalGrandmother, seedLook(ctx.state.meta.seed, 'maternal_grandmother'));
   marry(ctx, maternalGrandfather, maternalGrandmother, yearStart(ctx, 2260));
@@ -55,7 +55,7 @@ export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา', look =
   father.social.title = 'หมื่นอินทรรักษา';
   const hh = createHousehold(ctx, father);
   const mother = spawnCharacter(ctx, {
-    name: 'แย้ม', sex: 'f', birthYear: 2262, estate: 'noble', householdId: hh.id,
+    name: 'แย้ม', sex: 'f', birthYear: 2261, estate: 'noble', householdId: hh.id,
     father: maternalGrandfather, mother: maternalGrandmother,
   });
   // birthYear ในฉากนี้ = 2288 − อายุ ณ วันเริ่ม (ปีเกิดจริงถอยได้หนึ่งปี ดู factory.birthDayFor)

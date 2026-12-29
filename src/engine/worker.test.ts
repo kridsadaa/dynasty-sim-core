@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 import { buildContentDB } from '../content';
 import { makeCtx } from '../core/ctx';
 import { prepareEvent, snapshotEvent, type PreparedEvent } from '../systems/events';
-import { emptyState } from '../systems/factory';
+import { emptyState, joinHousehold, spawnCharacter } from '../systems/factory';
 import { bootstrapScenario } from '../systems/scenario';
 import { saveState } from './persistence';
 import type { ClockState, Command, Push, ReplyData, WorkerMessage } from './protocol';
@@ -114,4 +114,27 @@ test('เริ่มเกมใหม่ใช้หน้าที่ผู�
   for (let seed = 1; seed <= 12; seed++) bySeed.add(await look({ seed }));
   assert.ok(bySeed.size > 1);
   for (const bad of [5, -1, 1.5]) await assert.rejects(look({ seed: 42, look: bad }));
+});
+
+test('หน้าต่างลูกหลานผ่าน worker: ปุ่มที่บอกว่าทำได้ทำได้จริง เปิดหน้าหมั้นต่อหลังถามหา และขึ้นว่ากำลังทำอยู่', async () => {
+  await import('./engine.worker');
+  const ctx = makeCtx(emptyState(7919), content);
+  const me = bootstrapScenario(ctx);
+  me.birthDay = ctx.state.meta.day - 45 * 366;
+  me.social.wealth = 500;
+  me.skills = { literacy: 70 };
+  const kid = spawnCharacter(ctx, { name: 'ก', sex: 'f', birthYear: 2288 - 17, father: me, estate: 'noble' });
+  joinHousehold(ctx, kid, ctx.state.households[me.householdId!]!);
+  await saveState('t', { state: ctx.state, pending: [] }, { year: 2288, playerName: 'ก', dynastyName: 'ก' });
+  await send({ type: 'load', slot: 't' });
+  const look = () => send({ type: 'viewInteractions', targetId: kid.id });
+  const v = await look();
+  assert.match(v.title, /^ดูแล/);
+  const learn = v.actions.find((a) => a.id === 'raise_skill' && a.arg!.startsWith('literacy') && !a.problem)!;
+  assert.deepEqual((await send({ type: 'interact', targetId: kid.id, action: 'raise_search' })).page, 'promise');
+  const offer = (await look()).actions.find((a) => a.id === 'raise_promise')!;
+  await send({ type: 'interact', targetId: kid.id, action: offer.id, arg: offer.arg! });
+  await send({ type: 'interact', targetId: kid.id, action: learn.id, arg: learn.arg! });
+  assert.equal((await look()).current.length, 2);
+  await assert.rejects(send({ type: 'interact', targetId: kid.id, action: learn.id, arg: learn.arg! }));
 });
