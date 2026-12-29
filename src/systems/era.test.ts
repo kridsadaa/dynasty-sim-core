@@ -130,6 +130,11 @@ test('ตั้งชื่อหลาน: ถามหลานคนแรก
   assert.ok(n > 5 && n < 35, String(n));
   const p = Array.from({ length: 40 }, () => namingEvent(ctx, second, son, bride)).find(Boolean)!;
   assert.match(eventView(ctx, p, text).text, new RegExp(`${wife.name}.*จากไปยังไม่ถึงปี`));
+  assert.equal(p.instance.vars['tell'], son.householdId === me.householdId ? 'after_death' : 'after_death_away');
+  son.householdId = son.householdId === me.householdId ? null : me.householdId;
+  const q = Array.from({ length: 40 }, () => namingEvent(ctx, second, son, bride)).find(Boolean)!;
+  assert.notEqual(q.instance.vars['tell'], p.instance.vars['tell'], 'อยู่คนละเรือนใช้คนละบท');
+  assert.match(eventView(ctx, q, text).text, new RegExp(`เมีย${wife.name}`));
   wife.deathDay = ctx.state.meta.day - 800;
   assert.equal(asks(second), 0, 'พ้นปีแล้ว');
 });

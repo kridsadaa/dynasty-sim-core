@@ -1,3 +1,4 @@
+import { yearsToDays } from '../core/calendar';
 import { ageOf, isAlive, yearOf, yearsBetween, type Ctx } from '../core/ctx';
 import type { Character, ConditionFact, FamilyNode, HouseholdFact, Period, TieClass } from '../core/types';
 import { livingChildren, livingSpouse } from './factory';
@@ -118,6 +119,11 @@ export function offspringCount(ctx: Ctx, ch: Character, of: 'child' | 'grandchil
   return of === 'child' ? kids.length : new Set(kids.flatMap((id) => nodes[id]?.childIds ?? [])).size;
 }
 
+/** เคยเสียลูก/หลานไปแล้วอย่างน้อยหนึ่งคน */
+function offspringLost(ctx: Ctx, ch: Character, of: 'child' | 'grandchild'): boolean {
+  return Object.values(ctx.state.characters).some((c) => !isAlive(c) && tieClass(ctx, ch, c) === of);
+}
+
 const within = (n: number | undefined, c: { min?: number; max?: number }) => n !== undefined && n >= (c.min ?? -Infinity) && n <= (c.max ?? Infinity);
 
 type FactOf<T extends ConditionFact['type']> = Extract<ConditionFact, { type: T }>;
@@ -160,7 +166,7 @@ export function factHolds(ctx: Ctx, actor: Character, c: FactCondition, who: (ro
     case 'tie': {
       const other = who(c.role);
       const tie = other && tieClass(ctx, actor, other);
-      return !!tie && c.in.includes(tie);
+      return !!tie && c.in.includes(tie) && (c.within === undefined || Math.abs(actor.birthDay - other!.birthDay) <= yearsToDays(c.within));
     }
     case 'sameHome': {
       const other = who(c.role);
@@ -174,6 +180,6 @@ export function factHolds(ctx: Ctx, actor: Character, c: FactCondition, who: (ro
       const other = who(c.role);
       return !!other && within(yearsWed(ctx, actor, other), c);
     }
-    case 'offspring': return within(offspringCount(ctx, actor, c.of), c);
+    case 'offspring': return within(offspringCount(ctx, actor, c.of), c) && (!c.lost || offspringLost(ctx, actor, c.of));
   }
 }

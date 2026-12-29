@@ -44,7 +44,7 @@ import { goalYearEvent, livelihoodMonthTick, newsArriving, newsDelay } from './l
 import { settleNpcSinsot, tickMarriage } from './marriage';
 import { householdYearTick } from './socialLearning';
 import { frailty, hardToRaiseEvent, inoculationEvent, mortalityYearTick, unattendedChildIllness } from './mortality';
-import { kinDeathEvent } from './mourning';
+import { kinDeathEvent, kinTie } from './mourning';
 import { offspringCount, tieClass } from './facts';
 import { CAPTIVE_TAG } from './war';
 import { feudEvent } from './feud';
@@ -446,7 +446,10 @@ export function namingEvent(ctx: Ctx, kid: Character, parent: Character, spouse:
   const only = !livingChildren(ctx, player).some((c) => livingChildren(ctx, c).some((g) => g.id !== kid.id));
   if (!first && !(drawn && (gone || only))) return null;
   return prepareEvent(ctx, 'family.grandchild_naming', { actor: player.id, parent: parent.id, child: kid.id },
-    gone ? { tell: 'after_death' as TagId, gone: gone.name as TagId } : {});
+    gone ? {
+      tell: (parent.householdId !== null && parent.householdId === player.householdId ? 'after_death' : 'after_death_away') as TagId,
+      gone: gone.name as TagId, tie: kinTie(ctx, player, gone)!.tie as TagId,
+    } : {});
 }
 
 /** คนใกล้ตัว (คู่ครอง ลูก พ่อแม่) ที่ตายในหนึ่งปีนี้ — คนล่าสุด */

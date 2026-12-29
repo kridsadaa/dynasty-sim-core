@@ -8380,32 +8380,17 @@
       "id": "scene.fair_bulb",
       "style": "reality",
       "tags": [
-        "text:event.temple_fair.bulb",
-        "text:event.temple_fair.bicycle",
-        "text:event.temple_fair.gate"
+        "text:event.temple_fair.bulb"
       ],
       "alt": "ไฟฟ้าดวงหนึ่งส่องร้านขายของในลานวัดยามค่ำ จักรยานสองคันพิงกำแพงวัด",
       "subject": "One electric bulb lights stalls in a temple yard around 1925, bicycles against the wall.",
       "loreRefs": []
     },
     {
-      "id": "scene.fair_river",
-      "style": "reality",
-      "tags": [
-        "text:event.temple_fair.boats",
-        "text:event.temple_fair.tongues"
-      ],
-      "alt": "เรือมางานวัดจอดซ้อนกันหน้าท่า คนขายขนมชาวจีนยื่นถาดให้คนที่เดินข้ามเรือ",
-      "subject": "Boats moored several deep at a temple landing around 1820; a Chinese sweet seller holds out a tray.",
-      "loreRefs": []
-    },
-    {
       "id": "scene.holyday_road",
       "style": "reality",
       "tags": [
-        "text:event.holy_day.jacket",
-        "text:event.holy_day.school",
-        "text:event.holy_day.road"
+        "text:event.holy_day.jacket"
       ],
       "alt": "หลวงตานั่งบนศาลา ชายสวมเสื้อขาวคุกเข่าถวายของ เด็กนักเรียนนั่งเรียงอยู่ด้านหลัง",
       "subject": "An old monk in a temple hall, a man in a white jacket kneels with an offering, schoolboys behind, around 1900.",
@@ -8415,22 +8400,10 @@
       "id": "scene.holyday_street",
       "style": "reality",
       "tags": [
-        "text:event.holy_day.street",
-        "text:event.holy_day.flowers"
+        "text:event.holy_day.street"
       ],
       "alt": "พระสามรูปเดินบิณฑบาตบนถนนก่อนสว่าง ไฟฟ้าริมถนนยังไม่ดับ มีคนใส่บาตรหน้าบ้าน",
       "subject": "Dawn alms round on a Bangkok street around 1925 under a lit street lamp.",
-      "loreRefs": []
-    },
-    {
-      "id": "scene.holyday_raft",
-      "style": "reality",
-      "tags": [
-        "text:event.holy_day.bells",
-        "text:event.holy_day.tea"
-      ],
-      "alt": "พระพายเรือมารับบาตรหน้าเรือนแพยามเช้า ร้านคนจีนข้างๆ รินน้ำชา",
-      "subject": "A monk in a small boat receives rice at a floating house around 1820; a Chinese shopkeeper pours tea.",
       "loreRefs": []
     },
     {
@@ -8438,8 +8411,7 @@
       "style": "reality",
       "tags": [
         "text:event.lanterns.electric",
-        "text:event.lanterns.elder_light",
-        "text:event.lanterns.trousers"
+        "text:event.lanterns.elder_light"
       ],
       "alt": "ชายสูงวัยกับคนหนุ่มสาวลอยกระทงริมตลิ่งคืนเดือนเพ็ญ ฝั่งตรงข้ามมีไฟฟ้าเรียงเป็นแถว",
       "subject": "Lantern festival around 1928, electric lights along the far bank.",
@@ -8457,44 +8429,9 @@
       "loreRefs": []
     },
     {
-      "id": "scene.lanterns_raft",
-      "style": "reality",
-      "tags": [
-        "text:event.lanterns.raft",
-        "text:event.lanterns.ship"
-      ],
-      "alt": "สองคนลอยกระทงหน้าเรือนแพคืนเดือนเพ็ญ เรือสำเภาจีนจอดอยู่กลางน้ำ",
-      "subject": "A couple float a lantern from a floating house around 1820, a Chinese junk anchored behind.",
-      "loreRefs": []
-    },
-    {
-      "id": "scene.bathing_late",
-      "style": "reality",
-      "tags": [
-        "text:event.bathing.sleeves",
-        "text:event.bathing.chair"
-      ],
-      "alt": "ผู้เฒ่านั่งเก้าอี้กลางชานเรือนรับน้ำรดมือ ผู้หญิงนุ่งซิ่นสวมเสื้อแขนสั้นคุกเข่ารดน้ำให้",
-      "subject": "New Year around 1920: an elder on a chair has scented water poured over the hands.",
-      "loreRefs": []
-    },
-    {
-      "id": "scene.gift_office",
-      "style": "reality",
-      "tags": [
-        "text:event.gift_offered.envelope",
-        "text:event.gift_offered.hat"
-      ],
-      "alt": "ข้าราชการมองซองที่วางอยู่บนโต๊ะ คู่ความยืนถือหมวกอยู่ตรงหน้า",
-      "subject": "Around 1920 an official looks at an envelope on his desk; a litigant stands holding his hat.",
-      "loreRefs": []
-    },
-    {
       "id": "scene.accused_office",
       "style": "reality",
       "tags": [
-        "text:event.rival_accuses.chair",
-        "text:event.rival_accuses.file",
         "text:event.rival_accuses.meeting"
       ],
       "alt": "ในห้องประชุมกระทรวง คนหนึ่งยืนกล่าวโทษ มือวางบนแฟ้ม อีกคนนั่งฟัง เสมียนก้มหน้าจด",

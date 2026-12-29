@@ -47,6 +47,16 @@ export function versionsOf(def: GameEventDef, text: Record<string, string>): Arr
   return out;
 }
 
+/** บทที่ระบบเลือกเองผ่าน vars.tell (ไม่อยู่ใน texts) และสิ่งที่ผู้เลือกรับรองแล้ว — เพิ่ม tell ใหม่ต้องลงที่นี่ */
+export const TELLS: Record<string, Record<string, Condition[]>> = {
+  'family.grandchild_naming': {
+    after_death: [{ type: 'sameHome', role: 'parent' }],
+    after_death_away: [{ type: 'sameHome', role: 'parent', not: true }],
+  },
+  'home.kin_troubled': { weak: [] },
+  'home.crowded_quarrel': { kids: [], tired: [] },
+};
+
 /** เรื่องในตารางประวัติศาสตร์ที่ทุกแถวเกิดเฉพาะคนในเมืองหลวง (rules.json place) */
 const onlyCapital = (content: ContentDB, id: string): boolean => {
   const rows = content.historyEvents.filter((h) => h.event === id);
@@ -58,7 +68,8 @@ export function lintTexts(content: ContentDB, text: Record<string, string>): str
   const bad: string[] = [];
   for (const def of Object.values(content.events)) {
     const used = new Set<string>();
-    for (const { key, said } of versionsOf(def, text)) {
+    const tells = Object.entries(TELLS[def.id] ?? {}).map(([k, said]) => ({ key: `${def.textKey}.${k}`, said }));
+    for (const { key, said } of [...versionsOf(def, text), ...tells]) {
       if (text[key] === undefined) { bad.push(`${def.id}: ไม่มีข้อความ ${key}`); continue; }
       for (const c of claimsIn(text[key]!)) {
         if (def.loose?.[c.id]) { used.add(c.id); continue; }

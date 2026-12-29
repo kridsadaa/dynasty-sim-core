@@ -880,7 +880,7 @@ export type ConditionFact =
   /** actor กับคนใน role มีลูกด้วยกันที่ยังอยู่ (under = มีคนอายุต่ำกว่านี้) */
   | { type: 'sharedChild'; role: string; under?: number }
   /** คนใน role เป็นอะไรกับ actor ตามผังตระกูล — ใช้กับคนที่ตายแล้วได้ */
-  | { type: 'tie'; role: string; in: TieClass[] }
+  | { type: 'tie'; role: string; in: TieClass[]; /** อายุห่างกันไม่เกินกี่ปี (โตมาด้วยกัน) */ within?: number }
   /** คนใน role อยู่เรือนเดียวกับ actor */
   | { type: 'sameHome'; role: string }
   /** ความรักที่ actor มีต่อคนใน role (-1..1) */
@@ -888,7 +888,7 @@ export type ConditionFact =
   /** แต่งกับคนใน role มาแล้วกี่ปี — ไม่รู้วันแต่ง = เงื่อนไขไม่จริง */
   | { type: 'wedYears'; role: string; min?: number; max?: number }
   /** actor มีลูก/หลานมาแล้วกี่คน นับคนล่าสุดและคนที่ตายแล้ว */
-  | { type: 'offspring'; of: 'child' | 'grandchild'; min?: number; max?: number };
+  | { type: 'offspring'; of: 'child' | 'grandchild'; min?: number; max?: number; /** มีคนที่ตายไปแล้วจริง */ lost?: true };
 
 export type TieClass = 'spouse' | 'child' | 'parent' | 'sibling' | 'grandchild' | 'grandparent';
 

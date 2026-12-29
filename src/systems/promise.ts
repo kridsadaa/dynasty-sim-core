@@ -212,7 +212,7 @@ export function promiseToday(ctx: Ctx, asking: boolean): { lines: string[]; ask?
     const elder = parents.find((x) => x === me) ?? parents[0] ?? (isAlive(me) ? me : child);
     const yes = elder === child || willing(ctx, elder, child, 'promise').answer === 'yes';
     const news = partnerNews(ctx, child);
-    // ลูกเต็มใจและบ้านโน้นไม่มีข่าวอะไร = ไม่มีอะไรให้ตัดสิน แต่งตามนัดแล้วเล่าในบันทึก (จะเลื่อนหรือเลิกทำได้จากเมนูก่อนถึงวัน)
+    // ลูกเต็มใจและบ้านโน้นไม่มีข่าวอะไร = ไม่มีอะไรให้ตัดสิน แต่งตามนัดแล้วเล่าในบันทึก (จะเลิกหมั้นทำได้จากเมนูก่อนถึงวัน)
     if (asking && mine && parents.includes(me) && yes && !news && !promiseWedProblem(ctx, me, child)) {
       say([`ถึงวันที่ผู้ใหญ่สองบ้านนัดไว้ ${wedPromised(ctx, me, child).join(' ')}`]);
       continue;

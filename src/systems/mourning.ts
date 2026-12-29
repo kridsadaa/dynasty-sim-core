@@ -18,7 +18,7 @@ const isBadDeath = (ctx: Ctx, cause: TagId | null) =>
   || [...ctx.content.history, ...(ctx.content.fiction?.deck ?? [])].some((h) => h.tag === cause && BAD_HISTORY_KINDS.has(h.kind));
 
 /** ความเป็นญาติของ dead มองจาก me (ใช้ node จึงใช้กับคนที่ตายแล้วได้) — เรียงจากใกล้ไปไกล ไม่ใช่ญาติใกล้ = undefined */
-function kinTie(ctx: Ctx, me: Character, dead: Character): { tie: TagId; rank: number } | undefined {
+export function kinTie(ctx: Ctx, me: Character, dead: Character): { tie: TagId; rank: number } | undefined {
   const nodes = ctx.state.familyNodes;
   const mine = nodes[me.familyNodeId];
   const theirs = nodes[dead.familyNodeId];
