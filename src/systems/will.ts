@@ -2,6 +2,7 @@ import type { Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type { Character, OptionRisk, Resist } from '../core/types';
 import { perkRiskMult } from './perks';
+import { standing } from './standing';
 import { bandEffects } from './stress';
 
 // ============================================================================
@@ -47,7 +48,10 @@ export function riskChance(
   for (const f of risk.factors ?? []) {
     if (f.source === 'sex') p += f[actor.sex] ?? 0;
     else if (f.source === 'skill' || f.source === 'stress') p += f.weight * selfFactor(actor, f);
-    else if (f.source === 'bond') {
+    else if (f.source === 'regard' || f.source === 'standing') {
+      const other = who(f.role);
+      if (other) p += f.weight * (f.source === 'regard' ? bond(ctx, other, actor, 'affection') : standing(ctx, other, actor).voice);
+    } else if (f.source === 'bond') {
       const other = who(f.role);
       if (other) p += f.weight * bond(ctx, actor, other, f.axis);
     } else {
@@ -85,6 +89,8 @@ export function resistance(
       const other = who(r.role);
       if (!other) continue;
       v = bond(ctx, actor, other, r.axis);
+    } else if (r.source === 'regard' || r.source === 'standing') {
+      continue; // เรื่องของอีกฝ่าย ไม่ใช่แรงต้านในใจเรา — ใช้ใน risk เท่านั้น
     } else if (r.source === 'sex') {
       v = r[actor.sex] ?? 0;
       if (!v) continue;

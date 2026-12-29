@@ -7636,6 +7636,39 @@
       "alt": "พานขันหมากวางเรียงอยู่กลางเรือน ผู้ใหญ่ผมขาวกับลูกนั่งคุยกันอยู่ด้านหลัง",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.slavewife_beg",
+      "file": "art/scene.slavewife_beg.webp",
+      "style": "reality",
+      "tags": [
+        "event:slavewife.beg"
+      ],
+      "alt": "หญิงคุกเข่าพนมมือบนนอกชานยามค่ำ ห่อผ้าวางข้างตัว ชายสูงวัยนั่งฟังอยู่ห่างๆ",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.slavewife_fled",
+      "file": "art/scene.slavewife_fled.webp",
+      "style": "reality",
+      "tags": [
+        "event:slavewife.fled"
+      ],
+      "alt": "ห้องข้างครัวว่างเปล่าก่อนรุ่งสาง เสื่อม้วนเก็บเรียบร้อย เตาไม่มีไฟ ประตูเปิดค้างไว้",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.visit_capital",
+      "file": "art/scene.visit_capital.webp",
+      "style": "reality",
+      "tags": [
+        "event:visit.capital"
+      ],
+      "alt": "คนเดินทางหิ้วห่อผ้าลงเรือค้าที่ท่าน้ำหัวเมืองยามเช้า คนเรือถือถ่อรออยู่",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

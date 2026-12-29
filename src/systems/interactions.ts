@@ -363,6 +363,7 @@ export function takeSlaveConcubine(ctx: Ctx, me: Character, chosen?: Character):
     age: rollWifeAge(ctx),
   });
   woman.social.estate = 'that';
+  woman.raisedBy = me.id;
   hh.retainers!.that--;
   const lines = [takeMinorWife(ctx, me, woman)];
   // เมียหลวงรับไม่ได้ที่ผัวยกทาสในเรือนขึ้นมาเทียบ — หนักกว่ารับเมียน้อยจากนอกบ้าน

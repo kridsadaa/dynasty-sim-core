@@ -8,6 +8,8 @@ import { institutionActive } from './eras';
 import { canCourt, companions } from './festivals';
 import { adjustBond } from './will';
 import { whereabouts } from './whereabouts';
+import { inCapital } from './facts';
+import { fitToVisit } from './historyEvents';
 
 // ============================================================================
 // ขบวนเรือหลวงต้นเดือน 12 (docs/design-barge-procession.md, PLAN ข้อ 15)
@@ -24,6 +26,13 @@ function warYear(ctx: Ctx, year: number): boolean {
   return ctx.content.historyEvents.some((s) => s.year === year && !!s.event && /\.(levy|muster)$/.test(s.event))
     || ctx.content.history.some((h) => h.kind === 'war' && year >= h.year && year < h.year + (h.lasts ?? 1));
 }
+
+/** ข่าวกระบวนเรือถึงคนต่างเมือง */
+const AWAY = [
+  'เรือค้าจากกรุงมาจอดที่ท่า คนเรือว่าต้นเดือนมีกระบวนเรือหลวงไปถวายผ้าที่วัด',
+  'คนที่ไปกรุงมาเล่าว่าได้เห็นกระบวนเรือหลวง แต่เห็นแค่หลังคนข้างหน้ากับธง',
+  'เรือที่ขึ้นมาจากกรุงช้าไปสองวัน เพราะคลองปิดให้กระบวนเรือหลวงผ่าน',
+];
 
 /** ปีนี้มีขบวนเรือหลวงไหม */
 export function bargeYear(ctx: Ctx, year = yearOf(ctx, ctx.state.meta.day)): boolean {
@@ -66,7 +75,7 @@ export function bargeToday(ctx: Ctx): BargeTick {
 
   if (levyDay) {
     if (!institutionActive(ctx, 'corvee')) return out; // เลิกเกณฑ์ไพร่แล้ว ฝีพายเป็นทหารและคนประจำเรือ
-    if (player.sex !== 'm' || official || age < B.levyAge[0] || age > B.levyAge[1] || !ctx.rng.chance(B.levyChance)) return out;
+    if (player.sex !== 'm' || official || ['noble', 'royal'].includes(player.social.estate) /* ลูกขุนนางไม่อยู่ในบัญชีไพร่ (ผู้เล่นตัดสิน issue 6) */ || age < B.levyAge[0] || age > B.levyAge[1] || !ctx.rng.chance(B.levyChance)) return out;
     S.meta.barge = { year };
     out.events.push({ event: 'barge.levy', bindings: { actor: player.id, ...campaignBindings(ctx, player, ['son', 'kin']) }, vars: {} });
     return out;
@@ -89,6 +98,13 @@ export function bargeToday(ctx: Ctx): BargeTick {
     out.lines.push(`${sent.name}กลับจากพายเรือในขบวน เล่าให้คนในเรือนฟังว่าเรือปิดทองผ่านไปใกล้แค่ไหน`);
   }
   if (age < B.watchMinAge || !ctx.rng.chance(B.watchChance)) return out;
+  if (!inCapital(ctx, player)) {
+    // อยู่ต่างเมือง: ไม่เห็นกระบวน — ครั้งแรกในชีวิตเลือกลงไปดูได้ หลังจากนั้นเป็นข่าว
+    const never = !player.seen?.['visit.capital'] && !player.seen?.['festival.barge_watch'];
+    if (never && fitToVisit(ctx, player)) out.events.push({ event: 'visit.capital', bindings: { actor: player.id }, vars: { go: 'festival.barge_watch', rowerNote: '', news: 'คนเรือที่มาจากกรุงว่าต้นเดือนนี้จะมีกระบวนเรือหลวงไปถวายผ้าที่วัด' } as never });
+    else out.lines.push(AWAY[year % AWAY.length]!);
+    return out;
+  }
   const peer = canCourt(ctx, player) ? singlePeer(ctx, player, false) : undefined;
   const bindings: Record<string, CharacterId> = { actor: player.id, ...companions(ctx, player), ...(peer ? { stranger: peer.id } : {}) };
   out.events.push({ event: 'festival.barge_watch', bindings, vars: { rowerNote: sent && isAlive(sent) ? `ทุกคนพยายามมองหาเรือลำที่${sent.name}พายอยู่` : '' } as never });

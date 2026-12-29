@@ -15,7 +15,7 @@ import { bootstrapScenario } from '../systems/scenario';
 import { setSkillFocus, unlockDynastyLegacy, unlockPerk } from '../systems/skills';
 import { advanceDay } from '../systems/world';
 import { doable, snoozed, type DoItem, type DoState } from './actions';
-import { TERMS, termsIn } from './glossary';
+import { splitTerms, TERMS, termsIn } from './glossary';
 
 const load = (f: string) => JSON.parse(readFileSync(`public/content/${f}`, 'utf8'));
 const text = load('text.th.json') as Record<string, string>;
@@ -102,4 +102,10 @@ test('ศัพท์เก่าทุกคำมีที่มาใน lore
   for (const id of TERMS.flatMap((t) => t.from)) assert.ok(lore.includes(id), id);
   assert.deepEqual(termsIn('ไพร่หลวงไปเข้าเวร เสีย 2 ตำลึง').map((t) => t.word), ['ไพร่หลวง', 'เข้าเวร']);
   assert.deepEqual(termsIn('ไม่มีคำเก่า พาไพร่พลไป'), []);
+  // คำสีฟ้าในเนื้อเรื่อง: ต่อกลับแล้วได้ข้อความเดิมทุกตัวอักษร และทำสีคำละครั้ง
+  for (const s of ['ไพร่หลวงกับไพร่สมไปเข้าเวร ไพร่พลมาทีหลัง ไพร่หลวงกลับก่อน', 'ไพร่พลกับไพร่', 'ไม่มี', 'เข้าเวร']) {
+    const parts = splitTerms(s);
+    assert.equal(parts.map((x) => (typeof x === 'string' ? x : x.word)).join(''), s);
+    assert.deepEqual(parts.flatMap((x) => (typeof x === 'string' ? [] : [x.word])).sort(), termsIn(s).map((t) => t.word).sort());
+  }
 });

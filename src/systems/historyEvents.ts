@@ -1,5 +1,5 @@
 import { ageOf, dayOfYear, isAlive, yearOf, type Ctx } from '../core/ctx';
-import type { Character } from '../core/types';
+import type { Character, HistoryEventSchedule } from '../core/types';
 import { spawnLocal } from './acquaintance';
 import { livingSpouse } from './factory';
 import { campaignBindings, resolveCampaign } from './campaign';
@@ -23,7 +23,10 @@ export function historyEventsToday(ctx: Ctx): PreparedEvent[] {
   const out: PreparedEvent[] = [];
   for (const s of ctx.content.historyEvents) {
     if (!s.event || s.year !== year || s.day !== day || ageOf(ctx, player) < (s.minAge ?? 0)) continue;
-    if (s.place === 'capital' && placeOf(ctx, player) !== capitalAt(ctx)) continue; // อยู่ต่างเมือง — ได้แค่ข่าว (historyNewsToday)
+    if (s.place === 'capital' && placeOf(ctx, player) !== capitalAt(ctx)) { // อยู่ต่างเมือง — ได้แค่ข่าว (historyNewsToday) หรือเลือกเดินทางไปดู
+      if (canVisit(ctx, player, s)) out.push(visitEvent(ctx, player, s.event, s.awayNews!));
+      continue;
+    }
     if (s.event === 'plague.news' && (S.meta.plague || (S.meta.pastEpidemic !== undefined && yearOf(ctx, S.meta.day) === ctx.content.history.find((h) => h.tag === S.meta.pastEpidemic)?.year))) continue; // เซฟเก่าที่ได้ข่าวหรือผ่านโรคนี้ไปแล้ว
     const def = ctx.content.events[s.event];
     if (!def || !allowedAt(def, whereabouts(ctx, player))) continue; // เช่น เณรอยู่วัดไม่ได้ไปงานสมโภช
@@ -44,6 +47,17 @@ export function historyEventsToday(ctx: Ctx): PreparedEvent[] {
   return out;
 }
 
+/** ถามว่าจะไปดูงานใหญ่ในกรุงไหม — ตัวเลือก "ไป" ต่อด้วยเรื่องที่อยู่ใน $go (เดินทางไปกลับในใจ ไม่ย้ายเรือน) */
+export const visitEvent = (ctx: Ctx, player: Character, go: string, news: string, vars: Record<string, string> = {}): PreparedEvent =>
+  prepareEvent(ctx, 'visit.capital', { actor: player.id }, { ...vars, go, news } as never);
+
+/** ไปได้จริงไหม: โตพอ มีค่าเรือ แรงดี ไม่ติดทัพหรือวัด — ไม่ได้ = ได้แค่ข่าว */
+export function fitToVisit(ctx: Ctx, player: Character): boolean {
+  const def = ctx.content.events['visit.capital'];
+  return !!def && whereabouts(ctx, player) === 'home' && ageOf(ctx, player) >= (def.trigger.ageRange?.[0] ?? 0) && requirementsMet(ctx, def, player, { actor: player.id });
+}
+const canVisit = (ctx: Ctx, player: Character, s: HistoryEventSchedule): boolean => !!s.travel && !!s.event && !!s.awayNews && fitToVisit(ctx, player);
+
 /** เรื่องที่เกิดในเมืองหลวงวันนี้ แต่ผู้เล่นอยู่เมืองอื่น → บรรทัดข่าวแทน event */
 export function historyNewsToday(ctx: Ctx): string[] {
   const S = ctx.state;
@@ -52,7 +66,7 @@ export function historyNewsToday(ctx: Ctx): string[] {
   const year = yearOf(ctx, S.meta.day);
   const day = dayOfYear(ctx, S.meta.day);
   return ctx.content.historyEvents.flatMap((s) =>
-    s.place === 'capital' && s.awayNews && s.year === year && s.day === day && ageOf(ctx, player) >= (s.minAge ?? 0) ? [s.awayNews] : []);
+    s.place === 'capital' && s.awayNews && s.year === year && s.day === day && ageOf(ctx, player) >= (s.minAge ?? 0) && !canVisit(ctx, player, s) ? [s.awayNews] : []);
 }
 
 /** ศึกจบวันนี้ → ข่าวชัยและผลของคนที่ถูกส่งไปแทน (ทำแม้ผู้เล่นตายแล้ว เพราะผลเป็นของเรือน) */

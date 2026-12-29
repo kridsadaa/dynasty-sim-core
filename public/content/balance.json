@@ -130,9 +130,12 @@
   "interactions": {
     "giftCost": 3, "giftDays": 180, "giftGratitude": 0.15,
     "visitDays": 60, "visitAffection": 0.05, "visitJealousy": 0.03, "favoredBirthFactor": 1.8,
-    "minorWifeFamiliarity": 0.4, "slaveConcubineHurt": 0.5, "jealousyChance": 0.3, "jealousySlaveFactor": 2, "visitColdAt": 0.35, "visitFirstDays": 60
+    "minorWifeFamiliarity": 0.4, "slaveConcubineHurt": 0.5, "jealousyChance": 0.3, "jealousyGap": 0.1, "jealousyGapFull": 0.25, "jealousySlaveFactor": 2, "visitColdAt": 0.35, "visitFirstDays": 60
   },
   "matchmaking": { "candidates": 4, "searchDays": 180, "sameEstateShare": 0.7, "maxWives": 3 },
+  "facts": { "readsAt": 10, "childUnder": 12, "elderFrom": 55, "lateDays": 90, "midDays": 150 },
+  "standing": { "bound": [-0.35, -0.3], "raised": [-0.2, -0.15], "minor": [-0.1, 0], "parent": [0.3, 0], "child": [-0.15, 0], "estate": [0.05, 0.05], "office": [-0.1, 0], "sharedChild": [0.03, -0.08], "kinHome": [0.05, 0.25], "noHome": [0, -0.1], "means": [0.05, 0.1], "meansAt": 6 },
+  "raisedWife": { "chance": 0.12, "askYears": 3, "neglectYears": 3, "speakAt": 0.2, "smallChild": 7, "childKnows": 6, "childHurt": 0.1, "talkPrestige": 1 },
   "wives": { "age": [25, 50], "minWealth": 60, "chance": 0.08, "wifeAge": [18, 24], "divorceAt": 0, "divorceChance": 0.3, "wealthShare": 0.2 },
   "stress": {
     "bands": {

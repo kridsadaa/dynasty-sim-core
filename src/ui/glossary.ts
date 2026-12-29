@@ -2,7 +2,7 @@ import { button, el } from './dom';
 import { icon } from './icons';
 
 // ============================================================================
-// ศัพท์เก่า: ปุ่ม ? ใต้ข้อความที่มีคำนั้น — คำอธิบายสรุปจาก lore/entries (id ใน from, เทสต์เช็กว่ามีจริง)
+// ศัพท์เก่า: ในเนื้อเรื่องเป็นคำสีฟ้าขีดเส้นใต้ ชี้ แตะ หรือกด Tab ไปถึงแล้วเห็นความหมาย (storyText) · ที่อื่นเป็นปุ่ม ? ใต้ข้อความ (termRow) — คำอธิบายสรุปจาก lore/entries (id ใน from, เทสต์เช็กว่ามีจริง)
 //  คำยาวอยู่ก่อนคำสั้นที่ซ้อนกัน (ไพร่หลวง ก่อน ไพร่)
 // ============================================================================
 
@@ -18,6 +18,8 @@ export const TERMS: readonly Term[] = [
   { word: 'ถวายตัว', says: 'เข้าไปฝากตัวรับราชการ ชายหนุ่มลูกขุนนางเป็นมหาดเล็กรับใช้ใกล้พระองค์ก่อนได้ตำแหน่ง ขั้นตอนในเกมเป็นการอนุมาน', from: ['social.royal_pages_1680s'] },
   { word: 'ไข้ป่วง', says: 'ชื่อเก่าของอหิวาตกโรค', from: ['event.cholera_2363'] },
   { word: 'ไข้ทรพิษ', says: 'ฝีดาษ โรคร้ายที่มาทุกปีช่วงหน้าแล้ง', from: ['health.smallpox_endemic'] },
+  { word: 'เมียกลางนอก', says: 'เมียน้อย หญิงที่ชายขอมาเลี้ยงเป็นอนุภรรยา กฎหมายเรียกไว้คู่กับเมียกลางเมือง (เมียหลวง) และเมียกลางทาษี', from: ['social.wife_categories'] },
+  { word: 'ค่าตัว', says: 'เงินที่ทาสหรือญาติต้องส่งให้นายจึงจะพ้นจากการเป็นทาส', from: ['social.slave_types', 'social.slave_wife_leave_price'] },
   { word: 'ตำลึง', says: 'หน่วยเงิน 1 ตำลึงเท่ากับ 4 บาท', from: ['vocab.currency_units'] },
 ];
 
@@ -31,9 +33,67 @@ export function termsIn(text: string): Term[] {
   });
 }
 
+/** แบ่งข้อความเป็นช่วงๆ ช่วงที่เป็นศัพท์เก่าคืนเป็น Term — คำเดียวกันทำสีแค่ครั้งแรกของข้อความ */
+export function splitTerms(text: string): Array<string | Term> {
+  const out: Array<string | Term> = [];
+  const left = new Set(termsIn(text));
+  let from = 0;
+  let at = 0;
+  while (at < text.length) {
+    if (text.startsWith('ไพร่พล', at)) { at += 'ไพร่พล'.length; continue; }
+    const t = TERMS.find((x) => text.startsWith(x.word, at)); // คำยาวอยู่ก่อน จึงไม่ตัด "ไพร่หลวง" เป็น "ไพร่"
+    if (!t) { at++; continue; }
+    if (left.delete(t)) {
+      if (at > from) out.push(text.slice(from, at));
+      out.push(t);
+      from = at + t.word.length;
+    }
+    at += t.word.length;
+  }
+  if (from < text.length) out.push(text.slice(from));
+  return out;
+}
+
+let tips = 0;
+/** ย่อหน้าเรื่องที่คำเก่ากดดูความหมายได้ในที่ — ปุ่มจริง จึงใช้ Tab, Enter และโปรแกรมอ่านจอได้ */
+export function storyText(text: string, cls: string): HTMLElement {
+  const parts = splitTerms(text);
+  if (parts.every((p) => typeof p === 'string')) return el('p', text, cls);
+  const box = el('div', undefined, 'glossed');
+  const p = el('p', undefined, cls);
+  const tip = el('span', undefined, 'tip');
+  tip.id = `tip-${++tips}`;
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  let pinned: HTMLElement | null = null; // แตะค้างไว้ (โทรศัพท์ไม่มีการชี้)
+  const show = (b: HTMLElement, t: Term) => {
+    tip.replaceChildren(el('b', t.word), ` ${t.says}`);
+    tip.style.top = `${b.offsetTop + b.offsetHeight + 4}px`;
+    tip.hidden = false;
+  };
+  const hide = () => { pinned = null; tip.hidden = true; };
+  for (const part of parts) {
+    if (typeof part === 'string') { p.append(part); continue; }
+    const b = button(part.word, () => {
+      if (pinned === b) return hide();
+      show(b, part);
+      pinned = b;
+    }, 'word');
+    b.setAttribute('aria-describedby', tip.id);
+    b.onmouseenter = b.onfocus = () => { if (pinned !== b) pinned = null; show(b, part); };
+    b.onmouseleave = () => { if (!pinned) tip.hidden = true; };
+    b.onblur = hide;
+    b.onkeydown = (e) => { if (e.key === 'Escape' && !tip.hidden) { e.stopPropagation(); hide(); } };
+    p.append(b);
+  }
+  box.append(p, tip);
+  return box;
+}
+
 /** แถวปุ่ม ? — กดแล้วคำอธิบายขึ้นใต้แถว กดซ้ำปิด */
-export function termRow(text: string): HTMLElement[] {
-  const terms = termsIn(text);
+export function termRow(text: string, shown = ''): HTMLElement[] {
+  const above = termsIn(shown); // คำที่กดได้ในเนื้อเรื่องแล้ว
+  const terms = termsIn(text).filter((t) => !above.includes(t));
   if (!terms.length) return [];
   const box = el('div', undefined, 'terms');
   const says = el('p', undefined, 'muted');

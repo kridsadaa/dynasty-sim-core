@@ -48,7 +48,7 @@ const CHOICE: Record<string, string> = {
   'career.present_page': 'go', 'career.petition': 'treasury', 'career.assign_department': 'treasury', 'career.recall': 'serve',
   'career.promotion': 'accept', 'career.old_age': 'stay', 'career.retire': 'retire', 'career.punished': 'gift',
   'marriage.minor_wife': 'decline', 'family.adopt_child': 'take', 'family.child_wedding': 'bless', 'trade.junk_offer': 'decline',
-  'marriage.divorce': 'reconcile', 'slaves2448.abolition': 'free',
+  'marriage.divorce': 'reconcile', 'slavewife.beg': 'mend', 'slavewife.fled': 'let_go', 'visit.capital': 'stay', 'slaves2448.abolition': 'free',
   'raise.tired': 'goOn', 'raise.promise_day': 'wed', 'raise.palace_return': 'quiet',
 };
 for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['', '_f', '_old']) CHOICE[`war${y}.levy${who}`] = 'pay';
