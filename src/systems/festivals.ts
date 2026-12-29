@@ -106,8 +106,12 @@ export function canCourt(ctx: Ctx, ch: Character): boolean {
 const STAGES: Array<[number, string]> = [[13, 'child'], [20, 'youth'], [55, 'adult'], [Infinity, 'elder']];
 const stageOf = (ctx: Ctx, ch: Character) => STAGES.find(([max]) => ageOf(ctx, ch) < max)![1];
 
+/** เรื่องที่สุ่มมาบ่อยและไม่มีอะไรต่างจากคราวก่อน — กลายเป็นนิสัยได้เหมือนงานประจำปี ถ้าทางที่เลือกไม่เสี่ยง */
+const HABITUAL = new Set(['career.gift_offered', 'skill.muay_sparring']);
+
 /** คนที่ตัวเลือกนี้เกี่ยวข้อง (role อื่นนอกจาก actor ที่ effect อ้างถึง) — เปลี่ยนคนแล้วต้องถามใหม่ */
 function involved(p: PreparedEvent, optionId: string): string {
+  if (HABITUAL.has(p.def.id)) return p.options.map((o) => o.id).join(','); // มีทางเลือกใหม่ของยุค → ถามใหม่
   const opt = p.options.find((o) => o.id === optionId);
   const roles = new Set<string>();
   for (const e of opt?.effects ?? []) {
@@ -123,6 +127,7 @@ function involved(p: PreparedEvent, optionId: string): string {
 export function habitOption(ctx: Ctx, ch: Character, p: PreparedEvent): string | undefined {
   const h = ch.habits?.[p.def.id];
   if (!h || h.until === undefined || ctx.state.meta.day >= h.until) return undefined;
+  if (HABITUAL.has(p.def.id) && !harmless(ch, p, h.optionId)) return undefined;
   if (h.stage !== stageOf(ctx, ch) || h.with !== involved(p, h.optionId)) return undefined;
   return p.options.some((o) => o.id === h.optionId) && !p.locked.has(h.optionId) ? h.optionId : undefined;
 }
@@ -157,7 +162,9 @@ function harmless(ch: Character, p: PreparedEvent, optionId: string): boolean {
 export function routineOption(ctx: Ctx, ch: Character, p: PreparedEvent): { optionId: string; usual: boolean } | undefined {
   const fallback = ROUTINE[p.def.id];
   const h = ch.habits?.[p.def.id];
-  if (!fallback || !h?.asked || h.stage !== stageOf(ctx, ch)) return undefined;
+  // ผู้ใหญ่ย่างเข้าวัยชราไม่ใช่เหตุให้ถามใหม่ (ครบ routineYears ก็ถามอยู่แล้ว)
+  const settled = (s: string) => (s === 'elder' ? 'adult' : s);
+  if (!fallback || !h?.asked || settled(h.stage) !== settled(stageOf(ctx, ch))) return undefined;
   const F = ctx.content.balance.festivals;
   const b = p.instance.bindings;
   const since = ctx.state.meta.day - h.asked.day;
@@ -172,7 +179,8 @@ export function routineOption(ctx: Ctx, ch: Character, p: PreparedEvent): { opti
 
 /** จดสิ่งที่ผู้เล่นเลือกเองในงานประจำปี (เรียกจาก chooseOption — ปีที่ทำแทนไม่เรียก) */
 export function recordHabit(ctx: Ctx, ch: Character, p: PreparedEvent, optionId: string): void {
-  if (!p.def.id.startsWith('festival.') && !ROUTINE[p.def.id]) return;
+  const lasting = p.def.id.startsWith('festival.') || HABITUAL.has(p.def.id);
+  if (!lasting && !ROUTINE[p.def.id]) return;
   const F = ctx.content.balance.festivals;
   const day = ctx.state.meta.day;
   const stage = stageOf(ctx, ch);
@@ -185,6 +193,6 @@ export function recordHabit(ctx: Ctx, ch: Character, p: PreparedEvent, optionId:
   const b = p.instance.bindings;
   const boat = p.instance.vars['boat'] as string | undefined;
   cur.asked = { day, ...(b['beloved'] ? { beloved: b['beloved'] } : {}), ...(b['child'] ? { child: true } : {}), ...(boat ? { boat } : {}) };
-  if (!p.def.id.startsWith('festival.')) return; // งานราชการไม่กลายเป็นนิสัยถาวร ใช้แค่กติกาปีธรรมดา
+  if (!lasting) return; // งานราชการไม่กลายเป็นนิสัยถาวร ใช้แค่กติกาปีธรรมดา
   if (cur.streak >= F.habitStreak && (cur.until === undefined || day >= cur.until)) cur.until = day + yearsToDays(F.habitYears);
 }

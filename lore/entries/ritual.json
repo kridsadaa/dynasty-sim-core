@@ -575,5 +575,10 @@
       }
     ],
     "verified": false
-  }
+  },
+  {"id": "ritual.topknot_1898", "domain": "ritual", "title": "งานโกนจุกในกรุงเทพฯ ราวปี 2441", "period": [2390, 2453], "claim": {"tuft": "แบ่งจุกเป็นสามปอยแล้วตัดทีละปอย", "dress": "เด็กแต่งเต็มที่", "feast": "มีละครถึงดึก", "gifts": "แขกให้เหรียญเงินเล็กๆ"}, "summary": "ปี 2441 การไว้จุกยังเป็นเรื่องปกติ ปีที่เลิกไว้ไม่พบหลักฐาน", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 4"}, {"sourceId": "src.missionaries_siam_laos_1884", "locator": "บทที่ 10 First Hair-Cutting"}], "verified": false},
+  {"id": "ritual.temple_fair_1898", "domain": "ritual", "title": "งานวัดภูเขาทองราวปี 2441", "period": [2431, 2453], "claim": {"stalls": "ร้านและซุ้มเรียงราย", "shows": "หนังใหญ่หรือหนังเงา ละครจีน", "lottery": "มีสลากและการเสี่ยงโชค", "boxing": "คนพนันมวยกัน"}, "summary": "ของที่เห็นในงานวัดช่วงปฏิรูป", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 15 และบทว่าด้วยการเล่น"}], "verified": false},
+  {"id": "ritual.new_year_water_1898", "domain": "ritual", "title": "ปีใหม่เดือนห้า รดน้ำผู้ใหญ่และพระ ราวปี 2441", "period": [2431, 2453], "claim": {"water": "รดน้ำคนแก่และพระ", "continuity": "ตรงกับที่เห็นในทศวรรษ 2230 (ritual.fifth_month_bathing_1680s)"}, "summary": "ธรรมเนียมรดน้ำยังอยู่ในรัชกาลที่ 5", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 17"}], "verified": false},
+  {"id": "ritual.river_floats_1898", "domain": "ritual", "title": "ลอยประทีปในแม่น้ำ ราวปี 2441", "period": [2431, 2453], "claim": {"view": "แม่น้ำเต็มด้วยดวงไฟ", "shapes": "แพเล็กทำเป็นเรือ แพ ปราสาท และดอกบัว"}, "summary": "โคมลอยรูปเรือใช้ได้ในช่วงปฏิรูป คำเรียกในเกมยังเป็นโคม", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 18"}], "verified": false},
+  {"id": "ritual.wedding_1884", "domain": "ritual", "title": "งานแต่งในบ้านคนกรุงก่อน 2427", "period": [2390, 2427], "claim": {"groom": "เจ้าบ่าวสวมเสื้อผ้าขาวบางพอดีตัว", "bride": "เจ้าสาวไม่สวมรองเท้า"}, "summary": "เสื้อขาวเจ้าบ่าวใช้ได้ปลายรัชกาลที่ 4 ถึงรัชกาลที่ 5", "status": "attested", "citations": [{"sourceId": "src.missionaries_siam_laos_1884", "locator": "บทที่ 7 A Siamese Wedding", "quote": "a neatly-fitting white muslin jacket"}], "verified": false}
 ]

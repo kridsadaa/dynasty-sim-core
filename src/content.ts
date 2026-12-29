@@ -94,8 +94,10 @@ const CONDITIONS: Record<ConditionFact['type'], true> = {
   warPrep: true, office: true, slaves: true, married: true, noOffice: true, mark: true, skill: true, studying: true, fit: true, house: true, raise: true,
   trouble: true, templeStay: true, land: true, rainy: true, manual: true, stress: true, seen: true, year: true, era: true,
   period: true, place: true, at: true, kin: true, household: true, pregnancy: true, reads: true, raisedWife: true, motherOf: true, sharedChild: true,
+  tie: true, sameHome: true, bond: true, wedYears: true, offspring: true,
 };
-export const MAX_TEXTS = 7;
+/** เรื่องทั่วไปไม่เกิน 7 ฉบับ · 14 เรื่องที่เจอบ่อยที่สุด (docs/design-era-life.md ข7) ได้ถึง 20 เพราะต้องพอทั้งสี่ช่วงยุค (คนตายแบ่งตามความสัมพันธ์แทนยุค) */
+export const MAX_TEXTS = 20;
 
 /** บทหลายฉบับ (docs/design-event-context.md ข้อ 4.1): บทกลางอยู่ท้ายเสมอ เงื่อนไขต้องรู้จัก และ role ที่ถามถึงต้องมีในเรื่อง */
 function checkTexts(ev: GameEventDef): void {

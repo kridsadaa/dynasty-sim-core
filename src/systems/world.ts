@@ -44,6 +44,8 @@ import { settleNpcSinsot, tickMarriage } from './marriage';
 import { householdYearTick } from './socialLearning';
 import { frailty, hardToRaiseEvent, inoculationEvent, mortalityYearTick, unattendedChildIllness } from './mortality';
 import { kinDeathEvent } from './mourning';
+import { offspringCount, tieClass } from './facts';
+import { CAPTIVE_TAG } from './war';
 import { feudEvent } from './feud';
 import { askLeaveEvent, crowdedQuarrelEvent, neighboursHelpEvent, snapEvent, troubledKinEvent } from './troubles';
 import { branchYearTick, kinGather } from './branching';
@@ -368,25 +370,33 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   for (const prepared of junk.events) out.push({ type: 'event', prepared });
   const barge = bargeToday(ctx);
   for (const line of barge.lines) out.push({ type: 'log', kind: 'family', line });
-  for (const req of [...(player && atHome ? tickFestivals(ctx, awayLabor(ctx, player)) : []), ...barge.events]) {
-    const prepared = prepareEvent(ctx, req.event, req.bindings, req.vars);
+  /** ทำตามเคยได้ → ลงบันทึกแทนการถาม · told = บทที่เล่าไปแล้วก่อนเตรียมเรื่องนี้ (ปีที่ไม่ถาม ผู้เล่นไม่เห็นบท จึงไม่นับว่าเล่า) */
+  const ask = (prepared: PreparedEvent, told: typeof S.meta.told) => {
     const habit = habitOption(ctx, player!, prepared);
     const auto = habit ? { optionId: habit, usual: true } : routineOption(ctx, player!, prepared);
     if (!auto) {
       out.push({ type: 'event', prepared });
-      continue;
+      return;
     }
+    if (told) S.meta.told = told;
+    else delete S.meta.told;
     const report = chooseOption(ctx, prepared, auto.optionId, { auto: true });
     out.push({ type: 'habit', prepared, report, usual: auto.usual });
     const next = prepareFollowUp(ctx, prepared, report);
     if (next) out.push({ type: 'event', prepared: next });
+  };
+  const toldNow = () => S.meta.told && { ...S.meta.told };
+  for (const req of [...(player && atHome ? tickFestivals(ctx, awayLabor(ctx, player)) : []), ...barge.events]) {
+    const told = toldNow();
+    ask(prepareEvent(ctx, req.event, req.bindings, req.vars), told);
   }
 
   // เหตุการณ์ของผู้เล่น
   // ในทัพไม่มีเรื่องสุ่มเลย (ข้ามก่อนทอย ลำดับสุ่มเหมือนก่อนมี whereabouts) · ที่อื่นกรองตาม trigger.at ใน pickEvent
   if (isAlive(player) && where !== 'army' && ctx.rng.chance(B.world.eventsPerYear / DAYS_PER_YEAR)) {
+    const told = toldNow();
     const prepared = pickEvent(ctx, player);
-    if (prepared) out.push({ type: 'event', prepared });
+    if (prepared) ask(prepared, told);
   }
   if (player && !isAlive(player)) out.push({ type: 'playerDied' });
   return out;
@@ -411,7 +421,8 @@ function ordinationEvent(ctx: Ctx): PreparedEvent | null {
 /**
  * เด็กเกิดในสายผู้เล่น → event ตั้งชื่อ
  *  - ลูกของผู้เล่น: ผู้เล่นเลือกว่าจะตั้งเอง ให้คู่ครอง/พระ/พ่อแม่ตั้ง
- *  - หลาน (ลูกของลูกผู้เล่น): บางครั้งลูกพาหลานมาให้ตั้งชื่อ
+ *  - หลาน (ลูกของลูกผู้เล่น): ถามหลานคนแรกเสมอ คนต่อไปบางครั้ง เฉพาะเมื่อตอนนั้นไม่มีหลานคนอื่นเหลืออยู่
+ *    หรือเกิดในปีที่เพิ่งเสียคนใกล้ตัวไป — นอกนั้นพ่อแม่ตั้งเอง ลงบันทึกบรรทัดเดียว (เคยถามเกมละ 30 กว่าครั้ง)
  */
 function namingEvent(ctx: Ctx, kid: Character, parent: Character, spouse: Character): PreparedEvent | null {
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
@@ -426,10 +437,30 @@ function namingEvent(ctx: Ctx, kid: Character, parent: Character, spouse: Charac
     });
   }
   const isPlayersChild = livingChildren(ctx, player).some((c) => c.id === parent.id);
-  if (isPlayersChild && ctx.rng.chance(ctx.content.balance.world.grandchildNamingChance)) {
-    return prepareEvent(ctx, 'family.grandchild_naming', { actor: player.id, parent: parent.id, child: kid.id });
-  }
-  return null;
+  if (!isPlayersChild) return null;
+  const drawn = ctx.rng.chance(ctx.content.balance.world.grandchildNamingChance);
+  const first = offspringCount(ctx, player, 'grandchild') <= 1;
+  const gone = first ? undefined : mournedLately(ctx, player);
+  const only = !livingChildren(ctx, player).some((c) => livingChildren(ctx, c).some((g) => g.id !== kid.id));
+  if (!first && !(drawn && (gone || only))) return null;
+  return prepareEvent(ctx, 'family.grandchild_naming', { actor: player.id, parent: parent.id, child: kid.id },
+    gone ? { tell: 'after_death' as TagId, gone: gone.name as TagId } : {});
+}
+
+/** คนใกล้ตัว (คู่ครอง ลูก พ่อแม่) ที่ตายในหนึ่งปีนี้ — คนล่าสุด */
+function mournedLately(ctx: Ctx, me: Character): Character | undefined {
+  const day = ctx.state.meta.day;
+  return Object.values(ctx.state.characters)
+    .filter((c) => c.deathDay !== null && day - c.deathDay < 365 && c.deathCause !== CAPTIVE_TAG && ['spouse', 'child', 'parent'].includes(tieClass(ctx, me, c) ?? ''))
+    .sort((a, b) => b.deathDay! - a.deathDay!)[0];
+}
+
+/** ข่าวตั้งครรภ์ลงบันทึกเฉพาะคนใกล้: ตัวเอง เมีย คนร่วมเรือน ลูกและคู่ของลูก — ญาติห่างรู้ตอนคลอด */
+function closeToPlayer(ctx: Ctx, mother: Character, partner: Character): boolean {
+  const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
+  if (!isAlive(me)) return true;
+  if ([mother.id, partner.id].includes(me.id) || (mother.householdId !== null && mother.householdId === me.householdId)) return true;
+  return [mother, partner].some((c) => tieClass(ctx, me, c) === 'child');
 }
 
 /** สุ่ม event ที่ trigger ผ่าน + ผูก role ได้ครบ + พ้น cooldown */
@@ -577,7 +608,7 @@ export function lifeMilestones(
       const dueDay = day + Math.round(ctx.rng.range(W.births.dueDays[0], W.births.dueDays[1]));
       mother.pregnancy = { memberId: ch.id, partnerId: partner.id, dueDay };
       mother.pregnantUntilDay = dueDay;
-      out.push(`${mother.name}ตั้งครรภ์`);
+      if (closeToPlayer(ctx, mother, partner)) out.push(`${mother.name}ตั้งครรภ์`);
     }
   }
   return out;

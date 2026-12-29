@@ -1,9 +1,10 @@
-import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
-import type { Character, ConditionFact, HouseholdFact, Period } from '../core/types';
+import { ageOf, isAlive, yearOf, yearsBetween, type Ctx } from '../core/ctx';
+import type { Character, ConditionFact, FamilyNode, HouseholdFact, Period, TieClass } from '../core/types';
 import { livingChildren, livingSpouse } from './factory';
 import { institutionActive } from './eras';
 import { capitalAt, placeOf } from './places';
 import { whereabouts } from './whereabouts';
+import { bond } from './will';
 
 // ============================================================================
 // ข้อเท็จจริงจากชีวิตจริงของตัวละคร — ที่เดียวที่ตอบว่า "บทนี้พูดจริงไหม" (docs/design-event-context.md)
@@ -88,8 +89,40 @@ export function raisedFromSlave(ctx: Ctx, wife: Character, man: Character): bool
 /** วันนี้ยังมีค่าตัวอยู่กับเรือน — เลิกทาสแล้ว (2448) ไม่มีใครเป็น */
 export const isBound = (ctx: Ctx, ch: Character): boolean => ch.social.estate === 'that' && institutionActive(ctx, 'slavery');
 
+/** other เป็นอะไรกับ me ตามผังตระกูล (node อยู่ต่อหลังตาย) — ไม่ใช่ญาติใกล้ = undefined */
+export function tieClass(ctx: Ctx, me: Character, other: Character): TieClass | undefined {
+  const nodes = ctx.state.familyNodes;
+  const mine = nodes[me.familyNodeId];
+  const theirs = nodes[other.familyNodeId];
+  if (!mine || !theirs || mine === theirs) return undefined;
+  const parents = (n: FamilyNode | undefined) => [n?.fatherId, n?.motherId].filter((x): x is FamilyNode['id'] => !!x);
+  if (mine.spouseIds.includes(theirs.id)) return 'spouse';
+  if (mine.childIds.includes(theirs.id)) return 'child';
+  if (parents(mine).includes(theirs.id)) return 'parent';
+  if (parents(theirs).some((p) => parents(mine).includes(p))) return 'sibling';
+  if (mine.childIds.some((c) => nodes[c]?.childIds.includes(theirs.id))) return 'grandchild';
+  return parents(mine).some((p) => parents(nodes[p]).includes(theirs.id)) ? 'grandparent' : undefined;
+}
+
+/** แต่งกันมากี่ปี — วันแต่งอยู่ที่ความสัมพันธ์ spouse ของคู่ (Character.marriedDay ถูกทับเมื่อแต่งใหม่) */
+export function yearsWed(ctx: Ctx, a: Character, b: Character): number | undefined {
+  const R = ctx.state.relations;
+  const since = (R[`${a.id}|${b.id}|spouse`] ?? R[`${b.id}|${a.id}|spouse`])?.sinceDay;
+  return since === undefined ? undefined : yearsBetween(ctx, since);
+}
+
+/** ลูกหรือหลานทั้งหมดที่เคยมี รวมคนที่ตายแล้ว */
+export function offspringCount(ctx: Ctx, ch: Character, of: 'child' | 'grandchild'): number {
+  const nodes = ctx.state.familyNodes;
+  const kids = nodes[ch.familyNodeId]?.childIds ?? [];
+  return of === 'child' ? kids.length : new Set(kids.flatMap((id) => nodes[id]?.childIds ?? [])).size;
+}
+
+const within = (n: number | undefined, c: { min?: number; max?: number }) => n !== undefined && n >= (c.min ?? -Infinity) && n <= (c.max ?? Infinity);
+
 type FactOf<T extends ConditionFact['type']> = Extract<ConditionFact, { type: T }>;
-type FactCondition = FactOf<'period' | 'place' | 'at' | 'kin' | 'household' | 'pregnancy' | 'reads' | 'raisedWife' | 'motherOf' | 'sharedChild'>;
+type FactCondition = FactOf<'period' | 'place' | 'at' | 'kin' | 'household' | 'pregnancy' | 'reads' | 'raisedWife' | 'motherOf' | 'sharedChild'
+  | 'tie' | 'sameHome' | 'bond' | 'wedYears' | 'offspring'>;
 
 /** ตอบเงื่อนไขกลุ่มข้อเท็จจริง — who คืนคนใน role (ไม่ใส่ role = actor) */
 export function factHolds(ctx: Ctx, actor: Character, c: FactCondition, who: (role: string) => Character | undefined): boolean {
@@ -124,5 +157,23 @@ export function factHolds(ctx: Ctx, actor: Character, c: FactCondition, who: (ro
       const other = who(c.role);
       return !!other && sharedChildren(ctx, actor, other).some((k) => c.under === undefined || ageOf(ctx, k) < c.under);
     }
+    case 'tie': {
+      const other = who(c.role);
+      const tie = other && tieClass(ctx, actor, other);
+      return !!tie && c.in.includes(tie);
+    }
+    case 'sameHome': {
+      const other = who(c.role);
+      return !!other && other.householdId !== null && other.householdId === actor.householdId;
+    }
+    case 'bond': {
+      const other = who(c.role);
+      return !!other && within(bond(ctx, actor, other, 'affection'), c);
+    }
+    case 'wedYears': {
+      const other = who(c.role);
+      return !!other && within(yearsWed(ctx, actor, other), c);
+    }
+    case 'offspring': return within(offspringCount(ctx, actor, c.of), c);
   }
 }
