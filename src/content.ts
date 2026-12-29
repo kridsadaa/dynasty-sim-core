@@ -1,4 +1,4 @@
-import type { ContentDB, Effect, PlaceDef, TagDef, TagId } from './core/types';
+import type { Condition, ConditionFact, ContentDB, Effect, EventText, GameEventDef, PlaceDef, TagDef, TagId } from './core/types';
 
 /** ประกอบ ContentDB จากไฟล์ JSON ดิบ — บนเว็บใช้ fetch, ใน Node ใช้ fs; logic ไม่ต้องรู้ */
 export function buildContentDB(raw: {
@@ -30,6 +30,7 @@ export function buildContentDB(raw: {
     for (const v of Object.values(ev.variables ?? {})) for (const tag of v.oneOf) known(`event ${ev.id} variable`, tag);
     for (const o of ev.options) for (const tag of o.tags ?? []) known(`event ${ev.id} option ${o.id}`, tag);
   }
+  for (const ev of Object.values(raw.events)) checkTexts(ev);
   // ตัวเลือกที่ทำให้ผู้เล่นตายได้ต้องเตือนก่อน (risk.hintKey) ตายผ่าน risk.fail หรือมี chance เท่านั้น และ event ต้องมีตัวเลือกที่ไม่เสี่ยงตาย
   const lethal = (effects: Effect[]) => effects.filter((f) => f.op === 'kill' && f.allowKin);
   for (const ev of Object.values(raw.events)) {
@@ -85,6 +86,44 @@ export function buildContentDB(raw: {
     chores: raw.chores,
     balance: raw.balance,
   };
+}
+
+/** เงื่อนไขทุกชนิดที่ events.ts ตอบได้ — Record บังคับให้ครบเมื่อเพิ่มชนิดใหม่ */
+const CONDITIONS: Record<ConditionFact['type'], true> = {
+  age: true, capability: true, estate: true, hasRole: true, sex: true, canPay: true, purse: true, householdHead: true, inCity: true, campaign: true,
+  warPrep: true, office: true, slaves: true, married: true, noOffice: true, mark: true, skill: true, studying: true, fit: true, house: true, raise: true,
+  trouble: true, templeStay: true, land: true, rainy: true, manual: true, stress: true, seen: true, year: true, era: true,
+  period: true, place: true, at: true, kin: true, household: true, pregnancy: true, reads: true, raisedWife: true, motherOf: true, sharedChild: true,
+};
+export const MAX_TEXTS = 7;
+
+/** บทหลายฉบับ (docs/design-event-context.md ข้อ 4.1): บทกลางอยู่ท้ายเสมอ เงื่อนไขต้องรู้จัก และ role ที่ถามถึงต้องมีในเรื่อง */
+function checkTexts(ev: GameEventDef): void {
+  const at = `event ${ev.id}`;
+  const known = (where: string, cs: Condition[] | undefined) => {
+    for (const c of cs ?? []) {
+      if (!CONDITIONS[c.type]) throw new Error(`${where}: ไม่รู้จักเงื่อนไข ${c.type}`);
+      const role = 'role' in c ? c.role : undefined;
+      if (role && role !== 'actor' && !(role in ev.roles)) throw new Error(`${where}: เงื่อนไข ${c.type} ถามถึง role ${role} ที่เรื่องนี้ไม่มี`);
+    }
+  };
+  const unique = (where: string, texts: EventText[]) => {
+    if (new Set(texts.map((t) => t.key)).size !== texts.length) throw new Error(`${where}: บทซ้ำฉบับ`);
+    for (const t of texts) { known(`${where} ${t.key}`, t.when); known(`${where} ${t.key}`, t.claims); }
+  };
+  known(at, ev.trigger.requires);
+  for (const o of ev.options) {
+    known(`${at} option ${o.id}`, o.conditions);
+    unique(`${at} option ${o.id}`, o.texts ?? []);
+    if (o.texts?.some((t) => !t.when?.length)) throw new Error(`${at} option ${o.id}: ถ้อยคำเพิ่มต้องมี when (คำกลางคือ textKey)`);
+  }
+  if (!ev.texts) return;
+  unique(at, ev.texts);
+  if (ev.texts.length > MAX_TEXTS) throw new Error(`${at}: บทเกิน ${MAX_TEXTS} ฉบับ`);
+  const last = ev.texts[ev.texts.length - 1];
+  if (!last || last.key !== ev.textKey || last.when?.length) throw new Error(`${at}: ฉบับสุดท้ายต้องเป็นบทกลาง (${ev.textKey}) และไม่มี when`);
+  const open = ev.texts.slice(0, -1).find((t) => !t.when?.length);
+  if (open) throw new Error(`${at}: ${open.key} ไม่มี when — มีบทกลางได้ฉบับเดียว`);
 }
 
 /** แผนที่ผิด (เส้นทางชี้เมืองที่ไม่มี เมืองไปไม่ถึง เมืองหลวงผูกกับเหตุการณ์ที่ไม่มี) → หยุดตั้งแต่โหลด ไม่ใช่กลางเกม */

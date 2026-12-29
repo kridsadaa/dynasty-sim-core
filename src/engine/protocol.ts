@@ -287,6 +287,8 @@ export interface EventView {
     hint?: string;
   }>;
   cast?: EventCast[];
+  /** เหตุที่คนนี้พูดหรือไปได้แค่ไหน (systems/standing.ts) */
+  footing?: string;
   triggered: string[]; // ปมที่ถูกกระตุ้น (สำหรับ UI แสดง "ใจสั่น...")
   /** tag สำหรับเลือกภาพฉากจากคลังภาพ (src/art/select.ts) — ไม่มี = ไม่แสดงภาพ */
   artTags?: string[];

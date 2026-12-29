@@ -14,6 +14,9 @@ import { noteText, SKILL_TH } from '../systems/raising';
 import { whereabouts } from '../systems/whereabouts';
 import { draftReleaseYear, isDrafted } from '../systems/draft';
 import { institutionActive } from '../systems/eras';
+import { periodOf } from '../systems/facts';
+import { standingLine, wifeStanding } from '../systems/standing';
+import { planLeaving } from '../systems/raisedWife';
 import { placeName, refugeOf, placeOf } from '../systems/places';
 import { activeFiction, isFictionYear } from '../systems/fiction';
 import { livingWives } from '../systems/wives';
@@ -137,6 +140,9 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
     const tr = SKILL_TRACKS.find((t) => t.id === ch.focus);
     if (tr) out.push({ label: `ฝึก${tr.name}`, tone: 'info' });
   }
+  const player = S.characters[S.meta.playerCharacterId];
+  const footing = player && ch !== player ? wifeStanding(ctx, ch, player) : undefined;
+  if (footing) out.push({ label: footing, tone: 'info' });
   if (ch.favoredUntil !== undefined && S.meta.day <= ch.favoredUntil) out.push({ label: 'เป็นที่รักใคร่', tone: 'good' });
   return out;
 }
@@ -989,14 +995,16 @@ function riskEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][num
   if (!o.risk) return [];
   const who = (role: string) => ctx.state.characters[p.instance.bindings[role] ?? ('' as Character['id'])];
   const chance = Math.round(riskChance(ctx, p.actor, o.risk, who) * 20) / 20; // ปัดทีละ 5% — เดาได้แค่คร่าวๆ
-  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true), ...othersFeel(o.risk.fail.effects, vars, said), ...skillEffects(ctx, p.actor, o.risk.fail.effects, vars, text)];
+  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...raisedWifeEffects(ctx, p, o.risk.fail.effects), ...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true), ...othersFeel(o.risk.fail.effects, vars, said), ...skillEffects(ctx, p.actor, o.risk.fail.effects, vars, text)];
   const tired = isHeavy(p.actor) ? ' (ใจหนักอยู่ จึงพลาดง่ายขึ้น)' : '';
   return [{ ...fx('risk', `${fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params })}${tired}`, 'warn', chance), ...(fail.length ? { fail } : {}) }];
 }
 
 /** ชื่อคนในแต่ละ role (พ่อแม่ของ actor เรียกแบบลูก) และตัวแปรของ event — ใช้เติมข้อความ event และบรรทัดผลของตัวเลือก */
-export function eventVars(ctx: Ctx, p: PreparedEvent): Record<string, string> {
+export function eventVars(ctx: Ctx, p: PreparedEvent, text: TextTable): Record<string, string> {
   const vars: Record<string, string> = {};
+  // ช่องคำตามยุค (def.slots) — ยุคของวันที่เรื่องเกิด
+  for (const [slot, key] of Object.entries(p.def.slots ?? {})) vars[slot] = text[`${key}.${periodOf(yearOf(ctx, p.instance.day))}`] ?? '';
   const actorNode = ctx.state.familyNodes[p.actor.familyNodeId];
   // ญาติที่ตาย: คำเรียกมากับ event (tie) — "เมีย(บัว)"
   const tie = p.instance.vars['tie'] ? ctx.tags.label(p.instance.vars['tie']) : '';
@@ -1011,6 +1019,10 @@ export function eventVars(ctx: Ctx, p: PreparedEvent): Record<string, string> {
   return vars;
 }
 
+/** หัวเรื่อง — ฉบับของ texts มีหัวของตัวเองได้ (<key>.title) */
+const titleOf = (p: PreparedEvent, text: TextTable): string =>
+  (p.instance.textKey && text[`${p.instance.textKey}.title`]) || (text[`${p.def.textKey}.title`] ?? p.def.id);
+
 /**
  * event ที่มาซ้ำทุกปี (งานบุญ) มีข้อความหลายแบบ: key, key.v2, key.v3… — เลือกตาม id ของ event แล้วใช้ฉบับผู้ใหญ่ของแบบนั้นถ้ามี (key.v2.adult)
  * ครั้งเดียวกันได้ข้อความเดิมเสมอ (โหลดเซฟแล้วไม่เปลี่ยน)
@@ -1019,6 +1031,8 @@ function variantKey(ctx: Ctx, p: PreparedEvent, text: TextTable): string {
   // ระบบที่สร้างเรื่องเลือกแบบข้อความตามสถานะจริงมาแล้ว (vars.tell)
   const told = `${p.def.textKey}.${p.instance.vars['tell'] ?? ''}`;
   if (text[told]) return told;
+  // เรื่องที่มี texts: ฉบับถูกเลือกไว้ตอนเตรียมแล้ว (events.ts tellingOf) · เซฟเก่าที่ค้างอยู่ไม่มี = บทกลาง
+  if (p.def.texts) return ageKey(ctx, p, p.instance.textKey ?? p.def.textKey, text);
   const keys = [p.def.textKey];
   for (let i = 2; text[`${p.def.textKey}.v${i}`]; i++) keys.push(`${p.def.textKey}.v${i}`);
   let h = 0;
@@ -1028,17 +1042,17 @@ function variantKey(ctx: Ctx, p: PreparedEvent, text: TextTable): string {
 
 /** งานบุญที่ทำตามนิสัย: "วันพระ — ตามผู้ใหญ่ไปวัด… (ตามเคย)" ตามด้วยผลของตัวเลือกเสี่ยงและบรรทัดจาก effect */
 export function habitLines(ctx: Ctx, p: PreparedEvent, report: EventReport, text: TextTable, usual = true): string[] {
-  const vars = eventVars(ctx, p);
+  const vars = eventVars(ctx, p, text);
   const opt = p.options.find((o) => o.id === report.optionId);
   const did = opt ? fill(text[ageKey(ctx, p, opt.textKey, text)] ?? opt.textKey, { ...vars, ...opt.params }) : report.optionId;
-  const lines = [`${text[`${p.def.textKey}.title`] ?? p.def.id} — ${did}${usual ? ' (ตามเคย)' : ''}`];
+  const lines = [`${titleOf(p, text)} — ${did}${usual ? ' (ตามเคย)' : ''}`];
   if (report.outcome?.textKey) lines.push(outcomeLine(ctx, p, report.outcome.textKey, text));
   return [...lines, ...report.notes];
 }
 
 /** บรรทัดในบันทึกที่บอกว่าตัวเลือกเสี่ยงสำเร็จหรือพลาด */
 export function outcomeLine(ctx: Ctx, p: PreparedEvent, textKey: string, text: TextTable): string {
-  return fill(text[ageKey(ctx, p, textKey, text)] ?? textKey, { ...eventVars(ctx, p), ...p.options.find((o) => o.id === p.instance.optionId)?.params });
+  return fill(text[ageKey(ctx, p, textKey, text)] ?? textKey, { ...eventVars(ctx, p, text), ...p.options.find((o) => o.id === p.instance.optionId)?.params });
 }
 
 /** ตัวเลือกที่เป็นขั้นตอนแต่งงาน → บอกราคาและโอกาสไว้ก่อนเลือก */
@@ -1091,6 +1105,25 @@ function raiseEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventEffect
   });
 }
 
+/** op 'raisedWife': ผลมาจาก planLeaving ตัวเดียวกับที่ทำจริง (raisedWife.ts) */
+function raisedWifeEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventEffect[] {
+  return effects.flatMap((e) => {
+    const wife = e.op === 'raisedWife' ? ctx.state.characters[p.instance.bindings[e.with] ?? ('' as Character['id'])] : undefined;
+    if (e.op !== 'raisedWife' || !wife) return [];
+    const l = planLeaving(ctx, p.actor, wife, e.action);
+    const names = (cs: Character[]) => cs.map((c) => c.name).join(', ');
+    return [
+      l.leaves ? fx('people', `${wife.name}ออกจากเรือน`) : fx('people', `${wife.name}กลับมาอยู่เรือน`),
+      ...(l.freed ? [fx('chain', `${wife.name}พ้นค่าตัวเป็นไท`, 'good')] : []),
+      ...(l.money ? [onSelf('money', fx('money', `ได้ค่าตัวคืน ${l.money} ตำลึง`, 'good'))] : []),
+      ...(l.withMother.length ? [fx('baby', `${names(l.withMother)}ไปกับแม่`)] : []),
+      ...(l.withFather.length ? [fx('baby', `${names(l.withFather)}อยู่กับพ่อ`)] : []),
+      ...(l.hurt.length ? [fx('talk', `${names(l.hurt)}น้อยใจเรา`, 'bad')] : []),
+      ...(l.prestige < 0 ? [fx('legacy', 'ตระกูลเสียหน้า', 'bad')] : []),
+    ];
+  });
+}
+
 /** ทุกอย่างที่บอกได้ก่อนเลือก เรียงตามที่แสดง ความเสี่ยงอยู่ท้าย */
 function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][number], text: TextTable, vars: Record<string, string>, story: string): EventEffect[] {
   const own = text[ageKey(ctx, p, o.textKey, text)] ?? o.textKey;
@@ -1103,7 +1136,7 @@ function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][n
   const match = o.effects.find((e) => e.op === 'marry');
   const [child, partner] = match?.op === 'marry' ? [match.role, match.with].map((r) => ctx.state.characters[p.instance.bindings[r] ?? ('' as Character['id'])]) : [];
   const sinsot = child && partner ? npcSinsot(ctx, child, partner) : 0;
-  const sure = once([...(told ?? []), ...houseEffects(ctx, p, o.effects), ...raiseEffects(ctx, p, o.effects), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
+  const sure = once([...(told ?? []), ...houseEffects(ctx, p, o.effects), ...raiseEffects(ctx, p, o.effects), ...raisedWifeEffects(ctx, p, o.effects), ...(sinsot ? [onSelf('money', fx('money', `${child!.sex === 'm' ? 'จ่าย' : 'ได้'}สินสอดราว ${sinsot} ตำลึง`, goodIf(child!.sex !== 'm')))] : []), ...effectList(ctx, p, left, vars, text, priced, /ได้[^ ]* ?(\d|\{)/.test(own)),
     ...(o.hintKey ? [] : othersFeel(o.effects, vars, said))]);
   // จ่ายเท่ากันทั้งสำเร็จและพลาด → บอกครั้งเดียว ไม่ให้อ่านเหมือนจ่ายสองรอบ
   const paid = new Set(sure.filter((e) => e.icon === 'money').map((e) => e.text));
@@ -1137,8 +1170,15 @@ function castOf(ctx: Ctx, p: PreparedEvent, template: string): EventCast[] {
   }).slice(0, 3);
 }
 
+/** ฐานะของคนในเรื่องต่อเรา คิดจากข้อเท็จจริงวันนี้ (def.footing, systems/standing.ts) */
+function footingLine(ctx: Ctx, p: PreparedEvent): string | undefined {
+  const c = p.def.footing ? ctx.state.characters[p.instance.bindings[p.def.footing] ?? ('' as Character['id'])] : undefined;
+  const line = c && standingLine(ctx, c, p.actor);
+  return line ? `${c.name}: ${line}` : undefined;
+}
+
 export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventView {
-  const vars = eventVars(ctx, p);
+  const vars = eventVars(ctx, p, text);
   // เรื่องที่ทำให้บาดเจ็บ (body.wound_infected) ส่งมาเป็น key หัวเรื่อง — หัวเรื่องที่มีช่องเติมหรือไม่มีข้อความไม่ต้องแสดง
   if ('cause' in vars) vars['cause'] = text[vars['cause']!] && !text[vars['cause']!]!.includes('{') ? `${text[vars['cause']!]} ` : '';
   const willNote = (id: string) => {
@@ -1152,9 +1192,10 @@ export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventVie
   const effects = new Map(p.options.map((o) => [o, optionEffects(ctx, p, o, text, vars, template)]));
   return {
     instanceId: p.instance.id,
-    title: text[`${p.def.textKey}.title`] ?? p.def.id,
+    title: titleOf(p, text),
     text: fill(template, vars),
     cast: castOf(ctx, p, template),
+    footing: footingLine(ctx, p),
     options: p.options.map((o) => ({
       id: o.id,
       text: fill(text[ageKey(ctx, p, o.textKey, text)] ?? o.textKey, { ...vars, ...o.params }),
@@ -1699,7 +1740,7 @@ const feelingWord = (before: number, after: number) => {
 export function choiceResult(
   ctx: Ctx, p: PreparedEvent, before: ChoiceSnapshot, report: EventReport, text: TextTable,
 ): ChoiceResult {
-  const vars = eventVars(ctx, p);
+  const vars = eventVars(ctx, p, text);
   const after = choiceSnapshot(ctx, p, before);
   const changes: ChoiceResult['changes'] = [];
   for (const [k, v] of Object.entries(after.stats)) {
@@ -1731,7 +1772,7 @@ export function choiceResult(
   // ครั้งที่ไม่ขึ้นหน้าผลเมื่อก่อนไม่บอกอะไรเลย → บอกความรู้สึกเฉพาะคนที่ข้อความเอ่ยชื่อแล้ว ไม่เฉลยคนที่เรื่องยังปิดไว้
   const told = [text[variantKey(ctx, p, text)], opt && text[ageKey(ctx, p, opt.textKey, text)], report.outcome?.textKey && text[ageKey(ctx, p, report.outcome.textKey, text)]].join(' ');
   return {
-    title: text[`${p.def.textKey}.title`] ?? p.def.id,
+    title: titleOf(p, text),
     did: opt ? fill(text[ageKey(ctx, p, opt.textKey, text)] ?? opt.textKey, { ...vars, ...opt.params }) : report.optionId,
     outcome, changes, stop,
     relations: relations.filter((r) => stop || told.includes(`{${r.role}}`)).map(({ role: _role, ...r }) => r),

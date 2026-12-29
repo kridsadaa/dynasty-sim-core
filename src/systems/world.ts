@@ -16,6 +16,8 @@ import { campaignResolutionsToday, historyEventsToday, historyNewsToday } from '
 import { pruneState } from './prune';
 import { legendTruthEvent, renderLegend } from './legend';
 import { divorceEvent, jealousyEvent, livingWives, minorWifeEvent } from './wives';
+import { raisedWifeEvent } from './raisedWife';
+import { besieged } from './war';
 import { endSlaveEstate, householdMonthTick, servantsYearTick } from './servants';
 import { draftCallEvent, draftToday } from './draft';
 import { surnameYearTick } from './surname';
@@ -82,7 +84,7 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 20, make: (ctx) => inoculationEvent(ctx) },
   { day: 35, make: (ctx) => raiseYearEvent(ctx) },
   { day: 95, make: (ctx) => draftCallEvent(ctx) },
-  { day: 50, make: (ctx) => divorceEvent(ctx) },
+  { day: 50, make: (ctx) => divorceEvent(ctx) ?? raisedWifeEvent(ctx) },
   { day: 85, make: (ctx) => jealousyEvent(ctx) },
   { day: 115, make: (ctx) => minorWifeEvent(ctx) },
   { day: 150, make: (ctx) => ordinationEvent(ctx) },
@@ -435,12 +437,14 @@ function pickEvent(ctx: Ctx, actor: Character): PreparedEvent | null {
   const age = ageOf(ctx, actor);
   const where = whereabouts(ctx, actor);
   const day = ctx.state.meta.day;
+  const siege = besieged(ctx, actor);
   // คนในราชการที่ยังไม่เคยพบ → สร้างหลังสุ่มได้ event นั้นแล้ว (ไม่สร้างคนทิ้งไว้ทุกครั้งที่ไล่หา)
   const bound: Array<{ def: GameEventDef; bindings: Record<string, Character['id']>; meet: Array<[string, 'rival' | 'patron']> }> = [];
   for (const def of Object.values(ctx.content.events)) {
     const t = def.trigger;
     if (t.ageRange && (age < t.ageRange[0] || age > t.ageRange[1])) continue;
     if (t.estates && !t.estates.includes(actor.social.estate)) continue;
+    if (siege && t.siege === false) continue; // เรื่องที่ต้องมีคนต่างบาง ตลาด หรือเรือเข้าออก
     if (!allowedAt(def, where)) continue; // ที่อยู่ตอนนี้ (whereabouts.ts): เณรได้เฉพาะเรื่องที่วัด · อยู่เรือนไม่เจอเรื่องที่วัด
     if (t.office) {
       const rank = officeRank(ctx, actor);

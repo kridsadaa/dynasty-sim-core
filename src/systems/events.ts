@@ -3,7 +3,7 @@ import { travelOptions } from './travel';
 import { ageOf, lunarOf, must, newId, yearOf, grown, type Ctx, isAlive } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type {
-  Character, Condition, Effect, EventInstance, EventOption, GameEventDef, Percept,
+  Character, Condition, Effect, EventInstance, EventOption, EventText, GameEventDef, Percept,
   TagId, Trait, VarRef, WoundId, LegendId,
 } from '../core/types';
 import { capability, inflictWound, selectPart, seriousWound } from './body';
@@ -26,9 +26,11 @@ import { resolveTrauma, type TraumaResult } from './trauma';
 import { adjustBond, resistance, riskChance, type Resistance } from './will';
 import { appointLivingHead, markDead, settleDeath } from './handover';
 import { divorce, takeMinorWife } from './wives';
+import { applyRaisedWife } from './raisedWife';
 import { recordHabit } from './festivals';
 import { disrobeNovice, markNursing, markTopknot } from './lifeEvents';
 import { eraAt } from './eras';
+import { factHolds } from './facts';
 import { enlist } from './draft';
 import { takeSurname } from './surname';
 import { freeAllSlaves, landOf } from './servants';
@@ -132,10 +134,12 @@ export function prepareEvent(
     injectedRuleIds: [],
   };
   ctx.state.eventLog[instance.id] = instance;
+  const told = tellingOf(ctx, def, actor, bindings);
+  if (told) instance.textKey = told;
 
   const baseOptions = [...(def.travel ? travelOptions(ctx, def.travel, actor, bindings) : []), ...def.options]
     .filter((o) => (o.conditions ?? []).every((c) => checkCondition(ctx, actor, c, bindings)))
-    .map((o) => ({ ...o, tags: (o.tags ?? []).map(sub) }));
+    .map((o) => ({ ...o, textKey: o.texts?.find((t) => textHolds(ctx, actor, t, bindings))?.key ?? o.textKey, tags: (o.tags ?? []).map(sub) }));
 
   const prepared: PreparedEvent = {
     def, instance, actor, options: baseOptions, locked: new Map(), resist: new Map(), extraEffects: [], hits: [],
@@ -143,6 +147,27 @@ export function prepareEvent(
   inject(ctx, prepared);
   applyWill(ctx, prepared);
   return prepared;
+}
+
+const allHold = (ctx: Ctx, ch: Character, cs: Condition[] | undefined, bindings: Record<string, Character['id']>) =>
+  (cs ?? []).every((c) => checkCondition(ctx, ch, c, bindings));
+/** บทฉบับนี้ใช้กับสถานะตอนนี้ได้ */
+export const textHolds = (ctx: Ctx, ch: Character, t: EventText, bindings: Record<string, Character['id']>): boolean =>
+  allHold(ctx, ch, t.when, bindings) && allHold(ctx, ch, t.claims, bindings);
+
+/**
+ * เลือกบทของเรื่องที่มีหลายฉบับ (def.texts): เอาเฉพาะฉบับที่จริงตอนนี้ แล้วเลือกฉบับที่เล่าไปนานที่สุด (ไม่เคยเล่ามาก่อนสุด เท่ากัน = ตามลำดับในรายการ)
+ * ไม่แตะ rng — เพิ่มหรือลดฉบับแล้วเกมส่วนอื่นเดินเหมือนเดิม · จดไว้ใน meta.told · ไม่มีฉบับไหนจริงเลย = บทกลาง
+ * เรื่องที่ไม่มี texts คืน undefined และไม่จดอะไร (views.ts variantKey แบบเดิม)
+ */
+function tellingOf(ctx: Ctx, def: GameEventDef, actor: Character, bindings: Record<string, Character['id']>): string | undefined {
+  if (!def.texts) return undefined;
+  const told = (ctx.state.meta.told ??= {});
+  const ok = def.texts.filter((t) => textHolds(ctx, actor, t, bindings));
+  const last = (t: EventText) => told[t.key]?.[0] ?? -Infinity;
+  const pick = ok.reduce<EventText | undefined>((a, b) => (a && last(a) <= last(b) ? a : b), undefined)?.key ?? def.textKey;
+  told[pick] = [yearOf(ctx, ctx.state.meta.day), (told[pick]?.[1] ?? 0) + 1];
+  return pick;
 }
 
 /** แรงต้านในใจ → ล็อกหรือฝืนใจ; ถ้าใจไม่ยอมทุกทาง ปลดตัวที่ต้านน้อยสุดให้เลือกแบบฝืนใจ (event ต้องจบได้เสมอ) */
@@ -179,8 +204,14 @@ export function isFit(ctx: Ctx, ch: Character | undefined): boolean {
     && !ch.woundIds.some((id) => ctx.state.wounds[id] && seriousWound(ctx.state.wounds[id]!)) && capability(ctx, ch, 'mobility') >= 0.6 && capability(ctx, ch, 'manipulation.gross') >= 0.6;
 }
 
-function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: Record<string, Character['id']>): boolean {
+export function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: Record<string, Character['id']>): boolean {
+  return conditionHolds(ctx, ch, c, bindings) !== !!c.not;
+}
+
+function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<string, Character['id']>): boolean {
   switch (c.type) {
+    case 'period': case 'place': case 'at': case 'kin': case 'household': case 'pregnancy': case 'reads': case 'raisedWife': case 'motherOf': case 'sharedChild':
+      return factHolds(ctx, ch, c, (role) => { const id = bindings[role]; return id ? ctx.state.characters[id] : undefined; });
     case 'age': {
       const a = ageOf(ctx, ch);
       return (c.min === undefined || a >= c.min) && (c.max === undefined || a <= c.max);
@@ -414,7 +445,8 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
 
   for (const e of [...effects, ...p.extraEffects]) {
     if (e.op === 'followUp') {
-      if (!report.followUp && ctx.rng.chance(e.chance)) report.followUp = e.event;
+      // '$ชื่อ' = event ที่ผู้เตรียมส่งมาในตัวแปร (ไปดูงานใหญ่ในกรุง historyEvents.ts)
+      if (!report.followUp && ctx.rng.chance(e.chance)) report.followUp = isVar(e.event) ? p.instance.vars[e.event.slice(1)] : e.event;
       continue;
     }
     if (e.op === 'legend') {
@@ -659,6 +691,14 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
       }
       case 'campaign':
         report.notes.push(...applyCampaign(ctx, ch, e, e.action === 'send' ? who(e.soldier) : undefined));
+        break;
+      case 'raisedWife': {
+        const wife = who(e.with);
+        if (wife) report.notes.push(...applyRaisedWife(ctx, ch, wife, e.action));
+        break;
+      }
+      case 'visitCapital':
+        ctx.state.meta.visitCapitalUntil = ctx.state.meta.day;
         break;
       case 'barge':
         report.notes.push(...applyBarge(ctx, ch, e, e.action === 'send' ? who(e.rower) : undefined));

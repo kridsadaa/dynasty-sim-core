@@ -5,6 +5,8 @@ import { spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
 import { createHousehold, joinHousehold, livingChildren, marry } from './factory';
 import { houseCapacity, houseMembersCount } from './servants';
+import { raisedFromSlave } from './facts';
+import { standing } from './standing';
 import { bond } from './will';
 
 // ============================================================================
@@ -89,39 +91,53 @@ export function jealousyEvent(ctx: Ctx): PreparedEvent | null {
     (player.seen?.[`marriage.wife_jealousy_slave@${id}`] ?? 0) > 0;
   const minor = ctx.rng.pick(wives.filter((w) => w.wifeRank === 'minor' && !seenFor(w.id)));
   if (!principal || !minor) return null;
-  const slave = minor.social.estate === 'that';
+  // เคยเป็นทาสในเรือนนี้ (มีลูกแล้วพ้นค่าตัวก็ยังนับ) — โอกาสตามระยะห่างของฐานะสองคนต่อผัว (standing.ts)
+  const slave = raisedFromSlave(ctx, minor, player);
+  const gap = Math.max(0, standing(ctx, principal, player).voice - standing(ctx, minor, player).voice - B.jealousyGap);
+  const look = 1 + (B.jealousySlaveFactor - 1) * Math.min(1, gap / B.jealousyGapFull);
   const grudge = ctx.state.relations[`${principal.id}|${minor.id}|grudge`]?.strength ?? 0;
-  if (!ctx.rng.chance(Math.min(0.9, B.jealousyChance * (slave ? B.jealousySlaveFactor : 1) * (1 + grudge)))) return null;
+  if (!ctx.rng.chance(Math.min(0.9, B.jealousyChance * look * (1 + grudge)))) return null;
   return prepareEvent(ctx, slave ? 'marriage.wife_jealousy_slave' : 'marriage.wife_jealousy', { actor: player.id, spouse: principal.id, other: minor.id });
 }
 
-/** เมียที่ไม่รักผู้เล่นแล้ว (affection ต่ำ) ขอแยกทาง */
+/**
+ * เมียที่ไม่รักผู้เล่นแล้ว (affection ต่ำ) ขอแยกทาง — ยิ่งฐานะต่ำกว่าผัว ยิ่งเอ่ยปากยาก (standing.voice)
+ * เมียที่เคยเป็นทาสในเรือนไม่มาทางนี้ (raisedWife.ts) จนกว่าจะเลิกทาส
+ */
 export function divorceEvent(ctx: Ctx): PreparedEvent | null {
   const B = ctx.content.balance.wives;
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
   if (!isAlive(player) || player.sex !== 'm') return null;
-  const unhappy = livingWives(ctx, player).find((w) => bond(ctx, w, player, 'affection') <= B.divorceAt);
-  if (!unhappy || !ctx.rng.chance(B.divorceChance)) return null;
+  const own = institutionActive(ctx, 'slavery');
+  const unhappy = livingWives(ctx, player).find((w) => bond(ctx, w, player, 'affection') <= B.divorceAt && !(own && raisedFromSlave(ctx, w, player)));
+  if (!unhappy || !ctx.rng.chance(B.divorceChance * Math.min(1, 2 * standing(ctx, unhappy, player).voice))) return null;
   return prepareEvent(ctx, 'marriage.divorce', { actor: player.id, spouse: unhappy.id });
+}
+
+/** ตัดความเป็นผัวเมียของคู่นี้ออกจากผังและความสัมพันธ์ — false = ไม่ได้เป็นคู่กันแล้ว */
+export function partCouple(ctx: Ctx, man: Character, wife: Character): boolean {
+  const S = ctx.state;
+  const mn = S.familyNodes[man.familyNodeId];
+  const wn = S.familyNodes[wife.familyNodeId];
+  if (!mn || !wn || !mn.spouseIds.includes(wn.id)) return false;
+  mn.spouseIds = mn.spouseIds.filter((id) => id !== wn.id);
+  wn.spouseIds = wn.spouseIds.filter((id) => id !== mn.id);
+  for (const id of [`${man.id}|${wife.id}|spouse`, `${wife.id}|${man.id}|spouse`]) delete S.relations[id];
+  delete wife.wifeRank;
+  delete wife.marriedDay;
+  return true;
 }
 
 /** effect divorce: แยกทาง — ตัดคู่ครอง แบ่งลูกตามลำดับเกิด เมียได้ส่วนหนึ่งของเงินไปตั้งเรือนของนาง */
 export function divorce(ctx: Ctx, man: Character, wife: Character): string[] {
   const S = ctx.state;
   const B = ctx.content.balance.wives;
-  const mn = S.familyNodes[man.familyNodeId];
-  const wn = S.familyNodes[wife.familyNodeId];
-  if (!mn || !wn || !mn.spouseIds.includes(wn.id)) return [];
-  mn.spouseIds = mn.spouseIds.filter((id) => id !== wn.id);
-  wn.spouseIds = wn.spouseIds.filter((id) => id !== mn.id);
-  for (const id of [`${man.id}|${wife.id}|spouse`, `${wife.id}|${man.id}|spouse`]) delete S.relations[id];
-  delete wife.wifeRank;
-  delete wife.marriedDay;
+  if (!partCouple(ctx, man, wife)) return [];
   const share = Math.round(man.social.wealth * B.wealthShare);
   man.social.wealth -= share;
   wife.social.wealth += share;
   // ลูกของคู่นี้เรียงตามวันเกิด: คนที่ 1, 3, 5… ไปกับแม่ (ลูกคนเดียวก็ไปกับแม่)
-  const kids = livingChildren(ctx, man).filter((k) => S.familyNodes[k.familyNodeId]?.motherId === wn.id)
+  const kids = livingChildren(ctx, man).filter((k) => S.familyNodes[k.familyNodeId]?.motherId === wife.familyNodeId)
     .sort((a, b) => a.birthDay - b.birthDay);
   const withMother = kids.filter((_, i) => i % 2 === 0);
   const home = createHousehold(ctx, wife);

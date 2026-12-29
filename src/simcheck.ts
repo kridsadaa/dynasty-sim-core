@@ -368,6 +368,11 @@ demographyReport();
  * ตัวอย่างน้อย (SEEDS < BALANCE_MIN_SEEDS) แสดงเป็นรายงานเฉยๆ ไม่นับเป็นข้อผิด
  */
 const BALANCE_MIN_SEEDS = 20;
+/** ฉากที่เลื่อนวันเอง: ย้ายทุกเรือนมาอยู่เมืองหลวงของวันนั้น */
+function homesInCapital(ctx: Ctx): void {
+  for (const h of Object.values(ctx.state.households)) h.placeId = capitalAt(ctx);
+}
+
 function balanceCheck(): void {
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? NaN;
   const ratio = ([n, d]: number[]) => (d ? n! / d! : NaN);
@@ -1543,6 +1548,7 @@ if (LONG) {
 
   // ข่าวและหมายเกณฑ์มาตามวัน (ข่าวถึงกรุง 25 พ.ย. 2328 = วันที่ 328)
   S.meta.day = yearStart(ctx, 2328) + 327;
+  homesInCapital(ctx); // เลื่อนวันข้ามยุคเอง เรือนต้องตามมาด้วย ไม่อย่างนั้นเป็นคนต่างเมืองที่ได้แค่ข่าว
   const seen: Array<[number, string]> = [];
   for (let i = 0; i < 12; i++) for (const sig of advanceDay(ctx)) if (sig.type === 'event' && sig.prepared.def.id.startsWith('war2328')) seen.push([dayOfYear(ctx, S.meta.day), sig.prepared.def.id]);
   if (!seen.some(([d, id]) => d === 328 && id === 'war2328.news')) problems.push(`ข่าวไม่มาวันที่ 328: ${JSON.stringify(seen)}`);
@@ -1848,6 +1854,7 @@ if (LONG) {
     h.social.estate = 'noble';
     c.state.households[h.householdId!]!.headId = h.id;
     c.state.meta.day = day;
+    homesInCapital(c);
     h.birthDay = day - yearsToDays(30);
     if (office) applyCareer(c, h, 'enter_dept', 'patrol');
     return { c, h };
@@ -2367,12 +2374,15 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   const junkNews = (t: ReturnType<typeof junkToday>) => t.events.find((e) => e.def.id === 'trade.junk_result')?.instance.vars.news ?? t.lines[0] ?? '';
   const at = (ctx: Ctx, hero: Character, year: number, day: number, age = 30) => {
     ctx.state.meta.day = yearStart(ctx, year) + day;
+    homesInCapital(ctx);
     hero.birthDay = ctx.state.meta.day - yearsToDays(age) - 30;
     return historyEventsToday(ctx).map((p) => p.def.id);
   };
   // ก. ก่อกำแพง: ไม่มีตำแหน่ง → หมายไพร่ · มีตำแหน่งขั้น 1 ขึ้นไป → คุมช่วงกำแพง · หญิงไม่ได้
   {
     const { ctx, hero } = fresh(81);
+    if (at(ctx, hero, 2326, 60).includes('city2326.levy')) problems.push('ลูกขุนนางที่ไม่มีตำแหน่งได้หมายก่อกำแพง');
+    hero.social.estate = 'phrai_luang';
     const plain = at(ctx, hero, 2326, 60);
     if (!plain.includes('city2326.levy') || plain.includes('city2326.wall')) problems.push(`ชายไม่มีตำแหน่ง 2326: ${plain.join(',')}`);
     applyCareer(ctx, hero, 'enter_dept', 'patrol');
@@ -2938,12 +2948,14 @@ console.log(`  · ออกจากราชการเพราะชรา: 
     }
     return -1;
   };
-  const setup = (seed: number, opts: { sex?: 'm' | 'f'; age?: number; office?: boolean } = {}) => {
+  const setup = (seed: number, opts: { sex?: 'm' | 'f'; age?: number; office?: boolean; noble?: boolean } = {}) => {
     const ctx = makeCtx(emptyState(seed), content);
     const hero = bootstrapScenario(ctx);
     hero.sex = opts.sex ?? 'm';
     hero.social.wealth = 50;
     ctx.state.meta.day = yearStart(ctx, 2340);
+    homesInCapital(ctx);
+    hero.social.estate = opts.noble ? 'noble' : 'phrai_luang';
     hero.birthDay = ctx.state.meta.day - yearsToDays(opts.age ?? 25);
     if (opts.office) applyCareer(ctx, hero, 'enter_dept', 'patrol');
     const levy = findDay(ctx, 2340, B.levyMonth, false, B.levyDay);
@@ -2963,6 +2975,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   let levied = 0;
   let female = 0;
   let officialLevy = 0;
+  let nobleLevy = 0;
   for (let i = 0; i < 200; i++) {
     const m = setup(1000 + i);
     if (at(m.ctx, m.levy).events.some((e) => e.event === 'barge.levy')) levied++;
@@ -2970,8 +2983,11 @@ console.log(`  · ออกจากราชการเพราะชรา: 
     if (at(f.ctx, f.levy).events.length) female++;
     const o = setup(1000 + i, { office: true });
     if (at(o.ctx, o.levy).events.length) officialLevy++;
+    const n = setup(1000 + i, { noble: true });
+    if (at(n.ctx, n.levy).events.length) nobleLevy++;
   }
   if (Math.abs(levied / 200 - B.levyChance) > 0.1) problems.push(`ได้หมายฝีพาย ${levied}/200 (ควรราว ${B.levyChance * 100}%)`);
+  if (nobleLevy) problems.push(`ลูกขุนนางที่ไม่มีตำแหน่งได้หมายฝีพาย ${nobleLevy}`);
   if (female || officialLevy) problems.push(`หญิงได้หมาย ${female} · ขุนนางได้หมาย ${officialLevy}`);
   // วันขบวน: ปีละเรื่องเดียวตามฐานะ + ข้อความครบ
   const kinds = new Map<string, number>();

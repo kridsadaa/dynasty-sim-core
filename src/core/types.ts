@@ -300,6 +300,8 @@ export interface Character {
   occupation?: string;
   /** เป้าหมายชีวิตที่ใช้เวลาหลายปี (ผู้เล่น) */
   goal?: LifeGoal;
+  /** เคยเป็นทาสในเรือนของคนนี้ก่อนถูกยกเป็นเมีย (interactions.ts takeSlaveConcubine) — เซฟเก่าไม่มี: ดูจากฐานะและลูก (facts.ts raisedFromSlave) */
+  raisedBy?: CharacterId;
   /** minor = เมียกลางนอก (เมียน้อย) — ลูกเป็นบุตรภรรยาน้อย; ไม่มี = เมียหลวง/ไม่ใช่เมียใคร */
   wifeRank?: 'minor';
   /** วันครบกำหนดคลอด (ถ้ากำลังตั้งครรภ์) */
@@ -789,7 +791,14 @@ export interface InstitutionDef {
   loreRefs?: string[];
 }
 
-export type Condition =
+/** ข้อเท็จจริงเรื่องคนในเรือน (systems/facts.ts): child = เด็กในเรือน · ownChild = ลูกของเราในเรือน · elder = คนแก่ · servant = ทาสหรือไพร่ · others = มีใครอยู่ด้วย (รวมบ่าว) */
+export type HouseholdFact = 'child' | 'ownChild' | 'elder' | 'servant' | 'others';
+/** ช่วงของคำประจำยุค (docs/design-era-life.md ข2): old –2324 · early 2325–2410 · turn 2411–2453 · modern 2454– */
+export type Period = 'old' | 'early' | 'turn' | 'modern';
+
+/** not = กลับคำตอบ ("ยังไม่เคย" "ไม่มี") ใช้ได้กับทุกข้อ */
+export type Condition = ConditionFact & { not?: true };
+export type ConditionFact =
   | { type: 'age'; min?: number; max?: number }
   | { type: 'capability'; capability: CapabilityId; min: Unit }
   | { type: 'estate'; in: Estate[] }
@@ -849,7 +858,35 @@ export type Condition =
   /** ปีปัจจุบันอยู่ในช่วงนี้ (พ.ศ., รวมปลายทั้งสองข้าง) — ชั้นยุค docs/design-eras.md */
   | { type: 'year'; min?: number; max?: number }
   /** ปีปัจจุบันอยู่ในยุคใดยุคหนึ่ง (id ใน rules.json › eras) */
-  | { type: 'era'; in: string[] };
+  | { type: 'era'; in: string[] }
+  // ---- ข้อเท็จจริงจากชีวิตจริงของตัวละคร (systems/facts.ts) ใช้เลือกบทเป็นหลัก — role ไม่ใส่ = actor ----
+  | { type: 'period'; in: Period[] }
+  /** อยู่ในเมืองหลวงตอนนี้ (รวมวันที่เดินทางเข้าไปดูเอง) */
+  | { type: 'place'; in: 'capital' }
+  /** ที่อยู่ของ actor ตอนนี้ (systems/whereabouts.ts) — บทของคนในทัพกับคนที่เรือนต่างกัน */
+  | { type: 'at'; in: Whereabouts[] }
+  /** พ่อ/แม่/คู่ครองยังอยู่ (home = อยู่เรือนเดียวกันด้วย) */
+  | { type: 'kin'; who: 'mother' | 'father' | 'spouse'; home?: true; role?: string }
+  | { type: 'household'; has: HouseholdFact }
+  /** ท้องของคนใน role: early = ยังเหลือเกิน 150 วัน · mid 91–150 · late ไม่เกิน 90 (balance.facts) */
+  | { type: 'pregnancy'; role?: string; stage: Array<'early' | 'mid' | 'late'> }
+  /** อ่านหนังสือออก (balance.facts.readsAt) */
+  | { type: 'reads'; role?: string }
+  /** คนใน role เคยเป็นทาสในเรือนนี้ก่อนยกเป็นเมีย · bound = วันนี้ยังมีค่าตัวอยู่ */
+  | { type: 'raisedWife'; role: string; bound?: true }
+  /** actor เป็นแม่ของคนใน role */
+  | { type: 'motherOf'; role: string }
+  /** actor กับคนใน role มีลูกด้วยกันที่ยังอยู่ (under = มีคนอายุต่ำกว่านี้) */
+  | { type: 'sharedChild'; role: string; under?: number };
+
+/** บทหนึ่งฉบับของเรื่อง — ฉบับท้ายสุดของรายการเป็นบทกลาง ไม่มี when (systems/events.ts tellingOf) */
+export interface EventText {
+  key: string;
+  /** ขึ้นได้เมื่อทุกข้อจริง */
+  when?: Condition[];
+  /** สิ่งที่บทนี้เชื่อว่าจริง — บทกลางที่ข้อนี้ไม่จริงถูกข้ามถ้ามีฉบับอื่นที่ใช้ได้ */
+  claims?: Condition[];
+}
 
 /** pardon = ได้พระราชทานอภัยโทษ กลับเข้ากรมเดิม · absolve = ไถ่โทษพ้นความผิด แต่ยังไม่ได้ตำแหน่ง (ดู career.ts) */
 export type CareerAction = 'enter' | 'assign' | 'enter_dept' | 'promote' | 'demote' | 'dismiss' | 'resign' | 'remove' | 'restore' | 'decline' | 'pardon' | 'absolve' | 'retire' | 'extend';
@@ -875,7 +912,7 @@ export type Effect =
   /** ความรู้สึกของ role ที่มีต่อ toward เปลี่ยน — ส่วนที่ติดลบ (ถูกดุ) แรงขึ้นตามความดุของ toward */
   | { op: 'bond'; role: string; toward: string; affection?: number; awe?: number }
   /** ต่อด้วย event ถัดไปทันที (ใช้ role/ตัวแปรชุดเดิม) ด้วยโอกาส chance */
-  | { op: 'followUp'; event: EventDefId; chance: Unit }
+  | { op: 'followUp'; event: EventDefId | `$${string}`; chance: Unit }
   /** ตั้งชื่อคนใน role: input = ชื่อที่ผู้เล่นพิมพ์ (ไม่ส่งมา = ใช้ชื่อเดิม), pick = สุ่มจากคลังชื่อใหม่ */
   | { op: 'name'; role: string; by: 'input' | 'pick' }
   | { op: 'merit'; role: string; delta: number }
@@ -944,6 +981,10 @@ export type Effect =
   | { op: 'ill'; role: string }
   /** เตรียมรับโรคระบาดที่จะมาปีหน้า (plague.news): ผลต่อโอกาสตายของคนในเรือนของ role ตอน applyHistoricalShocks (balance.plague.deathMult) */
   | { op: 'plague'; role: string; kind: 'flee' | 'home' | 'merit'; placeId?: PlaceId }
+  /** เมียที่เคยเป็นทาสในเรือนของ role: ปล่อยไป / ให้หาค่าตัวมาคืน / ตามหาได้ตัวกลับ / หนีหายไป (systems/wives.ts) */
+  | { op: 'raisedWife'; role: string; with: string; action: 'release' | 'releaseWithChild' | 'redeemed' | 'broughtBack' | 'gone' }
+  /** เข้าเมืองหลวงไปดูงานใหญ่ (systems/historyEvents.ts) */
+  | { op: 'visitCapital'; role: string }
   /** role หย่ากับ with: แบ่งลูกตามลำดับเกิด เมียได้ส่วนหนึ่งของเงิน */
   | { op: 'divorce'; role: string; with: string }
   /** โกนจุกคนใน role แล้ว (หรือปล่อยผ่าน) */
@@ -990,6 +1031,9 @@ export type Resist =
   | { source: 'sex'; f?: number; m?: number; reasonKey: string }
   /** ทักษะของ actor (0..100 → 0..1) เช่น การพูดจา — ใน risk ใส่ weight ติดลบ ทักษะสูงพลาดน้อยลง */
   | { source: 'skill'; skill: string; weight: number; reasonKey: string }
+  /** (risk เท่านั้น) คนใน role รู้สึกต่อ actor อย่างไร / มีฐานะพูดกับ actor ได้แค่ไหน (standing.ts voice) */
+  | { source: 'regard'; role: string; weight: number; reasonKey: string }
+  | { source: 'standing'; role: string; weight: number; reasonKey: string }
   /** ความหนักใจของ actor (0..1) — ใจไม่อยู่กับตัว ทำเรื่องที่ต้องตั้งสติได้ยากขึ้น */
   | { source: 'stress'; weight: number; reasonKey: string };
 
@@ -1010,6 +1054,8 @@ export interface OptionRisk {
 export interface EventOption {
   id: string;
   textKey: string;
+  /** ถ้อยคำของตัวเลือกตามสถานะจริง (id และผลเท่าเดิม) — ฉบับแรกที่ใช้ได้ ไม่มีเลย = textKey */
+  texts?: EventText[];
   tags?: Array<TagId | VarRef>;
   conditions?: Condition[];
   resist?: Resist[];
@@ -1033,6 +1079,14 @@ export type Whereabouts = 'home' | 'army' | 'temple' | 'palace';
 export interface GameEventDef {
   id: EventDefId;
   textKey: string;
+  /** บทหลายฉบับ (docs/design-event-context.md) — ไม่มี = เลือก .v2/.v3 แบบเดิม · ฉบับท้ายต้องเป็น textKey */
+  texts?: EventText[];
+  /** ช่องคำตามยุค: { light: 'era.light' } → {light} เติมจาก era.light.<period> */
+  slots?: Record<string, string>;
+  /** บอกผู้เล่นใต้บทว่าคนใน role นี้มีฐานะต่อเราอย่างไร (systems/standing.ts) */
+  footing?: string;
+  /** คำที่ตัวตรวจจับ (systems/claims.ts) แต่ตั้งใจใช้กว้างๆ: ข้อ → เหตุผล */
+  loose?: Record<string, string>;
   contextTags: Array<TagId | VarRef>;
   variables?: Record<string, { oneOf: TagId[] }>;
   roles: Record<string, RoleFilter>;
@@ -1049,6 +1103,8 @@ export interface GameEventDef {
     at?: Whereabouts[];
     /** เงื่อนไขที่ต้องผ่านก่อนเกิด (ตรวจกับ actor หลังได้คนครบทุก role) — ใช้ทำสายเรื่องและ event ครั้งเดียว */
     requires?: Condition[];
+    /** false = เรื่องยามปกติที่เกิดในกรุงที่ถูกล้อมไม่ได้ (war.ts besieged) */
+    siege?: false;
   };
   percepts: PerceptTemplate[];
   options: EventOption[];
@@ -1079,6 +1135,8 @@ export interface EventInstance {
   resolvedTags: TagId[];
   optionId: string | null;
   injectedRuleIds: string[];
+  /** บทฉบับที่เลือกตอนเตรียมเรื่อง (def.texts) — ไม่มี = เรื่องที่ยังใช้แบบเดิม หรือเซฟเก่า */
+  textKey?: string;
 }
 
 // ============================================================================
@@ -1281,6 +1339,8 @@ export interface HistoryEventSchedule {
   /** 'capital' = เกิดในเมืองหลวง — เรือนที่อยู่เมืองอื่นได้แค่ข่าว (awayNews) ไม่ได้ event */
   place?: 'capital';
   awayNews?: string;
+  /** งานใหญ่ที่คนต่างเมืองเลือกเดินทางไปดูได้ (event visit.capital) — awayNews เป็นเนื้อข่าวในเรื่องนั้น */
+  travel?: true;
 }
 
 /** เหตุการณ์ในสำรับเรื่องสมมติหลัง 2489 (rules.json › fiction.deck) — เหมือน HistoricalEvent แต่ไม่ผูกปี และมีบรรทัดเล่าเรื่อง */
@@ -1641,7 +1701,7 @@ export interface Balance {
   interactions: {
     giftCost: number; giftDays: number; giftGratitude: number;
     visitDays: number; visitAffection: number; visitJealousy: number; favoredBirthFactor: number;
-    minorWifeFamiliarity: Unit; slaveConcubineHurt: number;
+    minorWifeFamiliarity: Unit; slaveConcubineHurt: number; /** ฐานะต่างกันเกินนี้เมียหลวงกีดกันบ่อยขึ้น จนเต็ม jealousySlaveFactor เมื่อต่างอีกเท่านี้ */ jealousyGap: number; jealousyGapFull: number;
     /** ต่อปี: โอกาสที่เมียหลวงกีดกันเมียน้อย (คูณเพิ่มถ้าเมียน้อยเป็นทาส) */
     jealousyChance: Unit; jealousySlaveFactor: number;
     /** ไปค้างเรือนเมียที่ความรักต่อผู้เล่นต่ำกว่านี้ (0..1) → ขึ้น event เมียน้อยใจ */
@@ -1688,6 +1748,15 @@ export interface Balance {
     care: Record<SlaveCare, { cost: number; work: number; death: Unit; loyalty: Unit; merit: number; prestige: number }>;
   };
   matchmaking: { candidates: number; searchDays: number; sameEstateShare: Unit; maxWives: number };
+  /** เส้นแบ่งของข้อเท็จจริงที่บทอ้าง (systems/facts.ts): อ่านออก (literacy) · เด็ก · คนแก่ · ท้องแก่/กลาง (วันที่เหลือ) — ของเกม */
+  facts: { readsAt: number; childUnder: number; elderFrom: number; lateDays: number; midDays: number };
+  /** ฐานะของคนต่อคน (systems/standing.ts): คู่ [voice, away] ของแต่ละข้อเท็จจริง — ของเกม */
+  standing: Record<'bound' | 'raised' | 'minor' | 'parent' | 'child' | 'estate' | 'office' | 'sharedChild' | 'kinHome' | 'noHome' | 'means', [number, number]> & { meansAt: number };
+  /** เมียที่เคยเป็นทาสขอลาหรือหนี (systems/raisedWife.ts) — ของเกม */
+  raisedWife: {
+    chance: Unit; askYears: number; neglectYears: number; speakAt: Unit;
+    smallChild: number; childKnows: number; childHurt: number; talkPrestige: number;
+  };
   wives: {
     /** ผู้เล่นชายอายุช่วงนี้ที่มีเงินอย่างน้อย minWealth อาจมีคนเสนอเมียน้อย (ปีละ chance) */
     age: [number, number];
@@ -1929,6 +1998,10 @@ export interface GameState {
     nextSerial: number;
     playerCharacterId: CharacterId;
     playerDynastyId: DynastyId;
+    /** บทฉบับไหนเล่าไปแล้วเมื่อปีไหน กี่ครั้ง (EventText.key) — เซฟเก่าไม่มี = ยังไม่เคยเล่า */
+    told?: Record<string, [year: number, times: number]>;
+    /** เดินทางเข้าเมืองหลวงไปดูงานใหญ่ถึงวันนี้ (historyEvents.ts) */
+    visitCapitalUntil?: Day;
     /** ชื่อที่ผู้เล่นพิมพ์ตั้งเองในเซฟนี้ — เข้าตัวสุ่มชื่อของ NPC ที่เกิดทีหลังด้วย (optional: เซฟเก่าไม่มี) */
     customNames?: Array<{ name: string; sex: 'm' | 'f' }>;
     /** เรื่องจบเมื่อถึง 1 ม.ค. ปีนี้ — ฉากเริ่มเป็นคนกำหนด (เซฟเก่าไม่มี → END_YEAR ใน scenario.ts) */

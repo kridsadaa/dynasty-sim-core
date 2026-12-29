@@ -1,7 +1,7 @@
 import type { ChoiceResult, EventEffect, EventView } from '../engine/protocol';
 import { narrationFor, playNarration, stopNarration } from '../narration';
 import { button, el, prefs } from './dom';
-import { termRow } from './glossary';
+import { storyText, termRow } from './glossary';
 import { eventMedal, medal } from './medal';
 import { icon, type IconId } from './icons';
 
@@ -106,8 +106,9 @@ export function eventParts(ev: EventView, host: EventHost): { top: HTMLElement; 
     side.append(cast);
   }
   const story = el('div', undefined, 'ev-main');
-  story.append(el('p', ev.text, 'story'), ...narrationRow(ev));
-  story.append(...termRow([ev.title, ev.text, ...ev.options.map((o) => o.text)].join(' ')));
+  story.append(storyText(ev.text, 'story'), ...narrationRow(ev));
+  if (ev.footing) story.append(el('p', ev.footing, 'footing'));
+  story.append(...termRow([ev.title, ev.footing ?? '', ...ev.options.map((o) => o.text)].join(' '), ev.text));
   if (ev.triggered.length) story.append(el('p', `ใจสั่นขึ้นมา… (${ev.triggered.join(', ')})`, 'triggered'));
   const top = head(ev.title, host.hold);
   const id = art.length ? null : eventMedal(ev.artTags, host.year); // ไม่มีภาพฉาก

@@ -20,6 +20,7 @@ import { advanceDay } from './world';
 /** เหตุการณ์เรื่องคู่ และ role ที่เป็นคู่ในเรื่องนั้น */
 const COUPLE: Array<[RegExp, string[]]> = [
   [/^intent\.court\./, ['actor', 'target']],
+  [/^slavewife\./, ['actor', 'spouse']],
   [/^marriage\./, ['actor', 'target', 'spouse', 'other']],
   [/^marriage2478\./, ['actor', 'spouse', 'other']],
   [/^family\.arranged_match$/, ['actor', 'target']],

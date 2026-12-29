@@ -228,7 +228,7 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 
 // event ที่ยังรอภาพใหม่ — สร้างภาพแล้วให้ลบออกจากรายการนี้ (ว่างได้)
 // 2460–2489: ภาพที่มีเป็นผู้คนและเรือสมัยอยุธยา ยืมแล้วขัดกับเรื่อง (docs/design-2484.md)
-const AWAITING_ART = new Set<string>([]);
+const AWAITING_ART = new Set<string>(['slavewife.beg', 'slavewife.fled', 'visit.capital']);
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
