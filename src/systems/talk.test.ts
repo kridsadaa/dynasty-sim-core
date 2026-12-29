@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { checkTalk, everyOption, everyReply, MAX_EXCHANGES } from '../content';
 import { ageOf, makeCtx, yearOf, yearStart, type Ctx } from '../core/ctx';
 import type { Character, GameEventDef, TroubleCause } from '../core/types';
-import { eventView } from '../engine/views';
+import { eventView, inspectView } from '../engine/views';
 import { loadContent } from '../simcompetent';
 import { setRelation, spawnLocal } from './acquaintance';
 import { tickOutings } from './chores';
@@ -201,6 +201,12 @@ test('ความจำมีขนาดจำกัดในเซฟ', () =>
   for (let i = 0; i < 40; i++) remember(ctx, me, `chr_x${i}` as Character['id'], 'wish.far');
   assert.equal(Object.keys(me.talks!).length, B.people);
   assert.ok(JSON.stringify(me.talks).length < 2500);
+  // หน้าของเขาบอกสิ่งที่คุยกันไว้เป็นคำ ไม่ใช่ชื่อหัวข้อดิบ
+  forget(me, them.id);
+  for (const t of ['wish.temple', 'still', 'promise']) remember(ctx, me, them.id, t);
+  const page = JSON.stringify(inspectView(ctx, them.familyNodeId, text));
+  assert.ok(page.includes('ที่คุยกันไว้') && page.includes(`${them.name}อยากข้ามไปวัดฝั่งโน้น`));
+  assert.doesNotMatch(page, /wish\.|"still|\{who\}/);
 });
 
 test('เซฟกลางบทสนทนาทุกจังหวะ: โหลดแล้วเห็นหน้าเดิมและจบเหมือนเดิม · เซฟเก่าเริ่มบทใหม่กับคนเดิม', () => {
