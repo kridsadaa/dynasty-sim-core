@@ -264,7 +264,7 @@ export function checkCondition(ctx: Ctx, ch: Character, c: Condition, bindings: 
 
 function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<string, Character['id']>): boolean {
   switch (c.type) {
-    case 'period': case 'place': case 'at': case 'kin': case 'household': case 'pregnancy': case 'reads': case 'raisedWife': case 'motherOf': case 'sharedChild':
+    case 'period': case 'raisedIn': case 'place': case 'at': case 'kin': case 'household': case 'pregnancy': case 'reads': case 'raisedWife': case 'motherOf': case 'sharedChild':
     case 'tie': case 'sameHome': case 'bond': case 'wedYears': case 'offspring':
       return factHolds(ctx, ch, c, (role) => { const id = bindings[role]; return id ? ctx.state.characters[id] : undefined; });
     case 'nature': case 'relation': case 'leaning': case 'recall': case 'courting': case 'local':

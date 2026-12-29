@@ -3,6 +3,7 @@ import type { Character, Dynasty, LegacyTrackId, SkillTrackId } from '../core/ty
 import { purse, spend } from './marriage';
 import { hasPerk, openPerks, perkById, perkState, perkSum, SKILL_TRACKS } from './perks';
 import { addSkillXp, FOCUS_AGE, pointLine, skillPoints } from './skillxp';
+import { guideBonus } from './learned';
 import { bandEffects, easeStress } from './stress';
 import { addPrestige } from './prestige';
 
@@ -244,7 +245,7 @@ export function skillsMonthTick(ctx: Ctx): { lines: string[]; ready: string[] } 
 
   // ใจหนักแล้วฝึกได้น้อยลง (balance.stress.bands.work)
   const focus = bandEffects(ctx, player).work;
-  let xpGain = 4 * (1 + perkSum(player, 'xp')) * focus;
+  let xpGain = 4 * (1 + perkSum(player, 'xp') + guideBonus(ctx, player, track.id)) * focus;
   if (legacyLevel(ctx, player, 'wisdom') >= 1) xpGain *= 1.2;
   if (track.id === 'martial' && legacyLevel(ctx, player, 'warrior') >= 1) xpGain *= 1.3;
 

@@ -775,7 +775,7 @@ function skillPanel(s: SkillsView): HTMLElement[] {
     : `มีแต้มวิชาเก็บไว้ ${tr.points} แต้ม ${tr.canUnlock ? 'ใช้เรียนวิชาที่มี ★ ได้เลย' : 'รอวิชาที่ต้องได้จากสายอื่นก่อน'}`;
   const row = el('div', undefined, 'row');
   row.append(el('span', progress, 'muted'), focus);
-  train.append(el('div', `ฝึกโดย${tr.focusLabel}`), bar, row, el('div', stored, tr.canUnlock ? 'points on' : 'points'));
+  train.append(el('div', `ฝึกโดย${tr.focusLabel}`), ...(tr.guide ? [el('div', tr.guide)] : []), bar, row, el('div', stored, tr.canUnlock ? 'points on' : 'points'));
 
   // ผัง
   type P = SkillTrackView['perks'][number];
@@ -2216,6 +2216,7 @@ async function start(from: 'new' | string, heroName?: string, look?: number) {
       // รายการภาพมักโหลดเสร็จตั้งแต่หน้าเริ่ม — เน็ตช้ารอไม่เกินวินาทีครึ่ง แล้วใช้ไอคอนแทนหน้า
       await Promise.race([artLoaded, new Promise((done) => setTimeout(done, 1500))]);
       logView.add({ type: 'faces', kind: 'family', title: 'รู้จักครอบครัวก่อน', people: known.filter((k) => k.kin).slice(0, 6) });
+      for (const line of await engine.request({ type: 'viewOpening' })) write(line, 'family');
     }
     renderDynasty(await engine.request({ type: 'viewDynasty' }));
     renderDates(v.solar, v.lunar);

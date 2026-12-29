@@ -15,6 +15,7 @@ import { dropGoal, setOccupation, startGoal } from '../systems/livelihood';
 import { newAchievements } from '../systems/achievements';
 import { heirCandidates, performHandover } from '../systems/handover';
 import { LOOKS } from '../systems/looks';
+import { openingLines } from '../systems/origin';
 import { bootstrapScenario, END_YEAR, START_YEAR } from '../systems/scenario';
 import { describeTrait } from '../systems/traits';
 import { advanceDay } from '../systems/world';
@@ -396,6 +397,8 @@ async function handle(cmd: Command): Promise<unknown> {
       return treeView(need());
     case 'viewCharacter':
       return inspectView(need(), cmd.nodeId, text);
+    case 'viewOpening':
+      return openingLines(need());
     case 'viewKnown':
       return knownView(need(), text);
     case 'planIntent':

@@ -130,13 +130,17 @@ function offspringLost(ctx: Ctx, ch: Character, of: 'child' | 'grandchild'): boo
 const within = (n: number | undefined, c: { min?: number; max?: number }) => n !== undefined && n >= (c.min ?? -Infinity) && n <= (c.max ?? Infinity);
 
 type FactOf<T extends ConditionFact['type']> = Extract<ConditionFact, { type: T }>;
-type FactCondition = FactOf<'period' | 'place' | 'at' | 'kin' | 'household' | 'pregnancy' | 'reads' | 'raisedWife' | 'motherOf' | 'sharedChild'
+type FactCondition = FactOf<'period' | 'raisedIn' | 'place' | 'at' | 'kin' | 'household' | 'pregnancy' | 'reads' | 'raisedWife' | 'motherOf' | 'sharedChild'
   | 'tie' | 'sameHome' | 'bond' | 'wedYears' | 'offspring'>;
 
 /** ตอบเงื่อนไขกลุ่มข้อเท็จจริง — who คืนคนใน role (ไม่ใส่ role = actor) */
 export function factHolds(ctx: Ctx, actor: Character, c: FactCondition, who: (role: string) => Character | undefined): boolean {
   switch (c.type) {
     case 'period': return c.in.includes(periodOf(yearOf(ctx, ctx.state.meta.day)));
+    case 'raisedIn': {
+      const of = c.role ? who(c.role) : actor;
+      return !!of?.raisedIn && c.in.includes(of.raisedIn.manner);
+    }
     case 'place': return inCapital(ctx, actor) && (c.visiting === undefined || c.visiting === (placeOf(ctx, actor) !== capitalAt(ctx)));
     case 'at': return c.in.includes(whereabouts(ctx, actor));
     case 'kin': {

@@ -9,6 +9,8 @@ import { renderLegend, retellLegend, seedLegendsFromLife, type DriftOp } from '.
 import { pruneState, type PruneReport } from './prune';
 import { addOrReinforceTrait } from './traits';
 import { applyCareer } from './career';
+import { kinName } from './kinfolk';
+import { capitalAt, placeOf } from './places';
 import { promiseTakesOver } from './promise';
 import { raisedTakesOver } from './raising';
 import { endRaising } from './raised';
@@ -513,7 +515,9 @@ function distributeEstate(
     h.social.wealth += cashFor.get(h.id) ?? 0;
     h.social.debt += dead.social.debt * share(h);
   }
-  const lines = heirs.map((h) => {
+  // ไม่มีอะไรให้แบ่ง (เด็ก หรือคนที่ไม่มีเงินของตัวเอง) — ไม่ต้องไล่บอกทีละคนว่าได้ 0
+  const nothing = !items.length && cash < 0.5 && dead.social.debt < 0.5;
+  const lines = nothing ? [] : heirs.map((h) => {
     const got = (received.get(h.id) ?? 0) + (cashFor.get(h.id) ?? 0);
     const actual = totalValue > 0 ? ` = ${Math.round((got / totalValue) * 100)}%` : '';
     const label = labelOf.get(h.id);
@@ -525,7 +529,7 @@ function distributeEstate(
       ? `เรือนตกแก่${houseHeir.name} ลูกที่อยู่ดูแลพ่อแม่ — ไม่นับรวมในส่วนแบ่ง`
       : `เรือนตกแก่${houseHeir.name} (${byKin ? 'ไม่มีบุตร' : 'ไม่มีลูกอยู่ในเรือน'} — นับรวมในส่วนแบ่ง)`);
   }
-  if (byKin) lines.unshift('ไม่มีบุตร — มรดกตกแก่ญาติตามลักษณมรดก');
+  if (byKin && !nothing) lines.unshift('ไม่มีบุตร — มรดกตกแก่ญาติตามลักษณมรดก');
   dead.social.wealth = 0;
   dead.social.debt = 0;
   return { lines, houseHeir };
@@ -665,6 +669,8 @@ export function historyOn(ctx: Ctx, year: number, day: number) {
 
 export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[] {
   const out: string[] = [];
+  // ญาติรุ่นแรกที่เรือนอยู่ในเมืองหลวง (ก่อนย้ายวันนี้) เจอศึกเหมือนคนในตระกูล — อยู่หัวเมืองไม่โดน
+  const inOldCapital = (c: Character) => !!c.kinHome && placeOf(ctx, c) === capitalAt(ctx, ctx.state.meta.day - 1);
   // เรื่องสมมติจั่วปีละครั้งตอน 1 ม.ค.; เหตุการณ์จริงลงตามวันของตัวเอง (HistoricalEvent.day)
   const drawn = day === 0 ? drawFictionEvents(ctx, year) : [];
   for (const ev of [...historyOn(ctx, year, day), ...drawn.map((d) => d.ev)]) {
@@ -709,14 +715,14 @@ export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[]
     const how = ev.kind === 'plague' ? 'ด้วย' : 'ใน';
     let plagueHouseLost = 0;
     for (const c of Object.values(ctx.state.characters)) {
-      if (!isAlive(c) || isGraced(ctx, c) || (!ev.shock.everyone && !c.dynastyId)) continue;
+      if (!isAlive(c) || isGraced(ctx, c) || (!ev.shock.everyone && !c.dynastyId && !inOldCapital(c))) continue;
       if (ev.shock.ages && (ageOf(ctx, c) < ev.shock.ages[0] || ageOf(ctx, c) > ev.shock.ages[1])) continue;
       if (ev.kind === 'war' && ev.shock.ages && c.social.estate === 'monk') continue; // พระไม่ถูกเกณฑ์
       if (campaignShockExempt(ctx, c, ev.tag)) continue; // คนในเรือนผู้เล่นที่ถูกเกณฑ์ ตายได้เฉพาะจากตัวเลือก
       const whereMult = (ev.tag === 'history:fall_of_ayutthaya' ? warDeathMult(ctx, c.id) : 1) * (ev.kind === 'plague' ? plagueDeathMult(ctx, c, ev.year) : 1);
       if (!ctx.rng.chance((ev.shock.deathRiskBySex?.[c.sex] ?? ev.shock.deathRisk) * whereMult)) continue;
       markDead(ctx, c, ev.tag);
-      out.push(`${c.name}เสียชีวิต${how}${ctx.tags.label(ev.tag)}`);
+      out.push(`${kinName(ctx, c)}เสียชีวิต${how}${ctx.tags.label(ev.tag)}`);
       if (c.householdId && c.householdId === ctx.state.meta.plague?.householdId) plagueHouseLost++;
     }
     // ผู้เล่นเตรียมรับโรคระบาดไว้ → สรุปผลให้เห็นว่าที่เลือกไปได้ผลแค่ไหน (ใช้ครั้งเดียว)
@@ -728,11 +734,11 @@ export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[]
     // กรุงแตก: ผู้รอดตายอาจถูกกวาดต้อนไปพม่า — หายจากเกม (ไม่มีข้อมูลรายคน ตัวเลขของเกม)
     if (ev.shock.captureRisk) {
       for (const c of Object.values(ctx.state.characters)) {
-        if (!isAlive(c) || isGraced(ctx, c) || !c.dynastyId) continue;
+        if (!isAlive(c) || isGraced(ctx, c) || (!c.dynastyId && !inOldCapital(c))) continue;
         if (ev.shock.ages && (ageOf(ctx, c) < ev.shock.ages[0] || ageOf(ctx, c) > ev.shock.ages[1])) continue;
         if (!ctx.rng.chance(ev.shock.captureRisk * warCaptureMult(ctx, c.id))) continue;
         markDead(ctx, c, CAPTIVE_TAG);
-        out.push(`${c.name}ถูกกวาดต้อนไปพม่า — ไม่มีใครรู้ว่าจะได้กลับมาหรือไม่`);
+        out.push(`${kinName(ctx, c)}ถูกกวาดต้อนไปพม่า — ไม่มีใครรู้ว่าจะได้กลับมาหรือไม่`);
       }
     }
     // กรุงแตกแล้ว — ไหทองที่ผู้เล่นฝังไว้ตอนเตรียมรับศึกขุดคืนเป็นเงินสด (ที่ซ่อนรอดจากการปล้นข้างบน)

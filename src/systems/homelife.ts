@@ -7,6 +7,8 @@ import { livingChildren, livingParents, livingSpouse } from './factory';
 import { livingSiblings } from './handover';
 import { whereabouts } from './whereabouts';
 import { isFictionYear } from './fiction';
+import { kinHomeOf } from './kinfolk';
+import { knewBefore, learnedLine, learnYear } from './learned';
 import { placeOf } from './places';
 import { perkSum } from './perks';
 
@@ -102,19 +104,40 @@ function gain(ch: Character, skill: string, by: number, cap: number): void {
   if (now < cap) ch.skills[skill] = Math.round(Math.min(cap, now + by) * 10) / 10;
 }
 
-/** ทุก 1 ม.ค.: ญาติในตระกูลผู้เล่นเก่งขึ้นในสิ่งที่ถนัด และเด็กในเรือนซึมซับวิชาที่พ่อแม่เก่ง (ไม่เกินที่พ่อแม่มี) */
-export function kinSkillsYearTick(ctx: Ctx): void {
+/** ญาติรุ่นแรกที่อยู่เรือนของตัวเองและคนรู้จัก เข้าฉากมาตอนโตแล้ว — ครั้งแรกให้ทักษะเท่าที่คนวัยนี้ฝึกมา */
+export function comeOfAge(ctx: Ctx, ch: Character, skill = aptitudeOf(ch)): void {
+  const H = ctx.content.balance.homelife;
+  const age = ageOf(ctx, ch);
+  if (Object.keys(ch.skills).length) return;
+  const years = Math.max(0, Math.min(age, H.kinSkillAges[1]) - H.kinSkillAges[0]);
+  gain(ch, skill, years * H.kinSkillGain, H.kinSkillCap[0] + knack(ch, skill) * (H.kinSkillCap[1] - H.kinSkillCap[0]));
+  knewBefore(ctx, ch);
+}
+/** วิชาที่คนเพศนี้มักได้ฝึก — สุ่มให้ญาติรุ่นแรกตอนสร้าง เพราะ id ของพวกเขาเหมือนกันทุกเกม */
+export const pursuitOf = (ctx: Ctx, ch: Character): string => ctx.rng.pick(PURSUITS[ch.sex])!;
+
+/**
+ * ทุก 1 ม.ค.: ญาติในตระกูลผู้เล่นเก่งขึ้นในสิ่งที่ถนัด และเด็กในเรือนซึมซับวิชาที่พ่อแม่เก่ง (ไม่เกินที่พ่อแม่มี)
+ * เกมตั้งแต่ 0.26: ญาติรุ่นแรกกับคนรู้จักก็โตด้วย และทุกคนเรียนวิชาในผังเองได้ (learned.ts) — คืนบรรทัดบันทึก ปีละไม่เกินหนึ่งคน
+ */
+export function kinSkillsYearTick(ctx: Ctx): string[] {
   const S = ctx.state;
   const H = ctx.content.balance.homelife;
   const me = playerOf(ctx);
+  const news: Array<{ line: string; home: boolean }> = [];
   for (const ch of Object.values(S.characters)) {
-    if (!isAlive(ch) || ch.id === S.meta.playerCharacterId || ch.local) continue;
-    if (ch.dynastyId !== S.meta.playerDynastyId && !(me && sameHouse(me, ch))) continue;
+    if (!isAlive(ch) || ch.id === S.meta.playerCharacterId) continue;
+    const outside = !!ch.local || !!kinHomeOf(ctx, ch);
+    if (outside ? !S.meta.origin : ch.dynastyId !== S.meta.playerDynastyId && !(me && sameHouse(me, ch))) continue;
     const age = ageOf(ctx, ch);
+    if (outside) comeOfAge(ctx, ch);
     if (age >= H.kinSkillAges[0] && age <= H.kinSkillAges[1]) {
       const skill = aptitudeOf(ch);
       gain(ch, skill, H.kinSkillGain, H.kinSkillCap[0] + knack(ch, skill) * (H.kinSkillCap[1] - H.kinSkillCap[0]));
     }
+    const learned = S.meta.origin ? learnYear(ctx, ch) : undefined;
+    const line = learned && isAlive(me) ? learnedLine(ctx, me, ch, learned) : undefined;
+    if (line) news.push({ line, home: sameHouse(me!, ch) });
     // วิชาที่เคยเรียนครบ ฝึกต่อเองได้ (raising.ts)
     const again = ctx.content.balance.raising.second;
     if (ch.secondSkill && age >= again.ages[0] && age <= again.ages[1]) gain(ch, ch.secondSkill, again.gain, again.cap);
@@ -127,6 +150,19 @@ export function kinSkillsYearTick(ctx: Ctx): void {
       if (best >= H.teachMin) gain(ch, skill, H.parentGain * quick, best);
     }
   }
+  return news.sort((a, b) => Number(b.home) - Number(a.home)).slice(0, 1).map((n) => n.line);
+}
+
+/**
+ * ลูกในเรือนทำผิดเล็กๆ (0.26): ผู้เล่นเลือกเองว่าจะเลี้ยงอย่างไร บทนึกถึงเรือนที่ตัวเองโตมาจริง (raisedIn)
+ * ครั้งเดียวต่อผู้เล่นหนึ่งคน — คนที่ไม่รู้ว่าโตมาอย่างไร (เซฟเก่า) ไม่มีเรื่องนี้
+ */
+export function childWrongEvent(ctx: Ctx): PreparedEvent | null {
+  const K = ctx.content.balance.kinfolk;
+  const me = playerOf(ctx);
+  if (!isAlive(me) || !me.raisedIn || (me.seen?.['family.child_wrong'] ?? 0) > 0) return null;
+  const kid = livingChildren(ctx, me).find((k) => sameHouse(me, k) && whereabouts(ctx, k) === 'home' && ageOf(ctx, k) >= K.wrongAges[0] && ageOf(ctx, k) <= K.wrongAges[1]);
+  return kid && ctx.rng.chance(K.wrongChance) ? prepareEvent(ctx, 'family.child_wrong', { actor: me.id, child: kid.id }) : null;
 }
 
 /** ตำราประจำตระกูลที่ผู้นำตระกูลถืออยู่ (Item.teaches) */

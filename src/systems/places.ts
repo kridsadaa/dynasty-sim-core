@@ -40,7 +40,8 @@ export function refugeOf(ctx: Ctx, hh: Household): PlaceId | undefined {
 /** เมืองที่คนนี้อยู่ตอนนี้ — คนรู้จักที่ไม่มีเรือนในเกมถือว่าอยู่เมืองหลวง */
 export function placeOf(ctx: Ctx, c: Character): PlaceId {
   const hh = c.householdId ? ctx.state.households[c.householdId] : undefined;
-  return hh ? refugeOf(ctx, hh) ?? hh.placeId : capitalAt(ctx);
+  const kin = c.kinHome && ctx.state.meta.origin?.homes[c.kinHome.id];
+  return hh ? refugeOf(ctx, hh) ?? hh.placeId : kin ? kin.placeId : capitalAt(ctx);
 }
 
 /**
@@ -74,6 +75,8 @@ export function followCapital(ctx: Ctx): string[] {
   if (from === to) return [];
   const mine = S.characters[S.meta.playerCharacterId]?.householdId;
   const lines: string[] = [];
+  // เรือนญาติรุ่นแรกย้ายตาม แต่ไม่ได้ปลูกติดกันอย่างเดิม
+  for (const h of Object.values(S.meta.origin?.homes ?? {})) if (h.placeId === from) Object.assign(h, { placeId: to, ...(h.distance === 'near' ? { distance: 'town' } : {}) });
   for (const hh of Object.values(S.households)) {
     if (hh.placeId !== from) continue;
     const sold = moveHouse(ctx, hh, to);

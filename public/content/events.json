@@ -3755,6 +3755,9 @@
       {"key": "event.bathing.away", "when": [{"type": "sameHome", "role": "parent", "not": true}]},
       {"key": "event.bathing.half_mat", "when": [{"type": "kin", "who": "spouse", "role": "parent", "not": true}]},
       {"key": "event.bathing.old_city", "when": [{"type": "year", "min": 2325, "max": 2350}, {"type": "age", "role": "parent", "min": 60}]},
+      {"key": "event.bathing.strict", "when": [{"type": "raisedIn", "in": ["strict"]}, {"type": "age", "min": 15}]},
+      {"key": "event.bathing.kind", "when": [{"type": "raisedIn", "in": ["kind", "easy"]}, {"type": "bond", "role": "parent", "min": 0.4}, {"type": "age", "min": 15}]},
+      {"key": "event.bathing.distant", "when": [{"type": "raisedIn", "in": ["distant"]}, {"type": "age", "min": 15}]},
       {"key": "event.bathing.names", "when": [{"type": "age", "role": "parent", "min": 65}]},
       {"key": "event.bathing.well", "when": [{"type": "period", "in": ["early"]}]},
       {"key": "event.bathing.bottle", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
@@ -3829,6 +3832,7 @@
       {"key": "event.death.fingers", "when": [{"type": "tie", "role": "deceased", "in": ["child"]}, {"type": "age", "role": "deceased", "min": 16}]},
       {"key": "event.death.scar", "when": [{"type": "tie", "role": "deceased", "in": ["child"]}, {"type": "age", "role": "deceased", "min": 3}]},
       {"key": "event.death.told_asleep", "when": [{"type": "tie", "role": "deceased", "in": ["parent"]}, {"type": "age", "max": 14}, {"type": "sameHome", "role": "deceased"}]},
+      {"key": "event.death.cane", "when": [{"type": "tie", "role": "deceased", "in": ["parent"]}, {"type": "raisedIn", "in": ["strict"]}, {"type": "sameHome", "role": "deceased"}, {"type": "age", "min": 15}]},
       {"key": "event.death.cough", "when": [{"type": "tie", "role": "deceased", "in": ["parent"]}, {"type": "sameHome", "role": "deceased"}, {"type": "age", "min": 15}, {"type": "age", "role": "deceased", "min": 50}]},
       {"key": "event.death.last_bowl", "when": [{"type": "tie", "role": "deceased", "in": ["parent"]}, {"type": "sameHome", "role": "deceased", "not": true}]},
       {"key": "event.death.bed_space", "when": [{"type": "tie", "role": "deceased", "in": ["sibling"]}, {"type": "age", "max": 14}, {"type": "sameHome", "role": "deceased"}]},
@@ -8798,6 +8802,28 @@
   "husband.gift_for_wife": {"id": "husband.gift_for_wife", "textKey": "event.husband_gift_for_wife", "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "take", "textKey": "event.husband_gift_for_wife.take", "risk": {"base": 0.35, "hintKey": "risk.husband_gift_for_wife.take", "successKey": "outcome.husband_gift_for_wife.take", "fail": {"textKey": "outcome.husband_gift_for_wife.take_fail", "effects": [{"op": "wealth", "role": "actor", "delta": 8}, {"op": "favor", "role": "spouse", "delta": -0.35}, {"op": "stress", "role": "actor", "delta": 0.08}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": -0.06}]}}, "effects": [{"op": "wealth", "role": "actor", "delta": 8}, {"op": "merit", "role": "actor", "delta": -1}]}, {"id": "refuse", "textKey": "event.husband_gift_for_wife.refuse", "effects": [{"op": "favor", "role": "spouse", "delta": 0.06}, {"op": "merit", "role": "actor", "delta": 0.5}]}, {"id": "listen", "textKey": "event.husband_gift_for_wife.listen", "effects": [{"op": "favor", "role": "spouse", "delta": 0.1}, {"op": "stress", "role": "actor", "delta": 0.04}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.03}]}]},
   "husband.superior_visits": {"id": "husband.superior_visits", "textKey": "event.husband_superior_visits", "loose": {"servant": "บ่าวของผู้ใหญ่ในกรม"}, "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "grand", "textKey": "event.husband_superior_visits.grand", "conditions": [{"type": "purse", "min": 5}], "effects": [{"op": "wealth", "role": "actor", "delta": -5}, {"op": "favor", "role": "spouse", "delta": 0.18}]}, {"id": "cook", "textKey": "event.husband_superior_visits.cook", "risk": {"base": 0.45, "hintKey": "risk.husband_superior_visits.cook", "factors": [{"source": "skill", "skill": "cooking", "weight": -0.5, "reasonKey": "skill"}], "successKey": "outcome.husband_superior_visits.cook", "fail": {"textKey": "outcome.husband_superior_visits.cook_fail", "effects": [{"op": "stress", "role": "actor", "delta": 0.05}, {"op": "favor", "role": "spouse", "delta": -0.03}]}}, "effects": [{"op": "favor", "role": "spouse", "delta": 0.14}, {"op": "skill", "role": "actor", "skill": "cooking", "delta": 2}]}, {"id": "excuse", "textKey": "event.husband_superior_visits.excuse", "effects": [{"op": "favor", "role": "spouse", "delta": -0.06}, {"op": "stress", "role": "actor", "delta": -0.02}]}]},
   "husband.punished": {"id": "husband.punished", "textKey": "event.husband_punished", "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "fine", "textKey": "event.husband_punished.fine", "effects": [{"op": "wealth", "role": "spouse", "perSakdina": -0.05, "perOffence": true}, {"op": "favor", "role": "spouse", "delta": 0.4}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.08}]}, {"id": "plead", "textKey": "event.husband_punished.plead", "risk": {"base": 0.5, "hintKey": "risk.husband_punished.plead", "factors": [{"source": "skill", "skill": "speech", "weight": -0.4, "reasonKey": "skill"}], "successKey": "outcome.husband_punished.plead", "fail": {"textKey": "outcome.husband_punished.plead_fail", "effects": [{"op": "career", "role": "spouse", "action": "demote"}, {"op": "stress", "role": "actor", "delta": 0.08}]}}, "effects": [{"op": "favor", "role": "spouse", "delta": 0.4}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.08}]}, {"id": "accept", "textKey": "event.husband_punished.accept", "effects": [{"op": "career", "role": "spouse", "action": "demote"}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": -0.05}]}]},
+  "family.child_wrong": {
+    "id": "family.child_wrong",
+    "textKey": "event.child_wrong",
+    "texts": [
+      {"key": "event.child_wrong.strict", "when": [{"type": "raisedIn", "in": ["strict"]}]},
+      {"key": "event.child_wrong.kind", "when": [{"type": "raisedIn", "in": ["kind"]}]},
+      {"key": "event.child_wrong.distant", "when": [{"type": "raisedIn", "in": ["distant"]}]},
+      {"key": "event.child_wrong.easy", "when": [{"type": "raisedIn", "in": ["easy"]}]},
+      {"key": "event.child_wrong"}
+    ],
+    "loreRefs": ["kinship.household_seniority", "event.family_opening"],
+    "contextTags": [],
+    "roles": {"actor": {}, "child": {}},
+    "trigger": {"weight": 0},
+    "percepts": [],
+    "options": [
+      {"id": "cane", "textKey": "event.child_wrong.cane", "resist": [{"source": "personality", "trait": "agreeableness", "weight": 0.6, "reasonKey": "gentle"}], "effects": [{"op": "bond", "role": "child", "toward": "actor", "affection": -0.06, "awe": 0.12}, {"op": "stress", "role": "child", "delta": 0.05}]},
+      {"id": "ask", "textKey": "event.child_wrong.ask", "effects": [{"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]},
+      {"id": "work", "textKey": "event.child_wrong.work", "effects": [{"op": "bond", "role": "child", "toward": "actor", "awe": 0.05}, {"op": "skill", "role": "child", "skill": "stewardship", "delta": 2}]},
+      {"id": "leave", "textKey": "event.child_wrong.leave", "effects": [{"op": "bond", "role": "child", "toward": "actor", "affection": 0.02, "awe": -0.08}]}
+    ]
+  },
   "family.teach_child": {"id": "family.teach_child", "textKey": "event.teach_child",
     "texts": [
       {"key": "event.teach_child.sails", "when": [{"type": "period", "in": ["early"]}, {"type": "year", "min": 2399}, {"type": "place", "in": "capital"}]},

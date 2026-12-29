@@ -12,6 +12,22 @@
     "misattributionKeep": 0.08
   },
   "will": { "strainAt": 0.35, "lockAt": 0.75, "stressPerResist": 0.15 },
+  "kinfolk": {
+    "maxSiblings": 4, "earlyYears": 8,
+    "distance": { "near": 0.45, "town": 0.35, "far": 0.2 },
+    "visits": { "near": { "often": 0.6, "feast": 0.3, "seldom": 0.1 }, "town": { "often": 0.25, "feast": 0.5, "seldom": 0.25 }, "far": { "often": 0, "feast": 0.5, "seldom": 0.5 } },
+    "sibling": 0.5,
+    "grand": { "home": 0.5, "near": 0.45, "town": 0.35, "far": 0.2 },
+    "uncle": { "home": 0.4, "near": 0.35, "town": 0.25, "far": 0.12 },
+    "visitBond": { "often": 0.08, "feast": 0, "seldom": -0.06 },
+    "warmth": { "spread": 0.18, "fromNature": 0.2, "distantAt": -0.1, "easyBelow": 0.45 },
+    "lean": { "kind": { "agreeableness": 0.12 }, "strict": { "boldness": -0.12, "resilience": 0.08 }, "distant": { "neuroticism": 0.1, "agreeableness": -0.06 }, "easy": { "boldness": 0.12, "pride": 0.06 } },
+    "leanMax": 1.6,
+    "visitLineChance": 0.5,
+    "learnAt": [25, 45, 65], "learnChance": 0.2, "learnAges": [16, 45], "knewAt": [28, 42], "learnTier": 3,
+    "guide": 0.1, "guideOpinion": 25, "guideFriend": 0.5,
+    "wrongChance": 0.35, "wrongAges": [7, 12]
+  },
   "bond": { "affection": 0.5, "aweBase": 0.1, "aweFromHarshness": 0.4 },
   "plague": { "deathMult": { "flee": 0.5, "refuge": 0.8, "home": 0.7, "merit": 0.9 },
     "spread": { "r0": 3, "infectiousDays": 3, "coupling": 0.003, "seed": 0.01, "arrivalShare": 0.01, "overShare": 0.002, "calmShare": 0.06 } },
