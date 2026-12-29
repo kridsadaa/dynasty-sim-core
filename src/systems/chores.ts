@@ -164,7 +164,12 @@ export function tickOutings(ctx: Ctx, away: number): ChoreEventRequest[] {
   const C = ctx.content.balance.chores;
   const B = ctx.content.balance.talk;
   const ch = S.characters[S.meta.playerCharacterId];
-  if (!isAlive(ch) || away >= 1 || besieged(ctx, ch)) return [];
+  if (!isAlive(ch)) return [];
+  if (away >= 1 || besieged(ctx, ch)) {
+    // ถึงวันนัดแล้วไปไม่ได้เพราะไม่อยู่บ้านหรือกรุงถูกล้อม → นัดเลิกไป ไม่ใช่ผิดนัด (ไม่จำ stood)
+    for (let d = appointedWith(ctx, ch); d; d = appointedWith(ctx, ch)) forget(ch, d.id, 'date');
+    return [];
+  }
   const age = ageOf(ctx, ch);
   const spouse = livingSpouse(ctx, ch);
   const go = (event: string, role: string, other: Character): ChoreEventRequest[] => {

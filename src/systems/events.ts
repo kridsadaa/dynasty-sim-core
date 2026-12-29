@@ -347,7 +347,7 @@ function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
     case 'seen': {
       const other = c.withRole ? bindings[c.withRole] : undefined;
       if (c.withRole && !other) return false;
-      const n = ch.seen?.[`${c.event}${c.option ? `.${c.option}` : ''}${other ? `@${other}` : ''}`] ?? 0;
+      const n = (Array.isArray(c.option) ? c.option : [c.option]).reduce((sum, o) => sum + (ch.seen?.[`${c.event}${o ? `.${o}` : ''}${other ? `@${other}` : ''}`] ?? 0), 0);
       return n >= (c.min ?? 0) && n <= (c.max ?? Infinity);
     }
   }

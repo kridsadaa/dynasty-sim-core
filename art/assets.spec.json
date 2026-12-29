@@ -263,8 +263,9 @@
       "id": "scene.lotus_pond",
       "style": "reality",
       "tags": [
-        "group:outing",
-        "event:outing.pond_friends"
+        "event:outing.pond_friends",
+        "period:old",
+        "period:early"
       ],
       "alt": "เรือลำเล็กกลางบึงบัว",
       "subject": "Wide view of a lotus pond in the morning: two teenagers in a small narrow wooden dugout boat among lotus leaves and pink blossoms, one paddling, one reaching out to pick a flower, the boat tilting slightly; seen from a distance.",
@@ -8471,6 +8472,7 @@
         "text:event.lotus_m.again_quiet",
         "text:event.lotus_m.again_told",
         "text:event.lotus_f.again",
+        "text:event.lotus_f.again_dry",
         "text:event.lotus_f.again_told",
         "now:event.lotus_m.date.any",
         "now:event.lotus_f.date.any",
@@ -8518,21 +8520,8 @@
         "period:old",
         "period:early"
       ],
-      "alt": "คู่ผัวเมียสูงวัยลงเรือกันทีละคน คนหนึ่งจับหลัก อีกคนจับแขนไว้",
+      "alt": "คู่ผัวเมียสูงวัยลงเรือกันทีละคน คนหนึ่งจับเสาท่า อีกคนจับแขนไว้",
       "subject": "An old couple step into a boat one at a time, one holding the post, the other steadying.",
-      "loreRefs": []
-    },
-    {
-      "id": "scene.kin_drinks",
-      "style": "reality",
-      "tags": [
-        "text:event.kin_drinks",
-        "period:old",
-        "period:early",
-        "period:turn"
-      ],
-      "alt": "คนเดินขึ้นบันไดเรือนกลางดึก ก้าวข้ามขั้นหนึ่ง บนชานมีคนนั่งรออยู่ในที่มืด",
-      "subject": "Deep night: someone climbs the house stairs unsteadily; another waits in the dark by a water bowl.",
       "loreRefs": []
     },
     {
@@ -8560,8 +8549,16 @@
       "id": "scene.lotus_late",
       "style": "reality",
       "tags": [
-        "event:outing.lotus_m",
-        "event:outing.lotus_f",
+        "text:event.lotus_m.again",
+        "text:event.lotus_m.again_quiet",
+        "text:event.lotus_m.again_told",
+        "text:event.lotus_m.courting",
+        "text:event.lotus_f.again",
+        "text:event.lotus_f.again_dry",
+        "text:event.lotus_f.again_told",
+        "text:event.lotus_f.courting",
+        "now:event.lotus_m.date.any",
+        "now:event.lotus_f.date.any",
         "period:turn"
       ],
       "alt": "ชายหญิงคุยกันอยู่คนละลำเรือกลางบึงบัว ฝ่ายหญิงมีดอกบัวเต็มตะกร้า",

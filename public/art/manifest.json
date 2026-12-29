@@ -209,8 +209,9 @@
       "file": "art/scene.lotus_pond.webp",
       "style": "reality",
       "tags": [
-        "group:outing",
-        "event:outing.pond_friends"
+        "event:outing.pond_friends",
+        "period:old",
+        "period:early"
       ],
       "alt": "เรือลำเล็กกลางบึงบัว",
       "width": 1024,
@@ -7781,6 +7782,7 @@
         "text:event.lotus_m.again_quiet",
         "text:event.lotus_m.again_told",
         "text:event.lotus_f.again",
+        "text:event.lotus_f.again_dry",
         "text:event.lotus_f.again_told",
         "now:event.lotus_m.date.any",
         "now:event.lotus_f.date.any",
@@ -7827,21 +7829,7 @@
         "period:old",
         "period:early"
       ],
-      "alt": "คู่ผัวเมียสูงวัยลงเรือกันทีละคน คนหนึ่งจับหลัก อีกคนจับแขนไว้",
-      "width": 1024,
-      "height": 576
-    },
-    {
-      "id": "scene.kin_drinks",
-      "file": "art/scene.kin_drinks.webp",
-      "style": "reality",
-      "tags": [
-        "text:event.kin_drinks",
-        "period:old",
-        "period:early",
-        "period:turn"
-      ],
-      "alt": "คนเดินขึ้นบันไดเรือนกลางดึก ก้าวข้ามขั้นหนึ่ง บนชานมีคนนั่งรออยู่ในที่มืด",
+      "alt": "คู่ผัวเมียสูงวัยลงเรือกันทีละคน คนหนึ่งจับเสาท่า อีกคนจับแขนไว้",
       "width": 1024,
       "height": 576
     },
@@ -7873,8 +7861,16 @@
       "file": "art/scene.lotus_late.webp",
       "style": "reality",
       "tags": [
-        "event:outing.lotus_m",
-        "event:outing.lotus_f",
+        "text:event.lotus_m.again",
+        "text:event.lotus_m.again_quiet",
+        "text:event.lotus_m.again_told",
+        "text:event.lotus_m.courting",
+        "text:event.lotus_f.again",
+        "text:event.lotus_f.again_dry",
+        "text:event.lotus_f.again_told",
+        "text:event.lotus_f.courting",
+        "now:event.lotus_m.date.any",
+        "now:event.lotus_f.date.any",
         "period:turn"
       ],
       "alt": "ชายหญิงคุยกันอยู่คนละลำเรือกลางบึงบัว ฝ่ายหญิงมีดอกบัวเต็มตะกร้า",

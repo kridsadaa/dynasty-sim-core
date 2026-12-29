@@ -6,6 +6,7 @@ import { checkTalk, everyOption, everyReply, MAX_EXCHANGES } from '../content';
 import { ageOf, makeCtx, yearOf, yearStart, type Ctx } from '../core/ctx';
 import type { Character, GameEventDef, TroubleCause } from '../core/types';
 import { eventView, inspectView } from '../engine/views';
+import { eventArtTags, pickArt, type ArtManifest } from '../art/select';
 import { loadContent } from '../simcompetent';
 import { setRelation, spawnLocal } from './acquaintance';
 import { tickOutings } from './chores';
@@ -13,7 +14,7 @@ import { chooseOption, prepareEvent, prepareFollowUp, replyTo, restoreEvent, sna
 import { emptyState, joinHousehold, livingSpouse, marry } from './factory';
 import { startIntent } from './intent';
 import { bootstrapScenario } from './scenario';
-import { forget, leaning, mayCourt, recalled, remember } from './talk';
+import { appointedWith, forget, leaning, mayCourt, recalled, remember } from './talk';
 
 const content = loadContent();
 const text = JSON.parse(readFileSync('public/content/text.th.json', 'utf8')) as Record<string, string>;
@@ -44,10 +45,15 @@ function grieve(ctx: Ctx, who: Character, me: Character, cause: TroubleCause) {
   who.stress = Math.max(who.stress, 0.6);
   who.troubles = [{ cause, amount: 0.5, day }];
 }
-/** เคยไปด้วยกันมาแล้วหนหนึ่ง และจบไปอย่างเงียบๆ */
-function met(ctx: Ctx, event: string, me: Character, role: string, them: Character) {
+/** เคยไปด้วยกันมาแล้วหนหนึ่ง: เลือก option (ไม่ระบุ = ข้อสุดท้ายที่เปิด จบไปอย่างเงียบๆ) */
+function met(ctx: Ctx, event: string, me: Character, role: string, them: Character, option?: string) {
   const p = prepareEvent(ctx, event, { actor: me.id, [role]: them.id });
-  chooseOption(ctx, p, p.options.filter((o) => !p.locked.has(o.id)).at(-1)!.id);
+  chooseOption(ctx, p, option ?? p.options.filter((o) => !p.locked.has(o.id)).at(-1)!.id);
+}
+/** ฉบับที่เคยเล่าและคำตอบแบบครั้งเดียวที่เคยได้ยินไปแล้วบางส่วน — ต้องได้ฉบับอื่น */
+function hearSome(ctx: Ctx, events: GameEventDef[]) {
+  const told = (ctx.state.meta.told ??= {});
+  for (const e of events) for (const k of [...(e.texts ?? []).map((t) => t.key), ...everyReply(e).filter((r) => r.once).map((r) => r.key)]) if (ctx.rng.chance(0.5)) told[k] = [yearOf(ctx, ctx.state.meta.day) - 1, 1] as never;
 }
 /** เรื่องเดียวกันจากสภาพที่คัดลอกมา เล่นไปตามทาง path */
 function replay(state: Ctx['state'], open: (ctx: Ctx) => PreparedEvent, path: string[]) {
@@ -111,18 +117,20 @@ test('เดินทุกทาง: มีทางเลือกเปิด
     };
     visit([]);
   };
-  for (let s = 1; s <= 120; s++) for (const sex of ['m', 'f'] as const) {
+  for (let s = 1; s <= 160; s++) for (const sex of ['m', 'f'] as const) {
     const { ctx, me, them } = meet(s * 97 + (sex === 'm' ? 0 : 5), { sex, year: [2300, 2380, 2430, 2470][s % 4]! });
     const topics = sex === 'm' ? ['wish.far', 'wish.market', 'wish.temple', 'wish.quiet', 'wish.school'] : ['wish.rice', 'wish.house', 'wish.ferry', 'wish.pond'];
     const past: string[][] = [[], [], [], [], [topics[s % topics.length]!, 'still'], [topics[s % topics.length]!, 'promise'], ['date'], ['stood'], ['refused'], ['told'], [topics[s % topics.length]!, 'date', 'still', 'home']];
     const had = past[s % past.length]!;
+    // หญิงที่พบกันโดยไม่ได้ช่วยกู้เรือ: คราวหน้าต้องไม่ได้ยินเรื่องวัดน้ำ
+    if (s % 11 === 2 && sex === 'f') { ctx.state.meta.told = { 'event.lotus_f.sunk': [2290, 1] } as never; met(ctx, 'outing.lotus_f', me, 'stranger', them, 'thank'); }
     if (had.length) met(ctx, `outing.lotus_${sex}`, me, 'stranger', them);
     for (const t of had) remember(ctx, me, them.id, t);
     if (s % 5 === 0 || s % 7 === 1) setRelation(ctx, me.id, them.id, 'acquaintance', 0.5);
     if (ctx.rng.chance(0.4)) setRelation(ctx, them.id, me.id, 'friend', 0.8);
     // เคยได้ยินคำตอบแบบครั้งเดียวไปแล้ว — ต้องได้ยินคำอื่นแทน
     if (ctx.rng.chance(0.5)) (ctx.state.meta.told ??= {})[sex === 'm' ? 'event.lotus_m.stuck' : 'event.lotus_f.sunk'] = [2290, 1] as never;
-    if (ctx.rng.chance(0.7)) { me.stress = 0.5; me.troubles = [{ cause: 'grief', amount: 0.4, day: ctx.state.meta.day }] as never; }
+    if (ctx.rng.chance(0.7)) { me.stress = 0.5; me.troubles = [{ cause: ctx.rng.chance(0.5) ? 'grief' : 'labor', amount: 0.4, day: ctx.state.meta.day }] as never; }
     if (ctx.rng.chance(0.5)) for (const e of TALKS) for (const r of everyReply(e)) if (r.once) (ctx.state.meta.told ??= {})[r.key] = [yearOf(ctx, ctx.state.meta.day) - 1, 1] as never;
     explore(ctx.state, (c) => prepareEvent(c, `outing.lotus_${sex}`, { actor: me.id, stranger: them.id }));
     // คู่ครอง: เคยเจอกันที่บึง เพิ่งแต่ง แต่งนาน เย็นชา และมีเรื่องในใจต่างกัน
@@ -140,6 +148,7 @@ test('เดินทุกทาง: มีทางเลือกเปิด
     pair.me.social.wealth = 20;
     const cause = (['money', 'kin_ill', 'crowded', 'labor', 'grief', undefined] as const)[s % 6];
     if (cause) grieve(pair.ctx, pair.them, pair.me, cause);
+    hearSome(pair.ctx, [content.events['outing.pond_home']!]);
     explore(pair.ctx.state, (c) => prepareEvent(c, 'outing.pond_home', { actor: pair.me.id, spouse: pair.them.id }));
     const drunk = meet(s * 41, { sex });
     joinHousehold(drunk.ctx, drunk.them, drunk.ctx.state.households[drunk.me.householdId!]!);
@@ -150,7 +159,7 @@ test('เดินทุกทาง: มีทางเลือกเปิด
     if (why) grieve(drunk.ctx, drunk.them, drunk.me, why);
     explore(drunk.ctx.state, (c) => prepareEvent(c, 'home.kin_drinks', { actor: drunk.me.id, kin: drunk.them.id }));
     const kid = meet(s * 31, { sex, age: 13, friend: true });
-    if (s % 3 === 1) met(kid.ctx, 'outing.pond_friends', kid.me, 'friend', kid.them);
+    if (s % 3 === 1) met(kid.ctx, 'outing.pond_friends', kid.me, 'friend', kid.them, 'go');
     if (s % 3 === 0) remember(kid.ctx, kid.me, kid.them.id, 'swear');
     explore(kid.ctx.state, (c) => prepareEvent(c, 'outing.pond_friends', { actor: kid.me.id, friend: kid.them.id }));
   }
@@ -319,4 +328,66 @@ test('กำลังเกี้ยวกันอยู่: บทเปิด
   };
   assert.deepEqual(who('near'), [them.id]);
   assert.deepEqual(who('far'), []);
+});
+
+test('คำใบ้ "มีหวังสำเร็จมากขึ้น" ขึ้นเฉพาะเมื่อโอกาสเพิ่มจริง: เกี้ยวคนนี้อยู่ เกี้ยวคนอื่นอยู่ หรือไม่ได้เกี้ยวใคร', () => {
+  let shown = 0, silent = 0;
+  for (const sex of ['m', 'f'] as const) for (const whom of ['this', 'other', 'none'] as const) for (const id of ['invite', 'fill']) {
+    const { ctx, me, them } = meet(61, { sex });
+    const other = spawnLocal(ctx, me, { sex: them.sex, age: 20, distance: 'near', single: true });
+    for (const c of [them, other]) { setRelation(ctx, me.id, c.id, 'acquaintance', 0.5); setRelation(ctx, c.id, me.id, 'friend', 0.9); setRelation(ctx, c.id, me.id, 'gratitude', 0.6); }
+    if (whom !== 'none') startIntent(ctx, 'court', me, whom === 'this' ? them : other, 'visit');
+    if (id === 'fill') remember(ctx, me, them.id, 'date');
+    const p = prepareEvent(ctx, `outing.lotus_${sex}`, { actor: me.id, stranger: them.id });
+    const step = p.options.find((o) => o.talk && !p.locked.has(o.id))!;
+    const at = prepareFollowUp(ctx, p, chooseOption(ctx, p, step.id))!;
+    const hint = eventView(ctx, at, text).options.find((o) => o.id === id)!.hint ?? '';
+    const bonus = () => Object.values(ctx.state.intents).find((i) => i.actorId === me.id)?.bonus ?? 0;
+    const before = bonus();
+    chooseOption(ctx, at, id);
+    assert.equal(hint.includes('มีหวัง'), bonus() > before, `${sex} ${whom} ${id}: ${hint}`);
+    if (bonus() > before) shown++; else silent++;
+    assert.equal(bonus() > before, whom === 'this');
+  }
+  assert.deepEqual([shown, silent], [4, 8]);
+});
+
+test('นัดไว้แล้วไม่อยู่บ้าน: นัดเลิกไปโดยไม่ถือว่าผิดนัด · คนที่ถูกลบจากโลกไม่บังนัดของคนอื่น · ไปมาแล้วไม่ถามว่ายังคิดอยู่ไหม', () => {
+  const { ctx, me, them } = meet(62);
+  remember(ctx, me, 'chr_gone' as Character['id'], 'date');
+  remember(ctx, me, them.id, 'date');
+  assert.equal(appointedWith(ctx, me)?.id, them.id);
+  assert.deepEqual(tickOutings(ctx, 1), []);
+  assert.equal(recalled(me, them.id, 'date'), undefined);
+  assert.equal(recalled(me, them.id, 'stood'), undefined);
+  setRelation(ctx, me.id, them.id, 'acquaintance', 0.5);
+  remember(ctx, me, them.id, 'wish.temple');
+  remember(ctx, me, them.id, 'went');
+  const p = prepareEvent(ctx, 'outing.lotus_m', { actor: me.id, stranger: them.id });
+  const side = prepareFollowUp(ctx, p, chooseOption(ctx, p, 'greet'))!;
+  assert.ok(!side.options.some((o) => o.id === 'still' || o.id === 'wish'));
+});
+
+test('คู่ที่ไม่ได้พบกันครั้งแรกที่บึงไม่ถูกเล่าว่าพบกันตรงนี้', () => {
+  const opening = (known: boolean, pickId: string) => {
+    const { ctx, me, them } = meet(63);
+    if (known) setRelation(ctx, me.id, them.id, 'acquaintance', 0.5);
+    const p = prepareEvent(ctx, 'outing.lotus_m', { actor: me.id, stranger: them.id });
+    chooseOption(ctx, p, pickId);
+    marry(ctx, me, them, ctx.state.meta.day - 6 * 365);
+    joinHousehold(ctx, them, ctx.state.households[me.householdId!]!);
+    ctx.state.relations[`${them.id}|${me.id}|affection`] = { from: them.id, to: me.id, kind: 'affection', strength: 0.6, sinceDay: 0 } as never;
+    return prepareEvent(ctx, 'outing.pond_home', { actor: me.id, spouse: them.id }).instance.textKey;
+  };
+  assert.equal(opening(false, 'away'), 'event.pond_home.met');
+  assert.notEqual(opening(true, 'pass'), 'event.pond_home.met');
+});
+
+test('ภาพของเรื่องที่บึง: ภาพเด็กสองคนใช้กับเพื่อนวัยเด็กเท่านั้น และไม่ขึ้นหลัง 2411', () => {
+  const art = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
+  for (const e of TALKS) for (const t of e.texts!) for (const now of [undefined, ...Object.values(e.nodes!).flatMap((n) => n.replies.map((r) => r.key))]) for (const period of ['old', 'early', 'turn', 'modern']) for (const sex of ['m', 'f'] as const) {
+    const img = pickArt(art, 'reality', eventArtTags(e.id, [`period:${period}`, ...(now ? [`now:${now}`] : [])], t.key, sex), 'x');
+    if (img?.id === 'scene.lotus_pond') assert.ok(e.id === 'outing.pond_friends' && ['old', 'early'].includes(period), `${t.key} ${now ?? ''} ${period}`);
+    if (['event.lotus_m', 'event.lotus_f'].includes(t.key) && !now) assert.equal(img, null, 'คนตกน้ำไม่มีภาพคนนั่งคุยกันแห้งๆ');
+  }
 });

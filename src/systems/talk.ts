@@ -40,7 +40,7 @@ export function forget(me: Character, other: CharacterId, topic?: string): void 
 
 /** คนที่นัดไว้และยังไม่ได้ไป */
 export function appointedWith(ctx: Ctx, me: Character): Character | undefined {
-  const id = Object.keys(me.talks ?? {}).find((x) => recalled(me, x as CharacterId, 'date') !== undefined) as CharacterId | undefined;
+  const id = Object.keys(me.talks ?? {}).find((x) => ctx.state.characters[x as CharacterId] && recalled(me, x as CharacterId, 'date') !== undefined) as CharacterId | undefined;
   return id ? ctx.state.characters[id] : undefined;
 }
 

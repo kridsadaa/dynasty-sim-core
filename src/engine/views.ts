@@ -816,6 +816,12 @@ function written(icon: EventEffect['icon'], hint: string): EventEffect[] {
   });
 }
 
+/** ผลต่อความตั้งใจจะเกิดจริงไหม — เงื่อนไขเดียวกับตอนใช้ผล (events.ts `case 'intent'`) ไม่มีความตั้งใจกับคนนี้ก็ไม่บอกว่ามีหวัง */
+function hasIntent(ctx: Ctx, p: PreparedEvent, e: Extract<Effects[number], { op: 'intent' }>): boolean {
+  const i = Object.values(ctx.state.intents).find((x) => x.actorId === p.instance.bindings[e.role]);
+  return !!i && (!e.with || i.targetId === p.instance.bindings[e.with]);
+}
+
 /**
  * ผลคร่าวๆ ที่ตัวละครเดาได้ก่อนเลือก
  *  ราชการ: เงิน ความโปรดปราน บุญบาป — ไม่บอกตัวเลขความโปรดปราน (เดาใจนายได้แค่คร่าวๆ)
@@ -827,6 +833,7 @@ function effectList(ctx: Ctx, p: PreparedEvent, effects: Effects, vars: Record<s
     // ของกำนัลตามศักดินา → เป็นจำนวนเงินจริง
     effects = effects.map((e) => (e.op === 'wealth' && e.role === 'actor' && e.perSakdina
       ? { ...e, delta: Math.round((e.delta ?? 0) + e.perSakdina * p.actor.social.sakdina), perSakdina: undefined } : e));
+    effects = effects.filter((e) => e.op !== 'intent' || hasIntent(ctx, p, e));
     const duty = ['festival.', 'intent.', 'war.', 'war2336.march', 'riot2391.'].some((prefix) => p.def.id.startsWith(prefix));
     // ทางมืดและงานหาเงินยามสงคราม: ราคาอยู่ในข้อความแล้ว แต่ 'ได้เท่าไร' ยังไม่ได้บอก
     const dark = /^(dark\.|scheme\.|cloth2486|flood2485)/.test(p.def.id) ? darkEffects(effects, vars) : [];
@@ -915,8 +922,7 @@ function darkEffects(effects: Effects, vars: Record<string, string>): EventEffec
   return out;
 }
 
-/** peer: บทสนทนาของคนรุ่นเดียวกัน — ไม่ใช่ผู้ใหญ่เอ็นดูเด็ก */
-/** showCost: บอกเงินที่เสียด้วย (ข้อความตัวเลือกไม่ได้บอกราคา) · duty: เสียความโปรดปรานเพราะทิ้งราชการไปทำเรื่องนี้ */
+/** peer: บทสนทนาของคนรุ่นเดียวกัน — ไม่ใช่ผู้ใหญ่เอ็นดูเด็ก · showCost: บอกเงินที่เสียด้วย (ข้อความตัวเลือกไม่ได้บอกราคา) · duty: เสียความโปรดปรานเพราะทิ้งราชการไปทำเรื่องนี้ */
 function everydayEffects(effects: Effects, vars: Record<string, string>, showCost = false, hasOffice = true, duty = false, peer = false): EventEffect[] {
   const out: EventEffect[] = [];
   const say = (icon: EventEffect['icon'], text: string, tone?: EventEffect['tone'], chance?: number) => out.push(fx(icon, text, tone, chance));
@@ -997,7 +1003,7 @@ function riskEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][num
   if (!o.risk) return [];
   const who = (role: string) => ctx.state.characters[p.instance.bindings[role] ?? ('' as Character['id'])];
   const chance = Math.round(riskChance(ctx, p.actor, o.risk, who) * 20) / 20; // ปัดทีละ 5% — เดาได้แค่คร่าวๆ
-  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...raisedWifeEffects(ctx, p, o.risk.fail.effects), ...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true), ...othersFeel(o.risk.fail.effects, vars, said), ...skillEffects(ctx, p.actor, o.risk.fail.effects, vars, text)];
+  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...raisedWifeEffects(ctx, p, o.risk.fail.effects), ...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true, true, false, !!p.def.nodes), ...othersFeel(o.risk.fail.effects, vars, said), ...skillEffects(ctx, p.actor, o.risk.fail.effects, vars, text)];
   const tired = isHeavy(p.actor) ? ' (ใจหนักอยู่ จึงพลาดง่ายขึ้น)' : '';
   return [{ ...fx('risk', `${fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params })}${tired}`, 'warn', chance), ...(fail.length ? { fail } : {}) }];
 }

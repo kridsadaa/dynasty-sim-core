@@ -854,10 +854,10 @@ export type ConditionFact =
   /** ความหนักใจของ actor อยู่ในช่วงนี้ (0..1) */
   | { type: 'stress'; min?: number; max?: number }
   /**
-   * เคยเลือกใน event นี้มาแล้วกี่ครั้ง (Character.seen) — option: นับเฉพาะตัวเลือกนั้น, withRole: นับเฉพาะครั้งที่คนใน role
+   * เคยเลือกใน event นี้มาแล้วกี่ครั้ง (Character.seen) — option: นับเฉพาะตัวเลือกนั้น (หลายข้อ = รวมกัน), withRole: นับเฉพาะครั้งที่คนใน role
    * นั้นเป็นคนเดียวกับครั้งนี้ — max 0 = ยังไม่เคย (event ครั้งเดียว / ครั้งเดียวต่อคน)
    */
-  | { type: 'seen'; event: EventDefId; option?: string; withRole?: string; min?: number; max?: number }
+  | { type: 'seen'; event: EventDefId; option?: string | string[]; withRole?: string; min?: number; max?: number }
   /** ปีปัจจุบันอยู่ในช่วงนี้ (พ.ศ., รวมปลายทั้งสองข้าง) — ชั้นยุค docs/design-eras.md */
   | { type: 'year'; min?: number; max?: number }
   /** ปีปัจจุบันอยู่ในยุคใดยุคหนึ่ง (id ใน rules.json › eras) */
