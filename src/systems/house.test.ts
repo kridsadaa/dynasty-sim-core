@@ -288,7 +288,7 @@ test('หัวเรือนรอถามผู้เล่นที่โ�
     const p = g.ask()!;
     assert.equal(p.def.id, 'house.resettle_heard');
     const v = shown(g, p);
-    assert.match(v.options.find((o) => o.id === 'board')!.hint!, new RegExp(`${g.dad.name}คิดไว้ทางนี้`));
+    assert.match(v.options.find((o) => o.id === 'board')!.hint!, new RegExp(`${g.dad.name}จ่าย 10 ตำลึง.*${g.dad.name}คิดไว้ทางนี้`));
     assert.match(homeProblem(g.ctx, g.me, 'board')!, /หัวเรือน/, 'ปุ่มหน้าเรือนยังเป็นของคนจัดการเรือน');
     chooseOption(g.ctx, p, id);
     assert.deepEqual([g.dad.social.wealth, g.me.social.wealth, isHut(g.hh), g.hh.placeId], [200 - cost, 0, id === 'wait', id === 'return' ? 'ayutthaya' : 'thonburi']);
@@ -361,7 +361,7 @@ test('เรือนไม้ไผ่: หน้าฝนลำบากทุ
   delete g.hh.shelterUntil;
   assert.equal(lostRoom(g.ctx, g.hh, 8), B.unsafeRoom);
   g.me.social.wealth = 0;
-  assert.ok(!/ตำลึง/.test(rainsTick(g.ctx).join()));
+  assert.ok(!/ปลูกเรือนไม้ได้แล้ว/.test(rainsTick(g.ctx).join()));
 });
 
 test('ดูแลอย่างดี: คนในเรือนหายเหนื่อยเร็วและไปสู่ขอใครก็มีหน้า · ซ่อมตามควรไม่ได้', () => {

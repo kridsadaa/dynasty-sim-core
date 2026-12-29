@@ -276,14 +276,16 @@ const RESETTLE: HomeAction[] = ['return', 'send', 'board', 'wait'];
 const payerOf = (ctx: Ctx, me: Character, hh: Household): Character => (canManage(ctx, me) === hh ? me : ctx.state.characters[hh.headId] ?? me);
 const returnCost = (ctx: Ctx, hh: Household) => boardCost(ctx, { ...hh, placeId: hh.lostHouse!.placeId });
 
-export interface HomePlan { cost: number; notes: Array<{ text: string; good?: boolean }> }
+/** payer = ชื่อคนจ่ายเมื่อไม่ใช่เงินของผู้เล่น */
+export interface HomePlan { cost: number; payer?: string; notes: Array<{ text: string; good?: boolean }> }
 /** สิ่งที่จะได้และเสีย — ข้อความใต้ตัวเลือกมาจากกติกาเดียวกับที่ทำจริง */
 export function homePlan(ctx: Ctx, me: Character, action: HomeAction): HomePlan {
   const hh = homeOf(ctx, me);
   if (!hh) return { cost: 0, notes: [] };
   const head = ctx.state.characters[hh.headId];
   const lean = isAlive(head) && head.id !== me.id && (RESETTLE as HomeAction[]).includes(action) ? leaning(ctx, hh, head) : undefined;
-  const plan = ownPlan(ctx, me, hh, action);
+  const payer = payerOf(ctx, me, hh);
+  const plan: HomePlan = { ...ownPlan(ctx, me, hh, action), ...(payer === me ? {} : { payer: payer.name }) };
   return lean?.to === action ? { ...plan, notes: [{ text: `${head!.name}คิดไว้ทางนี้${lean.why ? ` (${lean.why})` : ''}` }, ...plan.notes] } : plan;
 }
 function ownPlan(ctx: Ctx, me: Character, hh: Household, action: HomeAction): HomePlan {

@@ -1130,8 +1130,8 @@ function homeEffects(ctx: Ctx, p: PreparedEvent, effects: Effects, vars: Record<
     if (e.op === 'wear') return [fx('city', e.delta < 0 ? 'เรือนดีขึ้น' : 'เรือนทรุดลง', goodIf(e.delta < 0))];
     if (e.op === 'sew') return [fx('money', `เรือนได้ปีละราว ${ctx.content.balance.house.sewing.yearly} ตำลึง`, 'good'), fx('mind', `${vars[e.role] ?? e.role}เหนื่อยขึ้นทุกปี`, 'bad')];
     if (e.op !== 'home') return [];
-    const { cost, notes } = homePlan(ctx, p.actor, e.action);
-    return [...(cost ? [onSelf('money', fx('money', `จ่าย ${cost} ตำลึง`, 'bad'))] : []), ...notes.map((n) => fx('city', n.text, n.good ? 'good' : 'info'))];
+    const { cost, notes, payer } = homePlan(ctx, p.actor, e.action);
+    return [...(!cost ? [] : payer ? [fx('money', `${payer}จ่าย ${cost} ตำลึง`)] : [onSelf('money', fx('money', `จ่าย ${cost} ตำลึง`, 'bad'))]), ...notes.map((n) => fx('city', n.text, n.good ? 'good' : 'info'))];
   });
 }
 
