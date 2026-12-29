@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runCompetent, summarize } from './simcompetent';
 
-const GAMES = 48;
+const GAMES = 96; // 48 เกมแกว่งราว 0.7–0.8 จุด ทอยลูกเต๋าเพิ่มครั้งเดียวก็ข้ามเส้นความหนักใจได้ (docs/PLAN.md ผลวัดของ 0.24.0)
 
 test('คนเล่นเป็นอยู่ได้ถึงร้อยแต่ไม่เกินร้อยไปไกล', async (t) => {
   const s = summarize(await runCompetent(GAMES));
