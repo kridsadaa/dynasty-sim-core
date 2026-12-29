@@ -4,6 +4,7 @@ import type { HistoricalEvent, PlaceId, TagId } from '../core/types';
 import { clamp01 } from '../core/rng';
 import { historyHeadline, isGraced, markDead, plagueDeathMult, plaguePrepSummary } from './handover';
 import { capitalAt, placeOf, refugeOf, routeDays, spokenPlace } from './places';
+import { kinName } from './kinfolk';
 import { addStress } from './stress';
 
 // ============================================================================
@@ -118,7 +119,7 @@ export function epidemicToday(ctx: Ctx): EpidemicLine[] {
     // โอกาสของวันนี้เมื่อรอดมาถึงวันนี้ → รวมทุกวันได้ risk พอดี
     if (!ctx.rng.chance(clamp01((risk * t.today) / (1 - risk * Math.min(1, t.before))))) continue;
     markDead(ctx, c, def.tag);
-    out.push({ line: `${c.name}เสียชีวิตด้วย${ctx.tags.label(def.tag)}` });
+    out.push({ line: `${kinName(ctx, c)}เสียชีวิตด้วย${ctx.tags.label(def.tag)}` });
     if (c.householdId && c.householdId === S.meta.plague?.householdId) ep.houseLost = (ep.houseLost ?? 0) + 1;
   }
 

@@ -411,7 +411,7 @@ export function marriageStatus(ctx: Ctx, ch: Character): string[] {
     out.push(`ช่วยงานบ้านพ่อแม่ของ${S.characters[ch.service.hostId]?.name ?? 'คู่ครอง'}ชดใช้ อีก ${months} เดือน`);
   }
   // คนนอกที่ออกเรือนไปนอกฉาก: คู่ไม่ได้อยู่ในผัง แต่มีคู่แล้ว
-  if (ch.local?.wed) {
+  if (ch.local?.wed || ch.kinHome?.wed) {
     out.push('ออกเรือนไปแล้ว');
     return out;
   }

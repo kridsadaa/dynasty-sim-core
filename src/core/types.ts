@@ -246,6 +246,10 @@ export interface Character {
    * wed: ออกเรือนไปกับคนนอกฉากแล้ว · หายไปเมื่อแต่งเข้าตระกูลผู้เล่น
    */
   local?: { distance: Distance; trade: string; wed?: true };
+  /** ญาติรุ่นแรกที่อยู่เรือนของตัวเอง (meta.origin.homes) · wed: ออกเรือนแล้ว คู่ครองกับลูกไม่ได้จำลอง */
+  kinHome?: { id: string; wed?: true };
+  /** โตมาในเรือนแบบไหน — จดจากนิสัยพ่อแม่จริงตอนเริ่มเกมหรือตอนอายุครบ 15 · warmth = ความผูกพันที่ต่างจากค่ากลาง (เฉพาะลูกในฉากเริ่ม) */
+  raisedIn?: { manner: Manner; warmth?: number };
 
   // ---- ขั้นตอนแต่งงานที่ค้างอยู่ (ดู systems/marriage.ts) — มีแต่ของผู้เล่น ----
   /** หมั้นแล้ว (ขันหมากสามขัน) รอยกขันหมากใหญ่ไปแต่งตามวันนัด — ผิดนัดเสียขันหมาก (lore: kinship.betrothal_khanmak_three_seals) */
@@ -363,6 +367,12 @@ export type SlaveTask = 'farm' | 'house' | 'guard';
 
 /** ระยะจากเรือนของผู้เล่น — กำหนดว่าความตั้งใจต่อคนนี้กินแรงงานที่บ้านแค่ไหน */
 export type Distance = 'near' | 'town' | 'far';
+/** เรือนของญาติไปมาหาสู่กับเรือนที่ตัวเอกเกิดบ่อยแค่ไหน */
+export type Visits = 'often' | 'feast' | 'seldom';
+/** เรือนที่โตมาเลี้ยงลูกอย่างไร: ใจดี เข้มงวด ห่างเหิน ปล่อยตามใจ (systems/kinfolk.ts) */
+export type Manner = 'kind' | 'strict' | 'distant' | 'easy';
+/** เรือนของปู่ย่าตายายลุงป้าน้าอาตอนเริ่มเรื่อง — มีแค่ที่ตั้งและความใกล้ ไม่มีเงิน ไม่มีตัวเรือน ไม่เดินระบบเรือน */
+export interface KinHome { placeId: PlaceId; distance: Distance; visits: Visits }
 
 // ============================================================================
 // Memory — ความทรงจำเชิงเหตุผล (causal) แยก "สิ่งที่รับรู้" ออกจาก "สิ่งที่โทษ"
@@ -926,6 +936,8 @@ export type ConditionFact =
   | { type: 'era'; in: string[] }
   // ---- ข้อเท็จจริงจากชีวิตจริงของตัวละคร (systems/facts.ts) ใช้เลือกบทเป็นหลัก — role ไม่ใส่ = actor ----
   | { type: 'period'; in: Period[] }
+  /** โตมาในเรือนแบบไหน (Character.raisedIn) */
+  | { type: 'raisedIn'; in: Manner[]; role?: string }
   /** อยู่ในเมืองหลวงตอนนี้ (รวมวันที่เดินทางเข้าไปดูเอง) */
   | { type: 'place'; in: 'capital'; /** true = มาจากต่างเมือง · false = เรือนอยู่ที่นั่น */ visiting?: boolean }
   /** ที่อยู่ของ actor ตอนนี้ (systems/whereabouts.ts) — บทของคนในทัพกับคนที่เรือนต่างกัน */
@@ -1573,6 +1585,31 @@ export interface Balance {
     /** ความเครียดที่เพิ่มต่อแรงต้าน 1.0 เมื่อฝืนใจเลือก */
     stressPerResist: number;
   };
+  /** ญาติตอนเริ่มเกมและวิชาของคนที่ไม่ได้เล่น (systems/origin.ts, kinfolk.ts, learned.ts) — ทั้งหมดเป็นตัวเลขของเกม */
+  kinfolk: {
+    /** พี่น้องพ่อแม่ที่ยังอยู่ไม่เกินกี่คนต่อฝ่าย และแต่งก่อนพ่อ/แม่เกิดได้มากสุดกี่ปี */
+    maxSiblings: number; earlyYears: number;
+    distance: Record<Distance, number>;
+    visits: Record<Distance, Record<Visits, number>>;
+    /** ความผูกพันตั้งต้นตามความใกล้ (0..1) แล้วบวกตามการไปมาหาสู่ */
+    sibling: number;
+    grand: Record<'home' | Distance, number>;
+    uncle: Record<'home' | Distance, number>;
+    visitBond: Record<Visits, number>;
+    /** ความผูกพันในเรือน: สุ่ม ±spread และโน้มตามนิสัยพ่อแม่ · ต่ำกว่า distantAt = ห่างเหิน · easyBelow = พ่อแม่ไม่ค่อยกังวล */
+    warmth: { spread: number; fromNature: number; distantAt: number; easyBelow: number };
+    /** นิสัยลูกโน้มตามแบบบ้าน คูณด้วย 0..leanMax */
+    lean: Record<Manner, Partial<Record<keyof Personality, number>>>; leanMax: number;
+    visitLineChance: number;
+    /** วิชาของคนที่ไม่ได้เล่น: ทักษะต้องถึงเท่าไรจึงได้วิชาที่ 1, 2, 3 · โอกาสต่อปี · อายุต่ำสุด · แถวลึกสุดในผัง */
+    learnAt: number[]; learnChance: number; learnAges: [number, number]; learnTier: number;
+    /** คนที่เข้าฉากมาตอนโตแล้ว: อายุเท่านี้ได้วิชาที่ 1, 2 มาก่อนแล้ว */
+    knewAt: number[];
+    /** คนใกล้ชิดที่รู้วิชาสายนั้นช่วยแนะ: ผู้เล่นฝึกเร็วขึ้นเท่าไร */
+    guide: number; guideOpinion: number; guideFriend: Unit;
+    /** ลูกทำผิด (family.child_wrong) */
+    wrongChance: Unit; wrongAges: [number, number];
+  };
   bond: {
     /** ค่าเริ่มต้นของลูกต่อพ่อแม่ — awe = aweBase + aweFromHarshness × (1 − agreeableness ของพ่อแม่) */
     affection: Signed;
@@ -2187,6 +2224,8 @@ export interface GameState {
     playerDynastyId: DynastyId;
     /** บทฉบับไหนเล่าไปแล้วเมื่อปีไหน กี่ครั้ง (EventText.key) — เซฟเก่าไม่มี = ยังไม่เคยเล่า */
     told?: Record<string, [year: number, times: number]>;
+    /** เรือนของญาติรุ่นแรก (systems/origin.ts) — เซฟก่อน 0.26 ไม่มี ความรู้สึกตั้งต้นและวิชาของคนอื่นจึงเป็นแบบเดิม */
+    origin?: { homes: Record<string, KinHome>; /** บรรทัดไปมาหาสู่ที่เล่าไปแล้ว */ told?: string[] };
     /** ของใหม่ที่เข้าเรือนแล้ว → ปี (systems/goods.ts) — เซฟเก่าไม่มี */
     goods?: Record<string, number>;
     /** เดินทางเข้าเมืองหลวงไปดูงานใหญ่ถึงวันนี้ (historyEvents.ts) */

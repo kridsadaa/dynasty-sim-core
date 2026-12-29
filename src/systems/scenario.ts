@@ -4,10 +4,12 @@ import { setRelation, spawnLocal } from './acquaintance';
 import { createDynasty, createHousehold, marry, namesInUse, pickName, relativeNames, spawnCharacter } from './factory';
 import { snapshotToNode } from './handover';
 import { seedLook } from './looks';
+import { diedBefore, drawManner, drawSide, originCtx, settleSide } from './origin';
 
 /**
  * ฉากเริ่มต้น (ปลายอยุธยา พ.ศ. 2288): ลูกชายคนโตวัย 7 ขวบของขุนนางชั้นผู้น้อย
- * โลกมีอดีตมาก่อน: พ่อแม่แต่งกันมา 9 ปี มีน้องคนหนึ่ง ปู่ล่วงลับแล้ว ย่า ตา ยายยังอยู่ และมีผู้ใหญ่ข้างบ้าน
+ * โลกมีอดีตมาก่อน: พ่อแม่แต่งกันมา 9 ปี มีน้องคนหนึ่ง และมีผู้ใหญ่ข้างบ้าน · ปู่ย่าตายายใครยังอยู่ อยู่เรือนไหน
+ * มีลุงป้าน้าอากี่คน และพ่อแม่เลี้ยงลูกอย่างไร ต่างกันทุก seed (systems/origin.ts)
  * ตัวเลขปีของเรื่องหลังเป็นของเกม (ไม่ได้มาจากเอกสาร) แต่ตั้งให้ตรงกฎของระบบ:
  * แม่ออกเรือนอายุ 18 พ่ออายุ 22 (ในช่วง balance.world.marriageAge) ลูกห่างกัน 3 ปี (balance.world.births)
  * TODO: ย้ายไปเป็น scenarios.json เมื่อมีหลายฉาก
@@ -30,22 +32,28 @@ export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา', look =
     return spawnCharacter(ctx, { name, sex, birthYear, estate: 'noble' });
   };
 
-  // ปู่ย่า ตายาย — อยู่กับลูกคนอื่น (ลูกสาวคนสุดท้องอยู่ดูแลพ่อแม่ lore: kinship.youngest_daughter_house) จึงไม่มีเรือนในฉาก
-  const grandfather = elder('m', 2233);
-  const grandmother = elder('f', 2237);
+  // ปู่ย่า ตายาย — อยู่กับลูกคนอื่น (ลูกสาวคนสุดท้องอยู่ดูแลพ่อแม่ lore: kinship.youngest_daughter_house) ไม่มีลูกคนอื่นเหลือจึงอยู่กับเรา
+  // ปีเกิดของพ่อกับแม่ตายตัว ปีแต่งและปีเกิดของรุ่นปู่ย่าเดินมาจากกติกาของเกม (origin.ts drawSide) ด้วยตัวสุ่มแยก
+  const own = originCtx(ctx);
+  ctx.state.meta.origin = { homes: {} };
+  const paternal = drawSide(own, 2257, START_YEAR);
+  const maternal = drawSide(own, 2261, START_YEAR);
+  const grandfather = elder('m', paternal.father.born);
+  const grandmother = elder('f', paternal.mother.born);
   // พ่อหน้าเหมือนปู่ ตัวเอกหน้าเหมือนพ่อ แม่หน้าเหมือนยาย (looks.giveLook) จึงตั้งที่รุ่นปู่ย่าตายาย
   const face = (ch: Character, l: number) => { ctx.state.familyNodes[ch.familyNodeId]!.look = l; };
   face(grandfather, look);
   face(grandmother, seedLook(ctx.state.meta.seed, 'grandmother'));
-  marry(ctx, grandfather, grandmother, yearStart(ctx, 2255));
-  grandfather.deathDay = yearStart(ctx, 2283) + 120;
-  grandfather.deathCause = 'situation:old_age';
-  snapshotToNode(ctx, grandfather);
-  const maternalGrandfather = elder('m', 2239);
-  const maternalGrandmother = elder('f', 2242);
+  marry(ctx, grandfather, grandmother, yearStart(ctx, paternal.wedYear));
+  const maternalGrandfather = elder('m', maternal.father.born);
+  const maternalGrandmother = elder('f', maternal.mother.born);
   face(maternalGrandfather, seedLook(ctx.state.meta.seed, 'maternal_grandfather'));
   face(maternalGrandmother, seedLook(ctx.state.meta.seed, 'maternal_grandmother'));
-  marry(ctx, maternalGrandfather, maternalGrandmother, yearStart(ctx, 2260));
+  marry(ctx, maternalGrandfather, maternalGrandmother, yearStart(ctx, maternal.wedYear));
+  for (const [c, died] of [
+    [grandfather, paternal.father.died], [grandmother, paternal.mother.died],
+    [maternalGrandfather, maternal.father.died], [maternalGrandmother, maternal.mother.died],
+  ] as const) if (died !== null) { diedBefore(own, c, died); snapshotToNode(ctx, c); }
 
   const father = spawnCharacter(ctx, {
     name: 'หมื่นอิน', sex: 'm', birthYear: 2257, estate: 'noble', wealth: 600, father: grandfather, mother: grandmother,
@@ -67,8 +75,8 @@ export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา', look =
   // — ความสะดวกของเกม ผู้เล่นจะได้ไม่จบเกมก่อนได้เล่น; ความโหดของยุคเห็นผ่านน้องและเด็กรอบตัวแทน
   hero.deathGraceUntil = yearStart(ctx, 2281 + 15);
   const siblingSex = ctx.rng.chance(0.5) ? 'm' : 'f';
-  spawnCharacter(ctx, {
-    name: pickName(ctx, siblingSex, 'noble', new Set([...relativeNames(ctx, father, mother), heroName]), namesInUse(ctx, dyn.id, 2288)),
+  const sibling = spawnCharacter(ctx, {
+    name: pickName(ctx, siblingSex, 'noble', new Set([...relativeNames(ctx, father, mother), ...taken]), namesInUse(ctx, dyn.id, 2288)),
     sex: siblingSex, birthYear: 2284, estate: 'noble', father, mother,
   });
 
@@ -95,6 +103,11 @@ export function bootstrapScenario(ctx: Ctx, heroName = 'บุญมา', look =
     const sex = ctx.rng.chance(0.5) ? 'm' : 'f';
     const neighbour = spawnLocal(ctx, hero, { sex, age: lo + Math.floor(ctx.rng.range(0, hi - lo + 1)), distance: 'near' });
     setRelation(ctx, hero.id, neighbour.id, 'acquaintance', 0.2);
+    taken.add(neighbour.name);
   }
+  taken.add(sibling.name);
+  settleSide(own, father, [grandfather, grandmother], paternal, taken);
+  settleSide(own, mother, [maternalGrandfather, maternalGrandmother], maternal, taken);
+  drawManner(own, [father, mother], [hero, sibling]);
   return hero;
 }

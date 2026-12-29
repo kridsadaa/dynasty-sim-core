@@ -5,12 +5,13 @@ import type { CapabilityId, Character, FamilyNode, HouseCare, Household, Item, P
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
 import { capability, seriousWound } from '../systems/body';
 import { meritEffectiveness, replyTo, type EventReport, type PreparedEvent } from '../systems/events';
+import { kinHomeOf, kinName, uncleWord } from '../systems/kinfolk';
 import { displayName, livingChildren, livingParents, livingSpouse, singleLabel } from '../systems/factory';
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
 import { warBadges } from '../systems/war';
 import { CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseDesc, houseName, isHut, lookOf as houseLook, stateOf, STYLE_LABEL, tierName, waysBack } from '../systems/house';
-import { eyeLines, eyesOn, houseReason, styledHome, stylePlan, styleProblem, stylesFor, styleTraits } from '../systems/houseStyle';
+import { eyeLines, eyesOn, styledHome, stylePlan, styleProblem, stylesFor, styleTraits } from '../systems/houseStyle';
 import { raiseActHints, raiseNow } from '../systems/raiseMenu';
 import { noteText, SKILL_TH } from '../systems/raising';
 import { whereabouts } from '../systems/whereabouts';
@@ -33,7 +34,7 @@ import { renderLegend } from '../systems/legend';
 import { eventArtTags, portraitArtTags } from '../art/select';
 import { describeTrait } from '../systems/traits';
 import { riskChance } from '../systems/will';
-import { opinion, opinionLabel, opinionWord } from '../systems/opinion';
+import { opinion, opinionLabel, opinionParts, opinionWord } from '../systems/opinion';
 import {
   canManage, CARE_TH, expandHouseCost, HOUSE_TIERS, houseCapacity, householdMonth, houseMembersCount, houseSpirit,
   houseTierOf, landCap, landCost, landHands, landOf, loyaltyText, nextPlotYield, servantsText, slaveCapacity, SLAVE_TASK_TH,
@@ -49,6 +50,8 @@ import {
   spareLand, staysWhy, stayProblem, unitName, unitOf, unitsOf, visitProblem,
 } from '../systems/branching';
 import { lookOf } from '../systems/looks';
+import { guideOf, perkUses } from '../systems/learned';
+import type { KinHome, Manner, Visits } from '../core/types';
 import type {
   AchievementView, ChronicleCard, LivelihoodView,
   InteractionView,
@@ -164,12 +167,14 @@ function skillsView(ctx: Ctx, ch: Character): SkillsView {
     currentFocus: ch.focus ?? null,
     tracks: SKILL_TRACKS.map((tr) => {
       const canTrain = trainable.includes(tr);
+      const guide = canTrain ? guideOf(ctx, ch, tr.id) : undefined;
       return {
         id: tr.id,
         name: tr.name,
         focusLabel: tr.focusLabel,
         focusDesc: tr.focusDesc,
         focused: ch.focus === tr.id,
+        ...(guide ? { guide: `${kinName(ctx, guide)}ช่วยแนะ ฝึกสายนี้เร็วขึ้น ${Math.round(100 * ctx.content.balance.kinfolk.guide)} ใน 100 ส่วน` } : {}),
         xp: Math.floor(ch.skillXp?.[tr.id] ?? 0),
         price: pointPrice(ctx, ch, tr.id),
         points: skillPoints(ch, tr.id),
@@ -601,6 +606,7 @@ function kinTies(ctx: Ctx, me: Character): Map<Character, string> {
   const older = (c: Character) => c.birthDay < me.birthDay;
   const mine = N[me.familyNodeId];
   const grand = new Map<Character, string>();
+  const uncles = new Map<Character, string>();
   for (const p of nodes([mine?.fatherId, mine?.motherId])) {
     const parent = living(p);
     if (parent) out.set(parent, p.sex === 'm' ? 'พ่อ' : 'แม่');
@@ -613,8 +619,15 @@ function kinTies(ctx: Ctx, me: Character): Map<Character, string> {
     }
     // ฝ่ายพ่อ: ปู่ ย่า · ฝ่ายแม่: ตา ยาย
     for (const g of nodes([p.fatherId, p.motherId])) { const c = living(g); if (c) grand.set(c, p.sex === 'm' ? (g.sex === 'm' ? 'ปู่' : 'ย่า') : g.sex === 'm' ? 'ตา' : 'ยาย'); }
+    // พี่น้องของพ่อแม่ — คู่ครองของเขาไม่ได้อยู่ในผัง
+    for (const g of nodes([p.fatherId, p.motherId])) for (const u of nodes(g.childIds)) {
+      const c = living(u);
+      const word = c && c !== parent && uncleWord(ctx, me, c);
+      if (word && c) uncles.set(c, word);
+    }
   }
   for (const [g, tie] of grand) out.set(g, tie);
+  for (const [u, word] of uncles) if (!out.has(u)) out.set(u, word);
   const spouse = livingSpouse(ctx, me);
   if (spouse) out.set(spouse, me.sex === 'm' ? 'เมีย' : 'ผัว');
   if (me.sex === 'm') for (const w of livingWives(ctx, me)) if (w.wifeRank === 'minor') out.set(w, w.social.estate === 'that' ? 'เมียบ่าว (เมียน้อย)' : 'เมียน้อย');
@@ -650,9 +663,21 @@ function natureWords(ch: Character): string[] {
 }
 const AT_TH = { army: 'ไปทัพ', temple: 'อยู่วัด', palace: 'อยู่ในวัง' } as const;
 /** ตอนนี้อยู่ที่ไหน มองจากผู้เล่น */
+const RAISED_TH: Record<Manner, string> = {
+  kind: 'โตมาในเรือนที่พ่อแม่ใจดี', strict: 'โตมาในเรือนที่พ่อแม่เข้มงวด', distant: 'โตมาในเรือนที่พ่อแม่ลูกไม่ค่อยได้พูดกัน', easy: 'โตมาในเรือนที่พ่อแม่ปล่อยตามใจ',
+};
+const VISIT_TH: Record<Visits, string> = { often: 'ไปมาหาสู่กันบ่อย', feast: 'เจอกันตอนมีงาน', seldom: 'นานๆ จึงได้เจอกัน' };
+/** เรือนของญาติรุ่นแรก: อยู่เมืองไหน ใกล้แค่ไหน เจอกันบ่อยไหม */
+function kinHomeWord(ctx: Ctx, me: Character, home: KinHome): string {
+  const near = placeOf(ctx, me) !== home.placeId ? `เรือนอยู่ที่${placeName(ctx, home.placeId)}` : home.distance === 'near' ? 'เรือนอยู่ละแวกเดียวกัน' : 'เรือนอยู่คนละตำบล';
+  return `${near} ${VISIT_TH[home.visits]}`;
+}
 const placeWord = (ctx: Ctx, me: Character, c: Character): string => {
   const at = whereabouts(ctx, c);
-  return at !== 'home' ? AT_TH[at] : c.householdId && c.householdId === me.householdId ? 'อยู่เรือนเดียวกัน' : 'อยู่คนละเรือน';
+  if (at !== 'home') return AT_TH[at];
+  const home = kinHomeOf(ctx, c);
+  if (home) return kinHomeWord(ctx, me, home);
+  return c.householdId && c.householdId === me.householdId ? 'อยู่เรือนเดียวกัน' : 'อยู่คนละเรือน';
 };
 /** วิชาที่เก่งที่สุด — ไม่มีวิชาที่ถึง 5 คืน undefined */
 function bestSkill(ch: Character, text: TextTable): string | undefined {
@@ -1449,27 +1474,31 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
   if (ch.topknotCutYear !== undefined) facts.push(['โกนจุก', `พ.ศ. ${ch.topknotCutYear}`]);
   const office = officeStatus(ctx, ch);
   if (office) facts.push(['ราชการ', office]);
-  facts.push(['เงินทอง', wealthText(ctx, ch)]);
+  if (!kinHomeOf(ctx, ch)) facts.push(['เงินทอง', wealthText(ctx, ch)]); // เงินของเรือนญาติไม่ได้จำลอง
   // ศักดินาในเกมมาจากตำแหน่งราชการเท่านั้น — คนไม่มีตำแหน่งยังไม่มีตัวเลขที่ lore ยืนยัน จึงไม่แสดง 0
   facts.push(['ศักดินา', ch.social.sakdina ? String(ch.social.sakdina) : 'ไม่มีตำแหน่ง']);
   if (ch.social.patronId) facts.push(['มูลนาย', charName(ch.social.patronId)]);
   if (ch.pregnancy && isAlive(ch)) facts.push(['ครรภ์', `ตั้งครรภ์อยู่ อีกราว ${Math.max(1, Math.round((ch.pregnancy.dueDay - S.meta.day) / 30))} เดือนจะคลอด`]);
   facts.push(['ความหนักใจ', `${percent(ch.stress)} ${MIND_WORD[bandOf(ch)][0]}`], ['บุญ', `${ch.merit.toFixed(1)} ${meritWord(ch.merit)}`.trim()], ['ถนัดมือ', ch.handedness === 'l' ? 'ซ้าย' : 'ขวา']);
+  const me0 = S.characters[S.meta.playerCharacterId];
   const hh = ch.householdId ? S.households[ch.householdId] : undefined;
   if (hh) {
     const help = servantsText(ctx, hh.id);
     facts.push(['เรือน', `${hh.headId === ch.id ? 'เป็นหัวเรือน' : `อยู่เรือนของ${charName(hh.headId)}`} · ${hh.memberIds.length} คน${help ? ` · ${help}` : ''}`]);
   }
 
+  const kinHome = kinHomeOf(ctx, ch);
+  if (kinHome && me0) facts.push(['เรือน', kinHomeWord(ctx, me0, kinHome)]);
+
   // ความรู้สึกระหว่างคนนี้กับผู้เล่น −100..100 (systems/opinion.ts)
   const me = S.characters[S.meta.playerCharacterId];
   if (me && me.id !== ch.id && isAlive(ch)) {
-    const seen = houseReason(ctx, ch, me);
     facts.unshift(
       [`รู้สึกต่อ${me.name}`, opinionLabel(opinion(ctx, ch.id, me.id))],
       [`${me.name}รู้สึกต่อคนนี้`, opinionLabel(opinion(ctx, me.id, ch.id))],
-      ...(seen ? [[`เห็นเรือนของ${me.name}แล้วว่า`, `${seen.why} (${seen.v > 0 ? '+' : ''}${seen.v})`] as [string, string]] : []),
     );
+    const why = opinionParts(ctx, ch.id, me.id);
+    section(`ทำไม${ch.name}รู้สึกต่อ${me.name}อย่างนี้`, why.length ? why.map((p) => `${p.why} ${signed(p.v)}`) : ['ยังไม่เคยมีเรื่องอะไรด้วยกัน']);
   }
   if (isAlive(ch) && bandOf(ch) !== 'calm') {
     section('เรื่องที่หนักใจอยู่', [
@@ -1498,7 +1527,8 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
   section('นิสัย', (Object.keys(PERSONALITY_TH) as Array<keyof Personality>).map((k) => `${PERSONALITY_TH[k]} ${percent(ch.personality[k])}`));
   section('ทักษะ', Object.entries(ch.skills).filter(([, v]) => v > 0)
     .map(([k, v]) => `${ctx.content.chores.skillLabels[k] ?? t(text, 'skill', k)} ${Math.round(v)}`));
-  section('ผู้ใหญ่เลี้ยงมาอย่างไร', [...raiseNow(ctx, ch), ...(ch.raised ?? []).map(noteText).reverse()]);
+  if (me) section(ch === me ? 'วิชาที่ได้' : 'วิชาที่ได้และใช้ทำอะไรได้ตอนนี้', (ch.perks ?? []).flatMap((id) => { const p = perkById(id); return p ? [ch === me ? p.name : `${p.name} · ${perkUses(ctx, me, ch, p).join(' · ')}`] : []; }));
+  section('ผู้ใหญ่เลี้ยงมาอย่างไร', [...(ch.raisedIn ? [RAISED_TH[ch.raisedIn.manner]] : []), ...raiseNow(ctx, ch), ...(ch.raised ?? []).map(noteText).reverse()]);
   section('ความสัมพันธ์', Object.values(S.relations).filter((r) => r.from === ch.id)
     .sort((a, b) => Math.abs(b.strength) - Math.abs(a.strength))
     .map((r) => `${RELATION_TH[r.kind]}กับ${charName(r.to)} (${percent(r.strength)})`));

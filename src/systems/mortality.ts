@@ -3,6 +3,7 @@ import type { Character, PartDefId, TagId } from '../core/types';
 import { addScar } from './body';
 import { prepareEvent, type PreparedEvent } from './events';
 import { livingChildren } from './factory';
+import { kinName } from './kinfolk';
 import { isGraced, markDead } from './handover';
 import { mortalityShield } from './skills';
 import { institutionActive } from './eras';
@@ -67,7 +68,7 @@ export function mortalityYearTick(ctx: Ctx): string[] {
     if (smallpox && age < 15 && !ch.hadSmallpox && ctx.rng.chance(M.smallpoxAttack)) {
       if (!isGraced(ctx, ch) && ctx.rng.chance(Math.min(1, M.smallpoxFatality * frail))) {
         markDead(ctx, ch, 'situation:smallpox');
-        if (!isPlayer) died(ch.name, age, 'situation:smallpox');
+        if (!isPlayer) died(kinName(ctx, ch), age, 'situation:smallpox');
         continue;
       }
       ch.hadSmallpox = true;
@@ -101,7 +102,7 @@ export function mortalityYearTick(ctx: Ctx): string[] {
       }
     } else if (!ctx.rng.chance(risk)) continue;
     markDead(ctx, ch, cause);
-    if (!isPlayer) died(ch.name, age, cause);
+    if (!isPlayer) died(kinName(ctx, ch), age, cause);
   }
   return out;
 }

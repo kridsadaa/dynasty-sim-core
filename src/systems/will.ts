@@ -1,6 +1,7 @@
 import type { Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type { Character, OptionRisk, Resist } from '../core/types';
+import { kinBase, sumParts } from './kinfolk';
 import { perkRiskMult } from './perks';
 import { standing } from './standing';
 import { bandEffects } from './stress';
@@ -25,7 +26,11 @@ export function bond(ctx: Ctx, from: Character, to: Character, axis: BondAxis): 
   const r = ctx.state.relations[`${from.id}|${to.id}|${axis}`];
   if (r) return r.strength;
   const B = ctx.content.balance.bond;
-  return axis === 'affection' ? B.affection : clamp01(B.aweBase + B.aweFromHarshness * harshness(to));
+  if (axis === 'affection') {
+    const kin = kinBase(ctx, from, to);
+    return kin ? sumParts(kin) : B.affection;
+  }
+  return clamp01(B.aweBase + B.aweFromHarshness * harshness(to));
 }
 
 /** ส่วนที่ทำให้แย่ลง (affection ลด / awe เพิ่ม) แรงขึ้นตามความดุของ to — ×0.5 (ใจดีมาก) ถึง ×1.5 (ดุมาก) */

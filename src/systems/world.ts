@@ -38,7 +38,8 @@ import { bargeToday } from './barge';
 import { epidemicToday } from './epidemic';
 import { followCapital, moveForOffice, placeName, placeOf } from './places';
 import { junkToday } from './junk';
-import { householdRiftEvent, husbandYearTick, kinSkillsYearTick, palaceSchoolEvent, teachChildEvent } from './homelife';
+import { originYearTick } from './origin';
+import { childWrongEvent, householdRiftEvent, husbandYearTick, kinSkillsYearTick, palaceSchoolEvent, teachChildEvent } from './homelife';
 import { isMonk, kinMonkYearTick, lateOrdinationEvent } from './monk';
 import { goalYearEvent, livelihoodMonthTick, newsArriving, newsDelay } from './livelihood';
 import { settleNpcSinsot, tickMarriage } from './marriage';
@@ -97,6 +98,7 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 100, make: (ctx) => householdRiftEvent(ctx) },
   { day: 130, make: (ctx) => teachChildEvent(ctx) },
   { day: 140, make: (ctx) => palaceSchoolEvent(ctx) },
+  { day: 260, make: (ctx) => childWrongEvent(ctx) },
   { day: 160, make: (ctx) => goalYearEvent(ctx) },
   { day: 170, make: (ctx) => parentIllnessEvent(ctx) },
   { day: 185, make: (ctx) => repairEvent(ctx) },
@@ -289,7 +291,8 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     // ตายในปีที่ผ่านมา (เด็ก ไข้ทรพิษ ป่วย ชรา) — ก่อนการเกิด/แต่งงาน/พบคนใหม่ของปีนี้ ไม่ให้ event ผูกกับคนที่จะตาย
     for (const line of mortalityYearTick(ctx)) out.push({ type: 'log', kind: 'death', line });
     for (const line of kinYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });
-    kinSkillsYearTick(ctx);
+    for (const line of originYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
+    for (const line of kinSkillsYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     for (const line of raisingYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     for (const line of kinMonkYearTick(ctx)) out.push({ type: 'log', kind: 'family', line });
     for (const line of skillsYearTick(ctx)) out.push({ type: 'log', kind: 'household', line });

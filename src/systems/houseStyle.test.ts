@@ -251,7 +251,7 @@ test('บอกก่อนกดว่าใครคงไม่ชอบ เ�
   const v = playerView(g.ctx, text).household!;
   assert.equal(v.eyes.length, 2);
   assert.equal(v.art, 'house-style:panya');
-  assert.ok(inspectView(g.ctx, elder.familyNodeId, text).facts.some(([k, x]) => k.includes('เห็นเรือน') && x === 'ร้อน ไม่มีชานให้ลมเดิน (-3)'));
+  assert.ok(inspectView(g.ctx, elder.familyNodeId, text).sections.some((s) => s.title.startsWith('ทำไม') && s.items.some((x) => x.includes('เห็นเรือน') && x.endsWith('ร้อน ไม่มีชานให้ลมเดิน −3'))));
 });
 
 test('ทุกแบบมีคำบอกสภาพ เรื่องซ่อม และภาพของตัวเอง ไม่พูดถึงเรือนไทย', () => {

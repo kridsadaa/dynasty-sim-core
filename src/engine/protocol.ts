@@ -33,6 +33,8 @@ export type Command =
   /** หน้าจบ (ถึงปีจบของเรื่อง): เล่นต่อเป็นเรื่องสมมติอีก CONTINUE_YEARS ปี */
   | { type: 'continueEra' }
   | { type: 'viewKnown' }
+  /** บรรทัดแนะนำครอบครัวตอนเริ่มชีวิตใหม่ (systems/origin.ts) */
+  | { type: 'viewOpening' }
   | { type: 'planIntent'; targetId: string; kind: string }
   | { type: 'startIntent'; targetId: string; kind: string; approach: string }
   | { type: 'abandonIntent' }
@@ -93,6 +95,7 @@ export interface ReplyData {
   viewAchievements: AchievementView[];
   continueEra: ClockState;
   viewKnown: KnownPersonView[];
+  viewOpening: string[];
   planIntent: IntentPlanView;
   startIntent: { lines: string[] };
   abandonIntent: { lines: string[] };
@@ -397,6 +400,8 @@ export interface SkillTrackView {
   focusLabel: string;
   focusDesc: string;
   focused: boolean;
+  /** คนใกล้ชิดที่รู้วิชาสายนี้และช่วยแนะ (systems/learned.ts) */
+  guide?: string;
   /** ความชำนาญในหลอด และราคาแต้มถัดไป */
   xp: number;
   price: number;
