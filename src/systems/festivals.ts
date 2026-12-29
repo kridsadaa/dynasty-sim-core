@@ -107,7 +107,7 @@ const STAGES: Array<[number, string]> = [[13, 'child'], [20, 'youth'], [55, 'adu
 const stageOf = (ctx: Ctx, ch: Character) => STAGES.find(([max]) => ageOf(ctx, ch) < max)![1];
 
 /** เรื่องที่มาบ่อยและไม่มีอะไรต่างจากคราวก่อน → ตัวเลือกที่กลายเป็นนิสัยได้เหมือนงานประจำปี (ไม่ลงเงินหรือเสี่ยงเจ็บตัวแทนผู้เล่น) */
-const HABITUAL = new Map([['career.gift_offered', ['accept', 'refuse', 'report']], ['skill.muay_sparring', ['sword', 'watch']], ['trade.junk_offer', ['decline']]]);
+const HABITUAL = new Map([['career.gift_offered', ['refuse', 'report']], ['skill.muay_sparring', ['sword', 'watch']], ['trade.junk_offer', ['decline']]]);
 
 /** คนที่ตัวเลือกนี้เกี่ยวข้อง (role อื่นนอกจาก actor ที่ effect อ้างถึง) — เปลี่ยนคนแล้วต้องถามใหม่ */
 function involved(p: PreparedEvent, optionId: string): string {

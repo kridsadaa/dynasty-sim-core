@@ -3271,7 +3271,6 @@
       {"key": "event.death.betel", "when": [{"type": "tie", "role": "deceased", "in": ["grandparent"]}]},
       {"key": "event.death"}
     ],
-    "loose": {"elder": "คนแก่ = ตัวเราหรือคำทั่วไป"},
     "contextTags": [],
     "variables": {
       "tie": {
