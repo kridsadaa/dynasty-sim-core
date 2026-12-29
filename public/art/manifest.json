@@ -8001,6 +8001,30 @@
       "alt": "เรือนไม้เก่า กระเบื้องหลังคาแตกเป็นช่อง มีเสื่อทับด้วยก้อนหินปิดไว้ บานหน้าต่างห้อย ไม้ไผ่ค้ำข้างเรือน ขั้นบันไดหักไปขั้นหนึ่ง",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.kin_raised_news",
+      "file": "art/scene.kin_raised_news.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.kin_raised",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "ชานเรือนไม้ คนมาส่งข่าวนั่งนึกชื่อที่ต้องบอก ชายหญิงเจ้าของเรือนนั่งฟังอยู่",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.kin_case_cloth",
+      "file": "art/scene.kin_case_cloth.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.kin_case.home"
+      ],
+      "alt": "ในเรือนยามเย็น ผ้าผืนดีพับวางหน้าหีบไม้ ชายคนหนึ่งนั่งหันหลังอยู่ที่ประตู",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

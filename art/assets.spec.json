@@ -8691,6 +8691,28 @@
       "loreRefs": [
         "material.house_styles_game"
       ]
+    },
+    {
+      "id": "scene.kin_raised_news",
+      "style": "reality",
+      "tags": [
+        "text:event.kin_raised",
+        "period:old",
+        "period:early"
+      ],
+      "alt": "ชานเรือนไม้ คนมาส่งข่าวนั่งนึกชื่อที่ต้องบอก ชายหญิงเจ้าของเรือนนั่งฟังอยู่",
+      "subject": "About 1840: a messenger on the terrace tries to recall a long name while the couple of the house listen.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.kin_case_cloth",
+      "style": "reality",
+      "tags": [
+        "text:event.kin_case.home"
+      ],
+      "alt": "ในเรือนยามเย็น ผ้าผืนดีพับวางหน้าหีบไม้ ชายคนหนึ่งนั่งหันหลังอยู่ที่ประตู",
+      "subject": "Dusk: a folded length of fine cloth before a closed chest; a man sits in the doorway with his back to us.",
+      "loreRefs": []
     }
   ]
 }
