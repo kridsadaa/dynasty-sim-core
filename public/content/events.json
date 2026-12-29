@@ -2348,223 +2348,712 @@
       }
     ]
   },
-  "outing.lotus_f": {
-    "id": "outing.lotus_f",
-    "textKey": "event.outing_lotus",
-    "contextTags": [],
-    "roles": {
-      "actor": {},
-      "stranger": {}
-    },
-    "trigger": {
-      "weight": 0
-    },
-    "percepts": [],
-    "options": [
-      {
-        "id": "go",
-        "textKey": "event.outing_lotus.go",
-        "effects": [
-          {
-            "op": "skill",
-            "role": "actor",
-            "skill": "flowers",
-            "delta": 2
-          },
-          {
-            "op": "followUp",
-            "event": "outing.lotus_fall_f",
-            "chance": 0.2
-          }
-        ]
-      },
-      {
-        "id": "stay",
-        "textKey": "event.outing_lotus.stay",
-        "effects": [
-          { "op": "skill", "role": "actor", "skill": "housework", "delta": 1 }
-        ]
-      }
-    ]
-  },
   "outing.lotus_m": {
-    "id": "outing.lotus_m",
-    "textKey": "event.outing_lotus",
-    "contextTags": [],
-    "roles": {
-      "actor": {},
-      "stranger": {}
-    },
-    "trigger": {
-      "weight": 0
-    },
-    "percepts": [],
+    "id":"outing.lotus_m","textKey":"event.lotus_m","loreRefs":["kinship.lotus_boat_meeting"],"courting":"stranger","loose":{"alone":"พูดถึงคนในเรือลำนั้น ไม่ใช่เรือนของเรา","child":"เด็กในโรงเรียน ไม่ใช่เด็กในเรือน","reads":"เสียงเด็กอ่านบทเรียน ไม่ใช่ตัวเราอ่าน"},"slots":{"light":"era.light"},"contextTags":[],"roles":{"actor":{},"stranger":{}},"trigger":{"weight":0,"siege":false},"percepts":[],
+    "texts": [
+      {"key":"event.lotus_m.kept","when":[{"type":"recall","role":"stranger","topic":"date"}]},
+      {"key":"event.lotus_m.stood","when":[{"type":"recall","role":"stranger","topic":"stood"},{"type":"recall","role":"stranger","topic":"date","not":true}]},
+      {"key":"event.lotus_m.refused","when":[{"type":"recall","role":"stranger","topic":"refused","within":3},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_m.courting","when":[{"type":"courting","role":"stranger"},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_m.again_quiet","when":[{"type":"recall","role":"stranger","topic":"promise"},{"type":"recall","role":"stranger","topic":"wish.quiet"},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_m.again_promise","when":[{"type":"recall","role":"stranger","topic":"promise"},{"type":"recall","role":"stranger","topic":"wish.quiet","not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_m.again_told","when":[{"type":"recall","role":"stranger","topic":"told","within":3},{"type":"recall","role":"stranger","topic":"promise","not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_m.again","when":[{"type":"seen","event":"outing.lotus_m","withRole":"stranger","min":1},{"type":"recall","role":"stranger","topic":"promise","not":true},{"type":"recall","role":"stranger","topic":"told","within":3,"not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_m.face","when":[{"type":"seen","event":"outing.lotus_m","withRole":"stranger","min":1,"not":true},{"type":"relation","role":"stranger","kind":"acquaintance","min":0.2},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_m.stuck","when":[{"type":"seen","event":"outing.lotus_m","withRole":"stranger","min":1,"not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_m","claims":[{"type":"seen","event":"outing.lotus_m","withRole":"stranger","min":1,"not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]}
+    ],
     "options": [
-      {
-        "id": "go",
-        "textKey": "event.outing_lotus.go",
-        "effects": [
-          {
-            "op": "skill",
-            "role": "actor",
-            "skill": "flowers",
-            "delta": 2
-          },
-          {
-            "op": "followUp",
-            "event": "outing.lotus_fall_m",
-            "chance": 0.2
-          }
-        ]
-      },
-      {
-        "id": "stay",
-        "textKey": "event.outing_lotus.stay",
-        "effects": [
-          { "op": "skill", "role": "actor", "skill": "housework", "delta": 1 }
-        ]
-      }
-    ]
-  },
-  "outing.lotus_fall_f": {
-    "id": "outing.lotus_fall_f",
-    "textKey": "event.lotus_fall_f",
-    "contextTags": [],
-    "roles": {
-      "actor": {},
-      "stranger": {}
-    },
-    "trigger": {
-      "weight": 0
-    },
-    "percepts": [],
-    "options": [
-      {
-        "id": "flee",
-        "textKey": "event.lotus_fall_f.flee",
-        "effects": [
-          {
-            "op": "relation",
-            "role": "actor",
-            "toward": "stranger",
-            "kind": "acquaintance",
-            "atLeast": 0.35
-          },
-          {
-            "op": "relation",
-            "role": "stranger",
-            "toward": "actor",
-            "kind": "acquaintance",
-            "atLeast": 0.35
-          },
-          {
-            "op": "stress",
-            "role": "actor",
-            "delta": 0.03
-          }
-        ]
-      },
-      {
-        "id": "talk",
-        "textKey": "event.lotus_fall_f.talk",
-        "resist": [
-          {
-            "source": "personality",
-            "trait": "boldness",
-            "invert": true,
-            "weight": 0.6,
-            "reasonKey": "shy"
-          }
+      {"id":"hand","textKey":"event.lotus_m.do.hand","after":["event.lotus_m.stuck"],"talk":"warm","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.1}]},
+      {"id":"laugh","textKey":"event.lotus_m.do.laugh","after":["event.lotus_m.stuck"],"talk":"laughed","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3}]},
+      {"id":"away","textKey":"event.lotus_m.do.away","after":["event.lotus_m.stuck"],"effects":[{"op":"skill","role":"actor","skill":"flowers","delta":2},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.1}], "replies": [
+          {"key":"event.lotus_m.away.any"}
+        ] },
+      {"id":"dive","textKey":"event.lotus_m.do.dive","after":["event.lotus_m"],"resist":[{"source":"personality","trait":"boldness","invert":true,"weight":0.7,"reasonKey":"timid"}],"talk":"wet","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.3}]},
+      {"id":"pole","textKey":"event.lotus_m.do.pole","after":["event.lotus_m"],"talk":"wet","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.2}]},
+      {"id":"shout","textKey":"event.lotus_m.do.shout","after":["event.lotus_m"],"effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.25},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.25}], "replies": [
+          {"key":"event.lotus_m.shout.any"}
+        ] },
+      {"id":"go","textKey":"event.lotus_m.do.go","after":["event.lotus_m.kept"],"talk":"date","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date","forget":true},{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5}]},
+      {"id":"skip","textKey":"event.lotus_m.do.skip","after":["event.lotus_m.kept"],"effects":[{"op":"skill","role":"actor","skill":"housework","delta":1}], "replies": [
+          {"key":"event.lotus_m.skip.any","sign":"talk.sign.waiting","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"grudge","delta":0.15},{"op":"remember","role":"actor","with":"stranger","topic":"date","forget":true},{"op":"remember","role":"actor","with":"stranger","topic":"stood"}]}
+        ] },
+      {"id":"sorry","textKey":"event.lotus_m.do.sorry","after":["event.lotus_m.refused"],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused","forget":true}], "replies": [
+          {"key":"event.lotus_m.sorry.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05}]},
+          {"key":"event.lotus_m.sorry.stiff"}
+        ] },
+      {"id":"explain","textKey":"event.lotus_m.do.explain","after":["event.lotus_m.stood"],"effects":[], "replies": [
+          {"key":"event.lotus_m.explain.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.45}],"sign":"talk.sign.softens","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"grudge","delta":-0.15},{"op":"remember","role":"actor","with":"stranger","topic":"stood","forget":true}]},
+          {"key":"event.lotus_m.explain.stiff","sign":"talk.sign.stiff","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"grudge","delta":-0.05},{"op":"remember","role":"actor","with":"stranger","topic":"stood","forget":true}]}
+        ] },
+      {"id":"fulfil","textKey":"event.lotus_m.do.fulfil","texts":[{"key":"event.lotus_m.do.fulfil.quiet","when":[{"type":"recall","role":"stranger","topic":"wish.quiet"}]}],"after":["event.lotus_m.again_promise","event.lotus_m.again_quiet"],"talk":"arrived","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.55},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.55},{"op":"remember","role":"actor","with":"stranger","topic":"promise","forget":true},{"op":"remember","role":"actor","with":"stranger","topic":"went"}]},
+      {"id":"greet","textKey":"event.lotus_m.do.greet","after":["event.lotus_m.courting","event.lotus_m.again_quiet","event.lotus_m.again_promise","event.lotus_m.again_told","event.lotus_m.again","event.lotus_m.face"],"talk":"side","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35},{"op":"skill","role":"actor","skill":"flowers","delta":1}]},
+      {"id":"pass","textKey":"event.lotus_m.do.pass","after":["event.lotus_m.stood","event.lotus_m.refused","event.lotus_m.courting","event.lotus_m.again_quiet","event.lotus_m.again_promise","event.lotus_m.again_told","event.lotus_m.again","event.lotus_m.face"],"effects":[{"op":"skill","role":"actor","skill":"flowers","delta":2}]}
+    ],
+    "nodes": {
+      "warm": {
+        "replies": [
+          {"key":"event.lotus_m.warm.funny","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.55}]},
+          {"key":"event.lotus_m.warm.proud","when":[{"type":"nature","role":"stranger","trait":"pride","min":0.6}]},
+          {"key":"event.lotus_m.warm.shy","when":[{"type":"nature","role":"stranger","trait":"boldness","max":0.4}],"why":"talk.manner.shy"},
+          {"key":"event.lotus_m.warm.any"}
         ],
-        "effects": [
-          {
-            "op": "relation",
-            "role": "actor",
-            "toward": "stranger",
-            "kind": "acquaintance",
-            "atLeast": 0.55
-          },
-          {
-            "op": "relation",
-            "role": "stranger",
-            "toward": "actor",
-            "kind": "acquaintance",
-            "atLeast": 0.55
-          },
-          {
-            "op": "relation",
-            "role": "actor",
-            "toward": "stranger",
-            "kind": "friend",
-            "atLeast": 0.3
-          }
-        ]
-      }
-    ]
-  },
-  "outing.lotus_fall_m": {
-    "id": "outing.lotus_fall_m",
-    "textKey": "event.lotus_fall_m",
-    "contextTags": [],
-    "roles": {
-      "actor": {},
-      "stranger": {}
-    },
-    "trigger": {
-      "weight": 0
-    },
-    "percepts": [],
-    "options": [
-      {
-        "id": "dive",
-        "textKey": "event.lotus_fall_m.dive",
-        "resist": [
-          {
-            "source": "personality",
-            "trait": "boldness",
-            "invert": true,
-            "weight": 0.7,
-            "reasonKey": "timid"
-          }
-        ],
-        "effects": [
-          {
-            "op": "relation",
-            "role": "actor",
-            "toward": "stranger",
-            "kind": "acquaintance",
-            "atLeast": 0.55
-          },
-          {
-            "op": "relation",
-            "role": "stranger",
-            "toward": "actor",
-            "kind": "acquaintance",
-            "atLeast": 0.6
-          },
-          {
-            "op": "relation",
-            "role": "stranger",
-            "toward": "actor",
-            "kind": "gratitude",
-            "atLeast": 0.5
-          }
+        "options": [
+          {"id":"wish","textKey":"event.lotus_m.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_m.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_m.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"tell","textKey":"event.lotus_m.do.tell","texts":[{"key":"event.lotus_m.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_m.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_m.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_m.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_m.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_m.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"lead","textKey":"event.lotus_m.do.lead","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.2},{"op":"skill","role":"actor","skill":"flowers","delta":1}], "replies": [
+              {"key":"event.lotus_m.lead.near","when":[{"type":"leaning","role":"stranger","min":0.45}]},
+              {"key":"event.lotus_m.lead.far"}
+            ] }
         ]
       },
-      {
-        "id": "shout",
-        "textKey": "event.lotus_fall_m.shout",
-        "effects": [
-          {
-            "op": "relation",
-            "role": "actor",
-            "toward": "stranger",
-            "kind": "acquaintance",
-            "atLeast": 0.25
-          }
+      "laughed": {
+        "replies": [
+          {"key":"event.lotus_m.laughed.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.55}],"sign":"talk.sign.laugh_ok","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1}]},
+          {"key":"event.lotus_m.laughed.cross","when":[{"type":"nature","role":"stranger","trait":"neuroticism","min":0.6}],"why":"talk.manner.cross","sign":"talk.sign.laugh_bad","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"grudge","delta":0.1}]},
+          {"key":"event.lotus_m.laughed.any","sign":"talk.sign.laugh_ok"}
+        ],
+        "options": [
+          {"id":"wish","textKey":"event.lotus_m.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_m.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_m.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"tell","textKey":"event.lotus_m.do.tell","texts":[{"key":"event.lotus_m.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_m.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_m.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_m.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_m.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_m.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"lead","textKey":"event.lotus_m.do.lead","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.2},{"op":"skill","role":"actor","skill":"flowers","delta":1}], "replies": [
+              {"key":"event.lotus_m.lead.near","when":[{"type":"leaning","role":"stranger","min":0.45}]},
+              {"key":"event.lotus_m.lead.far"}
+            ] }
+        ]
+      },
+      "wet": {
+        "replies": [
+          {"key":"event.lotus_m.wet.funny","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}]},
+          {"key":"event.lotus_m.wet.shy","when":[{"type":"nature","role":"stranger","trait":"boldness","max":0.45}],"why":"talk.manner.shaken"},
+          {"key":"event.lotus_m.wet.any"}
+        ],
+        "options": [
+          {"id":"wish","textKey":"event.lotus_m.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_m.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_m.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"tell","textKey":"event.lotus_m.do.tell","texts":[{"key":"event.lotus_m.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_m.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_m.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_m.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_m.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_m.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"ferry","textKey":"event.lotus_m.do.ferry","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.2},{"op":"skill","role":"actor","skill":"flowers","delta":1}], "replies": [
+              {"key":"event.lotus_m.ferry.near","when":[{"type":"leaning","role":"stranger","min":0.45}]},
+              {"key":"event.lotus_m.ferry.far"}
+            ] }
+        ]
+      },
+      "side": {
+        "replies": [
+          {"key":"event.lotus_m.side.court","when":[{"type":"courting","role":"stranger"},{"type":"leaning","role":"stranger","min":0.55}]},
+          {"key":"event.lotus_m.side.shy","when":[{"type":"nature","role":"stranger","trait":"boldness","max":0.4}],"once":true,"why":"talk.manner.shy"},
+          {"key":"event.lotus_m.side.teach","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"once":true},
+          {"key":"event.lotus_m.side.count","when":[{"type":"nature","role":"stranger","trait":"boldness","min":0.5}],"once":true},
+          {"key":"event.lotus_m.side.any"}
+        ],
+        "options": [
+          {"id":"wish","textKey":"event.lotus_m.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_m.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_m.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"tell","textKey":"event.lotus_m.do.tell","texts":[{"key":"event.lotus_m.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_m.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_m.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_m.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_m.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_m.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"beside","textKey":"event.lotus_m.do.beside","effects":[{"op":"skill","role":"actor","skill":"flowers","delta":2},{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}], "replies": [
+              {"key":"event.lotus_m.beside.near","when":[{"type":"leaning","role":"stranger","min":0.5}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05}]},
+              {"key":"event.lotus_m.beside.sink","once":true},
+              {"key":"event.lotus_m.beside.far"}
+            ] }
+        ]
+      },
+      "date": {
+        "replies": [
+          {"key":"event.lotus_m.date.early","when":[{"type":"leaning","role":"stranger","min":0.62}]},
+          {"key":"event.lotus_m.date.any"}
+        ],
+        "options": [
+          {"id":"plain","textKey":"event.lotus_m.do.plain","conditions":[{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"agreed","not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_m.plain.yes","when":[{"type":"leaning","role":"stranger","min":0.6}],"sign":"talk.sign.willing","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.15},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.15},{"op":"remember","role":"actor","with":"stranger","topic":"agreed"}]},
+              {"key":"event.lotus_m.plain.wait","sign":"talk.sign.unsure","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05}]}
+            ] },
+          {"id":"wish","textKey":"event.lotus_m.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_m.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_m.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"fill","textKey":"event.lotus_m.do.fill","effects":[{"op":"skill","role":"actor","skill":"flowers","delta":2},{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"intent","role":"actor","odds":0.03,"with":"stranger"}], "replies": [
+              {"key":"event.lotus_m.fill.any"}
+            ] }
+        ]
+      },
+      "wish": {
+        "replies": [
+          {"key":"event.lotus_m.wish.school","when":[{"type":"year","min":2441},{"type":"reads","role":"stranger","not":true},{"type":"nature","role":"stranger","trait":"imagination","min":0.5}],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.school"}]},
+          {"key":"event.lotus_m.wish.far","when":[{"type":"nature","role":"stranger","trait":"imagination","min":0.5}],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.far"}]},
+          {"key":"event.lotus_m.wish.market","when":[{"type":"nature","role":"stranger","trait":"boldness","min":0.5}],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.market"}]},
+          {"key":"event.lotus_m.wish.temple","when":[{"type":"nature","role":"stranger","trait":"piety","min":0.5}],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.temple"}]},
+          {"key":"event.lotus_m.wish.quiet","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.quiet"}]}
+        ],
+        "options": [
+          {"id":"promise","textKey":"event.lotus_m.do.promise","texts":[{"key":"event.lotus_m.do.promise.quiet","when":[{"type":"recall","role":"stranger","topic":"wish.quiet"}]}],"conditions":[{"type":"recall","role":"stranger","topic":"promise","not":true},{"type":"recall","role":"stranger","topic":"went","not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_m.promise.quiet","when":[{"type":"recall","role":"stranger","topic":"wish.quiet"}],"sign":"talk.sign.promise","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]},
+              {"key":"event.lotus_m.promise.count","when":[{"type":"leaning","role":"stranger","min":0.45}],"sign":"talk.sign.promise","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]},
+              {"key":"event.lotus_m.promise.doubt","sign":"talk.sign.promise","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_m.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_m.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"gift","textKey":"event.lotus_m.do.gift","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.15}], "replies": [
+              {"key":"event.lotus_m.gift.pride","when":[{"type":"nature","role":"stranger","trait":"pride","min":0.55}]},
+              {"key":"event.lotus_m.gift.wet","once":true},
+              {"key":"event.lotus_m.gift.any"}
+            ] }
+        ]
+      },
+      "still": {
+        "replies": [
+          {"key":"event.lotus_m.still.school","when":[{"type":"recall","role":"stranger","topic":"wish.school"}]},
+          {"key":"event.lotus_m.still.far","when":[{"type":"recall","role":"stranger","topic":"wish.far"}]},
+          {"key":"event.lotus_m.still.market","when":[{"type":"recall","role":"stranger","topic":"wish.market"}]},
+          {"key":"event.lotus_m.still.temple","when":[{"type":"recall","role":"stranger","topic":"wish.temple"}]},
+          {"key":"event.lotus_m.still.quiet"}
+        ],
+        "options": [
+          {"id":"promise","textKey":"event.lotus_m.do.promise","texts":[{"key":"event.lotus_m.do.promise.quiet","when":[{"type":"recall","role":"stranger","topic":"wish.quiet"}]}],"conditions":[{"type":"recall","role":"stranger","topic":"promise","not":true},{"type":"recall","role":"stranger","topic":"went","not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_m.promise.quiet","when":[{"type":"recall","role":"stranger","topic":"wish.quiet"}],"sign":"talk.sign.promise","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]},
+              {"key":"event.lotus_m.promise.count","when":[{"type":"leaning","role":"stranger","min":0.45}],"sign":"talk.sign.promise","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]},
+              {"key":"event.lotus_m.promise.doubt","sign":"talk.sign.promise","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_m.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_m.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"gift","textKey":"event.lotus_m.do.gift","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.15}], "replies": [
+              {"key":"event.lotus_m.gift.pride","when":[{"type":"nature","role":"stranger","trait":"pride","min":0.55}]},
+              {"key":"event.lotus_m.gift.wet","once":true},
+              {"key":"event.lotus_m.gift.any"}
+            ] }
+        ]
+      },
+      "home": {
+        "replies": [
+          {"key":"event.lotus_m.home.farmer","when":[{"type":"local","role":"stranger","trade":["farmer"]}]},
+          {"key":"event.lotus_m.home.orchard","when":[{"type":"local","role":"stranger","trade":["orchard"]}]},
+          {"key":"event.lotus_m.home.gold","when":[{"type":"local","role":"stranger","trade":["goldsmith"]}]},
+          {"key":"event.lotus_m.home.wood","when":[{"type":"local","role":"stranger","trade":["carpenter"]}]},
+          {"key":"event.lotus_m.home.herbs","when":[{"type":"local","role":"stranger","trade":["herbalist"]}]},
+          {"key":"event.lotus_m.home.boat","when":[{"type":"local","role":"stranger","trade":["boat_trader"]}]},
+          {"key":"event.lotus_m.home.noble","when":[{"type":"local","role":"stranger","trade":["noble"]}]},
+          {"key":"event.lotus_m.home.any"}
+        ],
+        "options": [
+          {"id":"invite","textKey":"event.lotus_m.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_m.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"gift","textKey":"event.lotus_m.do.gift","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.15}], "replies": [
+              {"key":"event.lotus_m.gift.pride","when":[{"type":"nature","role":"stranger","trait":"pride","min":0.55}]},
+              {"key":"event.lotus_m.gift.wet","once":true},
+              {"key":"event.lotus_m.gift.any"}
+            ] },
+          {"id":"stay","textKey":"event.lotus_m.do.stay","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"stress","role":"actor","delta":-0.02}], "replies": [
+              {"key":"event.lotus_m.stay.any"}
+            ] }
+        ]
+      },
+      "arrived": {
+        "replies": [
+          {"key":"event.lotus_m.arrived.school","when":[{"type":"recall","role":"stranger","topic":"wish.school"}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.15}]},
+          {"key":"event.lotus_m.arrived.far","when":[{"type":"recall","role":"stranger","topic":"wish.far"}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.15}]},
+          {"key":"event.lotus_m.arrived.market","when":[{"type":"recall","role":"stranger","topic":"wish.market"}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.15}]},
+          {"key":"event.lotus_m.arrived.temple","when":[{"type":"recall","role":"stranger","topic":"wish.temple"}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"merit","role":"actor","delta":0.5}]},
+          {"key":"event.lotus_m.arrived.quiet","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"stress","role":"actor","delta":-0.03}]}
+        ],
+        "options": [
+          {"id":"invite","textKey":"event.lotus_m.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_m.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_m.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_m.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"tell","textKey":"event.lotus_m.do.tell","texts":[{"key":"event.lotus_m.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_m.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_m.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_m.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"back","textKey":"event.lotus_m.do.back","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1}], "replies": [
+              {"key":"event.lotus_m.back.near","when":[{"type":"leaning","role":"stranger","min":0.55}]},
+              {"key":"event.lotus_m.back.any"}
+            ] }
         ]
       }
-    ]
+    }
+  },
+  "outing.lotus_f": {
+    "id":"outing.lotus_f","textKey":"event.lotus_f","loreRefs":["kinship.lotus_boat_meeting"],"courting":"stranger","loose":{"elder":"คนแก่แถวบ้านเขา ไม่ใช่คนในเรือน","first":"คำพูดของเขาเอง ไม่ได้บอกว่าเป็นครั้งแรกของเรา"},"slots":{"light":"era.light"},"contextTags":[],"roles":{"actor":{},"stranger":{}},"trigger":{"weight":0,"siege":false},"percepts":[],
+    "texts": [
+      {"key":"event.lotus_f.kept","when":[{"type":"recall","role":"stranger","topic":"date"}]},
+      {"key":"event.lotus_f.stood","when":[{"type":"recall","role":"stranger","topic":"stood"},{"type":"recall","role":"stranger","topic":"date","not":true}]},
+      {"key":"event.lotus_f.refused","when":[{"type":"recall","role":"stranger","topic":"refused","within":3},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_f.courting","when":[{"type":"courting","role":"stranger"},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_f.again_promise","when":[{"type":"recall","role":"stranger","topic":"promise"},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_f.again_told","when":[{"type":"recall","role":"stranger","topic":"told","within":3},{"type":"recall","role":"stranger","topic":"promise","not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_f.again","when":[{"type":"seen","event":"outing.lotus_f","withRole":"stranger","min":1},{"type":"recall","role":"stranger","topic":"promise","not":true},{"type":"recall","role":"stranger","topic":"told","within":3,"not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_f.face","when":[{"type":"seen","event":"outing.lotus_f","withRole":"stranger","min":1,"not":true},{"type":"relation","role":"stranger","kind":"acquaintance","min":0.2},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_f.sunk","when":[{"type":"seen","event":"outing.lotus_f","withRole":"stranger","min":1,"not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]},
+      {"key":"event.lotus_f","claims":[{"type":"seen","event":"outing.lotus_f","withRole":"stranger","min":1,"not":true},{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"date","not":true},{"type":"recall","role":"stranger","topic":"refused","within":3,"not":true},{"type":"recall","role":"stranger","topic":"stood","not":true}]}
+    ],
+    "options": [
+      {"id":"haul","textKey":"event.lotus_f.do.haul","after":["event.lotus_f.sunk"],"talk":"hauled","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.2}]},
+      {"id":"ask","textKey":"event.lotus_f.do.ask","after":["event.lotus_f.sunk"],"talk":"why","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3}]},
+      {"id":"call","textKey":"event.lotus_f.do.call","after":["event.lotus_f.sunk"],"effects":[{"op":"skill","role":"actor","skill":"flowers","delta":1},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.1}], "replies": [
+          {"key":"event.lotus_f.call.any"}
+        ] },
+      {"id":"laugh","textKey":"event.lotus_f.do.laugh","after":["event.lotus_f"],"resist":[{"source":"personality","trait":"boldness","invert":true,"weight":0.6,"reasonKey":"bashful"}],"talk":"dry","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.45},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.45},{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1}]},
+      {"id":"thank","textKey":"event.lotus_f.do.thank","after":["event.lotus_f"],"talk":"dry","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+      {"id":"flee","textKey":"event.lotus_f.do.flee","after":["event.lotus_f"],"effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35},{"op":"stress","role":"actor","delta":0.02}], "replies": [
+          {"key":"event.lotus_f.flee.any"}
+        ] },
+      {"id":"go","textKey":"event.lotus_f.do.go","after":["event.lotus_f.kept"],"talk":"date","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date","forget":true},{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5}]},
+      {"id":"skip","textKey":"event.lotus_f.do.skip","after":["event.lotus_f.kept"],"effects":[{"op":"skill","role":"actor","skill":"housework","delta":1}], "replies": [
+          {"key":"event.lotus_f.skip.any","sign":"talk.sign.waiting","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"grudge","delta":0.15},{"op":"remember","role":"actor","with":"stranger","topic":"date","forget":true},{"op":"remember","role":"actor","with":"stranger","topic":"stood"}]}
+        ] },
+      {"id":"sorry","textKey":"event.lotus_f.do.sorry","after":["event.lotus_f.refused"],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused","forget":true}], "replies": [
+          {"key":"event.lotus_f.sorry.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05}]},
+          {"key":"event.lotus_f.sorry.stiff"}
+        ] },
+      {"id":"explain","textKey":"event.lotus_f.do.explain","after":["event.lotus_f.stood"],"effects":[], "replies": [
+          {"key":"event.lotus_f.explain.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.45}],"sign":"talk.sign.softens","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"grudge","delta":-0.15},{"op":"remember","role":"actor","with":"stranger","topic":"stood","forget":true}]},
+          {"key":"event.lotus_f.explain.stiff","sign":"talk.sign.stiff","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"grudge","delta":-0.05},{"op":"remember","role":"actor","with":"stranger","topic":"stood","forget":true}]}
+        ] },
+      {"id":"fulfil","textKey":"event.lotus_f.do.fulfil","after":["event.lotus_f.again_promise"],"talk":"arrived","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.55},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.55},{"op":"remember","role":"actor","with":"stranger","topic":"promise","forget":true},{"op":"remember","role":"actor","with":"stranger","topic":"went"}]},
+      {"id":"greet","textKey":"event.lotus_f.do.greet","after":["event.lotus_f.courting","event.lotus_f.again_promise","event.lotus_f.again_told","event.lotus_f.again","event.lotus_f.face"],"talk":"side","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35},{"op":"skill","role":"actor","skill":"flowers","delta":1}]},
+      {"id":"pass","textKey":"event.lotus_f.do.pass","after":["event.lotus_f.stood","event.lotus_f.refused","event.lotus_f.courting","event.lotus_f.again_promise","event.lotus_f.again_told","event.lotus_f.again","event.lotus_f.face"],"effects":[{"op":"skill","role":"actor","skill":"flowers","delta":2}]}
+    ],
+    "nodes": {
+      "hauled": {
+        "replies": [
+          {"key":"event.lotus_f.hauled.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.55}]},
+          {"key":"event.lotus_f.hauled.shy","when":[{"type":"nature","role":"stranger","trait":"boldness","max":0.4}],"why":"talk.manner.shy"},
+          {"key":"event.lotus_f.hauled.any"}
+        ],
+        "options": [
+          {"id":"wish","textKey":"event.lotus_f.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_f.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_f.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"tell","textKey":"event.lotus_f.do.tell","texts":[{"key":"event.lotus_f.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_f.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_f.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_f.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_f.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_f.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"tow","textKey":"event.lotus_f.do.tow","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.2},{"op":"skill","role":"actor","skill":"flowers","delta":1}], "replies": [
+              {"key":"event.lotus_f.tow.near","when":[{"type":"leaning","role":"stranger","min":0.48}]},
+              {"key":"event.lotus_f.tow.far"}
+            ] }
+        ]
+      },
+      "why": {
+        "replies": [
+          {"key":"event.lotus_f.why.vow","when":[{"type":"nature","role":"stranger","trait":"piety","min":0.55}]},
+          {"key":"event.lotus_f.why.proud","when":[{"type":"nature","role":"stranger","trait":"pride","min":0.55}]},
+          {"key":"event.lotus_f.why.any"}
+        ],
+        "options": [
+          {"id":"wish","textKey":"event.lotus_f.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_f.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_f.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"tell","textKey":"event.lotus_f.do.tell","texts":[{"key":"event.lotus_f.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_f.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_f.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_f.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_f.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_f.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"tow","textKey":"event.lotus_f.do.tow","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.2},{"op":"skill","role":"actor","skill":"flowers","delta":1}], "replies": [
+              {"key":"event.lotus_f.tow.near","when":[{"type":"leaning","role":"stranger","min":0.48}]},
+              {"key":"event.lotus_f.tow.far"}
+            ] }
+        ]
+      },
+      "dry": {
+        "replies": [
+          {"key":"event.lotus_f.dry.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.55}]},
+          {"key":"event.lotus_f.dry.bold","when":[{"type":"nature","role":"stranger","trait":"boldness","min":0.5}]},
+          {"key":"event.lotus_f.dry.any"}
+        ],
+        "options": [
+          {"id":"wish","textKey":"event.lotus_f.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_f.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_f.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"tell","textKey":"event.lotus_f.do.tell","texts":[{"key":"event.lotus_f.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_f.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_f.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_f.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_f.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_f.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"dry_off","textKey":"event.lotus_f.do.dry_off","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3},{"op":"stress","role":"actor","delta":-0.02},{"op":"skill","role":"actor","skill":"flowers","delta":1}], "replies": [
+              {"key":"event.lotus_f.dry_off.near","when":[{"type":"leaning","role":"stranger","min":0.48}]},
+              {"key":"event.lotus_f.dry_off.far"}
+            ] }
+        ]
+      },
+      "side": {
+        "replies": [
+          {"key":"event.lotus_f.side.court","when":[{"type":"courting","role":"stranger"},{"type":"leaning","role":"stranger","min":0.55}]},
+          {"key":"event.lotus_f.side.shy","when":[{"type":"nature","role":"stranger","trait":"boldness","max":0.4}],"once":true,"why":"talk.manner.shy"},
+          {"key":"event.lotus_f.side.help","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"once":true},
+          {"key":"event.lotus_f.side.race","when":[{"type":"nature","role":"stranger","trait":"boldness","min":0.5}],"once":true},
+          {"key":"event.lotus_f.side.any"}
+        ],
+        "options": [
+          {"id":"wish","textKey":"event.lotus_f.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_f.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_f.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"tell","textKey":"event.lotus_f.do.tell","texts":[{"key":"event.lotus_f.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_f.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_f.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_f.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_f.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_f.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"beside","textKey":"event.lotus_f.do.beside","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.3},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.3},{"op":"skill","role":"actor","skill":"flowers","delta":2}], "replies": [
+              {"key":"event.lotus_f.beside.near","when":[{"type":"leaning","role":"stranger","min":0.48}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05}]},
+              {"key":"event.lotus_f.beside.far"}
+            ] }
+        ]
+      },
+      "date": {
+        "replies": [
+          {"key":"event.lotus_f.date.early","when":[{"type":"leaning","role":"stranger","min":0.62}]},
+          {"key":"event.lotus_f.date.any"}
+        ],
+        "options": [
+          {"id":"plain","textKey":"event.lotus_f.do.plain","conditions":[{"type":"courting","role":"stranger","not":true},{"type":"recall","role":"stranger","topic":"agreed","not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_f.plain.yes","when":[{"type":"leaning","role":"stranger","min":0.6}],"sign":"talk.sign.willing","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.15},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.15},{"op":"remember","role":"actor","with":"stranger","topic":"agreed"}]},
+              {"key":"event.lotus_f.plain.wait","sign":"talk.sign.unsure","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05}]}
+            ] },
+          {"id":"wish","textKey":"event.lotus_f.do.wish","conditions":[{"type":"recall","role":"stranger","topic":"wish","not":true}],"talk":"wish","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.4},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.4}]},
+          {"id":"still","textKey":"event.lotus_f.do.still","conditions":[{"type":"recall","role":"stranger","topic":"wish"},{"type":"recall","role":"stranger","topic":"still","not":true}],"talk":"still","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"still"}]},
+          {"id":"home","textKey":"event.lotus_f.do.home","conditions":[{"type":"recall","role":"stranger","topic":"still"},{"type":"recall","role":"stranger","topic":"home","not":true}],"talk":"home","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.5},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.5},{"op":"remember","role":"actor","with":"stranger","topic":"home"}]},
+          {"id":"fill","textKey":"event.lotus_f.do.fill","effects":[{"op":"skill","role":"actor","skill":"flowers","delta":2},{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"intent","role":"actor","odds":0.03,"with":"stranger"}], "replies": [
+              {"key":"event.lotus_f.fill.any"}
+            ] }
+        ]
+      },
+      "wish": {
+        "replies": [
+          {"key":"event.lotus_f.wish.far","when":[{"type":"nature","role":"stranger","trait":"imagination","min":0.5}],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.rice"}]},
+          {"key":"event.lotus_f.wish.house","when":[{"type":"nature","role":"stranger","trait":"boldness","min":0.5}],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.house"}]},
+          {"key":"event.lotus_f.wish.ferry","when":[{"type":"nature","role":"stranger","trait":"piety","min":0.5}],"effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.ferry"}]},
+          {"key":"event.lotus_f.wish.pond","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"wish.pond"}]}
+        ],
+        "options": [
+          {"id":"promise","textKey":"event.lotus_f.do.promise","conditions":[{"type":"recall","role":"stranger","topic":"promise","not":true},{"type":"recall","role":"stranger","topic":"went","not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_f.promise.sure","when":[{"type":"leaning","role":"stranger","min":0.45}],"sign":"talk.sign.promise_f","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]},
+              {"key":"event.lotus_f.promise.doubt","sign":"talk.sign.promise_f","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_f.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_f.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"gift","textKey":"event.lotus_f.do.gift","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.15}], "replies": [
+              {"key":"event.lotus_f.gift.pride","when":[{"type":"nature","role":"stranger","trait":"pride","min":0.55}]},
+              {"key":"event.lotus_f.gift.smell","once":true},
+              {"key":"event.lotus_f.gift.any"}
+            ] }
+        ]
+      },
+      "still": {
+        "replies": [
+          {"key":"event.lotus_f.still.rice","when":[{"type":"recall","role":"stranger","topic":"wish.rice"}]},
+          {"key":"event.lotus_f.still.house","when":[{"type":"recall","role":"stranger","topic":"wish.house"}]},
+          {"key":"event.lotus_f.still.ferry","when":[{"type":"recall","role":"stranger","topic":"wish.ferry"}]},
+          {"key":"event.lotus_f.still.pond"}
+        ],
+        "options": [
+          {"id":"promise","textKey":"event.lotus_f.do.promise","conditions":[{"type":"recall","role":"stranger","topic":"promise","not":true},{"type":"recall","role":"stranger","topic":"went","not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_f.promise.sure","when":[{"type":"leaning","role":"stranger","min":0.45}],"sign":"talk.sign.promise_f","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]},
+              {"key":"event.lotus_f.promise.doubt","sign":"talk.sign.promise_f","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.05},{"op":"remember","role":"actor","with":"stranger","topic":"promise"}]}
+            ] },
+          {"id":"invite","textKey":"event.lotus_f.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_f.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"gift","textKey":"event.lotus_f.do.gift","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.15}], "replies": [
+              {"key":"event.lotus_f.gift.pride","when":[{"type":"nature","role":"stranger","trait":"pride","min":0.55}]},
+              {"key":"event.lotus_f.gift.smell","once":true},
+              {"key":"event.lotus_f.gift.any"}
+            ] }
+        ]
+      },
+      "home": {
+        "replies": [
+          {"key":"event.lotus_f.home.farmer","when":[{"type":"local","role":"stranger","trade":["farmer"]}]},
+          {"key":"event.lotus_f.home.orchard","when":[{"type":"local","role":"stranger","trade":["orchard"]}]},
+          {"key":"event.lotus_f.home.gold","when":[{"type":"local","role":"stranger","trade":["goldsmith"]}]},
+          {"key":"event.lotus_f.home.wood","when":[{"type":"local","role":"stranger","trade":["carpenter"]}]},
+          {"key":"event.lotus_f.home.herbs","when":[{"type":"local","role":"stranger","trade":["herbalist"]}]},
+          {"key":"event.lotus_f.home.boat","when":[{"type":"local","role":"stranger","trade":["boat_trader"]}]},
+          {"key":"event.lotus_f.home.noble","when":[{"type":"local","role":"stranger","trade":["noble"]},{"type":"year","max":2415}]},
+          {"key":"event.lotus_f.home.noble_late","when":[{"type":"local","role":"stranger","trade":["noble"]},{"type":"year","min":2416}]},
+          {"key":"event.lotus_f.home.any"}
+        ],
+        "options": [
+          {"id":"invite","textKey":"event.lotus_f.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_f.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"gift","textKey":"event.lotus_f.do.gift","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"gratitude","delta":0.15}], "replies": [
+              {"key":"event.lotus_f.gift.pride","when":[{"type":"nature","role":"stranger","trait":"pride","min":0.55}]},
+              {"key":"event.lotus_f.gift.smell","once":true},
+              {"key":"event.lotus_f.gift.any"}
+            ] },
+          {"id":"stay","textKey":"event.lotus_f.do.stay","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"stress","role":"actor","delta":-0.02}], "replies": [
+              {"key":"event.lotus_f.stay.any"}
+            ] }
+        ]
+      },
+      "arrived": {
+        "replies": [
+          {"key":"event.lotus_f.arrived.rice","when":[{"type":"recall","role":"stranger","topic":"wish.rice"}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.15}]},
+          {"key":"event.lotus_f.arrived.house","when":[{"type":"recall","role":"stranger","topic":"wish.house"}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.15}]},
+          {"key":"event.lotus_f.arrived.ferry","when":[{"type":"recall","role":"stranger","topic":"wish.ferry"}],"effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"merit","role":"actor","delta":0.5}]},
+          {"key":"event.lotus_f.arrived.pond","effects":[{"op":"relation","role":"stranger","toward":"actor","kind":"friend","delta":0.1},{"op":"stress","role":"actor","delta":-0.03}]}
+        ],
+        "options": [
+          {"id":"invite","textKey":"event.lotus_f.do.invite","conditions":[{"type":"recall","role":"stranger","topic":"date","not":true}],"closed":[{"when":[{"type":"recall","role":"stranger","topic":"refused","within":3}],"reason":"talk.closed.refused"}],"effects":[], "replies": [
+              {"key":"event.lotus_f.invite.yes","when":[{"type":"leaning","role":"stranger","min":0.52}],"once":true,"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.yes2","when":[{"type":"leaning","role":"stranger","min":0.52}],"sign":"talk.sign.willing","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"date"},{"op":"intent","role":"actor","odds":0.04,"with":"stranger"}]},
+              {"key":"event.lotus_f.invite.maybe","when":[{"type":"leaning","role":"stranger","min":0.42}],"once":true,"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.maybe2","when":[{"type":"leaning","role":"stranger","min":0.42}],"sign":"talk.sign.unsure","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"stranger","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+              {"key":"event.lotus_f.invite.no","sign":"talk.sign.unwilling","effects":[{"op":"remember","role":"actor","with":"stranger","topic":"refused"},{"op":"stress","role":"actor","delta":0.02}]}
+            ] },
+          {"id":"tell","textKey":"event.lotus_f.do.tell","texts":[{"key":"event.lotus_f.do.tell.grief","when":[{"type":"trouble","role":"actor","in":["grief"]}]},{"key":"event.lotus_f.do.tell.money","when":[{"type":"trouble","role":"actor","in":["money","labor"],"now":true}]}],"conditions":[{"type":"stress","min":0.2},{"type":"trouble","role":"actor","in":["money","labor","grief","crowded","kin_ill","strain"],"now":true},{"type":"recall","role":"stranger","topic":"told","within":2,"not":true}],"effects":[], "replies": [
+              {"key":"event.lotus_f.tell.kind","when":[{"type":"nature","role":"stranger","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.06},{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]},
+              {"key":"event.lotus_f.tell.awkward","sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"remember","role":"actor","with":"stranger","topic":"told"}]}
+            ] },
+          {"id":"back","textKey":"event.lotus_f.do.back","effects":[{"op":"relation","role":"actor","toward":"stranger","kind":"friend","delta":0.1}], "replies": [
+              {"key":"event.lotus_f.back.near","when":[{"type":"leaning","role":"stranger","min":0.55}]},
+              {"key":"event.lotus_f.back.any"}
+            ] }
+        ]
+      }
+    }
+  },
+  "outing.pond_home": {
+    "id":"outing.pond_home","textKey":"event.pond_home","loreRefs":["kinship.lotus_boat_meeting"],"contextTags":[],"roles":{"actor":{},"spouse":{}},"trigger":{"weight":0,"siege":false},"percepts":[],
+    "texts": [
+      {"key":"event.pond_home.cold","when":[{"type":"relation","role":"spouse","kind":"affection","by":"role","max":0.3}]},
+      {"key":"event.pond_home.met","when":[{"type":"seen","event":"outing.lotus_m","withRole":"spouse","min":1},{"type":"relation","role":"spouse","kind":"affection","by":"role","min":0.3}]},
+      {"key":"event.pond_home.met_f","when":[{"type":"seen","event":"outing.lotus_f","withRole":"spouse","min":1},{"type":"relation","role":"spouse","kind":"affection","by":"role","min":0.3}]},
+      {"key":"event.pond_home.new","when":[{"type":"wedYears","role":"spouse","max":2},{"type":"relation","role":"spouse","kind":"affection","by":"role","min":0.3},{"type":"seen","event":"outing.lotus_m","withRole":"spouse","min":1,"not":true},{"type":"seen","event":"outing.lotus_f","withRole":"spouse","min":1,"not":true}]},
+      {"key":"event.pond_home.old","when":[{"type":"age","min":45},{"type":"age","role":"spouse","min":40},{"type":"wedYears","role":"spouse","min":12},{"type":"relation","role":"spouse","kind":"affection","by":"role","min":0.3}]},
+      {"key":"event.pond_home","claims":[{"type":"relation","role":"spouse","kind":"affection","by":"role","min":0.3}]}
+    ],
+    "options": [
+      {"id":"then","textKey":"event.pond_home.do.then","after":["event.pond_home.met","event.pond_home.met_f"],"talk":"then","effects":[{"op":"bond","role":"spouse","toward":"actor","affection":0.02},{"op":"bond","role":"actor","toward":"spouse","affection":0.02}]},
+      {"id":"why","textKey":"event.pond_home.do.why","after":["event.pond_home.cold"],"talk":"cold","effects":[]},
+      {"id":"ask","textKey":"event.pond_home.do.ask","after":["event.pond_home.met","event.pond_home.met_f","event.pond_home.new","event.pond_home.old","event.pond_home"],"talk":"mind","effects":[]},
+      {"id":"tell","textKey":"event.pond_home.do.tell","conditions":[{"type":"stress","min":0.2}],"effects":[], "replies": [
+          {"key":"event.pond_home.tell.cold","when":[{"type":"relation","role":"spouse","kind":"affection","by":"role","max":0.3}],"sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"bond","role":"spouse","toward":"actor","affection":0.03}]},
+          {"key":"event.pond_home.tell.any","sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.07},{"op":"bond","role":"actor","toward":"spouse","affection":0.04}]}
+        ] },
+      {"id":"row","textKey":"event.pond_home.do.row","effects":[{"op":"skill","role":"actor","skill":"flowers","delta":1},{"op":"stress","role":"actor","delta":-0.03}], "replies": [
+          {"key":"event.pond_home.row.cold","when":[{"type":"relation","role":"spouse","kind":"affection","by":"role","max":0.3}]},
+          {"key":"event.pond_home.row.any","effects":[{"op":"bond","role":"spouse","toward":"actor","affection":0.02},{"op":"bond","role":"actor","toward":"spouse","affection":0.02}]}
+        ] }
+    ],
+    "nodes": {
+      "then": {
+        "replies": [
+          {"key":"event.pond_home.then.laughed","when":[{"type":"seen","event":"outing.lotus_m","withRole":"spouse","min":1,"option":"laugh"}]},
+          {"key":"event.pond_home.then.dived","when":[{"type":"seen","event":"outing.lotus_m","withRole":"spouse","min":1,"option":"dive"}]},
+          {"key":"event.pond_home.then.hauled","when":[{"type":"seen","event":"outing.lotus_f","withRole":"spouse","min":1,"option":"haul"}]},
+          {"key":"event.pond_home.then.flower","when":[{"type":"seen","event":"outing.lotus_f","withRole":"spouse","min":1,"option":"laugh"}]},
+          {"key":"event.pond_home.then.any"}
+        ],
+        "options": [
+          {"id":"first","textKey":"event.pond_home.do.first","effects":[{"op":"bond","role":"spouse","toward":"actor","affection":0.05},{"op":"bond","role":"actor","toward":"spouse","affection":0.05}], "replies": [
+              {"key":"event.pond_home.first.pride","when":[{"type":"nature","role":"spouse","trait":"pride","min":0.5}]},
+              {"key":"event.pond_home.first.any"}
+            ] },
+          {"id":"tell","textKey":"event.pond_home.do.tell","conditions":[{"type":"stress","min":0.2}],"effects":[], "replies": [
+              {"key":"event.pond_home.tell.cold","when":[{"type":"relation","role":"spouse","kind":"affection","by":"role","max":0.3}],"sign":"talk.sign.stiff","effects":[{"op":"stress","role":"actor","delta":-0.03},{"op":"bond","role":"spouse","toward":"actor","affection":0.03}]},
+              {"key":"event.pond_home.tell.any","sign":"talk.sign.listens","effects":[{"op":"stress","role":"actor","delta":-0.07},{"op":"bond","role":"actor","toward":"spouse","affection":0.04}]}
+            ] },
+          {"id":"temple","textKey":"event.pond_home.do.temple","effects":[{"op":"merit","role":"actor","delta":1},{"op":"bond","role":"spouse","toward":"actor","affection":0.02}], "replies": [
+              {"key":"event.pond_home.temple.any"}
+            ] },
+          {"id":"home","textKey":"event.pond_home.do.home","effects":[{"op":"skill","role":"actor","skill":"flowers","delta":1},{"op":"stress","role":"actor","delta":-0.03}], "replies": [
+              {"key":"event.pond_home.home.any"}
+            ] }
+        ]
+      },
+      "mind": {
+        "replies": [
+          {"key":"event.pond_home.mind.money","when":[{"type":"trouble","role":"spouse","in":["money"],"now":true}]},
+          {"key":"event.pond_home.mind.sick","when":[{"type":"trouble","role":"spouse","in":["kin_ill"],"now":true}]},
+          {"key":"event.pond_home.mind.grief","when":[{"type":"trouble","role":"spouse","in":["grief"]}]},
+          {"key":"event.pond_home.mind.crowded","when":[{"type":"trouble","role":"spouse","in":["crowded"],"now":true}]},
+          {"key":"event.pond_home.mind.tired","when":[{"type":"trouble","role":"spouse","in":["labor","strain","event","listen","ill","wound","history"]}],"why":"talk.manner.tired"},
+          {"key":"event.pond_home.mind.none"}
+        ],
+        "options": [
+          {"id":"listen","textKey":"event.pond_home.do.listen","after":["event.pond_home.mind.money","event.pond_home.mind.sick","event.pond_home.mind.grief","event.pond_home.mind.crowded","event.pond_home.mind.tired"],"effects":[{"op":"stress","role":"spouse","delta":-0.08},{"op":"bond","role":"spouse","toward":"actor","affection":0.05},{"op":"stress","role":"actor","delta":0.02}], "replies": [
+              {"key":"event.pond_home.listen.any"}
+            ] },
+          {"id":"coin","textKey":"event.pond_home.do.coin","after":["event.pond_home.mind.money"],"conditions":[{"type":"purse","min":4}],"effects":[{"op":"wealth","role":"actor","delta":-4},{"op":"stress","role":"spouse","delta":-0.14},{"op":"bond","role":"spouse","toward":"actor","affection":0.03}], "replies": [
+              {"key":"event.pond_home.coin.any"}
+            ] },
+          {"id":"temple","textKey":"event.pond_home.do.temple","effects":[{"op":"merit","role":"actor","delta":1},{"op":"bond","role":"spouse","toward":"actor","affection":0.02}], "replies": [
+              {"key":"event.pond_home.temple.any"}
+            ] },
+          {"id":"back","textKey":"event.pond_home.do.back","after":["event.pond_home.mind.none"],"effects":[{"op":"bond","role":"spouse","toward":"actor","affection":0.03},{"op":"bond","role":"actor","toward":"spouse","affection":0.03},{"op":"stress","role":"actor","delta":-0.03}], "replies": [
+              {"key":"event.pond_home.back.any"}
+            ] }
+        ]
+      },
+      "cold": {
+        "replies": [
+          {"key":"event.pond_home.cold.many","when":[{"type":"nature","role":"spouse","trait":"agreeableness","min":0.5}]},
+          {"key":"event.pond_home.cold.late","why":"talk.manner.away"}
+        ],
+        "options": [
+          {"id":"hear","textKey":"event.pond_home.do.hear","effects":[{"op":"bond","role":"spouse","toward":"actor","affection":0.08},{"op":"stress","role":"actor","delta":0.03}], "replies": [
+              {"key":"event.pond_home.hear.any"}
+            ] },
+          {"id":"answer","textKey":"event.pond_home.do.answer","effects":[{"op":"stress","role":"actor","delta":-0.03}], "replies": [
+              {"key":"event.pond_home.answer.kind","when":[{"type":"nature","role":"spouse","trait":"agreeableness","min":0.5}],"sign":"talk.sign.listens","effects":[{"op":"bond","role":"spouse","toward":"actor","affection":0.04}]},
+              {"key":"event.pond_home.answer.stiff","sign":"talk.sign.stiff","effects":[{"op":"bond","role":"spouse","toward":"actor","affection":-0.04}]}
+            ] },
+          {"id":"leave_it","textKey":"event.pond_home.do.leave_it","effects":[{"op":"skill","role":"actor","skill":"flowers","delta":1}], "replies": [
+              {"key":"event.pond_home.leave_it.any"}
+            ] }
+        ]
+      }
+    }
+  },
+  "outing.pond_friends": {
+    "id":"outing.pond_friends","textKey":"event.pond_friends","loreRefs":["kinship.lotus_boat_meeting"],"contextTags":[],"roles":{"actor":{},"friend":{}},"trigger":{"weight":0,"siege":false},"percepts":[],
+    "texts": [
+      {"key":"event.pond_friends.swear","when":[{"type":"recall","role":"friend","topic":"swear"}]},
+      {"key":"event.pond_friends.again","when":[{"type":"seen","event":"outing.pond_friends","withRole":"friend","min":1},{"type":"recall","role":"friend","topic":"swear","not":true}]},
+      {"key":"event.pond_friends","claims":[{"type":"seen","event":"outing.pond_friends","withRole":"friend","min":1,"not":true}]}
+    ],
+    "options": [
+      {"id":"go","textKey":"event.pond_friends.do.go","talk":"boat","effects":[{"op":"relation","role":"actor","toward":"friend","kind":"acquaintance","atLeast":0.35},{"op":"relation","role":"friend","toward":"actor","kind":"acquaintance","atLeast":0.35}]},
+      {"id":"stay","textKey":"event.pond_friends.do.stay","effects":[{"op":"skill","role":"actor","skill":"housework","delta":1}], "replies": [
+          {"key":"event.pond_friends.stay.any"}
+        ] }
+    ],
+    "nodes": {
+      "boat": {
+        "replies": [
+          {"key":"event.pond_friends.boat.bold","when":[{"type":"nature","role":"friend","trait":"boldness","min":0.55}]},
+          {"key":"event.pond_friends.boat.scared","when":[{"type":"nature","role":"friend","trait":"boldness","max":0.45}]},
+          {"key":"event.pond_friends.boat.any"}
+        ],
+        "options": [
+          {"id":"grow","textKey":"event.pond_friends.do.grow","conditions":[{"type":"recall","role":"friend","topic":"grow","not":true}],"talk":"grow","effects":[{"op":"relation","role":"actor","toward":"friend","kind":"acquaintance","atLeast":0.45},{"op":"relation","role":"friend","toward":"actor","kind":"acquaintance","atLeast":0.45}]},
+          {"id":"dare","textKey":"event.pond_friends.do.dare","risk":{"base":0.45,"factors":[{"source":"personality","trait":"boldness","weight":-0.2,"reasonKey":"bold"}],"hintKey":"risk.pond_fall","successKey":"event.pond_friends.dare.ok","fail":{"textKey":"event.pond_friends.dare.fell","effects":[{"op":"stress","role":"actor","delta":0.03},{"op":"relation","role":"friend","toward":"actor","kind":"friend","delta":0.05}]}},"effects":[{"op":"skill","role":"actor","skill":"flowers","delta":3},{"op":"relation","role":"friend","toward":"actor","kind":"friend","delta":0.1}]},
+          {"id":"race","textKey":"event.pond_friends.do.race","effects":[{"op":"skill","role":"actor","skill":"flowers","delta":2},{"op":"relation","role":"friend","toward":"actor","kind":"friend","delta":0.05},{"op":"relation","role":"actor","toward":"friend","kind":"friend","delta":0.05}], "replies": [
+              {"key":"event.pond_friends.race.any"}
+            ] }
+        ]
+      },
+      "grow": {
+        "replies": [
+          {"key":"event.pond_friends.grow.boat","when":[{"type":"nature","role":"friend","trait":"boldness","min":0.55}],"effects":[{"op":"remember","role":"actor","with":"friend","topic":"grow.boat"}]},
+          {"key":"event.pond_friends.grow.tales","when":[{"type":"nature","role":"friend","trait":"imagination","min":0.55}],"effects":[{"op":"remember","role":"actor","with":"friend","topic":"grow.tales"}]},
+          {"key":"event.pond_friends.grow.same","effects":[{"op":"remember","role":"actor","with":"friend","topic":"grow.same"}]}
+        ],
+        "options": [
+          {"id":"swear","textKey":"event.pond_friends.do.swear","effects":[{"op":"relation","role":"friend","toward":"actor","kind":"friend","delta":0.15},{"op":"relation","role":"actor","toward":"friend","kind":"friend","delta":0.15},{"op":"remember","role":"actor","with":"friend","topic":"swear"}], "replies": [
+              {"key":"event.pond_friends.swear.any"}
+            ] },
+          {"id":"tease","textKey":"event.pond_friends.do.tease","effects":[], "replies": [
+              {"key":"event.pond_friends.tease.fun","when":[{"type":"nature","role":"friend","trait":"agreeableness","min":0.5}],"sign":"talk.sign.laugh_ok_friend","effects":[{"op":"relation","role":"friend","toward":"actor","kind":"friend","delta":0.08},{"op":"relation","role":"actor","toward":"friend","kind":"friend","delta":0.08},{"op":"stress","role":"actor","delta":-0.03}]},
+              {"key":"event.pond_friends.tease.hurt","sign":"talk.sign.laugh_bad_friend","effects":[{"op":"relation","role":"friend","toward":"actor","kind":"grudge","delta":0.1}]}
+            ] },
+          {"id":"mine","textKey":"event.pond_friends.do.mine","effects":[{"op":"relation","role":"friend","toward":"actor","kind":"friend","delta":0.08},{"op":"relation","role":"actor","toward":"friend","kind":"friend","delta":0.08},{"op":"stress","role":"actor","delta":-0.02}], "replies": [
+              {"key":"event.pond_friends.mine.any"}
+            ] }
+        ]
+      }
+    }
   },
   "festival.holy_day": {
     "id": "festival.holy_day",

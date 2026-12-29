@@ -1,9 +1,12 @@
 import { yearsToDays } from '../core/calendar';
 import { ageOf, isAlive, must, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId, ChoreDomainDef, ChoreTaskDef, TagId } from '../core/types';
-import { singlePeer } from './acquaintance';
+import { isSingle, knownLocals, singlePeer } from './acquaintance';
 import { capability } from './body';
 import { livingSpouse } from './factory';
+import { appointedWith, forget, mayCourt } from './talk';
+import { besieged } from './war';
+import { whereabouts } from './whereabouts';
 import { bond } from './will';
 
 // ============================================================================
@@ -152,18 +155,48 @@ export function applyChore(
 }
 
 /**
- * หนุ่มสาววัยออกเรือนที่ยังไม่มีคู่: บางครั้งชวนกันพายเรือไปเก็บดอกบัวเอง — เรือโคลงตกน้ำ คนต่างเพศมาช่วย/ไปช่วยเขา
- * (ฉากแต่งจากภาพจำในละคร lore: kinship.lotus_boat_meeting) คนต่างเพศเป็นคนรู้จักที่ยังไม่มีคู่ ไม่มีก็เป็นคนใหม่ละแวกบ้าน
+ * เก็บดอกบัวที่บึงท้ายบ้าน — บทสนทนาสี่เรื่อง ตามว่าผู้เล่นเป็นใครและไปกับใคร (ฉากแต่งของเกม lore: kinship.lotus_boat_meeting)
+ *  นัดกันไว้ → ไปตามนัดเดือนถัดมาแน่นอน ไม่ทอย · มีคู่ → ไปกับคู่ · หนุ่มสาวไม่มีคู่ → คนต่างเพศวัย 18 ขึ้นไป (คนที่กำลังเกี้ยวก่อน) · ต่ำกว่า 18 → เพื่อนเพศเดียวกัน
+ *  เรื่องคุยยาวเรื่องใหม่ห่างกันอย่างน้อย balance.talk.gapDays
  */
 export function tickOutings(ctx: Ctx, away: number): ChoreEventRequest[] {
   const S = ctx.state;
   const C = ctx.content.balance.chores;
+  const B = ctx.content.balance.talk;
   const ch = S.characters[S.meta.playerCharacterId];
-  if (!isAlive(ch) || away >= 1 || livingSpouse(ctx, ch) || ch.betrothal || ch.eloped) return [];
+  if (!isAlive(ch) || away >= 1 || besieged(ctx, ch)) return [];
   const age = ageOf(ctx, ch);
-  if (!grown(ctx, ch) || age < C.outingAge[0] || age > C.outingAge[1] || !ctx.rng.chance(C.outingsPerYear / 12)) return [];
-  const other = must(singlePeer(ctx, ch, true), 'peer');
-  return [{ event: ch.sex === 'f' ? 'outing.lotus_f' : 'outing.lotus_m', bindings: { actor: ch.id, stranger: other.id }, vars: {} }];
+  const spouse = livingSpouse(ctx, ch);
+  const go = (event: string, role: string, other: Character): ChoreEventRequest[] => {
+    (ch.lastActs ??= {})['talk'] = S.meta.day;
+    return [{ event, bindings: { actor: ch.id, [role]: other.id }, vars: {} }];
+  };
+  const pond = (other: Character) => go(ch.sex === 'f' ? 'outing.lotus_f' : 'outing.lotus_m', 'stranger', other);
+  const free = !spouse && !ch.betrothal && !ch.eloped;
+
+  const date = appointedWith(ctx, ch);
+  if (date) {
+    if (free && isSingle(ctx, date) && mayCourt(ctx, ch, date)) return pond(date);
+    forget(ch, date.id, 'date'); // เขาหรือเรามีคู่ไปก่อนแล้ว
+  }
+  const last = ch.lastActs?.['talk'];
+  if (last !== undefined && S.meta.day - last < B.gapDays) return [];
+  const nearby = (c: Character) => c.local?.distance !== 'far';
+  if (spouse) {
+    if (spouse.householdId === ch.householdId && age <= B.spouseAgeMax && grown(ctx, ch, spouse) && whereabouts(ctx, spouse) === 'home' && ctx.rng.chance(B.spousePerYear / 12)) return go('outing.pond_home', 'spouse', spouse);
+    return [];
+  }
+  if (!grown(ctx, ch)) {
+    if (age < B.friendsAge[0] || age > B.friendsAge[1] || !ctx.rng.chance(B.friendsPerYear / 12)) return [];
+    const friend = ctx.rng.pick(knownLocals(ctx, ch).filter((c) => c.sex === ch.sex && nearby(c) && !c.local?.wed && Math.abs(ageOf(ctx, c) - age) <= 4 && ageOf(ctx, c) >= 9 && ageOf(ctx, c) < 18));
+    return friend ? go('outing.pond_friends', 'friend', friend) : [];
+  }
+  if (!free || age < C.outingAge[0] || age > C.outingAge[1] || !ctx.rng.chance(C.outingsPerYear / 12)) return [];
+  const wooing = Object.values(S.intents).find((i) => i.actorId === ch.id && ctx.content.intents[i.kind]?.target === 'court');
+  const wooed = wooing && S.characters[wooing.targetId];
+  if (wooed) return nearby(wooed) && isSingle(ctx, wooed) && mayCourt(ctx, ch, wooed) ? pond(wooed) : [];
+  const other = must(singlePeer(ctx, ch, true, nearby), 'peer');
+  return mayCourt(ctx, ch, other) ? pond(other) : [];
 }
 
 /** ฝีมืองานบ้านในแผงตัวละคร: "งานครัว 23 (หัดได้ 4 ขั้น)" */
