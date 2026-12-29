@@ -2014,7 +2014,7 @@ function stylesView(ctx: Ctx, me: Character, hh: Household): HouseholdView['styl
     const problem = styleProblem(ctx, me, id);
     const care = careCost(ctx, styledHome(ctx, hh, id), 'mend');
     return {
-      id, name: p.name === STYLE_LABEL[id] ? p.name : `${STYLE_LABEL[id]} · ${p.name}`, cost: p.cost,
+      id, name: id === 'thai' ? `${STYLE_LABEL[id]} · ${p.name}` : p.name, cost: p.cost,
       hint: `จุ ${p.capacity} คน · รอช่าง ${p.months} เดือน${p.sale ? ` · เรือนเก่าขายได้ราว ${p.sale} ตำลึงเมื่อย้าย` : ''} · ซ่อมตามควร${yearlyCost(care)}`,
       notes: [
         ...(p.members > p.capacity ? [{ text: `เล็กไป ตอนนี้อยู่กัน ${p.members} คน`, tone: 'bad' as const }] : []),

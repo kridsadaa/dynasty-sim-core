@@ -475,7 +475,7 @@ export function branchYearTick(ctx: Ctx, townName: (id: PlaceId) => string = (id
     // เรือนเครื่องผูกหลังกรุงแตก: เรือนเรารอถามผู้เล่นที่โตแล้วก่อน เรือนอื่นปลูกเมื่อมีเงิน
     const planted = isPlayer(ctx, head) || awaitsPlayer(ctx, hh) ? undefined : hh.id === mine() ? headSettles(ctx, hh, head) : plantIfHut(ctx, hh, head);
     if (planted && hh.id === mine()) out.push(planted);
-    if (next && !isPlayer(ctx, head) && !isHut(hh) && crowding(ctx, hh) > 0) {
+    if (next && !hh.building && !isPlayer(ctx, head) && !isHut(hh) && crowding(ctx, hh) > 0) {
       // เรือนที่ผู้เล่นอยู่ขยายตามแบบเดิม เรือนอื่นเลือกแบบใหม่ได้ตอนขยาย
       const was = stateOf(ctx, hh).style;
       const style = hh.id === mine() ? was : npcStyle(ctx, hh, head, next.tier);
