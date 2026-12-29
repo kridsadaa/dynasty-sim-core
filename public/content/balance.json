@@ -201,7 +201,13 @@
   "life": { "topknotAges": [11, 13], "adultAge": 16, "illnessAge": 60, "illnessChance": 0.15, "elderAge": 55, "preceptsChance": 0.12, "drownChance": 0.05, "drownAge": 12,
     "meritPerYear": 1, "elderMeritFactor": 2, "stressRecovery": 0.2, "stressRest": 0.15, "griefStress": 0.15, "playerGriefFactor": 0.67,
     "coldWifeStress": 0.04, "meritFuneralPrestige": 3, "historyStress": { "war": 0.05, "plague": 0.12, "famine": 0.1, "succession": 0.02, "boon": -0.04 } },
-  "ordination": { "age": [18, 21], "playerChance": 0.5, "npcChance": 0.6, "literacy": 40,
+  "ordination": { "age": [20, 22], "npcAge": 20, "playerChance": 0.5, "npcChance": 0.6, "literacy": 40,
+    "vassa": {
+      "before": 5, "after": 3, "notice": 3, "grand": 40, "quiet": 8,
+      "merit": { "grand": 3, "quiet": 2, "bare": 2 }, "prestige": 2, "earlyMerit": -1,
+      "scenes": [4, 20, 37, 56, 78], "leanAt": 2, "gapYears": 3, "parentIll": 0.12,
+      "meetYears": [1, 6], "meetChance": 0.5
+    },
     "lifeAge": 50, "lifeChance": 0.35, "lifeEveryYears": 6, "lifeKinAge": 32, "lifeKinChance": 0.05 },
   "career": {
     "entryAge": [13, 20], "lateEntryAge": [21, 55], "lateEntryChance": 0.15,

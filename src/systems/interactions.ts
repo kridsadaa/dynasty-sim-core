@@ -1,4 +1,4 @@
-import { ageOf, isAlive, grown, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId } from '../core/types';
 import { familiarity, isSingle, relationStrength, setRelation, spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
@@ -17,6 +17,8 @@ import { besieged } from './war';
 import { isRaise, performRaise, raiseActions } from './raiseMenu';
 import { whereabouts } from './whereabouts';
 import { placeOf } from './places';
+import { leaveMonkhood } from './monk';
+import { askRobeEvent, askRobeProblem, daysText, leaveEarly } from './vassa';
 
 // ============================================================================
 // เมนูตัวละคร (⋯) — สิ่งที่ผู้เล่นทำกับคนหนึ่งได้ตอนนี้ และเหตุผลถ้ายังทำไม่ได้
@@ -28,13 +30,14 @@ import { placeOf } from './places';
 //  จ้างคนลอบฆ่า              → event วางแผน (เฉพาะคนนอกตระกูล) — สำเร็จแล้วบาปติดตัว พลาดแล้วความแตก
 //  ลอบเป็นชู้ / ปล่อยข่าวใส่ร้าย → event สายมืด (dark.ts)
 //  คลายใจ (balance.stress.relief)  → พักงาน/ไปวัด/ปรับทุกข์ รวมกันปีละครั้ง · ช่วยคนอื่นปีละครั้งต่อคน — ทุกทางมีราคา
+//  บวช (ordain ordain_drop disrobe) → ขอบวชหนึ่งพรรษา เปลี่ยนใจก่อนถึงวัน หรือลาสิกขา (vassa.ts monk.ts) — ครองผ้าอยู่ทำเรื่องกับคนอื่นจากเมนูนี้ไม่ได้
 //  เลี้ยงดูลูกหลาน (raise_*) อยู่ที่ raiseMenu.ts · group/page บอกหน้าจอว่าอยู่หมวดหรือหน้าไหน
 //  ตัวเลขทั้งหมดเป็นค่าของเกม
 // ============================================================================
 
 /** ทางคลายใจของตัวเอง (rest temple) — เป้าคือตัวผู้เล่น · confide = ปรับทุกข์กับคนสนิท · comfort/respite = ช่วยคนใกล้ตัวที่หนักใจ */
 export type InteractionId = 'open' | 'raise_skill' | 'raise_habit' | 'raise_temple' | 'raise_palace' | 'raise_office' | 'raise_search' | 'raise_promise' | 'raise_stop' | 'raise_break'
-  | 'rest' | 'temple' | 'confide' | 'comfort' | 'respite' | 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
+  | 'ordain' | 'ordain_drop' | 'disrobe' | 'rest' | 'temple' | 'confide' | 'comfort' | 'respite' | 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
 
 /** targetId แทนตัวผู้เล่นเอง (หน้าจอไม่ถือ id ของผู้เล่น) */
 export const SELF = 'self';
@@ -43,8 +46,8 @@ const AFFAIR_DAYS = 180;
 const SLANDER_DAYS = 365;
 
 /** หมวดในหน้าต่าง เรียงตามที่แสดง */
-export type InteractionGroup = 'current' | 'heart' | 'know' | 'teach' | 'future' | 'secret';
-const GROUP: Partial<Record<InteractionId, InteractionGroup>> = { befriend: 'know', court: 'know', minor_wife: 'know', affair: 'secret', slander: 'secret', assassin: 'secret' };
+export type InteractionGroup = 'current' | 'heart' | 'robe' | 'know' | 'teach' | 'future' | 'secret';
+const GROUP: Partial<Record<InteractionId, InteractionGroup>> = { befriend: 'know', court: 'know', minor_wife: 'know', affair: 'secret', slander: 'secret', assassin: 'secret', ordain: 'robe', ordain_drop: 'robe', disrobe: 'robe' };
 
 export interface Interaction {
   id: InteractionId;
@@ -97,6 +100,25 @@ function selfCare(ctx: Ctx, me: Character): Interaction[] {
   ];
 }
 
+/** เรื่องบวชของตัวเอง — ว่าง = หญิง เด็ก หรือยังไม่ถึงวัย */
+export function robeActs(ctx: Ctx, me: Character): Interaction[] {
+  const day = ctx.state.meta.day;
+  if (me.robe) {
+    return [{
+      id: 'disrobe', label: 'ลาสิกขาก่อนออกพรรษา', hint: `กลับเรือนวันนี้ · บุญที่ได้ลดลง · ${daysText(Math.max(0, me.robe.until - day))}จึงจะครบ`,
+      confirm: 'ยังไม่ออกพรรษา ลาสิกขาวันนี้เลยหรือ? บวชใหม่ได้ แต่ต้องรออีกหลายปี',
+    }];
+  }
+  if (me.social.estate === 'monk') return [{ id: 'disrobe', label: 'ลาสิกขา', hint: 'กลับไปใช้ชีวิตที่เรือน ตำแหน่งและอาชีพเดิมไม่กลับมาด้วย', confirm: 'ลาสิกขาวันนี้เลยหรือ?' }];
+  if (me.robeWish) return [{ id: 'ordain_drop', label: 'เปลี่ยนใจ ยังไม่บวช', hint: `นัดไว้ว่าจะเข้าวัด ${daysText(Math.max(0, me.robeWish.day - day))}` }];
+  const no = askRobeProblem(ctx, me);
+  if (no === null) return [];
+  return [{
+    id: 'ordain', label: me.ordainedYear === undefined ? 'ขอบวชหนึ่งพรรษา' : 'กลับไปบวชอีกพรรษา',
+    hint: `เข้าวัดก่อนเข้าพรรษา อยู่จนออกพรรษา ราวสามเดือน${me.office ? ' · เจ้ากรมไม่ค่อยพอใจ' : ''}`, ...(no ? { problem: no } : {}),
+  }];
+}
+
 /** ปรับทุกข์กับคนนี้ / ช่วยคนนี้ที่กำลังหนักใจ — ขึ้นเฉพาะเมื่อมีเรื่องจริง */
 function heartActs(ctx: Ctx, me: Character, target: Character): Interaction[] {
   const R = ctx.content.balance.stress.relief;
@@ -126,7 +148,9 @@ function heartActs(ctx: Ctx, me: Character, target: Character): Interaction[] {
 
 export function interactionsFor(ctx: Ctx, me: Character, target: Character): Interaction[] {
   if (!isAlive(me) || !isAlive(target)) return [];
-  return [...plainActs(ctx, me, target), ...(me.id === target.id ? [] : raiseActions(ctx, me, target))].map((a) => ({ ...a, group: a.group ?? GROUP[a.id] ?? 'heart' }));
+  const own = me.id === target.id;
+  const acts = [...plainActs(ctx, me, target), ...(own ? robeActs(ctx, me) : raiseActions(ctx, me, target))];
+  return acts.map((a) => ({ ...a, group: a.group ?? GROUP[a.id] ?? 'heart', ...(!own && inRobe(me) ? { problem: 'บวชอยู่' } : {}) }));
 }
 
 function plainActs(ctx: Ctx, me: Character, target: Character): Interaction[] {
@@ -174,7 +198,7 @@ function plainActs(ctx: Ctx, me: Character, target: Character): Interaction[] {
   const spouse = livingSpouse(ctx, me);
   const affairWithHer = me.sex === 'm' && target.sex === 'f' && !!target.local?.wed;
   const affairOfHers = me.sex === 'f' && target.sex === 'm' && !!spouse;
-  if (target.local && (affairWithHer || affairOfHers) && grown(ctx, me, target) && me.social.estate !== 'monk' && target.social.estate !== 'monk') {
+  if (target.local && (affairWithHer || affairOfHers) && grown(ctx, me, target) && !inRobe(target)) {
     out.push({
       id: 'affair', label: 'ลอบเป็นชู้', hint: 'คลายใจ · บาป · ถ้าความแตกเสียชื่อและเสียค่าปรับ',
       problem: waitText(ctx, me, 'affair', target, AFFAIR_DAYS)
@@ -209,6 +233,13 @@ export function performInteraction(ctx: Ctx, me: Character, target: Character, i
   const mark = () => ((me.lastActs ??= {})[lastKey(id, target)] = day);
   const R = ctx.content.balance.stress.relief;
   switch (id) {
+    case 'ordain':
+      return { event: askRobeEvent(ctx, me) };
+    case 'ordain_drop':
+      delete me.robeWish;
+      return { lines: [`${me.name}ไปบอกที่วัดว่าเปลี่ยนใจ ปีนี้ยังไม่บวช`] };
+    case 'disrobe':
+      return { lines: me.robe ? leaveEarly(ctx, me) : leaveMonkhood(ctx, me) };
     case 'rest':
     case 'temple': {
       spend(ctx, me, id === 'rest' ? R.restCost : R.templeCost);

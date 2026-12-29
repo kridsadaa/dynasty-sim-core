@@ -262,7 +262,7 @@ test('ทุกเรื่องที่มีหลายบท: ในสภ
   }
   assert.deepEqual(bad, []);
 });
-const guestAway = (ctx: Ctx, role: string) => spawnCharacter(ctx, { sex: ['spouse', 'principal', 'target', 'stranger'].includes(role) ? 'f' : 'm', birthYear: yearOf(ctx, ctx.state.meta.day) - (role === 'child' ? 20 : 30), estate: 'phrai_luang' } as never);
+const guestAway = (ctx: Ctx, role: string) => spawnCharacter(ctx, { sex: ['spouse', 'principal', 'target', 'stranger', 'wife', 'mother', 'love'].includes(role) ? 'f' : 'm', birthYear: yearOf(ctx, ctx.state.meta.day) - (role === 'child' ? 20 : 30), estate: 'phrai_luang' } as never);
 
 test('เล่นสุ่มจริง: เรื่องที่ขึ้นไม่ขัดกับสภาพของตัวละคร และตัวตรวจเห็นของที่จงใจทำผิด', () => {
   const bad = new Map<string, number>();

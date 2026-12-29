@@ -42,6 +42,7 @@ import { junkToday } from './junk';
 import { originYearTick } from './origin';
 import { childWrongEvent, householdRiftEvent, husbandYearTick, kinSkillsYearTick, palaceSchoolEvent, teachChildEvent } from './homelife';
 import { isMonk, kinMonkYearTick, lateOrdinationEvent } from './monk';
+import { askRobeProblem, rainsVisitEvent, vassaToday } from './vassa';
 import { goalYearEvent, livelihoodMonthTick, newsArriving, newsDelay } from './livelihood';
 import { settleNpcSinsot, tickMarriage } from './marriage';
 import { householdYearTick } from './socialLearning';
@@ -96,6 +97,7 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 85, make: (ctx) => jealousyEvent(ctx) },
   { day: 115, make: (ctx) => minorWifeEvent(ctx) },
   { day: 150, make: (ctx) => ordinationEvent(ctx) },
+  { day: 120, make: (ctx) => rainsVisitEvent(ctx) },
   { day: 100, make: (ctx) => householdRiftEvent(ctx) },
   { day: 130, make: (ctx) => teachChildEvent(ctx) },
   { day: 140, make: (ctx) => palaceSchoolEvent(ctx) },
@@ -274,7 +276,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   const spreading = epidemicToday(ctx);
   if (spreading.length) {
     for (const l of spreading) out.push({ type: 'log', kind: 'history', ...l });
-    const mourning = atHome && S.meta.epidemic ? kinDeathEvent(ctx, S.meta.epidemic) : null;
+    const mourning = (atHome || player?.robe) && S.meta.epidemic ? kinDeathEvent(ctx, S.meta.epidemic) : null;
     if (mourning) out.push({ type: 'event', prepared: mourning });
     settleDeathsToday();
   }
@@ -376,6 +378,11 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     }
   }
 
+  // บวชหนึ่งพรรษา: วันเข้าวัด ฉากในวัด วันออกพรรษา (vassa.ts)
+  const rains = vassaToday(ctx);
+  for (const line of rains.lines) out.push({ type: 'log', kind: 'family', line });
+  if (rains.event) out.push({ type: 'event', prepared: rains.event });
+
   // วันแต่งที่ผู้ใหญ่สองบ้านนัดไว้ (promise.ts)
   const promised = promiseToday(ctx, atHome);
   for (const line of promised.lines) out.push({ type: 'log', kind: 'family', line });
@@ -434,8 +441,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
 function ordinationEvent(ctx: Ctx): PreparedEvent | null {
   const O = ctx.content.balance.ordination;
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
-  if (!isAlive(player) || player.sex !== 'm' || player.ordainedYear !== undefined) return null;
-  if (livingSpouse(ctx, player) || player.betrothal || player.eloped) return null;
+  if (!isAlive(player) || player.ordainedYear !== undefined || livingSpouse(ctx, player) || player.betrothal || askRobeProblem(ctx, player) !== '') return null;
   const age = ageOf(ctx, player);
   if (age < O.age[0] || age > O.age[1] || (age < O.age[1] && !ctx.rng.chance(O.playerChance))) return null;
   const parents = livingParents(ctx, player);
@@ -604,17 +610,19 @@ export function lifeMilestones(
     //  เณรโกนหัว → นับว่าพ้นการไว้จุกแล้ว ไม่มีพิธีโกนจุกตามมา
     if (ch.noviceUntilYear !== undefined && year >= ch.noviceUntilYear) {
       delete ch.noviceUntilYear;
+      ch.wasNovice = true;
       out.push(`${ch.name}สึกจากเณรกลับมาอยู่เรือน`);
     }
     if (ch.sex === 'm' && age === W.noviceAge && !ch.raising && ctx.rng.chance(W.noviceChance)) {
       ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, 40);
       ch.noviceUntilYear = year + W.noviceYears;
+      ch.wasNovice = true;
       ch.topknotCutYear ??= year;
       out.push(`${ch.name}โกนหัวไปเป็นเณรเรียนหนังสือที่วัด`);
     }
     // บวชเรียนหนึ่งพรรษา (lore: ritual.ordination) — พ่อแม่ได้บุญ; ผู้เล่นตัดสินใจเองผ่าน ordinationEvent
     const O = ctx.content.balance.ordination;
-    if (ch.sex === 'm' && !spouse && ch.ordainedYear === undefined && age === O.age[0] + 1
+    if (ch.sex === 'm' && !spouse && ch.ordainedYear === undefined && age === O.npcAge
       && ch.id !== ctx.state.meta.playerCharacterId && ctx.rng.chance(O.npcChance)) {
       ch.ordainedYear = year;
       ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, O.literacy);

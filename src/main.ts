@@ -1047,6 +1047,8 @@ function aimControls(v: CharacterView): HTMLElement[] {
     }
     acts.append(quit);
   }
+  const robe = v.vitals.find((r) => r.id === 'aim')?.robe;
+  if (robe) acts.append(button(robe, () => void openActions('self'), 'small'));
   if (v.livelihood?.goal) acts.append(button('ดูเป้าหมาย', () => showTab('house'), 'small'));
   else if (!v.intent) {
     if (canPickGoal(v)) acts.append(button('เลือกเป้าหมาย', () => showTab('house'), 'small'));

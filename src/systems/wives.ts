@@ -1,5 +1,5 @@
 import { institutionActive } from './eras';
-import { ageOf, isAlive, grown, WED_AGE, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, grown, WED_AGE, type Ctx } from '../core/ctx';
 import type { Character } from '../core/types';
 import { spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
@@ -33,7 +33,7 @@ export function minorWifeProblem(ctx: Ctx, man: Character): string | null {
   const age = ageOf(ctx, man);
   if (man.sex !== 'm') return 'มีผัวอยู่แล้ว';
   if (livingWives(ctx, man).length && !institutionActive(ctx, 'minorWives')) return 'กฎหมายให้จดทะเบียนเมียได้คนเดียว';
-  if (man.social.estate === 'monk') return 'บวชอยู่';
+  if (inRobe(man)) return 'บวชอยู่';
   if (age < W.age[0] || age > W.age[1]) return 'ไม่อยู่ในวัยที่จะรับเมียเพิ่ม';
   if (livingWives(ctx, man).length >= B.matchmaking.maxWives) return 'มีเมียมากพอแล้ว';
   const hh = man.householdId ? ctx.state.households[man.householdId] : undefined;

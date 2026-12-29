@@ -222,7 +222,7 @@ export interface Character {
   /** เป็นทหารประจำการถึงวันนี้ (systems/draft.ts) */
   draftUntilDay?: number;
   /** ฐานะและเรือนก่อนบวชไม่สึก — ใช้ตอนลาสิกขา (systems/monk.ts) */
-  layLife?: { estate: Estate; householdId: HouseholdId | null };
+  layLife?: { estate: Estate; householdId: HouseholdId | null; /** สินที่ตกแก่เมียตอนบวช (ม.37) — สึกแล้วนางยังครองตัวอยู่ ได้คืน */ kept?: { by: CharacterId; amount: number } };
   /** ปีที่นึกถึงเรื่องบวชตอนบั้นปลายครั้งล่าสุด */
   askedOrdainYear?: number;
   /** อายุเกินร้อยอยู่แล้วในเซฟก่อนมีพื้นความเสี่ยงวัยเกินร้อย (balance.mortality.centuryFrom) → ใช้กฎเดิมจนตาย — ตั้งที่ migration ใน engine/persistence.ts ที่เดียว */
@@ -282,6 +282,26 @@ export interface Character {
   formerOffice?: { postId: string; deptId?: string; name?: string; title: string | null };
   /** ปีที่บวชเรียน (อย่างน้อยหนึ่งพรรษาแล้วลาสิกขา) — ไม่มี = ยังไม่บวช */
   ordainedYear?: number;
+  /** ขอบวชไว้แล้ว รอวันเข้าวัด (systems/vassa.ts) · payerId = ผู้ใหญ่ที่ออกเงินงานใหญ่ */
+  robeWish?: { asked: Day; day: Day; size: RobeSize; payerId?: CharacterId };
+  /** บวชอยู่หนึ่งพรรษา ยังไม่ได้ตั้งใจอยู่ยาว (อยู่ยาว = social.estate 'monk') — ผู้เล่นเท่านั้น */
+  robe?: {
+    from: Day; until: Day; size: RobeSize;
+    mentorId: CharacterId; peerId: CharacterId;
+    /** ฐานะของเพื่อนร่วมพรรษาก่อนบวช คืนให้ตอนเขาสึก */
+    peerEstate: Estate;
+    /** วันของฉากถัดไป และฉากที่เกิดแล้ว (event id) */
+    next: Day; done: string[];
+    /** ไม่เคยเป็นเณรและไม่เคยบวชมาก่อนแน่ๆ — คนที่เรือนยังไม่เคยไหว้เขา */
+    first?: true;
+    leans: Partial<Record<RobeLean, number>>;
+  };
+  /** พรรษาล่าสุดที่จบไปแล้ว: อยู่กับใคร อยู่ครบไหม เอนไปทางไหน · met = คนที่กลับมาหาแล้ว */
+  rains?: { year: number; full: boolean; mentorId: CharacterId; peerId: CharacterId; lean?: RobeLean; met?: Array<'peer' | 'mentor'> };
+  /** เคยเป็นเณร */
+  wasNovice?: true;
+  /** เมียที่แบ่งสินกันไว้แล้วก่อนบวช — บวชต่อแล้วส่วนที่เหลือไม่ตกแก่นาง */
+  splitWith?: CharacterId;
   /** เป็นเณรอยู่ที่วัดจนถึงปีนี้ (1 ม.ค. ปีนี้สึกกลับเรือน) — ไม่มี = ไม่ได้เป็นเณรอยู่ (isNovice ใน core/ctx) */
   noviceUntilYear?: number;
   /** ปีล่าสุดที่ผู้เล่นได้สอนวิชาให้ (family.teach_child) */
@@ -884,6 +904,13 @@ export type HouseholdFact = 'child' | 'runner' | 'ownChild' | 'elder' | 'servant
 export type Period = 'old' | 'early' | 'turn' | 'modern';
 
 /** not = กลับคำตอบ ("ยังไม่เคย" "ไม่มี") ใช้ได้กับทุกข้อ */
+/** งานบวช: แห่ใหญ่ / เงียบๆ / ไม่มีเงิน ขอผ้าที่วัด */
+export type RobeSize = 'grand' | 'quiet' | 'bare';
+/** สิ่งที่พระใหม่เอนไป: เรียนหนังสือ / อยู่กับความเงียบ / อยู่กับคนที่มาวัด */
+export type RobeLean = 'study' | 'still' | 'people';
+/** สิ่งที่บทในวัดถามได้ (systems/vassa.ts robeHolds) */
+export type RobeFact = 'first' | 'novice' | 'again' | 'grief' | 'early' | RobeSize | RobeLean | 'cannot_stay' | 'split';
+
 export type Condition = ConditionFact & { not?: true };
 export type ConditionFact =
   /** อายุของ actor หรือของคนใน role */
@@ -920,6 +947,10 @@ export type ConditionFact =
   | { type: 'skill'; skill: string; min?: number; max?: number; /** ไม่ระบุ = ผู้เล่น */ role?: string }
   /** กำลังเรียนวิชาสายนี้ และยังสะสมแต้มในสายได้ (systems/skillxp.ts) */
   | { type: 'studying'; track: SkillTrackId }
+  /** เรื่องบวชของ actor (systems/vassa.ts) */
+  | { type: 'robe'; is: RobeFact }
+  /** มีโรคระบาดอยู่ในเมืองที่ actor อยู่ */
+  | { type: 'epidemic' }
   /** ลงแรงได้: ไม่ท้อง ปีนี้ไม่ได้ป่วยหนัก ไม่มีแผลหนัก แขนขาใช้การได้ */
   | { type: 'fit'; /** ไม่ระบุ = ผู้เล่น */ role?: string }
   /** ทำเรื่องเรือนนี้ได้ตอนนี้ (systems/branching.ts) — ถามกติกาเดียวกับปุ่มในหน้าเรือน */
@@ -1083,8 +1114,13 @@ export type Effect =
   | { op: 'teach'; role: string; skill: string; teacher?: string; manual?: true }
   /** เป้าหมายหลายปี: ทุ่มเพิ่ม เลิก หรือขอเวลาอีกปี (systems/livelihood.ts) */
   | { op: 'goal'; role: string; action: 'push' | 'drop' | 'retry' }
-  /** บวชเรียนหนึ่งพรรษาแล้วสึก — จด Character.ordainedYear */
-  | { op: 'ordain'; role: string; /** บวชไม่สึก / ลาสิกขา (systems/monk.ts) */ forLife?: true; leave?: true }
+  /** บวชไม่สึก / พระที่ตั้งใจไม่สึกลาสิกขา (systems/monk.ts) */
+  | { op: 'ordain'; role: string; forLife?: true; leave?: true }
+  /**
+   * บวชหนึ่งพรรษา (systems/vassa.ts): wish = ขอบวช รอวัน (payer = role ที่ออกเงินงานใหญ่) · split = แบ่งสินให้เมียก่อน · drop = เปลี่ยนใจ · begin = บวชคืนนี้
+   * lean = เอนไปทาง lean อีกนิด · leave = ลาสิกขาตอนออกพรรษา · stay = อยู่ต่อโดยไม่กำหนดวันสึก
+   */
+  | { op: 'robe'; role: string; action: 'wish' | 'split' | 'drop' | 'begin' | 'lean' | 'leave' | 'stay'; size?: RobeSize; payer?: string; lean?: RobeLean }
   /**
    * ตำนานในตัวแปร $legend ของ event: reveal = เล่าเรื่องจริงให้ลูกหลาน (ตำนานกลับเป็นความจริง บารมีที่เคยได้จากการเสริมแต่งหายไป),
    * record = reveal แล้วจดลงสมุดข่อย, keep = ปล่อยไว้อย่างเดิม
@@ -2060,14 +2096,36 @@ export interface Balance {
   };
   /** บวชเรียน (lore: ritual.ordination) — ตัวเลขเป็นของเกม */
   ordination: {
-    /** ผู้ชายที่ยังไม่แต่งงานบวชในช่วงอายุนี้ (ผู้เล่นถูกถามทุกปีในช่วงนี้จนบวชหรือพ้นช่วง) — lore ว่าราว 21 แต่ต้องบวชก่อนแต่ง และผู้ชายแต่งตั้งแต่ 18 */
+    /** ผู้ใหญ่เอ่ยเรื่องบวชกับผู้เล่นที่ยังไม่แต่งงานในช่วงอายุนี้ (ถามทุกปีจนบวชหรือพ้นช่วง) — ขั้นต่ำยี่สิบตาม ritual.ordination_1829 */
     age: [number, number];
+    /** ญาติบวชเมื่ออายุนี้ */
+    npcAge: number;
     /** ต่อปี: โอกาสที่ผู้ใหญ่จะเอ่ยเรื่องบวชกับผู้เล่น */
     playerChance: Unit;
-    /** ญาติผู้ชายในตระกูล (ไม่ใช่ผู้เล่น) บวชเมื่ออายุ age[0] + 1 */
+    /** ญาติผู้ชายในตระกูล (ไม่ใช่ผู้เล่น) บวชเมื่ออายุ npcAge */
     npcChance: Unit;
     /** บวชแล้วอ่านออกเขียนได้อย่างน้อยเท่านี้ (literacy) */
-    literacy: number; lifeAge: number; lifeChance: Unit; lifeEveryYears: number; lifeKinAge: number; lifeKinChance: Unit };
+    literacy: number;
+    /** หนึ่งพรรษาของผู้เล่น (systems/vassa.ts) — วันเริ่มและจบมาจากปฏิทินจันทรคติ ที่เหลือเป็นของเกม */
+    vassa: {
+      /** เข้าวัดก่อนวันเข้าพรรษา และสึกได้หลังวันปวารณา กี่วัน */
+      before: number; after: number;
+      /** ขอบวชใกล้วันเกินเท่านี้ = รอปีหน้า */
+      notice: number;
+      grand: number; quiet: number;
+      merit: Record<RobeSize, number>; /** บารมีตระกูลจากงานใหญ่ */ prestige: number; earlyMerit: number;
+      /** วันของฉากในวัด นับจากวันบวช: บิณฑบาต สามฉากกลางพรรษา คำของพระอาจารย์ */
+      scenes: number[];
+      /** เอนไปทางหนึ่งถึงเท่านี้ พระอาจารย์จึงเอ่ย */
+      leanAt: number;
+      /** สึกแล้วบวชใหม่ได้หลังกี่ปี */
+      gapYears: number;
+      /** พ่อแม่วัยชราล้มป่วยระหว่างพรรษา */
+      parentIll: Unit;
+      /** สึกแล้วกี่ปีถึงกี่ปีที่คนในวัดยังแวะมา และโอกาสต่อปี */
+      meetYears: [number, number]; meetChance: Unit;
+    };
+    lifeAge: number; lifeChance: Unit; lifeEveryYears: number; lifeKinAge: number; lifeKinChance: Unit };
   career: {
     /** ออกจากราชการเพราะชรา: อายุและการต่ออายุมาจากกฎหมาย (lore social.pension_act_rs120) ที่เหลือเป็นของเกม */
     retire: { age: number; extendYears: number; maxAge: number; /** เพดานตั้งแต่ปี from (พ.ร.บ. 2471) */ laterMax: { from: number; age: number }; pensionDivisor: number; restAge: number; restEvery: number; extendFavor: number };

@@ -1,6 +1,6 @@
 import { inBaht } from './money';
 import { DAYS_PER_YEAR, formatLunar, formatSolar } from '../core/calendar';
-import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
+import { ageOf, dayOfYear, inRobe, isAlive, isNovice, lunarOf, must, solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
 import type { CapabilityId, Character, FamilyNode, HouseCare, Household, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage, Dynasty, PrestigeEntry, PrestigeSource } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
 import { capability, seriousWound } from '../systems/body';
@@ -43,7 +43,9 @@ import {
 import { openPerks, perkById, perkState } from '../systems/perks';
 import { canProgress, pointPrice, practiceGain, skillPoints, totalXp, trackOfSkill, trainGain } from '../systems/skillxp';
 import { FOCUS_AGE, focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
-import { interactionsFor, SELF, slaveConcubineProblem } from '../systems/interactions';
+import { isMonk } from '../systems/monk';
+import { daysText } from '../systems/vassa';
+import { interactionsFor, robeActs, SELF, slaveConcubineProblem } from '../systems/interactions';
 import { bandEffects, bandOf, isHeavy, meritWeight, type StressBand } from '../systems/stress';
 import { troubleText } from '../systems/worries';
 import {
@@ -156,7 +158,7 @@ function statusBadges(ctx: Ctx, ch: Character, text: TextTable): StatusBadge[] {
 
 function skillsView(ctx: Ctx, ch: Character): SkillsView {
   const age = ageOf(ctx, ch);
-  const canFocus = age >= FOCUS_AGE && ch.social.estate !== 'monk';
+  const canFocus = age >= FOCUS_AGE && !inRobe(ch);
   const trainable = SKILL_TRACKS.filter((tr) => canProgress(ch, tr.id));
   const monthlyCost = focusCost(ch);
   const idle = !canFocus || !trainable.length || purse(ctx, ch) < monthlyCost ? null
@@ -200,7 +202,7 @@ function skillsView(ctx: Ctx, ch: Character): SkillsView {
 
 function characterRoles(ctx: Ctx, ch: Character, node?: FamilyNode): string[] {
   const roles: string[] = [];
-  if (ch.social.estate === 'monk') roles.push('monk');
+  if (inRobe(ch)) roles.push('monk');
   if (isNovice(ctx, ch)) roles.push('novice'); // ภาพเณร (หัวโกน ห่มจีวร) — โกนจุกแล้วจึงนับเป็น age:youth ภาพเณรจึงติดทั้งสองวัย
   const rank = officeRank(ctx, ch);
   if (rank === 0) roles.push('page');
@@ -416,6 +418,10 @@ function moneyRow(ctx: Ctx, ch: Character, child: boolean, household: HouseholdV
 }
 
 function officeRow(ctx: Ctx, ch: Character, child: boolean, ties: Map<Character, string>): VitalRow {
+  if (ch.robe) {
+    const work = occupationOf(ctx, ch)?.label.th;
+    return { id: 'office', label: 'ฐานะ', word: 'บวชอยู่', tone: 'info', detail: ch.office ? `ลาราชการมาบวช ตำแหน่ง${officeName(ctx, ch) ?? ''}ยังรออยู่` : work ? `งาน${work}พักไว้ ระหว่างนี้ไม่มีรายได้จากงาน` : 'อยู่วัด ระหว่างนี้ไม่ได้ทำอาชีพ' };
+  }
   if (ch.office) {
     const mood = officeMood(ch.office.favor);
     const years = Math.floor((ctx.state.meta.day - ch.office.sinceDay) / DAYS_PER_YEAR);
@@ -500,6 +506,18 @@ function familyRow(ctx: Ctx, ch: Character, ties: Map<Character, string>): Vital
   };
 }
 
+/** บวชอยู่หรือนัดไว้แล้ว ขึ้นแทนความตั้งใจ · คนอื่นที่ขอบวชได้มีปุ่มเปิดเมนู */
+function robeAim(ctx: Ctx, ch: Character): VitalRow | undefined {
+  const base = { id: 'aim', label: 'กำลังตั้งใจ', tone: 'info' } as const;
+  const left = (day: number) => daysText(Math.max(0, day - ctx.state.meta.day));
+  if (ch.robe) {
+    const mentor = ctx.state.characters[ch.robe.mentorId];
+    return { ...base, word: 'บวชอยู่หนึ่งพรรษา', detail: `ออกพรรษา${left(ch.robe.until)} · อยู่กับพระอาจารย์${mentor?.name ?? ''} · เรื่องที่เรือนเดินต่อไปโดยไม่มีเรา`, robe: 'ลาสิกขา' };
+  }
+  if (ch.robeWish) return { ...base, word: 'รอวันบวช', detail: `เข้าวัด${left(ch.robeWish.day)} ก่อนเข้าพรรษา อยู่จนออกพรรษา`, robe: 'เรื่องบวช' };
+  return undefined;
+}
+
 function aimRow(life: { lifestyle: string; intent: IntentStatusView | null }, goal: LivelihoodView['goal'] | undefined): VitalRow {
   const base = { id: 'aim', label: 'กำลังตั้งใจ', tone: 'info' } as const;
   const long = goal ? `${goal.title} (รู้ผล${goal.yearsLeft} · โอกาสสำเร็จราว ${goal.odds}%)` : null;
@@ -517,7 +535,7 @@ function vitalRows(ctx: Ctx, ch: Character, text: TextTable, v: { life: ReturnTy
   const ties = kinTies(ctx, ch);
   return [
     bodyRow(ctx, ch, text), mindRow(ctx, ch, text), moneyRow(ctx, ch, child, v.household),
-    officeRow(ctx, ch, child, ties), familyRow(ctx, ch, ties), aimRow(v.life, v.livelihood?.goal),
+    officeRow(ctx, ch, child, ties), familyRow(ctx, ch, ties), robeAim(ctx, ch) ?? { ...aimRow(v.life, v.livelihood?.goal), ...(ch.id === ctx.state.meta.playerCharacterId && robeActs(ctx, ch).length ? { robe: isMonk(ch) ? 'ลาสิกขา' : 'เรื่องบวช' } : {}) },
   ];
 }
 
@@ -547,6 +565,7 @@ function lifestyleView(ctx: Ctx, ch: Character, text: TextTable): { lifestyle: s
   if (isDrafted(ctx, ch)) return { ...r, lifestyle: `เป็นทหารประจำการ ครบกำหนดกลับเรือนปี ${draftReleaseYear(ctx, ch)}${r.intent ? ' · เรื่องที่ตั้งใจไว้ต้องรอกลับมาก่อน' : ''}` };
   if (where === 'army') return { ...r, lifestyle: `ไปทัพ ไม่ได้อยู่บ้านจนกว่าทัพจะกลับ${r.intent ? ' · เรื่องที่ตั้งใจไว้ต้องรอกลับมาก่อน' : ''}` };
   if (where === 'temple' && ch.noviceUntilYear !== undefined) return { ...r, lifestyle: `เป็นเณรเรียนหนังสืออยู่ที่วัด จะสึกกลับเรือนปี ${ch.noviceUntilYear}` };
+  if (ch.robe) return { ...r, lifestyle: `บวชอยู่ที่วัดใกล้เรือน ออกพรรษา${daysText(Math.max(0, ch.robe.until - ctx.state.meta.day))}${r.intent ? ' · เรื่องที่ตั้งใจไว้ต้องรอสึกก่อน' : ''}` };
   return r;
 }
 
@@ -561,7 +580,7 @@ function lifestyleAtHome(ctx: Ctx, ch: Character, text: TextTable): { lifestyle:
     ? `เข้าเวรรับราชการ${officeRank(ctx, ch) === 0 ? 'ในวัง' : ''} ไม่ได้อยู่ช่วยงานบ้านราว ${pct(ctx.content.balance.career.dutyLabor)}%`
     : null;
   if (!st) {
-    const fallback = ch.social.estate === 'monk' ? 'อยู่วัด บวชโดยตั้งใจว่าจะไม่สึก' : ageOf(ctx, ch) < 6 ? 'ยังเล็ก อยู่ในความดูแลของผู้ใหญ่' : 'อยู่บ้าน ช่วยงานในเรือนตามปกติ';
+    const fallback = ch.social.estate === 'monk' ? 'อยู่วัด ยังไม่กำหนดวันสึก' : ageOf(ctx, ch) < 6 ? 'ยังเล็ก อยู่ในความดูแลของผู้ใหญ่' : 'อยู่บ้าน ช่วยงานในเรือนตามปกติ';
     return { lifestyle: [serving, onDuty].filter(Boolean).join(' · ') || fallback, intent: null };
   }
   const learn = st.approach.learnTrade ? tradeOf(ctx, st.target)?.label.th ?? null : null;
@@ -2192,7 +2211,7 @@ function householdView(ctx: Ctx, ch: Character): HouseholdView | undefined {
 }
 
 const GROUPS: InteractionView['groups'] = [
-  { id: 'current', title: 'กำลังทำ' }, { id: 'heart', title: 'ใจ' }, { id: 'know', title: 'ผูกสัมพันธ์' }, { id: 'teach', title: 'สอนที่เรือน' }, { id: 'future', title: 'อนาคต' }, { id: 'secret', title: 'เรื่องลับ' },
+  { id: 'current', title: 'กำลังทำ' }, { id: 'heart', title: 'ใจ' }, { id: 'robe', title: 'เรื่องบวช' }, { id: 'know', title: 'ผูกสัมพันธ์' }, { id: 'teach', title: 'สอนที่เรือน' }, { id: 'future', title: 'อนาคต' }, { id: 'secret', title: 'เรื่องลับ' },
 ];
 const PAGES = [{ id: 'skill', title: 'สอนวิชาให้' }, { id: 'habit', title: 'ฝึกนิสัยให้' }, { id: 'office', title: 'ฝากราชการให้' }, { id: 'promise', title: 'หมั้นไว้ให้' }];
 
@@ -2204,7 +2223,7 @@ export function interactionView(ctx: Ctx, targetId: string, text: TextTable): In
   const best = bestSkill(target, text);
   return {
     name: target.name,
-    title: target === me ? 'หาทางคลายใจ (ปีละครั้ง)' : interactionTitle(ctx, me, target, tie),
+    title: target === me ? (actions.some((a) => a.group === 'robe') ? 'เรื่องของตัวเอง' : 'หาทางคลายใจ (ปีละครั้ง)') : interactionTitle(ctx, me, target, tie),
     ...(tie ? { about: [`${tie} อายุ ${ageOf(ctx, target)} ปี`, placeWord(ctx, me, target), best && `เก่งที่สุดคือ${best}`, ...natureWords(target)].filter(Boolean).join(' · ') } : {}),
     current: target === me ? [] : raiseNow(ctx, target), past: target === me ? [] : (target.raised ?? []).map(noteText),
     groups: GROUPS, pages: PAGES.map((p) => ({ id: p.id, title: `${p.title}${target.name}` })), actions,

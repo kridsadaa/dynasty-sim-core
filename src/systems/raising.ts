@@ -288,6 +288,7 @@ export function startRaising(ctx: Ctx, me: Character, child: Character, plan: Pl
   if (plan.kind === 'temple') {
     child.raising.from = child.skills['literacy'] ?? 0;
     child.noviceUntilYear = year + years + (countsFirstYear(ctx) ? 0 : 1);
+    child.wasNovice = true;
     child.topknotCutYear ??= year;
   }
   if (plan.kind === 'palace') spend(ctx, me, B.palace.entryCost);
