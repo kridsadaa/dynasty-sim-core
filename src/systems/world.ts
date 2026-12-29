@@ -352,7 +352,8 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const husband = atHome ? husbandYearTick(ctx) : { lines: [], event: null };
     for (const line of husband.lines) out.push({ type: 'log', kind: 'career', line });
     if (husband.event) out.push({ type: 'event', prepared: husband.event });
-    kinPrestigeYearTick(ctx);
+    const fame = kinPrestigeYearTick(ctx);
+    if (fame) out.push({ type: 'log', kind: 'career', line: fame });
     // ญาติใกล้ชิดของผู้เล่นตายปีนี้ → งานศพ (คนที่ใกล้ที่สุด)
     const mourning = home(() => kinDeathEvent(ctx));
     if (mourning) {

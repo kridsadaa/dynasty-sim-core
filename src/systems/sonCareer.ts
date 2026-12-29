@@ -1,6 +1,6 @@
 import { ageOf, isAlive, must, yearOf, type Ctx } from '../core/ctx';
 import type { Character, DepartmentDef, OfficePostDef, TagId } from '../core/types';
-import { activePatron, applyCareer, blameFriend, blamePatron, canServe, eligibleDepartments, holderOf, nobleFriend, officeIncome, postName, postOf, deptOf } from './career';
+import { activePatron, applyCareer, blameFriend, blamePatron, canServe, eligibleDepartments, holderOf, moveUp, nobleFriend, officeIncome, postName, postOf, deptOf } from './career';
 import { livingSpouse } from './factory';
 import { purse, spend } from './marriage';
 import { hearsKin, kinFall, kinNear, kinRise } from './prestige';
@@ -111,21 +111,32 @@ export function promoteChance(ctx: Ctx, child: Character): number {
   return O(ctx).promote * (lo + (hi - lo) * deptNature(child, child.office?.deptId));
 }
 
-/** ตำแหน่งขั้น 3 ที่ญาติคนนี้มีสิทธิ์ขึ้น: ไม่ใช่หัวหน้ากรม ไม่มีคนครอง และทั้งตระกูลมีญาติขั้นนี้ได้ครั้งละคน */
-export function luangPost(ctx: Ctx, c: Character): OfficePostDef | undefined {
+/**
+ * ตำแหน่งขั้น 3 ที่ญาติคนนี้มีสิทธิ์ขึ้น: ไม่ใช่หัวหน้ากรม ไม่มีคนครอง และทั้งตระกูลมีญาติขั้นนี้ได้ครั้งละคน
+ * กรมที่ขั้น 3 คือหัวหน้ากรม (กองตระเวน) → ย้ายไปกรมที่วิชาของเขาถึง เก่งทางไหนไปทางนั้นก่อน
+ */
+export function luangPost(ctx: Ctx, c: Character): { dept: DepartmentDef; post: OfficePostDef } | undefined {
   const L = ctx.content.balance.kinPrestige.luang;
   const post = postOf(ctx, c);
-  const dept = deptOf(ctx, c);
-  const next = post?.rank === 2 ? dept.posts.find((p) => p.rank === 3) : undefined;
-  if (!post || !next || !dept.posts.some((p) => p.rank > 3)) return undefined;
+  if (post?.rank !== 2) return undefined;
   const day = ctx.state.meta.day;
   const blamed = c.marks?.['office:blamed'];
-  if ((c.serviceYears ?? 0) < L.years || (day - c.office!.sinceDay) / 365 < post.minYears || (c.skills[DEPT_SKILL[dept.id] ?? ''] ?? 0) < L.skill) return undefined;
+  if ((c.serviceYears ?? 0) < L.years || (day - c.office!.sinceDay) / 365 < post.minYears) return undefined;
   if (blamed !== undefined && day - blamed < L.clean * 365) return undefined;
   const others = Object.values(ctx.state.characters).filter((o) => o !== c && isAlive(o) && !!o.office);
-  // ตัวที่เล่นอยู่กรมเดียวกัน: ที่ว่างเดียวเหลือไว้ให้เขา
-  if (next.unique && (holderOf(ctx, dept, next, c) || others.some((o) => o.id === ctx.state.meta.playerCharacterId && o.office!.deptId === dept.id))) return undefined;
-  return others.some((o) => o.id !== ctx.state.meta.playerCharacterId && (postOf(ctx, o)?.rank ?? 0) >= 3) ? undefined : next;
+  const player = ctx.state.meta.playerCharacterId;
+  if (others.some((o) => o.id !== player && (postOf(ctx, o)?.rank ?? 0) >= 3)) return undefined;
+  const skill = (d: DepartmentDef) => c.skills[DEPT_SKILL[d.id] ?? ''] ?? 0;
+  const third = (d: DepartmentDef) => (d.posts.some((p) => p.rank > 3) ? d.posts.find((p) => p.rank === 3) : undefined);
+  const own = deptOf(ctx, c);
+  for (const dept of third(own) ? [own] : eligibleDepartments(ctx, c).filter(third).sort((a, b) => skill(b) - skill(a))) {
+    const next = third(dept)!;
+    if (skill(dept) < L.skill) continue;
+    // ตัวที่เล่นอยู่กรมเดียวกัน: ที่ว่างเดียวเหลือไว้ให้เขา
+    if (next.unique && (holderOf(ctx, dept, next, c) || others.some((o) => o.id === player && o.office!.deptId === dept.id))) continue;
+    return { dept, post: next };
+  }
+  return undefined;
 }
 
 /** เรื่องของญาติที่มาถึงเรือนเรา (event kin.*) */
@@ -185,8 +196,10 @@ export function sonCareerYearTick(ctx: Ctx): { lines: string[]; events: KinNews[
     const next = deptOf(ctx, c).posts.find((p) => p.rank === post.rank + 1);
     if (post.rank === 1 && next && years >= post.minYears && ctx.rng.chance(promoteChance(ctx, c))) say(risen(ctx, c, applyCareer(ctx, c, 'promote')));
     // ขั้นสามขึ้นได้ครั้งละคน ขั้นสี่ขึ้นไปเหลือไว้ให้ผู้เล่น
-    else if (luangPost(ctx, c) && ctx.rng.chance(N.luang.chance)) {
-      say(risen(ctx, c, applyCareer(ctx, c, 'promote')));
+    else {
+      const up = luangPost(ctx, c);
+      if (!up || !ctx.rng.chance(N.luang.chance)) continue;
+      say(risen(ctx, c, moveUp(ctx, c, up.dept, up.post)));
       news('kin.raised', postName(ctx, c));
     }
   }

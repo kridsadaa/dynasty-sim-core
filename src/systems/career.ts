@@ -117,6 +117,13 @@ function setPost(ctx: Ctx, ch: Character, post: OfficePostDef, dept = deptOf(ctx
   ch.social.sakdina = post.sakdina;
 }
 
+/** ญาติขึ้นตำแหน่งที่เลือกไว้ให้แล้ว (sonCareer.ts luangPost) — ย้ายกรมได้ */
+export function moveUp(ctx: Ctx, ch: Character, dept: DepartmentDef, post: OfficePostDef): string[] {
+  const moved = deptOf(ctx, ch).id !== dept.id;
+  setPost(ctx, ch, post, dept);
+  return [`${ch.name}${moved ? 'ย้ายกรมไป' : 'ได้เลื่อน'}เป็น${ch.social.title ?? post.label.th} ${dept.label.th} ถือศักดินา ${post.sakdina}`];
+}
+
 /** กรมที่ ch เลือกได้ตอนพ้นมหาดเล็ก */
 export function eligibleDepartments(ctx: Ctx, ch: Character): DepartmentDef[] {
   return ctx.content.offices.departments.filter((d) =>
