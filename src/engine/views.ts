@@ -1978,8 +1978,12 @@ function homeState(ctx: Ctx, me: Character, hh: Household): HouseholdView['state
   const back = waysBack(ctx, me, hh);
   const label = { hire: 'จ้างช่างซ่อมทั้งหลัง', hands: 'ลงแรงซ่อมกันเอง', board: 'ปลูกเรือนไม้หลังแรกที่นี่', return: 'กลับไปปลูกบนที่เดิม', send: 'ให้ญาติกลับไปปลูกบนที่เดิม' };
   const ids: Array<keyof typeof label> = isHut(hh) ? [...back, 'board'] : [...back, ...(worn ? ['hire' as const, 'hands' as const] : [])];
-  const note = (id: HouseCare) => (id === 'leave' ? 'ไม่ต้องจ่าย แต่เรือนทรุดลงทุกปี พอเก่าแล้วหลังคาอาจเปิดกลางฝน ของเสีย คนเจ็บ'
-    : `${careDue(ctx, hh, id) ? '' : 'ตอนนี้ยังไม่ต้องซ่อม ต่อไป'}${yearlyCost(careCost(ctx, hh, id))} ${id === 'mend' ? 'ซ่อมที่รั่วที่ผุ นานปีเข้าก็ยังต้องซ่อมใหญ่' : 'เปลี่ยนไม้ก่อนผุ คนในเรือนหายเหนื่อยเร็ว ไปสู่ขอใครก็มีหน้า'}`);
+  const hut = isHut(hh);
+  // บอกเฉพาะผลที่ได้จริงตอนนี้: เรือนไม้ไผ่ไม่มีข้อดีของการดูแล และเรือนที่ทรุดไปแล้วต้องซ่อมกลับมาก่อน (wellKept)
+  const kept = stateOf(ctx, hh).wear > ctx.content.balance.house.keptTo ? 'เปลี่ยนไม้ที่ผุไปทีละปี เรือนกลับมาดีแล้วคนในเรือนจึงหายเหนื่อยเร็ว' : 'เปลี่ยนไม้ก่อนผุ คนในเรือนหายเหนื่อยเร็ว ไปสู่ขอใครก็มีหน้า';
+  const tail = hut ? { mend: 'เปลี่ยนตอกกับจากที่ขาด หน้าฝนยังลำบากอยู่', keep: 'เปลี่ยนตอกกับจากก่อนขาด หน้าฝนยังลำบากอยู่' } : { mend: 'ซ่อมที่รั่วที่ผุ นานปีเข้าก็ยังต้องซ่อมใหญ่', keep: kept };
+  const note = (id: HouseCare) => (id === 'leave' ? hut ? 'ไม่ต้องจ่าย แต่เรือนไม้ไผ่ทรุดเร็ว' : 'ไม่ต้องจ่าย แต่เรือนทรุดลงทุกปี พอเก่าแล้วหลังคาอาจเปิดกลางฝน ของเสีย คนเจ็บ'
+    : `${careDue(ctx, hh, id) ? '' : 'ตอนนี้ยังไม่ต้องซ่อม ต่อไป'}${yearlyCost(careCost(ctx, hh, id))} ${tail[id]}`);
   return {
     ...look, notes,
     care: { current: stateOf(ctx, hh).care ?? 'mend', options: (['leave', 'mend', 'keep'] as const).map((id) => ({ id, label: CARE_HOUSE_TH[id], note: note(id) })) },

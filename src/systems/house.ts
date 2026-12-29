@@ -4,7 +4,7 @@ import { isFit, prepareEvent, type PreparedEvent } from './events';
 import { isBound } from './facts';
 import { purse, spend } from './marriage';
 import { foundBranch, moveProblem, noBuildingNow, unitName, unitsOf, type Unit } from './branching';
-import { capitalAt, placeName, routeDays, spokenPlace } from './places';
+import { capitalAt, placeName, refugeOf, routeDays, spokenPlace } from './places';
 import { canManage, houseDiscountFactor, houseTierOf, HOUSE_TIERS, landHands } from './servants';
 import { practice } from './skillxp';
 import { standing } from './standing';
@@ -214,7 +214,8 @@ export interface Leaning { to: 'return' | 'board' | 'wait'; why?: string; firm?:
 /** หัวเรือนคิดจะทำทางไหน จากเงิน อายุ และตำแหน่งของคนนั้น · firm = มีเหตุที่ไม่ยอมง่ายๆ */
 export function leaning(ctx: Ctx, hh: Household, head: Character): Leaning {
   const left = purse(ctx, head) - ctx.content.balance.household.npcSpare;
-  if (oldPlace(hh) && !head.office && ageOf(ctx, head) >= B(ctx).elderFrom && purse(ctx, head) >= returnCost(ctx, hh)) return { to: 'return', why: 'แก่แล้ว อยากอยู่ที่เดิม', firm: true };
+  const me = playerHome(ctx) === hh ? ctx.state.characters[ctx.state.meta.playerCharacterId] : undefined;
+  if (oldPlace(hh) && !head.office && !me?.office && ageOf(ctx, head) >= B(ctx).elderFrom && purse(ctx, head) >= returnCost(ctx, hh)) return { to: 'return', why: 'แก่แล้ว อยากอยู่ที่เดิม', firm: true };
   if (left < boardCost(ctx, hh)) return { to: 'wait', why: 'เงินเหลือน้อย' };
   return head.office ? { to: 'board', why: 'ต้องเข้าเวร', firm: true } : { to: 'board' };
 }
@@ -404,7 +405,7 @@ export function houseYearTick(ctx: Ctx): string[] {
       delete s.short;
     } else if (by > 0 && !s.short) {
       s.short = true;
-      out.push('ปีนี้ไม่มีเงินซื้อไม้ซื้อจากมาซ่อมเรือน ตรงไหนรั่วก็เอาขันรองไว้');
+      out.push(`ปีนี้ไม่มีเงินซื้อไม้ซื้อจากมาซ่อมเรือน ตรงไหนรั่วก็เอาขันรองไว้${s.style === 'bamboo' ? '' : ' ฝนหนักเมื่อไรหลังคาคงเปิด'}`);
     }
   }
   const alone = living(ctx, hh).length + (hh.retainers?.that ?? 0) < 2;
@@ -445,7 +446,7 @@ export function plantIfHut(ctx: Ctx, hh: Household, head: Character): string | u
 /** หัวเรือนตัดสินเองเมื่อผู้เล่นยังเด็กหรือได้พูดไปแล้ว: คนแก่กลับที่เดิม คนมีเงินปลูกที่นี่ ไม่มีเงินก็บอกว่ารอ */
 export function headSettles(ctx: Ctx, hh: Household, head: Character): string | undefined {
   const old = isHut(hh) ? oldPlace(hh) : undefined;
-  if (old && !hh.resettle && leaning(ctx, hh, head).to === 'return' && !homeProblem(ctx, head, 'return')) return homeAct(ctx, head, 'return');
+  if (old && leaning(ctx, hh, head).to === 'return' && !homeProblem(ctx, head, 'return')) return homeAct(ctx, head, 'return');
   return plantIfHut(ctx, hh, head) ?? (old && old.year === today(ctx) - 1 ? `${head.name}ว่าอยู่เรือนไม้ไผ่กันไปก่อน เงินยังไม่พอปลูกเรือนไม้` : undefined);
 }
 
@@ -462,6 +463,7 @@ export function rainsTick(ctx: Ctx): string[] {
   const head = hh && ctx.state.characters[hh.headId];
   if (!hh || !isAlive(head)) return [];
   const year = today(ctx);
+  if (refugeOf(ctx, hh)) return [];
   const s = stateOf(ctx, hh);
   const people = living(ctx, hh);
   if (s.style === 'bamboo') {

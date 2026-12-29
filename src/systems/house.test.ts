@@ -15,7 +15,7 @@ import { createHousehold, emptyState, spawnCharacter } from './factory';
 import { goodsYearTick, sewingEvent } from './goods';
 import {
   boardCost, careCost, growProblem, homeAct, homeProblem, houseName, houseValue, houseYearTick, isHut, lookOf, loseHouses, moveHouse, plantIfHut, repairEvent, repairPlan, resettleEvent, setHouseCare, sheltered, stateOf,
-  awaitsPlayer, headSettles, houseFace, lostRoom, rainsTick, restFactor,
+  awaitsPlayer, headSettles, houseFace, leaning, lostRoom, rainsTick, restFactor,
 } from './house';
 import { followCapital } from './places';
 import { bootstrapScenario } from './scenario';
@@ -314,6 +314,32 @@ test('หัวเรือนที่แก่แล้วไม่ยอม�
   const board = v.options.find((o) => o.id === 'board')!;
   assert.ok(board.locked && /ไม่ยอม/.test(board.note!), JSON.stringify(board));
   assert.ok(!v.options.find((o) => o.id === 'wait')!.locked && !v.options.find((o) => o.id === 'return')!.locked);
+});
+
+test('หัวเรือนที่แก่แล้ว: ให้รอก็กลับที่เดิมในปีหน้าตามที่พูด · ผู้เล่นติดราชการก็ไม่ดึงดันจะกลับ', () => {
+  const g = underHead(24, 66);
+  chooseOption(g.ctx, g.ask()!, 'wait');
+  headSettles(g.ctx, g.hh, g.dad);
+  assert.deepEqual([isHut(g.hh), g.hh.placeId], [false, 'ayutthaya']);
+  const o = underHead(24, 66);
+  o.me.office = {} as never;
+  assert.equal(leaning(o.ctx, o.hh, o.dad).to, 'board');
+});
+
+test('หน้าเรือนบอกผลของการดูแลตามที่ได้จริง: เรือนไม้ไผ่และเรือนที่ทรุดไปแล้ว', () => {
+  const note = (g: ReturnType<typeof game>, id: string) => playerView(g.ctx, text).household!.state.care!.options.find((o) => o.id === id)!.note;
+  const hut = fallen(1);
+  assert.ok(!/หายเหนื่อย|สู่ขอ/.test(note(hut, 'keep')) && !/หลังคา/.test(note(hut, 'leave')));
+  assert.match(note(game(2350, 2, 0.1), 'keep'), /ไปสู่ขอใครก็มีหน้า/);
+  assert.match(note(game(2350, 2, 0.5), 'keep'), /กลับมาดีแล้ว/);
+});
+
+test('หนีไข้ไปอยู่ที่อื่น: ฝนไม่ทำอะไรคนในเรือน', () => {
+  for (const g of [fallen(1), game(2350, 3, 0.6)]) {
+    setHouseCare(g.ctx, g.me, 'leave');
+    g.ctx.state.meta.plague = { householdId: g.hh.id, placeId: 'phetchaburi' } as never;
+    for (let i = 0; i < 100; i++) assert.deepEqual(rainsTick(g.ctx), []);
+  }
 });
 
 test('ได้พูดตอนเป็นลูก ต่อมาเป็นหัวเรือนแล้วยังอยู่เรือนไม้ไผ่: ถามอีก และกลับที่เดิมได้', () => {
