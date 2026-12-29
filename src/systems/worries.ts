@@ -2,7 +2,7 @@ import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character, Household, Trouble, TroubleCause } from '../core/types';
 import { seriousWound } from './body';
 import { ownPlots } from './branching';
-import { stateOf } from './house';
+import { isHut, stateOf } from './house';
 import { HOUSE_TIERS, houseCapacity, houseMembersCount, houseTierOf, landOf } from './servants';
 import { topTrouble, TROUBLE_TH } from './stress';
 import { besieged } from './war';
@@ -49,7 +49,7 @@ export function troubleNow(ctx: Ctx, ch: Character, cause: TroubleCause): boolea
   switch (cause) {
     case 'money': return !!hh && houseShort(ctx, hh);
     case 'crowded': return !!hh && houseMembersCount(ctx, hh) > houseCapacity(ctx, hh);
-    case 'house': return !!hh && stateOf(ctx, hh).wear > ctx.content.balance.house.bands[1];
+    case 'house': return !!hh && (isHut(hh) || stateOf(ctx, hh).wear > ctx.content.balance.house.bands[1]);
     case 'spouse': return coldMarriage(ctx, ch);
     case 'ill': return ch.illYear === year;
     case 'kin_ill': return sickKin(ctx, ch, year) > 0;
@@ -68,7 +68,8 @@ const crowdedFix = (ctx: Ctx, ch: Character): string => {
 export function troubleText(ctx: Ctx, ch: Character, t: Trouble | undefined): { label: string; fix: string } {
   const T = TROUBLE_TH[t?.cause ?? 'event'];
   return t && T.past && !troubleNow(ctx, ch, t.cause) ? { label: T.past, fix: 'ผ่านไปแล้ว จะค่อยๆ จางไปเอง' }
-    : t?.cause === 'crowded' ? { label: T.label, fix: crowdedFix(ctx, ch) } : T;
+    : t?.cause === 'crowded' ? { label: T.label, fix: crowdedFix(ctx, ch) }
+    : t?.cause === 'house' && isHut(houseOf(ctx, ch)!) ? { label: 'เรื่องเรือนไม้ไผ่ที่กันฝนไม่อยู่', fix: 'ปลูกเรือนไม้' } : T;
 }
 
 /** เรื่องที่หนักที่สุดของคนนี้ เป็นคำ */

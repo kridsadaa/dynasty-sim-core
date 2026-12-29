@@ -8912,20 +8912,38 @@
   "house.resettle": {
     "id": "house.resettle", "textKey": "event.resettle", "loreRefs": ["event.burmese_war_2308_2310", "place.ayutthaya_resettled", "material.bamboo_house_quick_1680s"], "contextTags": [],
     "texts": [
+      {"key":"event.resettle.again","when":[{"type":"homeIs","waited":true}]},
       {"key":"event.resettle.elder","when":[{"type":"household","has":"elder"}]},
       {"key":"event.resettle.big","when":[{"type":"homeIs","lostTier":2}]},
       {"key":"event.resettle"}
     ],
     "roles": {"actor":{}}, "trigger": {"weight":0}, "percepts": [],
     "options": [
-      {"id":"return","textKey":"event.resettle.return","conditions":[{"type":"home","action":"return"}],"effects":[{"op":"home","role":"actor","action":"return"}]},
-      {"id":"board","textKey":"event.resettle.board","conditions":[{"type":"home","action":"board"}],"effects":[{"op":"home","role":"actor","action":"board"}]},
-      {"id":"wait","textKey":"event.resettle.wait","conditions":[{"type":"home","action":"wait"}],"effects":[{"op":"home","role":"actor","action":"wait"}]}
+      {"id":"return","textKey":"event.resettle.return","conditions":[{"type":"homeIs","lostTier":1}],"effects":[{"op":"home","role":"actor","action":"return"}]},
+      {"id":"send","textKey":"event.resettle.send","conditions":[{"type":"home","action":"send"}],"effects":[{"op":"home","role":"actor","action":"send"}]},
+      {"id":"board","textKey":"event.resettle.board","effects":[{"op":"home","role":"actor","action":"board"}]},
+      {"id":"wait","textKey":"event.resettle.wait","effects":[{"op":"home","role":"actor","action":"wait"}]}
+    ]
+  },
+  "house.resettle_heard": {
+    "id": "house.resettle_heard", "textKey": "event.resettle_heard", "loreRefs": ["event.burmese_war_2308_2310", "place.ayutthaya_resettled", "material.bamboo_house_quick_1680s"], "contextTags": [],
+    "texts": [
+      {"key":"event.resettle_heard.old","when":[{"type":"homeIs","lean":"return"}]},
+      {"key":"event.resettle_heard.poor","when":[{"type":"homeIs","lean":"wait"}]},
+      {"key":"event.resettle_heard"}
+    ],
+    "roles": {"actor":{},"head":{}}, "trigger": {"weight":0}, "percepts": [],
+    "options": [
+      {"id":"return","textKey":"event.resettle_heard.return","conditions":[{"type":"homeIs","lostTier":1}],"effects":[{"op":"home","role":"actor","action":"return"}]},
+      {"id":"send","textKey":"event.resettle_heard.send","conditions":[{"type":"home","action":"send"}],"effects":[{"op":"home","role":"actor","action":"send"}]},
+      {"id":"board","textKey":"event.resettle_heard.board","effects":[{"op":"home","role":"actor","action":"board"}]},
+      {"id":"wait","textKey":"event.resettle_heard.wait","effects":[{"op":"home","role":"actor","action":"wait"}]}
     ]
   },
   "house.repair": {
     "id": "house.repair", "textKey": "event.repair", "loreRefs": ["material.house_wear_game", "material.leaf_roof_1898"], "contextTags": [],
     "texts": [
+      {"key":"event.repair.storm","when":[{"type":"homeIs","style":"thai","stormed":true}]},
       {"key":"event.repair.hut","when":[{"type":"homeIs","style":"bamboo"}]},
       {"key":"event.repair.worn","when":[{"type":"homeIs","style":"thai","min":0.7}]},
       {"key":"event.repair.child","when":[{"type":"homeIs","style":"thai"},{"type":"household","has":"child"}]},

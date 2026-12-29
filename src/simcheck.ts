@@ -241,7 +241,7 @@ const checkHomes = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
   }
   // 2310 เรือนเดิมเสียแล้วจึงบอกว่าผูกเรือนใหม่ (house.ts) · 2325 เรือนใหญ่มีเงินที่ขายได้ต่อท้าย ไม่นับเป็นคนละบรรทัด
   for (const s of signals) if (s.type === 'log' && /^เมืองหลวง(ย้ายแล้ว|ไปตั้งที่)/.test(s.line)) {
-    const k = `${yearOf(ctx, ctx.state.meta.day)}/${dayOfYear(ctx, ctx.state.meta.day)} ${s.line.replace(/ \S+รื้อไปปลูกได้.*$/, '')}`;
+    const k = `${yearOf(ctx, ctx.state.meta.day)}/${dayOfYear(ctx, ctx.state.meta.day)} ${s.line.replace(/ (\S+รื้อไปปลูกได้|รื้อ\S+ลงแพข้ามฟาก).*$/, '')}`;
     homeMoves[k] = (homeMoves[k] ?? 0) + 1;
   }
 };

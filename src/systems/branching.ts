@@ -4,7 +4,7 @@ import type { Character, CharacterId, FamilyNodeId, HouseAction, Household, Hous
 import { setRelation } from './acquaintance';
 import { seriousWound } from './body';
 import { createHousehold, joinHousehold, livingChildren, livingParents, pickCaregiverChild } from './factory';
-import { grown, growProblem, isHut, plantIfHut, sheltered } from './house';
+import { awaitsPlayer, growProblem, grown, headSettles, isHut, plantIfHut, sheltered } from './house';
 import { purse, spend } from './marriage';
 import { refugeOf } from './places';
 import { canManage, expandHousehold, expandHouseCost, HOUSE_TIERS, houseCapacity, houseDiscountFactor, houseMembersCount, landOf } from './servants';
@@ -471,7 +471,8 @@ export function branchYearTick(ctx: Ctx, townName: (id: PlaceId) => string = (id
     if (!isAlive(head) || noBuildingNow(ctx, hh)) continue;
     // หัวเรือนที่ไม่ใช่ผู้เล่นขยายเรือนเองเมื่อแน่นและมีเงินเหลือ
     const next = HOUSE_TIERS.find((t) => t.tier === (hh.tier ?? 1) + 1);
-    const planted = isPlayer(ctx, head) ? undefined : plantIfHut(ctx, hh, head);
+    // เรือนเครื่องผูกหลังกรุงแตก: เรือนเรารอถามผู้เล่นที่โตแล้วก่อน เรือนอื่นปลูกเมื่อมีเงิน
+    const planted = isPlayer(ctx, head) || awaitsPlayer(ctx, hh) ? undefined : hh.id === mine() ? headSettles(ctx, hh, head) : plantIfHut(ctx, hh, head);
     if (planted && hh.id === mine()) out.push(planted);
     if (next && !isPlayer(ctx, head) && !isHut(hh) && crowding(ctx, hh) > 0 && !growProblem(ctx, hh) && head.social.wealth >= next.cost + H(ctx).npcSpare) {
       head.social.wealth -= next.cost;

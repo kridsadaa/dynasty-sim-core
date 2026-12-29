@@ -129,6 +129,9 @@
     "hireTo": 0.05, "handsBy": 0.35, "handsStress": 0.02, "askAt": 0.6, "askEveryYears": 8,
     "shelterYears": 2, "returnRate": 0.6, "newTownTier": 2, "newTownYears": 5, "saleRate": 0.6,
     "elderFrom": 60, "elderEase": 0.05,
+    "ferryDays": 0.1, "ferryWear": 0.05, "hutStress": 0.03, "hutAskYears": 4,
+    "stormPer": 1, "stormEvery": 5, "stormWear": 0.1, "stormLoss": 0.1,
+    "keptTo": 0.3, "keptRest": 1.25, "keptMatch": 0.05, "poorMatch": 0.08,
     "sewing": { "from": 2431, "away": 2441, "purse": 40, "yearly": 1.5, "stress": 0.01 }
   },
   "servants": {

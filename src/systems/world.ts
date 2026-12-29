@@ -50,7 +50,7 @@ import { CAPTIVE_TAG } from './war';
 import { feudEvent } from './feud';
 import { askLeaveEvent, crowdedQuarrelEvent, neighboursHelpEvent, snapEvent, troubledKinEvent } from './troubles';
 import { branchYearTick, kinGather } from './branching';
-import { houseYearTick, loseHouses, repairEvent, resettleEvent } from './house';
+import { houseYearTick, loseHouses, rainsTick, repairEvent, resettleEvent } from './house';
 import { adoptionEvent } from './adoption';
 import { battlefieldFoeEvent, darkYearEvent } from './dark';
 
@@ -113,6 +113,9 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 330, make: (ctx) => neighboursHelpEvent(ctx) },
   { day: 310, make: (ctx) => legendTruthPrepared(ctx) },
 ];
+
+/** กลางหน้าฝน ก่อนเรื่องซ่อมเรือน (วันที่ 185) — หลังคาเปิดแล้วจึงถาม */
+const RAINS_DAY = 183;
 
 /** ความลับตำนานแตก: ญาติที่ทันเห็นเรื่องจริงเล่าให้ฟัง — ส่งข้อความตำนานทั้งสองแบบเป็นตัวแปรของ event */
 function legendTruthPrepared(ctx: Ctx): PreparedEvent | null {
@@ -353,6 +356,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   }
 
   // เรื่องในเรือนปีละครั้งที่กระจายไว้คนละวัน (YEARLY_HOME_EVENTS)
+  if (doy === RAINS_DAY) for (const line of rainsTick(ctx)) out.push({ type: 'log', kind: 'household', line });
   if (player && isAlive(player) && atHome) {
     for (const y of YEARLY_HOME_EVENTS) {
       const prepared = y.day === doy ? y.make(ctx) : null;

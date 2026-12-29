@@ -488,8 +488,10 @@ export interface Household {
   tier?: number;
   /** แบบและสภาพเรือน (systems/house.ts) — ไม่มี = เรือนไม้ที่คำนวณสภาพเอาตอนต้องใช้ */
   house?: HouseState;
-  /** เรือนที่เสียไปกับกรุง — กลับไปปลูกที่เดิมได้ถูกลงจนถึงขนาดนี้ · asked = ถามผู้เล่นแล้วว่าจะตั้งเรือนที่ไหน */
-  lostHouse?: { tier: number; style: HouseStyle; placeId: PlaceId; year: number; asked?: true };
+  /** เรือนที่เสียไปกับกรุง — กลับไปปลูกที่เดิมได้ถูกลงจนถึงขนาดนี้ */
+  lostHouse?: { tier: number; style: HouseStyle; placeId: PlaceId; year: number };
+  /** ถามผู้เล่นเรื่องตั้งเรือนครั้งหลังเมื่อปีไหน กี่ครั้งแล้ว · heard = ตอนนั้นได้แต่ออกความเห็น หัวเรือนเป็นคนอื่น */
+  resettle?: { year: number; times: number; heard?: true };
   /** ผ่อนผันคนล้นและนาที่เกินขนาดเรือนถึงวันนี้ หลังเสียเรือนหรือย้ายเมือง */
   shelterUntil?: Day;
   /** คนในเรือนที่รับเย็บผ้าด้วยจักร (systems/goods.ts) */
@@ -548,7 +550,7 @@ export type RaiseAction = 'stop' | 'goOn' | 'swap' | 'leaveOffice' | 'feast' | '
 
 export type HouseAction = 'build' | 'go' | 'wait' | 'expand';
 /** เรื่องตัวเรือน: จ้างช่างซ่อม / ลงแรงกันเอง / กลับไปปลูกที่เดิมหลังกรุงแตก / ปลูกเรือนไม้แทนเรือนเครื่องผูก / อยู่อย่างเดิมไปก่อน */
-export type HomeAction = 'hire' | 'hands' | 'return' | 'board' | 'wait';
+export type HomeAction = 'hire' | 'hands' | 'return' | 'send' | 'board' | 'wait';
 /** แบบเรือน — bamboo = เรือนเครื่องผูก (ผูกด้วยตอก มุงจาก) thai = เรือนเครื่องสับ (ไม้จริง) */
 export type HouseStyle = 'bamboo' | 'thai';
 export type HouseCare = 'leave' | 'mend' | 'keep';
@@ -564,6 +566,8 @@ export interface HouseState {
   care?: HouseCare;
   /** ปีที่เตือนว่าจะอยู่ไม่ได้ · unsafe = บางห้องอยู่ไม่ได้แล้ว */
   warned?: number;
+  /** ปีที่หลังคาเปิดตอนหน้าฝน */
+  stormed?: number;
   unsafe?: true;
   /** ไม่มีเงินซ่อม บอกไปแล้ว */
   short?: true;
@@ -873,8 +877,8 @@ export type ConditionFact =
   | { type: 'house'; action: HouseAction; role: string }
   /** ทำเรื่องตัวเรือนข้อนี้ได้ตอนนี้ (systems/house.ts) — ถามกติกาเดียวกับปุ่มในหน้าเรือน */
   | { type: 'home'; action: HomeAction }
-  /** สภาพเรือนที่อยู่จริง: แบบ ความทรุด (min/max) และขนาดเรือนที่เสียไปกับกรุง */
-  | { type: 'homeIs'; style?: HouseStyle; min?: Unit; max?: Unit; lostTier?: number }
+  /** สภาพเรือนที่อยู่จริง: แบบ ความทรุด (min/max) ขนาดเรือนที่เสียไปกับกรุง หัวเรือนคิดจะตั้งเรือนทางไหน (lean) เคยถามแล้วยังรออยู่ (waited) หลังคาเพิ่งเปิดปีนี้ (stormed) */
+  | { type: 'homeIs'; style?: HouseStyle; min?: Unit; max?: Unit; lostTier?: number; lean?: HomeAction; waited?: boolean; stormed?: boolean }
   /** ตัวเลือกนี้ทำกับลูกหลานใน role ได้ตอนนี้ (raising.ts) · dept = ให้อยู่กรมนี้ */
   | { type: 'raise'; action: RaiseAction | 'dept'; role: string; dept?: string }
   /** เรื่องที่ role หนักใจอยู่มีข้อใดข้อหนึ่งในนี้ (Character.troubles) */
@@ -1862,6 +1866,14 @@ export interface Balance {
     /** หลังเสียเรือนหรือย้ายเมือง: ปีที่ผ่อนผัน · ราคาเมื่อปลูกบนที่เดิม · ที่ใหม่ปลูกได้ไม่เกินขั้น newTownTier ใน newTownYears ปี · ขายเรือนเดิมได้ส่วนเท่าไรของมูลค่า */
     shelterYears: number; returnRate: Unit; newTownTier: number; newTownYears: number; saleRate: Unit;
     elderFrom: number; elderEase: Unit;
+    /** ย้ายใกล้ไม่เกินกี่วันเรือจึงขนไปได้ทุกหลัง และทรุดเพิ่มจากการรื้อประกอบเท่าไร */
+    ferryDays: number; ferryWear: Unit;
+    /** เรือนเครื่องผูก: ใจหนักต่อหน้าฝน · ถามซ้ำทุกกี่ปีเมื่อเงินพอปลูก */
+    hutStress: Unit; hutAskYears: number;
+    /** เรือนที่ปล่อยไว้: โอกาสหลังคาเปิดต่อปี = (ทรุด − bands[0]) × stormPer · ห่างกันอย่างน้อย stormEvery ปี · ทรุดเพิ่ม · ของเสียเป็นส่วนของมูลค่าเรือน */
+    stormPer: number; stormEvery: number; stormWear: Unit; stormLoss: Unit;
+    /** ดูแลอย่างดีและทรุดไม่เกิน keptTo: ใจคลายเร็วขึ้นกี่เท่า · ผู้ใหญ่อีกบ้านยอมง่ายขึ้น · เรือนเครื่องผูกหรือทรุดมากยอมยากขึ้น */
+    keptTo: Unit; keptRest: number; keptMatch: Unit; poorMatch: Unit;
     sewing: { from: number; away: number; purse: number; yearly: number; stress: Unit };
   };
   servants: {

@@ -8603,7 +8603,8 @@
       "id": "scene.resettle",
       "style": "reality",
       "tags": [
-        "event:house.resettle"
+        "event:house.resettle",
+        "event:house.resettle_heard"
       ],
       "alt": "หน้าเรือนไม้ไผ่ริมน้ำ คนหนึ่งนั่งนับไม้กระดานเก่า หญิงชรานั่งที่ท่ามองเรือที่ล่องขึ้นเหนือ",
       "subject": "1768: before a bamboo hut a man counts old planks; an old woman on the landing watches a boat leave upstream.",

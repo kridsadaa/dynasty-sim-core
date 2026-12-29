@@ -8,13 +8,14 @@ import type { Character, GameState, Household } from '../core/types';
 import { CURRENT_SCHEMA, migrate } from '../engine/persistence';
 import { eventView, playerView } from '../engine/views';
 import { loadContent } from '../simcompetent';
-import { crowding } from './branching';
+import { branchYearTick, crowding } from './branching';
 import { untrue } from './claims';
 import { chooseOption, checkCondition, type PreparedEvent } from './events';
 import { createHousehold, emptyState, spawnCharacter } from './factory';
 import { goodsYearTick, sewingEvent } from './goods';
 import {
   boardCost, careCost, growProblem, homeAct, homeProblem, houseName, houseValue, houseYearTick, isHut, lookOf, loseHouses, moveHouse, plantIfHut, repairEvent, repairPlan, resettleEvent, setHouseCare, sheltered, stateOf,
+  awaitsPlayer, headSettles, houseFace, lostRoom, rainsTick, restFactor,
 } from './house';
 import { followCapital } from './places';
 import { bootstrapScenario } from './scenario';
@@ -226,7 +227,7 @@ test('ตั้งเรือนที่ใหม่: ราคาเต็ม
   const h = fallen(2);
   h.ctx.state.meta.day = yearStart(h.ctx, 2311);
   h.me.office = { deptId: 'treasury' } as never;
-  assert.match(homeProblem(h.ctx, h.me, 'return')!, /เมืองหลวง/);
+  assert.match(homeProblem(h.ctx, h.me, 'return')!, /ตำแหน่งราชการ/);
 });
 
 test('เรือนไม้ไผ่: ข้ามขั้นไม่ได้ราคาถูก และทรุดเร็วกว่าเรือนไม้หลายเท่า', () => {
@@ -240,6 +241,7 @@ test('เรือนไม้ไผ่: ข้ามขั้นไม่ได
 
 test('ย้ายเมืองครั้งอื่น: รื้อไปได้หลังเดียว ที่เหลือขายตามสภาพ เรือนชั้นเดียวไปด้วยกันเฉยๆ', () => {
   const g = game(2325, 3, 0.5);
+  g.hh.placeId = 'phetchaburi';
   const money = g.me.social.wealth;
   const line = moveHouse(g.ctx, g.hh, 'bangkok');
   const got = Math.round((houseValue(g.ctx, 3) - houseValue(g.ctx, 1)) * 0.5 * B.saleRate);
@@ -251,13 +253,138 @@ test('ย้ายเมืองครั้งอื่น: รื้อไป
   assert.equal(s.hh.shelterUntil, undefined);
 });
 
-test('เมืองหลวงย้าย 2325: เรือนใหญ่ของเราไม่ได้ไปทั้งหลัง และบันทึกบอก', () => {
+test('เมืองหลวงย้าย 2325 แค่ข้ามฟาก: เรือนใหญ่ไปได้ทุกหลัง ทรุดขึ้นนิดหน่อย ไม่มีอะไรต้องขาย และบันทึกบอก', () => {
   const g = game(2325, 3, 0.2);
   g.hh.placeId = 'thonburi';
   g.ctx.state.meta.day = yearStart(g.ctx, 2325) + 120;
   const lines = followCapital(g.ctx);
   assert.equal(g.hh.placeId, 'bangkok');
-  assert.ok(lines.length === 1 && /ขายได้ \d+/.test(lines[0]!), lines.join());
+  assert.ok(lines.length === 1 && /ลงแพข้ามฟาก/.test(lines[0]!), lines.join());
+  assert.deepEqual([g.hh.tier, Math.round(100 * g.hh.house!.wear), g.me.social.wealth, sheltered(g.ctx, g.hh)], [3, 25, 500, false]);
+});
+
+// ---- หัวเรือนเป็นคนอื่น ----
+
+/** ปีหลังกรุงแตก ผู้เล่นเป็นลูกในเรือน พ่ออายุ headAge เป็นหัวเรือน */
+function underHead(age: number, headAge = 50, money = 200) {
+  const g = fallen(3);
+  const at = yearStart(g.ctx, 2311);
+  g.ctx.state.meta.day = at;
+  g.me.birthDay = at - yearsToDays(age) - 30;
+  const dad = g.add('m', headAge);
+  dad.social.wealth = money;
+  g.me.social.wealth = 0;
+  g.hh.headId = dad.id;
+  g.ctx.state.familyNodes[g.me.familyNodeId]!.fatherId = dad.familyNodeId;
+  const ask = () => { g.ctx.state.meta.day = yearStart(g.ctx, yearOf(g.ctx, g.ctx.state.meta.day)) + 25; return resettleEvent(g.ctx); };
+  return { ...g, dad, ask };
+}
+
+test('หัวเรือนรอถามผู้เล่นที่โตแล้วก่อนปลูก ถามแล้วทำตามที่พูด เงินเป็นของหัวเรือน', () => {
+  for (const [id, cost] of [['return', 6], ['board', 10], ['wait', 0]] as const) {
+    const g = underHead(24);
+    branchYearTick(g.ctx);
+    assert.ok(isHut(g.hh) && awaitsPlayer(g.ctx, g.hh));
+    const p = g.ask()!;
+    assert.equal(p.def.id, 'house.resettle_heard');
+    const v = shown(g, p);
+    assert.match(v.options.find((o) => o.id === 'board')!.hint!, new RegExp(`${g.dad.name}คิดไว้ทางนี้`));
+    assert.match(homeProblem(g.ctx, g.me, 'board')!, /หัวเรือน/, 'ปุ่มหน้าเรือนยังเป็นของคนจัดการเรือน');
+    chooseOption(g.ctx, p, id);
+    assert.deepEqual([g.dad.social.wealth, g.me.social.wealth, isHut(g.hh), g.hh.placeId], [200 - cost, 0, id === 'wait', id === 'return' ? 'ayutthaya' : 'thonburi']);
+    assert.equal(awaitsPlayer(g.ctx, g.hh), false);
+  }
+});
+
+test('ผู้เล่นยังเด็ก: หัวเรือนตัดสินเอง บันทึกบอก · คนแก่กลับที่เดิม ไม่มีเงินก็รอ', () => {
+  const settle = (headAge: number, money: number) => { const g = underHead(12, headAge, money); assert.equal(g.ask(), null); return { g, line: headSettles(g.ctx, g.hh, g.dad) }; };
+  const near = settle(45, 200);
+  assert.ok(near.line!.includes(near.g.dad.name) && !isHut(near.g.hh) && near.g.hh.placeId === 'thonburi');
+  const old = settle(66, 200);
+  assert.match(old.line!, /กลับไป/);
+  assert.equal(old.g.hh.placeId, 'ayutthaya');
+  const poor = settle(45, 5);
+  assert.match(poor.line!, /ไปก่อน/);
+  assert.ok(isHut(poor.g.hh));
+});
+
+test('หัวเรือนที่แก่แล้วไม่ยอมปลูกที่อื่น บอกเหตุที่ปุ่ม และรอไปก่อนได้เสมอ', () => {
+  const g = underHead(24, 66);
+  const v = shown(g, g.ask()!);
+  const board = v.options.find((o) => o.id === 'board')!;
+  assert.ok(board.locked && /ไม่ยอม/.test(board.note!), JSON.stringify(board));
+  assert.ok(!v.options.find((o) => o.id === 'wait')!.locked && !v.options.find((o) => o.id === 'return')!.locked);
+});
+
+test('ได้พูดตอนเป็นลูก ต่อมาเป็นหัวเรือนแล้วยังอยู่เรือนไม้ไผ่: ถามอีก และกลับที่เดิมได้', () => {
+  const g = underHead(24);
+  chooseOption(g.ctx, g.ask()!, 'wait');
+  g.ctx.state.meta.day = yearStart(g.ctx, 2313);
+  g.hh.headId = g.me.id;
+  g.me.social.wealth = 100;
+  const p = g.ask()!;
+  assert.equal(p.instance.textKey, 'event.resettle.again');
+  chooseOption(g.ctx, p, 'return');
+  assert.equal(g.hh.placeId, 'ayutthaya');
+});
+
+test('ติดราชการ: กลับเองไม่ได้และบอกเหตุ แต่ให้ญาติในเรือนกลับไปตั้งเรือนบนที่เดิมได้', () => {
+  const g = fallen(3);
+  g.ctx.state.meta.day = yearStart(g.ctx, 2311) + 25;
+  g.me.office = { deptId: 'treasury' } as never;
+  assert.match(homeProblem(g.ctx, g.me, 'send')!, /ไม่มีครอบครัวไหน/);
+  const [he, she] = [g.add('m', 28), g.add('f', 25)];
+  const nodes = g.ctx.state.familyNodes;
+  nodes[he.familyNodeId]!.fatherId = g.me.familyNodeId;
+  nodes[he.familyNodeId]!.spouseIds.push(she.familyNodeId);
+  nodes[she.familyNodeId]!.spouseIds.push(he.familyNodeId);
+  const p = resettleEvent(g.ctx)!;
+  const v = shown(g, p);
+  assert.ok(v.options.find((o) => o.id === 'return')!.note!.includes(g.me.name));
+  const money = g.me.social.wealth;
+  chooseOption(g.ctx, p, 'send');
+  const home = g.ctx.state.households[he.householdId!]!;
+  assert.deepEqual([home.placeId, home.id === g.hh.id, she.householdId === home.id, home.lostHouse?.tier, g.hh.lostHouse, money - g.me.social.wealth], ['ayutthaya', false, true, 3, undefined, 6]);
+  assert.ok(isHut(g.hh) && !isHut(home));
+});
+
+// ---- ผลที่คนในเรือนรู้สึก ----
+
+test('เรือนไม้ไผ่: หน้าฝนลำบากทุกปี พ้นผ่อนผันแล้วจุคนน้อยลง ผู้ใหญ่อีกบ้านลังเล และบอกเมื่อเงินพอปลูก', () => {
+  const g = fallen(1);
+  g.ctx.state.meta.day = yearStart(g.ctx, 2311) + 183;
+  const before = g.me.stress;
+  assert.match(rainsTick(g.ctx).join(), /ปลูกเรือนไม้ได้แล้ว/);
+  assert.ok(g.me.stress > before && houseFace(g.ctx, g.me) < 0);
+  assert.equal(lostRoom(g.ctx, g.hh, 8), 0);
+  g.ctx.state.meta.day = yearStart(g.ctx, 2313);
+  delete g.hh.shelterUntil;
+  assert.equal(lostRoom(g.ctx, g.hh, 8), B.unsafeRoom);
+  g.me.social.wealth = 0;
+  assert.ok(!/ตำลึง/.test(rainsTick(g.ctx).join()));
+});
+
+test('ดูแลอย่างดี: คนในเรือนหายเหนื่อยเร็วและไปสู่ขอใครก็มีหน้า · ซ่อมตามควรไม่ได้', () => {
+  for (const [care, rest, face] of [['keep', B.keptRest, B.keptMatch], ['mend', 1, 0]] as const) {
+    const g = game(2350, 2, 0.1);
+    setHouseCare(g.ctx, g.me, care);
+    assert.deepEqual([restFactor(g.ctx, g.me), houseFace(g.ctx, g.me)], [rest, face]);
+  }
+});
+
+test('ปล่อยไว้: เรือนเก่าหลังคาอาจเปิดกลางฝน ของเสีย คนอ่อนแอเจ็บ แล้วถามเรื่องซ่อม · เรือนที่ซ่อมอยู่ไม่เป็น', () => {
+  const g = game(2350, 3, 0.55);
+  g.hh.placeId = 'bangkok';
+  const kid = g.add('m', 5);
+  g.ctx.state.meta.day += 183;
+  for (let i = 0; i < 40; i++) assert.deepEqual(rainsTick(g.ctx), []);
+  setHouseCare(g.ctx, g.me, 'leave');
+  let lines: string[] = [];
+  for (let i = 0; i < 200 && !lines.length; i++) lines = rainsTick(g.ctx);
+  assert.ok(lines[0]!.includes(kid.name), lines.join());
+  assert.equal(kid.illYear, 2350);
+  assert.ok(g.me.social.wealth < 500 && g.hh.house!.wear > 0.64);
+  assert.equal(repairEvent(g.ctx)!.instance.textKey, 'event.repair.storm');
 });
 
 // ---- เรื่องที่ถาม ----
@@ -293,21 +420,27 @@ test('เล่นจริง: ปีหลังกรุงแตกถาม
   }
 });
 
-test('เล่นจริง: ปล่อยเรือนไว้จนทรุดแล้วถามเรื่องซ่อม ไม่ถามซ้ำก่อนแปดปี', () => {
+test('เล่นจริง: ปล่อยเรือนไว้จนทรุดแล้วถามเรื่องซ่อม ไม่ถามซ้ำก่อนแปดปีเว้นแต่หลังคาเพิ่งเปิด', () => {
   const g = game(2350, 1, 0.55);
   g.hh.placeId = 'bangkok';
   setHouseCare(g.ctx, g.me, 'leave');
   const asked: number[] = [];
+  const storms = new Set<number>();
   while (yearOf(g.ctx, g.ctx.state.meta.day) < 2362 && isAlive(g.ctx.state.characters[g.me.id])) {
     for (const s of advanceDay(g.ctx)) if (s.type === 'event' && s.prepared.def.id === 'house.repair') asked.push(yearOf(g.ctx, s.prepared.instance.day));
+    const at = g.hh.house!.stormed;
+    if (at) storms.add(at);
   }
   assert.ok(asked.length >= 1, 'ต้องถามอย่างน้อยครั้งหนึ่ง');
-  for (let i = 1; i < asked.length; i++) assert.ok(asked[i]! - asked[i - 1]! >= B.askEveryYears);
+  for (let i = 1; i < asked.length; i++) assert.ok(storms.has(asked[i]!) || asked[i]! - asked[i - 1]! >= B.askEveryYears, asked.join());
+  const at = [...storms];
+  for (let i = 1; i < at.length; i++) assert.ok(at[i]! - at[i - 1]! >= B.stormEvery, at.join());
 });
 
 test('บทซ่อมเรือนทุกฉบับขึ้นได้จริงตามสภาพ และทุกทางเลือกทำได้', () => {
   const make: Record<string, () => Game> = {
     'event.repair.hut': () => { const g = game(2350, 1, 0.65); g.hh.house!.style = 'bamboo'; return g; },
+    'event.repair.storm': () => { const g = game(2350, 1, 0.5); g.hh.house!.stormed = 2350; return g; },
     'event.repair.worn': () => game(2350, 1, 0.75),
     'event.repair.child': () => { const g = game(2350, 1, 0.65); g.add('m', 8); return g; },
     'event.repair.elder': () => { const g = game(2350, 1, 0.65); g.add('f', 70); return g; },
@@ -334,8 +467,19 @@ test('บทตั้งเรือนหลังกรุงแตกทุ�
     const p = resettleEvent(g.ctx)!;
     shown(g, p);
     got.add(p.instance.textKey!);
+    if (elder) {
+      g.ctx.state.meta.day = yearStart(g.ctx, 2311 + B.hutAskYears) + 25;
+      const again = resettleEvent(g.ctx)!;
+      shown(g, again);
+      got.add(again.instance.textKey!);
+    }
   }
   assert.deepEqual([...got].sort(), content.events['house.resettle']!.texts!.map((t) => t.key).sort());
+});
+
+test('บทที่คนในเรือนได้ออกความเห็นทุกฉบับขึ้นได้จริง', () => {
+  const got = [underHead(24), underHead(24, 66), underHead(24, 45, 15)].map((g) => { const p = g.ask()!; shown(g, p); return p.instance.textKey!; });
+  assert.deepEqual([...got].sort(), content.events['house.resettle_heard']!.texts!.map((t) => t.key).sort());
 });
 
 test('หลังคารั่วในเรื่องอื่นมีเฉพาะเรือนที่ทรุดแล้ว และซ่อมในเรื่องลดความทรุดจริง', () => {

@@ -50,7 +50,7 @@ const CHOICE: Record<string, string> = {
   'career.promotion': 'accept', 'career.old_age': 'stay', 'career.retire': 'retire', 'career.punished': 'gift',
   'marriage.minor_wife': 'decline', 'family.adopt_child': 'take', 'family.child_wedding': 'bless', 'trade.junk_offer': 'decline',
   'marriage.divorce': 'reconcile', 'slavewife.beg': 'mend', 'slavewife.fled': 'let_go', 'visit.capital': 'stay', 'slaves2448.abolition': 'free',
-  'house.repair': 'hire', 'house.resettle': 'board', 'goods.sewing': 'work',
+  'house.repair': 'hire', 'house.resettle': 'board', 'house.resettle_heard': 'board', 'goods.sewing': 'work',
   'raise.tired': 'goOn', 'raise.promise_day': 'wed', 'raise.palace_return': 'quiet',
 };
 for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['', '_f', '_old']) CHOICE[`war${y}.levy${who}`] = 'pay';
@@ -132,7 +132,7 @@ function runHousehold(ctx: Ctx, me: Character, policy: Policy): void {
     const money = purse(ctx, me);
     const expand = expandHouseCost(ctx, hh);
     const full = landOf(ctx, hh) >= landCap(hh);
-    if ((!hh.lostHouse || hh.lostHouse.asked) && homeProblem(ctx, me, 'board') === undefined) homeAct(ctx, me, 'board');
+    if ((!hh.lostHouse || hh.resettle) && homeProblem(ctx, me, 'board') === undefined) homeAct(ctx, me, 'board');
     else if (expand !== null && !growProblem(ctx, hh) && money > expand + 40 && (full || houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh) - 1)) expandHousehold(ctx, me);
     else if (!full && money > landCost(ctx, hh) + 30 && (policy === 'plain' || landCost(ctx, hh) <= PAYBACK_YEARS * nextPlotYield(ctx, hh))) buyHouseholdLand(ctx, me);
   }

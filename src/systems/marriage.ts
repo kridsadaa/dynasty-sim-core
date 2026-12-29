@@ -3,6 +3,7 @@ import { ageOf, isAlive, lunarOf, solarOf, yearOf, grown, grownDay, type Ctx } f
 import type { Character, CharacterId, Estate, MarriageStep } from '../core/types';
 import { familiarity, setRelation } from './acquaintance';
 import { livingParents, livingSpouse, singleLabel, wed } from './factory';
+import { houseFace } from './house';
 import { adjustBond } from './will';
 import { addStress } from './stress';
 
@@ -123,7 +124,7 @@ export function consentChance(ctx: Ctx, a: Character, b: Character): number {
   const { groom, bride } = sides(a, b);
   const gap = ESTATE_RANK[groom.social.estate] - ESTATE_RANK[bride.social.estate];
   const fam = familiarity(ctx, a.id, b.id);
-  return Math.min(0.95, Math.max(0.05, M.consentBase + (gap > 0 ? 0.08 * gap : 0.15 * gap) + (fam - 0.5) * 0.3));
+  return Math.min(0.95, Math.max(0.05, M.consentBase + (gap > 0 ? 0.08 * gap : 0.15 * gap) + (fam - 0.5) * 0.3 + houseFace(ctx, a)));
 }
 
 function betroth(ctx: Ctx, actor: Character, other: Character): string {

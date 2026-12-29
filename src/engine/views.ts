@@ -9,7 +9,7 @@ import { displayName, livingChildren, livingParents, livingSpouse, singleLabel }
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
 import { warBadges } from '../systems/war';
-import { CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseName, isHut, lookOf as houseLook, stateOf } from '../systems/house';
+import { CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseName, isHut, lookOf as houseLook, stateOf, waysBack } from '../systems/house';
 import { raiseActHints, raiseNow } from '../systems/raiseMenu';
 import { noteText, SKILL_TH } from '../systems/raising';
 import { whereabouts } from '../systems/whereabouts';
@@ -1974,10 +1974,12 @@ function homeState(ctx: Ctx, me: Character, hh: Household): HouseholdView['state
   const notes = homeNotes(ctx, hh);
   if (canManage(ctx, me) !== hh) return { ...look, notes, acts: [] };
   const worn = stateOf(ctx, hh).wear > 0.1;
-  const label = { hire: 'จ้างช่างซ่อมทั้งหลัง', hands: 'ลงแรงซ่อมกันเอง', board: 'ปลูกเรือนไม้หลังแรกที่นี่', return: 'กลับไปปลูกบนที่เดิม' };
-  const ids: Array<keyof typeof label> = isHut(hh) ? [...(hh.lostHouse && hh.lostHouse.placeId !== hh.placeId ? ['return' as const] : []), 'board'] : worn ? ['hire', 'hands'] : [];
-  const note = (id: HouseCare) => (id === 'leave' ? 'ไม่ต้องจ่าย แต่เรือนทรุดลงทุกปี'
-    : `${careDue(ctx, hh, id) ? '' : 'ตอนนี้ยังไม่ต้องซ่อม ต่อไป'}${yearlyCost(careCost(ctx, hh, id))} ${id === 'mend' ? 'ซ่อมที่รั่วที่ผุ นานปีเข้าก็ยังต้องซ่อมใหญ่' : 'เปลี่ยนไม้ก่อนผุ เรือนดีอยู่ได้นาน'}`);
+  // ยังไม่ได้ขยายที่ใหม่: ที่เดิมในกรุงเก่ายังกลับไปได้ หรือให้ญาติไปแทนเมื่อติดราชการ
+  const back = waysBack(ctx, me, hh);
+  const label = { hire: 'จ้างช่างซ่อมทั้งหลัง', hands: 'ลงแรงซ่อมกันเอง', board: 'ปลูกเรือนไม้หลังแรกที่นี่', return: 'กลับไปปลูกบนที่เดิม', send: 'ให้ญาติกลับไปปลูกบนที่เดิม' };
+  const ids: Array<keyof typeof label> = isHut(hh) ? [...back, 'board'] : [...back, ...(worn ? ['hire' as const, 'hands' as const] : [])];
+  const note = (id: HouseCare) => (id === 'leave' ? 'ไม่ต้องจ่าย แต่เรือนทรุดลงทุกปี พอเก่าแล้วหลังคาอาจเปิดกลางฝน ของเสีย คนเจ็บ'
+    : `${careDue(ctx, hh, id) ? '' : 'ตอนนี้ยังไม่ต้องซ่อม ต่อไป'}${yearlyCost(careCost(ctx, hh, id))} ${id === 'mend' ? 'ซ่อมที่รั่วที่ผุ นานปีเข้าก็ยังต้องซ่อมใหญ่' : 'เปลี่ยนไม้ก่อนผุ คนในเรือนหายเหนื่อยเร็ว ไปสู่ขอใครก็มีหน้า'}`);
   return {
     ...look, notes,
     care: { current: stateOf(ctx, hh).care ?? 'mend', options: (['leave', 'mend', 'keep'] as const).map((id) => ({ id, label: CARE_HOUSE_TH[id], note: note(id) })) },

@@ -1,6 +1,7 @@
 import type { Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type { Character, TroubleCause } from '../core/types';
+import { restFactor } from './house';
 
 // ============================================================================
 // ความหนักใจ (PLAN 18b ขั้น 3) — ทางเข้าเดียวของความหนักใจทุกแหล่ง และระดับที่มีผลกับทุกคน
@@ -74,7 +75,7 @@ export const meritWeight = (merit: number): number => Math.tanh(merit / 50);
 export function restYear(ctx: Ctx, ch: Character): void {
   const L = ctx.content.balance.life;
   const rest = ch.personality.neuroticism * L.stressRest;
-  const speed = L.stressRecovery * (1 + ctx.content.balance.stress.meritEase * meritWeight(ch.merit));
+  const speed = L.stressRecovery * restFactor(ctx, ch) * (1 + ctx.content.balance.stress.meritEase * meritWeight(ch.merit));
   if (ch.stress > rest) easeStress(ctx, ch, (ch.stress - rest) * speed);
   else ch.stress = clamp01(ch.stress + (rest - ch.stress) * speed); // นิสัยขี้กังวล ไม่ใช่เรื่องที่เกิดขึ้น จึงไม่มีสาเหตุ
 }

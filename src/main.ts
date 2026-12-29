@@ -296,7 +296,8 @@ function homeStateBox({ state: s, hut, tierName }: HouseholdView): HTMLElement {
       b.setAttribute('aria-pressed', String(o.id === s.care.current));
       row.append(b);
     }
-    box.append(row, el('div', coin(s.care.options.find((o) => o.id === s.care!.current)!.note), 'muted'));
+    // บอกผลของทั้งสามทางก่อนเลือก จอสัมผัสไม่มีคำอธิบายลอย
+    box.append(row, ...s.care.options.map((o) => el('div', coin(`${o.label}: ${o.note}`), o.id === s.care!.current ? undefined : 'muted')));
   }
   for (const a of s.acts) box.append(choice(coin(a.label), a.hint, a.problem, async () => {
     try {
