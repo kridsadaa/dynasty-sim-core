@@ -104,7 +104,7 @@ export function restoreEvent(ctx: Ctx, s: PendingEventSnapshot): PreparedEvent |
   if (!talkAllowed(ctx, def, instance.bindings)) return null;
   // เซฟเก่าที่ค้างเรื่องนี้ตอนยังไม่เป็นบทสนทนา หรือค้างจังหวะที่ไม่มีแล้ว → เริ่มเรื่องเดิมใหม่กับคนเดิม
   const here = instance.node === undefined ? def.options : def.nodes?.[instance.node]?.options ?? [];
-  if (def.nodes && !s.options.some((o) => here.some((x) => x.id === o.id))) {
+  if (def.nodes && !s.options.some((o) => here.some((x) => x.id === o.id && x.textKey === o.textKey))) {
     delete ctx.state.eventLog[instance.id];
     return prepareEvent(ctx, def.id, instance.bindings, instance.vars);
   }

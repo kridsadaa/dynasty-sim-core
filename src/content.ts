@@ -144,7 +144,7 @@ export const MAX_EXCHANGES = 4;
  * บทสนทนา: ทุกทางมีปลาย ไม่วน ทุกจังหวะไปถึงได้และมีทางจบที่เปิดเสมอ คำตอบข้อสุดท้ายใช้ได้กับทุกคน
  * ความเสี่ยงมีได้เฉพาะตอนจบ — ระหว่างคุยต้องเดาผลได้จากท่าทีของอีกฝ่าย
  */
-function checkTalk(ev: GameEventDef): void {
+export function checkTalk(ev: GameEventDef): void {
   const nodes = ev.nodes ?? {};
   const at = `event ${ev.id}`;
   if (ev.courting && !(ev.courting in ev.roles)) throw new Error(`${at}: courting ${ev.courting} ไม่ใช่ role ของเรื่อง`);

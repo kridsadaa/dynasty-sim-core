@@ -856,7 +856,12 @@ test('เซฟรุ่น 10 ขึ้น 11 ได้ · บันทึก�
   const teen = spawnLocal(h.ctx, h.me, { sex: 'f', age: 16, distance: 'near' });
   const adult = spawnLocal(h.ctx, h.me, { sex: 'f', age: 25, distance: 'near' });
   const pend = (def: string, bind: Record<string, Character>) => snapshotEvent(prepareEvent(h.ctx, def, Object.fromEntries(Object.entries({ actor: h.me, ...bind }).map(([k, c]) => [k, c.id])) as { actor: Character['id'] }));
-  const snaps = [pend('festival.temple_fair', { stranger: teen }), pend('outing.lotus_m', { stranger: teen }), pend('festival.temple_fair', { stranger: adult }), pend('ritual.topknot', { child: kid })];
+  // บทบึงบัวไม่เปิดกับคนต่ำกว่า 18 อยู่แล้ว — ให้เขาอ่อนลงหลังเปิด เพื่อดูว่าตอนโหลดก็กันด้วย
+  assert.throws(() => pend('outing.lotus_m', { stranger: teen }), /คุยเรื่องคู่กันไม่ได้/);
+  const young = spawnLocal(h.ctx, h.me, { sex: 'f', age: 25, distance: 'near' });
+  const lotus = pend('outing.lotus_m', { stranger: young });
+  young.birthDay = teen.birthDay;
+  const snaps = [pend('festival.temple_fair', { stranger: teen }), lotus, pend('festival.temple_fair', { stranger: adult }), pend('ritual.topknot', { child: kid })];
   const then = structuredClone(h.ctx.state);
   then.meta.schemaVersion = 10;
   migrate(then);

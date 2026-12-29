@@ -64,7 +64,8 @@ test('ทุกครั้งที่เลือกมีผลกลับ�
   let stops = 0;
   for (const seed of [1, 2, 3, 4]) {
     play(seed, (ctx, p, _v, before, r) => {
-      const want = oldRule(ctx, p, before, r);
+      if (r.talk) return; // ยังคุยกันอยู่ ไม่มีหน้าผล
+      const want = oldRule(ctx, p, before, r) || (!!p.def.nodes && !!r.outcome); // บทสนทนาจบด้วยคำของอีกฝ่ายเสมอ ต้องได้อ่าน
       const got = choiceResult(ctx, p, before, r, text);
       assert.equal(got.stop, want, `${p.def.id}.${r.optionId}`);
       all++;

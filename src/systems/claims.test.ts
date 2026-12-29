@@ -252,6 +252,7 @@ test('ทุกเรื่องที่มีหลายบท: ในสภ
     set(ctx, me);
     const b: Record<string, Character['id']> = { actor: me.id };
     for (const r of Object.keys(def.roles)) if (r !== 'actor') b[r] = guestAway(ctx, r).id;
+    if (def.courting && me.sex === 'f') continue; // คู่ในบทต้องต่างเพศ คนแทนข้างบนเป็นหญิง
     if ('spouse' in b) ctx.state.characters[b['spouse']!]!.pregnancy = { dueDay: ctx.state.meta.day + 60 } as never;
     if ((def.trigger.requires ?? []).some((c) => !checkCondition(ctx, me, c, b))) continue;
     const place = content.historyEvents.filter((h) => h.event === def.id);
@@ -261,7 +262,7 @@ test('ทุกเรื่องที่มีหลายบท: ในสภ
   }
   assert.deepEqual(bad, []);
 });
-const guestAway = (ctx: Ctx, role: string) => spawnCharacter(ctx, { sex: ['spouse', 'principal', 'target'].includes(role) ? 'f' : 'm', birthYear: yearOf(ctx, ctx.state.meta.day) - (role === 'child' ? 20 : 30), estate: 'phrai_luang' } as never);
+const guestAway = (ctx: Ctx, role: string) => spawnCharacter(ctx, { sex: ['spouse', 'principal', 'target', 'stranger'].includes(role) ? 'f' : 'm', birthYear: yearOf(ctx, ctx.state.meta.day) - (role === 'child' ? 20 : 30), estate: 'phrai_luang' } as never);
 
 test('เล่นสุ่มจริง: เรื่องที่ขึ้นไม่ขัดกับสภาพของตัวละคร และตัวตรวจเห็นของที่จงใจทำผิด', () => {
   const bad = new Map<string, number>();
