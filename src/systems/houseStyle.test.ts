@@ -106,10 +106,12 @@ test('ปลูกแบบใหม่: จ่ายก่อน รอช่�
   assert.deepEqual(later(g, 7), []);
   const sale = saleOf(g.ctx, g.hh);
   assert.ok(sale > 0 && sale < 85 * H.saleRate);
+  const calm = g.me.stress;
   const money = g.me.social.wealth;
   const [line] = later(g, 1);
   assert.match(line!, new RegExp(`เรือนปั้นหยา.*ขายได้ ${sale} ตำลึง`));
   assert.equal(g.me.social.wealth, money + sale);
+  assert.ok(Math.abs(g.me.stress - calm - H.buildStress) < 1e-9, 'คนในเรือนเหนื่อยกับงานช่าง');
   assert.deepEqual([g.hh.house!.style, g.hh.house!.wear, g.hh.tier, g.hh.building], ['panya', 0, 3, undefined]);
   assert.equal(houseCapacity(g.ctx, g.hh), cap);
 });

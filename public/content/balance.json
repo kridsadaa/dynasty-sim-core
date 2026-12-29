@@ -127,6 +127,7 @@
       "panya": { "price": 1.3, "care": 1.1, "months": 8, "tiers": [2, 4], "from": 2435, "away": 2445, "prestige": 1, "prestigeAway": 1.5 },
       "brick": { "price": 1.8, "care": 1.3, "months": 12, "tiers": [3, 4], "from": 2365, "away": 2445, "prestige": 1.5, "open": 2411, "rankOld": 4, "rank": 3, "money": 300 }
     },
+    "buildStress": 0.03,
     "eyes": { "elderUntil": 2454, "officeFrom": 2435, "richFrom": 50, "much": 0.65, "little": 0.35 },
     "hutValue": 4, "boardValue": 10,
     "repairRate": 0.7, "materialShare": 0.6,

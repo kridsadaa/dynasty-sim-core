@@ -1874,6 +1874,8 @@ export interface Balance {
     /** ความทรุดที่เพิ่มต่อปีตามแบบเรือน */
     wear: Record<HouseStyle, Unit>;
     styles: Record<HouseStyle, HouseStyleDef>;
+    /** ใจหนักของผู้ใหญ่ในเรือนเมื่อปลูกเรือนแบบใหม่เสร็จและขนย้าย */
+    buildStress: Unit;
     /** คนมองเรือน: ผู้เฒ่าถืออย่างเดิมถึงปีไหน · คนราชการนิยมแบบใหม่ตั้งแต่ปีไหน · เรือนเรามีเงินเท่าไรคนจนจึงเกรง · นิสัยมาก/น้อย */
     eyes: { elderUntil: number; officeFrom: number; richFrom: number; much: Unit; little: Unit };
     /** มูลค่า (ตำลึง): เรือนเครื่องผูก · เรือนไม้หลังแรก (ขั้นต่อไปบวกราคาขยาย) */

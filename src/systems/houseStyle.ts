@@ -8,6 +8,8 @@ import { purse, spend } from './marriage';
 import { capitalAt, placeName } from './places';
 import { canManage, houseCapacity, houseDiscountFactor, houseMembersCount, houseTierOf } from './servants';
 import { practice } from './skillxp';
+import { addStress } from './stress';
+import { whereabouts } from './whereabouts';
 
 // ============================================================================
 // แบบเรือนตามยุค และคนมองเรือนอย่างไร (docs/design-era-life.md ค4 ค5)
@@ -113,6 +115,8 @@ export function buildingTick(ctx: Ctx): string[] {
     const by = ctx.state.characters[b.by];
     const gain = by ? prestigeOf(ctx, by, hh, b.style) : 0;
     settle(ctx, hh, b.style, b.tier, b.by);
+    // อยู่กับงานช่างมาหลายเดือนแล้วยังต้องขนย้าย
+    for (const id of hh.memberIds) { const c = ctx.state.characters[id]; if (isAlive(c) && ageOf(ctx, c) >= 15 && whereabouts(ctx, c) === 'home') addStress(ctx, c, B(ctx).buildStress, 'labor'); }
     if (gain) {
       const dyn = ctx.state.dynasties[by!.dynastyId!]!;
       dyn.prestige += gain;
