@@ -2,7 +2,7 @@ import { el } from './dom';
 import { icon, type IconId } from './icons';
 
 // ============================================================================
-// เหรียญวาด 36 ภาพ (public/art/icon.*.webp จาก npm run art:cut + art:ingest)
+// เหรียญวาด 67 ภาพ (public/art/icon.*.webp จาก npm run art:cut + art:ingest)
 //  โหลดเมื่อเลื่อนมาเห็น ระหว่างรอหรือไม่มีไฟล์ใช้ไอคอน SVG ในวงกลมขนาดเดียวกัน เกมจึงเล่นได้ครบแม้ไม่มีภาพ
 //  เป็นภาพประกอบคำที่อยู่ข้างๆ เสมอ จึงซ่อนจากโปรแกรมอ่านหน้าจอ
 // ============================================================================
@@ -17,6 +17,14 @@ export const MEDALS = {
   'event.feud': 'risk', 'event.secret': 'secret', 'event.plague': 'plague', 'event.flood': 'flood',
   'era.01': 'city', 'era.02': 'city', 'era.03': 'city', 'era.04': 'city', 'era.05': 'city', 'era.06': 'city',
   'era.07': 'city', 'era.08': 'city', 'era.09': 'city', 'era.10': 'city', 'era.11': 'city', 'era.12': 'city',
+  // ความสำเร็จ: ach.<id ใน systems/achievements.ts> · ach.closed = เหรียญปิดของอันลับ
+  'ach.fall_2310': 'city', 'ach.cholera_2363': 'plague', 'ach.first_heir': 'key', 'ach.five_generations': 'tree', 'ach.official': 'office',
+  'ach.dept_head': 'star', 'ach.rich': 'money', 'ach.big_house': 'house', 'ach.full_wives': 'marry', 'ach.close_calls': 'wound',
+  'ach.elder_80': 'me', 'ach.elder_100': 'sun', 'ach.merit': 'merit', 'ach.prestige': 'legacy', 'ach.legacy_top': 'skill',
+  'ach.era_end': 'boat', 'ach.free_house': 'chain', 'ach.dark_kept': 'lock', 'ach.dark_confessed': 'talk', 'ach.dark_one_ledger': 'scale',
+  'ach.era_end_2453': 'sun', 'ach.era_end_2484': 'war', 'ach.era_end_2489': 'log', 'ach.river_dive': 'flood', 'ach.life_monk': 'merit',
+  'ach.built_house': 'house', 'ach.buried_jar': 'secret', 'ach.temple_child': 'baby', 'ach.light_again': 'mind', 'ach.raid_2487': 'risk',
+  'ach.closed': 'secret',
 } as const satisfies Record<string, IconId>;
 export type MedalId = keyof typeof MEDALS;
 
@@ -61,6 +69,9 @@ export const eraMedal = (index: number): MedalId | null => {
   const id = `era.${String(index + 1).padStart(2, '0')}`;
   return id in MEDALS ? (id as MedalId) : null;
 };
+
+/** ความสำเร็จที่ไม่มีภาพได้เหรียญปิด (achieve.test.ts บังคับให้มีครบ) */
+export const achMedal = (id: string): MedalId => (`ach.${id}` in MEDALS ? (`ach.${id}` as MedalId) : 'ach.closed');
 
 /** หมวดเหตุการณ์ (ส่วนหน้าของ id) → เหรียญ เรียงจากเจาะจงไปกว้าง · เรื่องที่ไม่มีเหรียญตรงไม่แสดง ดีกว่าแสดงผิดเรื่อง */
 const EVENT_MEDALS: ReadonlyArray<[RegExp, MedalId]> = [

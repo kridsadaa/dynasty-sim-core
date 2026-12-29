@@ -28,6 +28,10 @@ export const canPromptInstall = (): boolean => deferred !== null;
 export const installOffered = (installedBefore: boolean): boolean =>
   !isStandalone() && !installedNow && (deferred !== null || isIOS() || !installedBefore);
 
+/** ตอนนี้เสนอได้ไหม: เสนอครั้งเดียวต่อการเปิดหน้า ไม่ทับหน้าต่างอื่น ไม่ขัดเวลาที่กำลังเดิน และเกมจบแล้วรอให้หน้าสรุปขึ้นก่อน */
+export const goodTimeToSuggest = (s: { suggested: boolean; windowOpen: boolean; playing: boolean; ended: boolean; endingSeen: boolean }): boolean =>
+  !s.suggested && !s.windowOpen && !s.playing && (!s.ended || s.endingSeen);
+
 /** เรียกกล่องติดตั้งของเบราว์เซอร์ — คืน true ถ้าผู้เล่นกดติดตั้ง */
 export async function promptInstall(): Promise<boolean> {
   const ev = deferred;

@@ -1012,20 +1012,18 @@ export function eventVars(ctx: Ctx, p: PreparedEvent): Record<string, string> {
 }
 
 /**
- * event ที่มาซ้ำทุกปี (งานบุญ) มีข้อความหลายแบบ: key, key.v2, key.v3… — เลือกตาม id ของ event
+ * event ที่มาซ้ำทุกปี (งานบุญ) มีข้อความหลายแบบ: key, key.v2, key.v3… — เลือกตาม id ของ event แล้วใช้ฉบับผู้ใหญ่ของแบบนั้นถ้ามี (key.v2.adult)
  * ครั้งเดียวกันได้ข้อความเดิมเสมอ (โหลดเซฟแล้วไม่เปลี่ยน)
  */
 function variantKey(ctx: Ctx, p: PreparedEvent, text: TextTable): string {
   // ระบบที่สร้างเรื่องเลือกแบบข้อความตามสถานะจริงมาแล้ว (vars.tell)
   const told = `${p.def.textKey}.${p.instance.vars['tell'] ?? ''}`;
   if (text[told]) return told;
-  const adult = ageKey(ctx, p, p.def.textKey, text);
-  if (adult !== p.def.textKey) return adult;
   const keys = [p.def.textKey];
   for (let i = 2; text[`${p.def.textKey}.v${i}`]; i++) keys.push(`${p.def.textKey}.v${i}`);
   let h = 0;
   for (const c of p.instance.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return keys[h % keys.length]!;
+  return ageKey(ctx, p, keys[h % keys.length]!, text);
 }
 
 /** งานบุญที่ทำตามนิสัย: "วันพระ — ตามผู้ใหญ่ไปวัด… (ตามเคย)" ตามด้วยผลของตัวเลือกเสี่ยงและบรรทัดจาก effect */

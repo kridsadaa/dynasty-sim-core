@@ -3,11 +3,14 @@ import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character } from '../core/types';
 import { deptOf, officeTier, postOf } from './career';
 import { hasSecret, SECRET } from './dark';
+import { livingChildren } from './factory';
+import { bandOf } from './stress';
+import { WAR_JAR_PREFIX } from './war';
 import { livingWives } from './wives';
 
 // ============================================================================
 // ความสำเร็จ และฉายาชีวิต — อ่านจาก state ล้วน ไม่เปลี่ยนผลของเกม
-//  meta.achieved เก็บว่าเกมนี้ปลดอะไรไปแล้วปีไหน · หน้ารวมของผู้เล่นเก็บต่อเครื่องใน localStorage (main.ts)
+//  meta.achieved เก็บว่าเกมนี้ปลดอะไรไปแล้วปีไหน · ภาพอยู่ที่ ui/medal.ts (ach.<id>) · หน้ารวมของผู้เล่นเก็บต่อเครื่องใน localStorage (main.ts)
 // ============================================================================
 
 export interface AchievementDef {
@@ -26,6 +29,10 @@ const generations = (ctx: Ctx) => {
   return g.length ? Math.max(...g) - Math.min(...g) + 1 : 1;
 };
 const passed = (ctx: Ctx, me: Character, y: number) => isAlive(me) && year(ctx) > y && yearOf(ctx, me.birthDay) <= y;
+
+/** คนนี้เคยตอบเรื่องนี้ (บันทึกเหตุการณ์เก็บไว้ราวสิบปี) — option ไม่ใส่ = ตอบอะไรก็ได้ */
+const chose = (ctx: Ctx, me: Character, event: string, option?: string) =>
+  Object.values(ctx.state.eventLog).some((e) => e.defId === event && e.bindings['actor'] === me.id && e.optionId !== null && (option === undefined || e.optionId === option));
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'fall_2310', name: 'พ้นกรุงแตก', desc: 'ตัวละครที่เล่นมีชีวิตผ่านการเสียกรุง พ.ศ. 2310', secret: true, test: (c, m) => passed(c, m, 2310) },
@@ -49,6 +56,14 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'dark_kept', name: 'เรื่องที่ไม่มีใครรู้', desc: 'เก็บความลับของตัวเองไว้ได้ 20 ปี', secret: true, test: (c, m) => isAlive(m) && hasSecret(m) && m.marks?.['dark:did:field'] === undefined && m.marks?.['dark:did:forge'] === undefined && c.state.meta.day - m.marks![SECRET]! >= 20 * 365 },
   { id: 'dark_confessed', name: 'พูดออกไปเอง', desc: 'ยอมรับเรื่องที่ปิดไว้ ก่อนที่คนอื่นจะเล่า', secret: true, test: (_c, m) => m.marks?.['dark:confessed'] !== undefined },
   { id: 'dark_one_ledger', name: 'บัญชีเล่มเดียว', desc: 'จดบัญชีหลวงตามของที่มีจริง ทั้งที่มีทางเก็บส่วนต่าง', secret: true, test: (_c, m) => m.marks?.['dark:honest'] !== undefined },
+  // จากเรื่องที่ระบบจดไว้อยู่แล้ว (0.16–0.18 และของเดิม) — ลับทั้งหมด
+  { id: 'river_dive', name: 'ลงน้ำก่อนใคร', desc: 'โดดลงน้ำไปช่วยคนที่กำลังจม', secret: true, test: (c, m) => isAlive(m) && chose(c, m, 'life.drowning', 'dive') },
+  { id: 'life_monk', name: 'ผ้าเหลืองผืนสุดท้าย', desc: 'บวชโดยตั้งใจว่าจะไม่สึก', secret: true, test: (_c, m) => isMonk(m) },
+  { id: 'built_house', name: 'เรือนของเขาเอง', desc: 'ปลูกเรือนให้ครอบครัวในเรือนแยกไปตั้งตัว', secret: true, test: (c, m) => Object.values(c.state.households).some((h) => h.builtBy === m.id) },
+  { id: 'buried_jar', name: 'ของใต้ถุน', desc: 'ฝังเงินทองไว้ใต้เรือนก่อนศึกมาถึง', secret: true, test: (c, m) => Object.values(c.state.items).some((i) => i.id.startsWith(WAR_JAR_PREFIX) && i.ownerCharacterId === m.id) },
+  { id: 'temple_child', name: 'เสียงระฆังเช้ามืด', desc: 'ส่งลูกไปเรียนหนังสือที่วัดจนครบกำหนด', secret: true, test: (c, m) => livingChildren(c, m).some((k) => k.raised?.some((n) => n.kind === 'temple' && n.result === 'done')) },
+  { id: 'light_again', name: 'วางลงได้', desc: 'เคยใจหนักมาก แล้วกลับมาสบายใจได้', secret: true, test: (c, m) => isAlive(m) && c.state.meta.lowPoint === m.id && bandOf(m) === 'calm' },
+  { id: 'raid_2487', name: 'คืนที่พระนครดับไฟ', desc: 'อยู่ในพระนครปีที่ระเบิดลง แล้วมีชีวิตผ่านมาได้', secret: true, test: (c, m) => passed(c, m, 2487) && chose(c, m, 'raid2487.leave') },
   { id: 'era_end_2453', name: 'สิ้นรัชกาลที่ 5', desc: 'พาตระกูลมาถึงสิ้นรัชกาลที่ 5', test: (c, m) => isAlive(m) && year(c) >= 2454 },
   { id: 'era_end_2484', name: 'ถึง พ.ศ. 2484', desc: 'พาตระกูลมาถึงสิ้นปี 2484', test: (c, m) => isAlive(m) && year(c) >= 2485 },
   { id: 'era_end_2489', name: 'จบเรื่อง พ.ศ. 2489', desc: 'พาตระกูลมาถึงปลายเรื่อง', test: (c, m) => isAlive(m) && year(c) >= 2490 },
@@ -59,6 +74,8 @@ export function newAchievements(ctx: Ctx): AchievementDef[] {
   const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
   if (!me) return [];
   const have = ctx.state.meta.achieved ?? {};
+  // จดว่าคนนี้เคยถึงขั้นใจหนักมาก — ใช้กับความสำเร็จ light_again เท่านั้น ไม่มีระบบไหนอ่านต่อ
+  if (have['light_again'] === undefined && isAlive(me) && bandOf(me) === 'breaking') ctx.state.meta.lowPoint = me.id;
   const fresh = ACHIEVEMENTS.filter((a) => have[a.id] === undefined && a.test(ctx, me));
   if (fresh.length) ctx.state.meta.achieved = { ...have, ...Object.fromEntries(fresh.map((a) => [a.id, year(ctx)])) };
   return fresh;

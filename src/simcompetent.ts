@@ -216,7 +216,10 @@ export interface YoungCount { at18: number[]; heir: number[]; sons30: number; se
 const SAMPLE_AGES = [20, 60, 80];
 
 /** เล่นหนึ่งเกมจนจบเรื่องหรือสิ้นสาย */
-export function playCompetent(content: ContentDB, seed: number, policy: Policy = 'competent'): CompetentGame {
+/** ดูเกมระหว่างเล่นโดยไม่เปลี่ยนอะไร (simrepeat.ts) */
+export interface Watch { event?: (ctx: Ctx, p: PreparedEvent) => void; signal?: (ctx: Ctx, s: ReturnType<typeof advanceDay>[number]) => void; year?: (ctx: Ctx) => void; end?: (ctx: Ctx) => void }
+
+export function playCompetent(content: ContentDB, seed: number, policy: Policy = 'competent', watch: Watch = {}): CompetentGame {
   const ctx = makeCtx(emptyState(seed * 7919), content);
   bootstrapScenario(ctx);
   const S = ctx.state;
@@ -232,6 +235,7 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
   const resolve = (start: PreparedEvent) => {
     for (let p: PreparedEvent | null = start; p; ) {
       events[p.def.id] = (events[p.def.id] ?? 0) + 1;
+      watch.event?.(ctx, p);
       const o = policy === 'random' ? ctx.rng.pick(p.options.filter((x) => !p!.locked.has(x.id))) : pick(p);
       if (!o) break;
       p = prepareFollowUp(ctx, p, chooseOption(ctx, p, o.id));
@@ -254,11 +258,15 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
       }
     }
     for (const sig of advanceDay(ctx)) {
+      watch.signal?.(ctx, sig);
       if (sig.type === 'event') resolve(sig.prepared);
       else if (sig.type === 'playerDied') {
         const dead = player();
         lives.push({ from, age: ageOf(ctx, dead, dead.deathDay ?? S.meta.day), perks: dead.perks?.length ?? 0, alive: false });
-        if (!heirCandidates(ctx, dead).length) return { lives, samples, extinct: true, mind, events, young };
+        if (!heirCandidates(ctx, dead).length) {
+          watch.end?.(ctx);
+          return { lives, samples, extinct: true, mind, events, young };
+        }
         performHandover(ctx, dead.id);
         from = ageOf(ctx, player());
         young.heir.push(best(player()));
@@ -266,6 +274,7 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
     }
     const now = player();
     if (dayOfYear(ctx, S.meta.day) === 0 && isAlive(now)) {
+      watch.year?.(ctx);
       for (const c of myYoung(ctx, now)) {
         const age = ageOf(ctx, c);
         if (age === 18) young.at18.push(best(c));
@@ -283,6 +292,7 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
       });
     }
   }
+  watch.end?.(ctx);
   const last = player();
   // ตายจากตัวเลือกในวันสุดท้ายของเรื่อง: ไม่มี playerDied รอบหน้า ใช้วันตายจริง
   lives.push({ from, age: ageOf(ctx, last, last.deathDay ?? S.meta.day), perks: last.perks?.length ?? 0, alive: isAlive(last) });

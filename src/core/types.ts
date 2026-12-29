@@ -1959,6 +1959,8 @@ export interface GameState {
     junk?: JunkState;
     /** ความสำเร็จที่ปลดในเกมนี้ → ปีที่ปลด (systems/achievements.ts); เซฟเก่าไม่มี */
     achieved?: Record<string, number>;
+    /** ผู้เล่นคนล่าสุดที่เคยใจหนักมาก — ใช้กับความสำเร็จเท่านั้น; เซฟเก่าไม่มี */
+    lowPoint?: CharacterId;
     /** ข่าวจากเมืองหลวงที่ยังเดินทางมาไม่ถึงเมืองของผู้เล่น (systems/livelihood.ts) */
     news?: Array<{ day: number; line: string; art?: TagId[] }>;
   };

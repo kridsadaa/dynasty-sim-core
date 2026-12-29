@@ -6,10 +6,10 @@ import { MEDALS, eraMedal, eventMedal } from './medal';
 
 const events = Object.keys(JSON.parse(readFileSync('public/content/events.json', 'utf8')) as Record<string, unknown>);
 
-test('เหรียญครบ 36 มีไฟล์ และไม่มีไฟล์เกิน', () => {
+test('เหรียญครบ 67 มีไฟล์ และไม่มีไฟล์เกิน', () => {
   const icons = (JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest).images.filter((i) => i.style === 'icon');
   assert.deepEqual(icons.map((i) => i.id).sort(), Object.keys(MEDALS).map((m) => `icon.${m}`).sort());
-  assert.equal(icons.length, 36);
+  assert.equal(icons.length, 67);
   for (const i of icons) {
     assert.ok(existsSync(`public/${i.file}`), i.id);
     assert.equal(`${i.width}×${i.height}`, '256×256', i.id);

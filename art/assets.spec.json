@@ -5919,6 +5919,344 @@
       ]
     },
     {
+      "id": "icon.ach.fall_2310",
+      "style": "icon",
+      "tags": [
+        "icon:ach.fall_2310"
+      ],
+      "alt": "กำแพงอิฐแตก มีต้นไม้อ่อนงอกในรอยร้าว",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a broken brick wall with a sapling growing in the gap.",
+      "loreRefs": [
+        "event.fall_of_ayutthaya_2310"
+      ]
+    },
+    {
+      "id": "icon.ach.cholera_2363",
+      "style": "icon",
+      "tags": [
+        "icon:ach.cholera_2363"
+      ],
+      "alt": "โอ่งน้ำดินกับเตาไฟ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a covered clay water jar, a coconut ladle and a clay stove.",
+      "loreRefs": [
+        "event.cholera_2363"
+      ]
+    },
+    {
+      "id": "icon.ach.first_heir",
+      "style": "icon",
+      "tags": [
+        "icon:ach.first_heir"
+      ],
+      "alt": "พวงกุญแจเหล็กบนผ้าพับ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an iron ring of keys on a folded indigo cloth.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.five_generations",
+      "style": "icon",
+      "tags": [
+        "icon:ach.five_generations"
+      ],
+      "alt": "ต้นไทรใหญ่หลายลำต้น",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an old banyan with five trunks.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.official",
+      "style": "icon",
+      "tags": [
+        "icon:ach.official"
+      ],
+      "alt": "ลอมพอกขาวบนตั่ง",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a tall white official hat on a small stand.",
+      "loreRefs": [
+        "attire.officials_1680s"
+      ]
+    },
+    {
+      "id": "icon.ach.dept_head",
+      "style": "icon",
+      "tags": [
+        "icon:ach.dept_head"
+      ],
+      "alt": "ชุดเครื่องหมากทองบนพาน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a gold betel set on a footed tray.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.ach.rich",
+      "style": "icon",
+      "tags": [
+        "icon:ach.rich"
+      ],
+      "alt": "ไหดินใส่เงินเต็มปาก",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a clay jar brimming with silver.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.big_house",
+      "style": "icon",
+      "tags": [
+        "icon:ach.big_house"
+      ],
+      "alt": "เรือนไทยหมู่บนเสาสูง",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a cluster of raised timber houses around one terrace.",
+      "loreRefs": [
+        "material.house_cluster_central"
+      ]
+    },
+    {
+      "id": "icon.ach.full_wives",
+      "style": "icon",
+      "tags": [
+        "icon:ach.full_wives"
+      ],
+      "alt": "ตุ่มน้ำสองใบที่เชิงบันไดเรือนเดียว",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: two water jars at the foot of one house stair.",
+      "loreRefs": [
+        "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "icon.ach.close_calls",
+      "style": "icon",
+      "tags": [
+        "icon:ach.close_calls"
+      ],
+      "alt": "โล่บุบกับหอกหัก",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a dented round shield and a snapped spear.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.elder_80",
+      "style": "icon",
+      "tags": [
+        "icon:ach.elder_80"
+      ],
+      "alt": "ไม้เท้ากับครกตำหมาก",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a walking stick beside a small betel mortar.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.elder_100",
+      "style": "icon",
+      "tags": [
+        "icon:ach.elder_100"
+      ],
+      "alt": "ต้นลั่นทมแก่ออกดอกเต็มต้น",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a very old frangipani in full flower.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.merit",
+      "style": "icon",
+      "tags": [
+        "icon:ach.merit"
+      ],
+      "alt": "ดอกบัว เทียน และธูป",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a lotus bud, a lit candle and incense.",
+      "loreRefs": [
+        "social.merit_and_power"
+      ]
+    },
+    {
+      "id": "icon.ach.prestige",
+      "style": "icon",
+      "tags": [
+        "icon:ach.prestige"
+      ],
+      "alt": "ซุ้มประตูบ้านแขวนโคม",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a roofed wooden gate with a lit lantern.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.legacy_top",
+      "style": "icon",
+      "tags": [
+        "icon:ach.legacy_top"
+      ],
+      "alt": "สมุดข่อยหลายเล่มมัดรวมกัน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a stack of folding manuscripts tied with cord.",
+      "loreRefs": [
+        "material.household_objects_1680s"
+      ]
+    },
+    {
+      "id": "icon.ach.era_end",
+      "style": "icon",
+      "tags": [
+        "icon:ach.era_end"
+      ],
+      "alt": "เรือประทุนจอดท่าตอนตะวันตก",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a covered boat moored at a pier at sunset.",
+      "loreRefs": [
+        "material.boats_1680s"
+      ]
+    },
+    {
+      "id": "icon.ach.free_house",
+      "style": "icon",
+      "tags": [
+        "icon:ach.free_house"
+      ],
+      "alt": "ห่วงเหล็กที่เปิดออกกับเชือกขาด",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an opened iron shackle and a cut rope.",
+      "loreRefs": [
+        "social.slave_types"
+      ]
+    },
+    {
+      "id": "icon.ach.dark_kept",
+      "style": "icon",
+      "tags": [
+        "icon:ach.dark_kept"
+      ],
+      "alt": "หีบไม้มัดเชือกแน่น",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a wooden chest bound shut with rope.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.dark_confessed",
+      "style": "icon",
+      "tags": [
+        "icon:ach.dark_confessed"
+      ],
+      "alt": "หีบเปิดฝา มีเทียนจุดอยู่ข้างใน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an open chest with a lit candle inside.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.dark_one_ledger",
+      "style": "icon",
+      "tags": [
+        "icon:ach.dark_one_ledger"
+      ],
+      "alt": "สมุดบัญชีกับปากกา",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a single account book with a pen.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.era_end_2453",
+      "style": "icon",
+      "tags": [
+        "icon:ach.era_end_2453"
+      ],
+      "alt": "นาฬิกาพกเปิดฝาบนผ้าดำ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an open pocket watch on folded black cloth.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.era_end_2484",
+      "style": "icon",
+      "tags": [
+        "icon:ach.era_end_2484"
+      ],
+      "alt": "ตะเกียงน้ำมันก๊าดจุดไฟ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a lit kerosene lamp with a shade.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.era_end_2489",
+      "style": "icon",
+      "tags": [
+        "icon:ach.era_end_2489"
+      ],
+      "alt": "สมุดกับดอกไม้แห้ง",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an old book with a dried flower on the cover.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.river_dive",
+      "style": "icon",
+      "tags": [
+        "icon:ach.river_dive"
+      ],
+      "alt": "ขดเชือกกับทุ่นลอยอยู่ริมน้ำ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a coil of rope and a wooden float at the water edge.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.life_monk",
+      "style": "icon",
+      "tags": [
+        "icon:ach.life_monk"
+      ],
+      "alt": "บาตรกับผ้าไตรพับ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: an alms bowl and folded saffron robes.",
+      "loreRefs": [
+        "attire.monks_1680s"
+      ]
+    },
+    {
+      "id": "icon.ach.built_house",
+      "style": "icon",
+      "tags": [
+        "icon:ach.built_house"
+      ],
+      "alt": "ห่อผ้าวางอยู่บนบันไดเรือน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a tied cloth bundle on a house step.",
+      "loreRefs": [
+        "material.houses_1680s"
+      ]
+    },
+    {
+      "id": "icon.ach.buried_jar",
+      "style": "icon",
+      "tags": [
+        "icon:ach.buried_jar"
+      ],
+      "alt": "จอบกับไหที่ฝังอยู่ครึ่งใบ",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a hoe beside a half-buried jar.",
+      "loreRefs": [
+        "material.buried_valuables"
+      ]
+    },
+    {
+      "id": "icon.ach.temple_child",
+      "style": "icon",
+      "tags": [
+        "icon:ach.temple_child"
+      ],
+      "alt": "ระฆังวัดแขวนอยู่กับคาน",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a temple bell hanging from a beam.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.light_again",
+      "style": "icon",
+      "tags": [
+        "icon:ach.light_again"
+      ],
+      "alt": "ชามร้าวที่ปะไว้แล้ว",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a cracked bowl mended along its breaks.",
+      "loreRefs": []
+    },
+    {
+      "id": "icon.ach.raid_2487",
+      "style": "icon",
+      "tags": [
+        "icon:ach.raid_2487"
+      ],
+      "alt": "ปากหลุมหลบภัยมีตะเกียงวางอยู่",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: the mouth of an earth shelter with a lantern.",
+      "loreRefs": [
+        "event.bangkok_bombing_2485_2488"
+      ]
+    },
+    {
+      "id": "icon.ach.closed",
+      "style": "icon",
+      "tags": [
+        "icon:ach.closed"
+      ],
+      "alt": "ตลับรักดำปิดฝา",
+      "subject": "Round medallion, one cell of a 4 by 3 sheet: a closed plain black lacquer box.",
+      "loreRefs": []
+    },
+    {
       "id": "scene.city_celebration",
       "style": "reality",
       "tags": [

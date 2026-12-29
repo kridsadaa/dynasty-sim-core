@@ -284,3 +284,17 @@ test('แบบหน้าเลือกเฉพาะภาพที่ต�
   const official = pickArt(real, 'portrait', portraitArtTags({ sex: 'm', age: 40, estate: 'noble', roles: ['official', 'official_patrol'], look: 3 }));
   assert.ok(official?.tags.includes('role:official_patrol'));
 });
+
+test('จอแคบ: ภาพที่ของสำคัญอยู่ขอบล่างเห็นตั้งแต่หน้าคนถึงของนั้น (ภาพ 16:9 ถูกตัดตาม theme.css)', () => {
+  const css = readFileSync('src/ui/theme.css', 'utf8');
+  /** ส่วนสูงที่ต้องเห็น วัดจากภาพจริง: ผมคนที่สูงสุด → ขอบล่างของพาน/ชาม */
+  const need = { 'scene.page_mistake': [0.127, 0.92], 'scene.kin_loan': [0.135, 0.965] };
+  for (const [id, [from, to]] of Object.entries(need)) {
+    const rule = css.split('\n').find((l) => l.includes(`[data-art="${id}"]`));
+    const m = /aspect-ratio: (\d+) \/ (\d+); object-position: center (\d+)%/.exec(rule ?? '');
+    assert.ok(m, id);
+    const seen = 16 / 9 / (Number(m[1]) / Number(m[2]));
+    const top = (1 - seen) * Number(m[3]) / 100;
+    assert.ok(top <= from! && top + seen >= to!, `${id}: เห็น ${top.toFixed(3)}–${(top + seen).toFixed(3)}`);
+  }
+});
