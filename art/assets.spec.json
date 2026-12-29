@@ -8188,7 +8188,8 @@
       "id": "scene.study_roof",
       "style": "reality",
       "tags": [
-        "event:study.stewardship_roof"
+        "event:study.stewardship_roof",
+        "event:house.repair"
       ],
       "alt": "ฝนรั่วจากหลังคาลงโอ่งบนระเบียง คนมาช่วยงานยืนรอพร้อมบันไดและฟ่อนจาก",
       "subject": "Rain falls through a thatched roof into a jar; villagers with a ladder and thatch wait below the stairs.",

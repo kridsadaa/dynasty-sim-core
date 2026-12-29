@@ -2,6 +2,7 @@ import { ageOf, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character, Household, Trouble, TroubleCause } from '../core/types';
 import { seriousWound } from './body';
 import { ownPlots } from './branching';
+import { stateOf } from './house';
 import { HOUSE_TIERS, houseCapacity, houseMembersCount, houseTierOf, landOf } from './servants';
 import { topTrouble, TROUBLE_TH } from './stress';
 import { besieged } from './war';
@@ -48,6 +49,7 @@ export function troubleNow(ctx: Ctx, ch: Character, cause: TroubleCause): boolea
   switch (cause) {
     case 'money': return !!hh && houseShort(ctx, hh);
     case 'crowded': return !!hh && houseMembersCount(ctx, hh) > houseCapacity(ctx, hh);
+    case 'house': return !!hh && stateOf(ctx, hh).wear > ctx.content.balance.house.bands[1];
     case 'spouse': return coldMarriage(ctx, ch);
     case 'ill': return ch.illYear === year;
     case 'kin_ill': return sickKin(ctx, ch, year) > 0;

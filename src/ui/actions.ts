@@ -7,7 +7,7 @@ import { icon, type IconId } from './icons';
 //  ขึ้นเฉพาะเรื่องที่กดแล้วทำได้จริง (เงินพอ อายุถึง มีสิทธิ์สั่ง) — เรือนแน่นแต่เงินไม่พอขยายจึงไม่ขึ้น
 // ============================================================================
 
-export type DoId = 'train' | 'crowded' | 'branch' | 'care' | 'perk' | 'legacy' | 'aim' | 'buy';
+export type DoId = 'train' | 'crowded' | 'branch' | 'care' | 'perk' | 'legacy' | 'aim' | 'buy' | 'mend';
 export type DoPage = 'skills' | 'house' | 'legacy' | 'known';
 export interface DoItem { id: DoId; icon: IconId; title: string; detail: string; page: DoPage }
 export interface DoState { player: CharacterView; dynasty: DynastyView | null; known: readonly KnownPersonView[] }
@@ -22,6 +22,8 @@ export function doable({ player: p, dynasty, known }: DoState): DoItem[] {
   if (s.idle) out.push({ id: 'train', icon: 'skill', page: 'skills', title: s.idle === 'none' ? 'เลือกสายฝึกวิชา' : 'เลือกสายฝึกวิชาใหม่', detail: s.idle === 'none' ? 'ยังไม่ได้ฝึกสายไหนอยู่' : 'สายที่ฝึกอยู่เรียนต่อไม่ได้แล้ว' });
   const grow = h?.expand?.canAfford ? h.expand : undefined;
   if (h?.crowded && grow) out.push({ id: 'crowded', icon: 'house', page: 'house', title: 'ขยายเรือนที่แน่นเกิน', detail: `อยู่กัน ${h.members} คน จุได้ ${h.capacity} คน ใช้ ${grow.cost} ตำลึง` });
+  const mend = h?.state.tone === 'bad' ? h.state.acts.find((a) => !a.problem) : undefined;
+  if (mend) out.push({ id: 'mend', icon: 'house', page: 'house', title: 'ซ่อมเรือนที่ทรุด', detail: h!.state.text });
   const canBuild = (h?.families ?? []).filter((f) => f.build && !f.build.sizes[0]!.problem);
   const price = (f: (typeof canBuild)[number]) => `ใช้ ${f.build!.sizes[0]!.cost} ตำลึงขึ้นไป`;
   if (h?.crowded && !grow && canBuild[0]) out.push({ id: 'crowded', icon: 'house', page: 'house', title: `ปลูกเรือนแยกให้${canBuild[0].name}`, detail: `อยู่กัน ${h.members} คน จุได้ ${h.capacity} คน ${price(canBuild[0])}` });

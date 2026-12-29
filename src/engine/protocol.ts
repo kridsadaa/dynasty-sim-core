@@ -5,6 +5,7 @@
 // ทุกอย่างเป็น plain data (structured-clone ได้) — ไม่ส่ง Ctx/class ข้ามเธรด
 // ============================================================================
 
+import type { HomeAction, HouseCare } from '../core/types';
 import type { LogKind } from '../systems/world';
 
 export type { LogKind };
@@ -47,6 +48,9 @@ export type Command =
   | { type: 'setCare'; care: 'stingy' | 'normal' | 'generous' }
   | { type: 'setSlaveTask'; task: 'farm' | 'house' | 'guard' }
   | { type: 'expandHouse' }
+  /** ดูแลเรือนปีละเท่าไร · ซ่อมใหญ่ ปลูกเรือนไม้แทนเรือนไม้ไผ่ หรือกลับไปปลูกที่เดิม (systems/house.ts) */
+  | { type: 'setHouseCare'; care: HouseCare }
+  | { type: 'home'; action: HomeAction }
   /** คนในเรือนและเรือนญาติ (systems/branching.ts) — id = หัวครอบครัว หรือ id เรือน (visit/help) */
   | { type: 'family'; act: 'build' | 'stay' | 'send' | 'keep' | 'leave' | 'visit' | 'help' | 'care'; id?: string; who?: string; tier?: number; land?: number }
   | { type: 'buyLand' }
@@ -98,6 +102,8 @@ export interface ReplyData {
   setCare: CharacterView;
   setSlaveTask: CharacterView;
   expandHouse: { line: string; player: CharacterView };
+  setHouseCare: CharacterView;
+  home: { line: string; player: CharacterView };
   family: { line: string; player: CharacterView };
   buyLand: { line: string; player: CharacterView };
   buySlave: { line: string; player: CharacterView };
@@ -339,6 +345,8 @@ export interface HouseholdView {
   title: string;
   /** ขั้นของเรือน 1–4 — ใช้เลือกภาพ `house:<ขั้น>` */
   tier: number;
+  /** เรือนเครื่องผูกหลังกรุงแตก (ยังไม่มีภาพ) */
+  hut: boolean;
   tierName: string;
   tierDesc: string;
   members: number;
@@ -349,7 +357,13 @@ export interface HouseholdView {
   landPlots: number;
   lines: string[];
   canManage: boolean;
-  expand?: { nextName: string; nextCapacity: number; cost: number; canAfford: boolean };
+  expand?: { nextName: string; nextCapacity: number; cost: number; canAfford: boolean; problem?: string };
+  /** สภาพเรือน การดูแลประจำปี และงานใหญ่ที่ทำได้ */
+  state: {
+    label: string; tone: 'good' | 'info' | 'warn' | 'bad'; text: string; notes: string[];
+    care?: { current: HouseCare; options: Array<{ id: HouseCare; label: string; note: string }> };
+    acts: Array<{ id: HomeAction; label: string; hint: string; problem?: string }>;
+  };
   /** yearly = เงินที่แปลงนี้จะเพิ่มให้ต่อปีตามแรงคนตอนนี้ · shared = ข้อความเมื่อต้องแบ่งข้าวให้คนอื่นทำ */
   buyLand?: { cost: number; canAfford: boolean; yearly: number; shared?: string };
   slaveActions?: { buyCost: number; canBuy: boolean; canFree: boolean };

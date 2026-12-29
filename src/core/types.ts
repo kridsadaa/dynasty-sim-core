@@ -460,7 +460,7 @@ export interface HouseholdRule {
   statedReason: 'true_cause' | 'false_cause' | 'inauspicious';
 }
 
-export type TroubleCause = 'grief' | 'money' | 'spouse' | 'crowded' | 'ill' | 'kin_ill' | 'wound' | 'history' | 'labor' | 'listen' | 'strain' | 'event';
+export type TroubleCause = 'grief' | 'money' | 'spouse' | 'crowded' | 'house' | 'ill' | 'kin_ill' | 'wound' | 'history' | 'labor' | 'listen' | 'strain' | 'event';
 /** ref = event ต้นเรื่อง (สาเหตุ event และ strain) */
 export interface Trouble { cause: TroubleCause; amount: number; day: Day; ref?: string }
 
@@ -486,6 +486,14 @@ export interface Household {
   care?: SlaveCare;
   /** ระดับขนาดเรือน (1..4) กำหนดความจุคนในเรือน */
   tier?: number;
+  /** แบบและสภาพเรือน (systems/house.ts) — ไม่มี = เรือนไม้ที่คำนวณสภาพเอาตอนต้องใช้ */
+  house?: HouseState;
+  /** เรือนที่เสียไปกับกรุง — กลับไปปลูกที่เดิมได้ถูกลงจนถึงขนาดนี้ · asked = ถามผู้เล่นแล้วว่าจะตั้งเรือนที่ไหน */
+  lostHouse?: { tier: number; style: HouseStyle; placeId: PlaceId; year: number; asked?: true };
+  /** ผ่อนผันคนล้นและนาที่เกินขนาดเรือนถึงวันนี้ หลังเสียเรือนหรือย้ายเมือง */
+  shelterUntil?: Day;
+  /** คนในเรือนที่รับเย็บผ้าด้วยจักร (systems/goods.ts) */
+  sewerId?: CharacterId;
   /** จำนวนแปลงที่นาและสวนของเรือน */
   land?: number;
   /** แปลงที่เกินแรงคนแต่ยังได้ผลเต็มตามข้อตกลงเก่า (เซฟก่อน schema 9) — ลดปีละแปลง (servants.ts) */
@@ -539,6 +547,30 @@ export interface FamilyPromise { toId: CharacterId; byId: CharacterId; madeDay: 
 export type RaiseAction = 'stop' | 'goOn' | 'swap' | 'leaveOffice' | 'feast' | 'quiet' | 'wed' | 'delay' | 'breakOff';
 
 export type HouseAction = 'build' | 'go' | 'wait' | 'expand';
+/** เรื่องตัวเรือน: จ้างช่างซ่อม / ลงแรงกันเอง / กลับไปปลูกที่เดิมหลังกรุงแตก / ปลูกเรือนไม้แทนเรือนเครื่องผูก / อยู่อย่างเดิมไปก่อน */
+export type HomeAction = 'hire' | 'hands' | 'return' | 'board' | 'wait';
+/** แบบเรือน — bamboo = เรือนเครื่องผูก (ผูกด้วยตอก มุงจาก) thai = เรือนเครื่องสับ (ไม้จริง) */
+export type HouseStyle = 'bamboo' | 'thai';
+export type HouseCare = 'leave' | 'mend' | 'keep';
+/** สภาพเรือน (systems/house.ts) — เรือนผู้เล่นเดินทุกปี เรือนอื่นคำนวณตอนต้องใช้จากค่าที่จดไว้ครั้งหลัง */
+export interface HouseState {
+  style: HouseStyle;
+  /** 0 ใหม่ … 1 พัง ณ ปี at */
+  wear: Unit;
+  at: number;
+  /** ปีที่ปลูกหรือซ่อมใหญ่ครั้งหลัง */
+  since: number;
+  /** ไม่มี = ซ่อมตามควร */
+  care?: HouseCare;
+  /** ปีที่เตือนว่าจะอยู่ไม่ได้ · unsafe = บางห้องอยู่ไม่ได้แล้ว */
+  warned?: number;
+  unsafe?: true;
+  /** ไม่มีเงินซ่อม บอกไปแล้ว */
+  short?: true;
+  /** ปีที่ลงแรงซ่อมกันเอง และปีที่ถามเรื่องซ่อมใหญ่ */
+  worked?: number;
+  asked?: number;
+}
 export type SlaveCare = 'stingy' | 'normal' | 'generous';
 
 // ============================================================================
@@ -839,6 +871,10 @@ export type ConditionFact =
   | { type: 'fit'; /** ไม่ระบุ = ผู้เล่น */ role?: string }
   /** ทำเรื่องเรือนนี้ได้ตอนนี้ (systems/branching.ts) — ถามกติกาเดียวกับปุ่มในหน้าเรือน */
   | { type: 'house'; action: HouseAction; role: string }
+  /** ทำเรื่องตัวเรือนข้อนี้ได้ตอนนี้ (systems/house.ts) — ถามกติกาเดียวกับปุ่มในหน้าเรือน */
+  | { type: 'home'; action: HomeAction }
+  /** สภาพเรือนที่อยู่จริง: แบบ ความทรุด (min/max) และขนาดเรือนที่เสียไปกับกรุง */
+  | { type: 'homeIs'; style?: HouseStyle; min?: Unit; max?: Unit; lostTier?: number }
   /** ตัวเลือกนี้ทำกับลูกหลานใน role ได้ตอนนี้ (raising.ts) · dept = ให้อยู่กรมนี้ */
   | { type: 'raise'; action: RaiseAction | 'dept'; role: string; dept?: string }
   /** เรื่องที่ role หนักใจอยู่มีข้อใดข้อหนึ่งในนี้ (Character.troubles) */
@@ -935,6 +971,12 @@ export type Effect =
   | { op: 'stress'; role: string; delta: number }
   /** ครอบครัวของ role ในเรือนผู้เล่น: ปลูกเรือนให้ / ให้ไปตั้งเรือนเอง / ขอให้ทนไปก่อน / ขยายเรือน (branching.ts) */
   | { op: 'house'; role: string; action: HouseAction }
+  /** ตัวเรือนของ role: ซ่อม ปลูกใหม่ กลับที่เดิม (systems/house.ts) */
+  | { op: 'home'; role: string; action: HomeAction }
+  /** เรือนของ role ทรุดลงหรือดีขึ้นเท่านี้ */
+  | { op: 'wear'; role: string; delta: number }
+  /** role รับเย็บผ้าด้วยจักรที่เรือน (systems/goods.ts) */
+  | { op: 'sew'; role: string }
   /** เรื่องเลี้ยงดู ราชการ หรือการหมั้นของลูกหลานใน role (raising.ts) */
   | { op: 'raise'; role: string; action: RaiseAction | 'dept'; dept?: string }
   /** ความรู้สึกของ role ที่มีต่อ toward เปลี่ยน — ส่วนที่ติดลบ (ถูกดุ) แรงขึ้นตามความดุของ toward */
@@ -1800,6 +1842,27 @@ export interface Balance {
     gatherEase: Unit; gatherMax: Unit; npcSpare: number; branchKeep: number;
     /** เหตุการณ์ทะเลาะเพราะเรือนแน่นและขอแยกเรือน: เว้นกี่ปี ต่อผู้เล่นไม่เกินกี่ครั้ง */
     eventYears: number; eventMax: number;
+  };
+  /** ตัวเรือน (systems/house.ts) — ตัวเลขของเกมทั้งหมด */
+  house: {
+    /** ความทรุดที่เพิ่มต่อปีตามแบบเรือน */
+    wear: Record<HouseStyle, Unit>;
+    /** มูลค่า (ตำลึง): เรือนเครื่องผูก · เรือนไม้หลังแรก (ขั้นต่อไปบวกราคาขยาย) */
+    hutValue: number; boardValue: number;
+    /** ค่าซ่อม = มูลค่า × ความทรุดที่ซ่อม × repairRate · ลงแรงกันเองจ่ายส่วน materialShare */
+    repairRate: Unit; materialShare: Unit;
+    /** การดูแลประจำปี: รักษาไว้ที่ to · จ่าย price เท่า · ตามซ่อมของเก่าได้ปีละ catchUp · ห่างซ่อมใหญ่ปีหนึ่งรักษาได้แย่ลง slip */
+    care: Record<HouseCare, { to: Unit; price: number; catchUp: Unit; slip: Unit }>;
+    /** เริ่มทรุด / ทรุดมาก (ใจหนัก เสียหน้า) / บางห้องอยู่ไม่ได้ */
+    bands: [Unit, Unit, Unit];
+    wornStress: Unit; wornPrestige: number; unsafeRoom: number; unsafeFloor: number;
+    /** ซ่อมใหญ่: จ้างแล้วเหลือ hireTo · ลงแรงกันเองลดได้ handsBy และเหนื่อยคนละ handsStress */
+    hireTo: Unit; handsBy: Unit; handsStress: Unit;
+    askAt: Unit; askEveryYears: number;
+    /** หลังเสียเรือนหรือย้ายเมือง: ปีที่ผ่อนผัน · ราคาเมื่อปลูกบนที่เดิม · ที่ใหม่ปลูกได้ไม่เกินขั้น newTownTier ใน newTownYears ปี · ขายเรือนเดิมได้ส่วนเท่าไรของมูลค่า */
+    shelterYears: number; returnRate: Unit; newTownTier: number; newTownYears: number; saleRate: Unit;
+    elderFrom: number; elderEase: Unit;
+    sewing: { from: number; away: number; purse: number; yearly: number; stress: Unit };
   };
   servants: {
     estates: Estate[]; wealthPerSlave: number; maxSlaves: number; sakdinaPerPhrai: number; maxPhrai: number;

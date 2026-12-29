@@ -230,7 +230,7 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 // event ที่ยังรอภาพใหม่ — สร้างภาพแล้วให้ลบออกจากรายการนี้ (ว่างได้)
 // 2460–2489: ภาพที่มีเป็นผู้คนและเรือสมัยอยุธยา ยืมแล้วขัดกับเรื่อง (docs/design-2484.md)
 // เรื่องที่บึง (0.22.0): มีภาพเฉพาะบางบทบางยุค ไม่มีภาพกลาง เพราะภาพเรือลำเดียวของเด็กสองคนไม่ตรงกับเรื่อง (BACKLOG บทสนทนา 0.22.0)
-const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends']);
+const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends', 'house.resettle', 'goods.sewing']);
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;

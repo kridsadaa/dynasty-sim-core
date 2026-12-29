@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { yearsToDays } from '../core/calendar';
 import { ageOf, grown, isAlive, makeCtx, WED_AGE, yearOf, yearStart, type Ctx } from '../core/ctx';
 import type { Character, Household } from '../core/types';
-import { migrate } from '../engine/persistence';
+import { CURRENT_SCHEMA, migrate } from '../engine/persistence';
 import { choiceResult, choiceSnapshot, eventView, heirChoiceView, inspectView, interactionView, knownView } from '../engine/views';
 import { loadContent } from '../simcompetent';
 import { meetPeople, spawnLocal } from './acquaintance';
@@ -851,7 +851,7 @@ test('เซฟรุ่น 10 ขึ้น 11 ได้ · บันทึก�
   const old = structuredClone(h.ctx.state);
   old.meta.schemaVersion = 10;
   migrate(old);
-  assert.equal(old.meta.schemaVersion, 11);
+  assert.equal(old.meta.schemaVersion, CURRENT_SCHEMA);
   // เรื่องเที่ยวหรือเกี้ยวที่ค้างอยู่และมีคนอายุไม่ถึง 18 ไม่ขึ้นหลังโหลด · ผู้ใหญ่ทั้งคู่ เรื่องที่จบแล้ว และเรื่องอื่นคงเดิม
   const teen = spawnLocal(h.ctx, h.me, { sex: 'f', age: 16, distance: 'near' });
   const adult = spawnLocal(h.ctx, h.me, { sex: 'f', age: 25, distance: 'near' });

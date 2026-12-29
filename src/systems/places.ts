@@ -3,6 +3,7 @@
 //  การที่ทุกเรือนย้ายตามราชธานีเป็นการตัดสินใจของเกม ไม่ใช่ข้อมูลประวัติศาสตร์
 import { solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
 import type { Character, Day, Household, PlaceId, RouteDef } from '../core/types';
+import { moveHouse } from './house';
 
 /** เมืองหลวง ณ วันนั้น — วันย้ายผูกกับวันของเหตุการณ์ใน rules.json › history */
 export function capitalAt(ctx: Ctx, day: Day = ctx.state.meta.day): PlaceId {
@@ -61,8 +62,8 @@ export function moveForOffice(ctx: Ctx): string[] {
   const cap = capitalAt(ctx);
   if (!player?.office || !hh || hh.placeId === cap || refugeOf(ctx, hh)) return [];
   const from = hh.placeId;
-  hh.placeId = cap;
-  return [`${player.name}ต้องเข้าเวรรับราชการ เรือนของเราย้ายจาก${spokenPlace(ctx, from)}มาอยู่ที่${placeName(ctx, cap)}`];
+  const sold = moveHouse(ctx, hh, cap);
+  return [`${player.name}ต้องเข้าเวรรับราชการ เรือนของเราย้ายจาก${spokenPlace(ctx, from)}มาอยู่ที่${placeName(ctx, cap)}${sold}`];
 }
 
 /** วันที่เมืองหลวงเปลี่ยน: เรือนที่อยู่เมืองหลวงเดิมย้ายตาม เรือนที่อยู่เมืองอื่นอยู่ที่เดิม — คืนบรรทัดบันทึกของเรือนผู้เล่น */
@@ -75,8 +76,11 @@ export function followCapital(ctx: Ctx): string[] {
   const lines: string[] = [];
   for (const hh of Object.values(S.households)) {
     if (hh.placeId !== from) continue;
-    hh.placeId = to;
-    if (hh.id === mine) lines.push(`เมืองหลวงย้ายแล้ว เรือนของเราย้ายจาก${placeName(ctx, from, yearOf(ctx, S.meta.day - 1))}ไปตั้งที่${placeName(ctx, to)}`);
+    const sold = moveHouse(ctx, hh, to);
+    if (hh.id !== mine) continue;
+    // กรุงแตก: เรือนเสียไปแล้ว ไม่มีอะไรให้ย้าย
+    if (hh.lostHouse) lines.push(`เมืองหลวงไปตั้งที่${placeName(ctx, to)} เรือนเราไปกับเขาด้วย ตัดไม้ไผ่ผูกเป็นเรือน มุงด้วยจาก พอกันแดดกันฝนไปก่อน`);
+    else lines.push(`เมืองหลวงย้ายแล้ว เรือนของเราย้ายจาก${placeName(ctx, from, yearOf(ctx, S.meta.day - 1))}ไปตั้งที่${placeName(ctx, to)}${sold}`);
   }
   return lines;
 }

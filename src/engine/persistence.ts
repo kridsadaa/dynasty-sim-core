@@ -1,4 +1,4 @@
-import { DAYS_PER_YEAR, fullYears, yearStartDay } from '../core/calendar';
+import { DAYS_PER_YEAR, fullYears, solarDate, yearStartDay } from '../core/calendar';
 import type { GameState, SkillTrackId } from '../core/types';
 import type { PendingEventSnapshot } from '../systems/events';
 import type { SaveSlotInfo } from './protocol';
@@ -19,7 +19,7 @@ import { fillLooks } from '../systems/looks';
 
 const DB_NAME = 'dynasty-sim';
 const DB_VERSION = 1;
-export const CURRENT_SCHEMA = 11;
+export const CURRENT_SCHEMA = 12;
 
 type TableName = Exclude<keyof GameState, 'meta'>;
 const TABLES: TableName[] = [
@@ -96,6 +96,11 @@ const migrations: Record<number, (s: GameState) => void> = {
       delete ch.pregnancy;
       delete ch.pregnantUntilDay;
     }
+  },
+  // 11→12 (0.23.0): เรือนมีสภาพ (systems/house.ts) — ทุกหลังเป็นเรือนไม้ใช้งานปกติ ขนาดเดิม ไม่ย้อนเอาเรือนที่ควรเสียตอนกรุงแตกไปจากเซฟเก่า
+  11: (s) => {
+    const year = solarDate(2280, s.meta.day).year;
+    for (const hh of Object.values(s.households)) hh.house ??= { style: 'thai', wear: 0.3, at: year, since: year };
   },
 };
 

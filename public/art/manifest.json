@@ -7475,7 +7475,8 @@
       "file": "art/scene.study_roof.webp",
       "style": "reality",
       "tags": [
-        "event:study.stewardship_roof"
+        "event:study.stewardship_roof",
+        "event:house.repair"
       ],
       "alt": "ฝนรั่วจากหลังคาลงโอ่งบนระเบียง คนมาช่วยงานยืนรอพร้อมบันไดและฟ่อนจาก",
       "width": 1024,

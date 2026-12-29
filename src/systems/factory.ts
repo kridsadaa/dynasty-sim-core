@@ -10,7 +10,7 @@ import { endRaising } from './raised';
 export function emptyState(seed: number): GameState {
   return {
     meta: {
-      schemaVersion: 11, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
+      schemaVersion: 12, // ต้องตรงกับ CURRENT_SCHEMA ใน engine/persistence.ts
       seed, rngState: seed, day: 0, nextSerial: 1,
       playerCharacterId: '' as Character['id'], playerDynastyId: '' as DynastyId,
     },

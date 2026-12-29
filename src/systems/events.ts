@@ -18,6 +18,8 @@ import { applyMarriageStep, canPay, purse, settleNpcSinsot, spend } from './marr
 import { buryValuables, joinTaksin, leaveCity, stayInCity, warWhere } from './war';
 import { templeStayProblem, troubleNow } from './worries';
 import { houseAct, houseActProblem } from './branching';
+import { startSewing } from './goods';
+import { homeAct, homeProblem, stateOf, wearBy } from './house';
 import { raiseAct, raiseActProblem } from './raiseMenu';
 import { applyBarge } from './barge';
 import { applyJunk } from './junk';
@@ -313,6 +315,13 @@ function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return isFit(ctx, c.role ? ctx.state.characters[bindings[c.role]!] : ch);
     case 'house':
       return !houseActProblem(ctx, ch, ctx.state.characters[bindings[c.role]!], c.action);
+    case 'home':
+      return homeProblem(ctx, ch, c.action) === undefined;
+    case 'homeIs': {
+      const hh = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
+      const s = hh && stateOf(ctx, hh);
+      return !!s && (c.style === undefined || s.style === c.style) && s.wear >= (c.min ?? 0) && s.wear <= (c.max ?? 1) && (hh.lostHouse?.tier ?? 0) >= (c.lostTier ?? 0);
+    }
     case 'raise':
       return raiseActProblem(ctx, ch, ctx.state.characters[bindings[c.role]!], c.action, c.dept) === undefined;
     case 'trouble': {
@@ -596,6 +605,15 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       case 'house':
         report.notes.push(houseAct(ctx, p.actor, ch, e.action));
+        break;
+      case 'home':
+        report.notes.push(homeAct(ctx, ch, e.action));
+        break;
+      case 'wear':
+        wearBy(ctx, ch, e.delta);
+        break;
+      case 'sew':
+        report.notes.push(startSewing(ctx, ch));
         break;
       case 'raise':
         report.notes.push(...raiseAct(ctx, p.actor, ch, e.action, e.dept));
