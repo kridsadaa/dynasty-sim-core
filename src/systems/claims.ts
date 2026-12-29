@@ -69,6 +69,8 @@ export function lintTexts(content: ContentDB, text: Record<string, string>): str
     }
     for (const id of Object.keys(def.loose ?? {})) if (!used.has(id)) bad.push(`${def.id}: loose.${id} ไม่มีคำนั้นในบทแล้ว`);
     for (const o of def.options) for (const k of [o.textKey, ...(o.texts ?? []).map((t) => t.key)]) if (text[k] === undefined) bad.push(`${def.id}: ไม่มีข้อความ ${k}`);
+    const told = new Set(versionsOf(def, text).map((v) => v.key));
+    for (const o of def.options) for (const k of [o.textKey, ...(o.texts ?? []).map((t) => t.key)]) if (told.has(k)) bad.push(`${def.id}: ตัวเลือก ${o.id} ใช้ข้อความ ${k} ซ้ำกับบทเรื่อง`);
     for (const [slot, k] of Object.entries(def.slots ?? {})) for (const at of ['old', 'early', 'turn', 'modern']) if (text[`${k}.${at}`] === undefined) bad.push(`${def.id}: ช่อง ${slot} ไม่มีคำของช่วง ${at}`);
   }
   return bad;

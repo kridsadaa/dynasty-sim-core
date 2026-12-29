@@ -2734,7 +2734,7 @@
       {"key": "event.temple_fair.bulls", "when": [{"type": "period", "in": ["old", "early"]}]},
       {"key": "event.temple_fair.tongues", "when": [{"type": "period", "in": ["early"]}]},
       {"key": "event.temple_fair.boats", "when": [{"type": "period", "in": ["early"]}, {"type": "place", "in": "capital"}]},
-      {"key": "event.temple_fair.tram", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
+      {"key": "event.temple_fair.tram_crowd", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
       {"key": "event.temple_fair.golden", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
       {"key": "event.temple_fair.mirror", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital", "not": true}]},
       {"key": "event.temple_fair.gate", "when": [{"type": "period", "in": ["modern"]}]},
