@@ -318,7 +318,7 @@ function stylesBox(h: HouseholdView): HTMLElement {
   box.append(el('h2', 'ปลูกเรือนแบบอื่น'), el('div', `${h.hut ? '' : `ปลูกใหม่ทั้งหลังแล้วขาย${h.tierName}ไป `}ระหว่างรอช่างเรือนจุคนได้น้อยลง คนในเรือนเหนื่อยกับงานช่างและขนย้าย · อยู่อย่างเดิมต่อไปก็ไม่เสียอะไร`, 'muted'));
   for (const s of h.styles) {
     box.append(choice(coin(`${s.name} (${s.cost} ตำลึง)`), s.hint, s.problem, async () => {
-      if (!confirm(`ปลูก${s.name} จ่าย ${s.cost} ตำลึง?`)) return;
+      if (!confirm(coin(`ปลูก${s.name} จ่าย ${s.cost} ตำลึง?`))) return;
       try {
         const r = await engine.request({ type: 'buildStyle', style: s.id });
         write(r.line, 'household');
