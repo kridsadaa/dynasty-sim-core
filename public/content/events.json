@@ -348,8 +348,25 @@
   },
   "family.newborn": {
     "id": "family.newborn",
-    "textKey": "event.newborn", "texts": [{"key": "event.newborn.mother", "when": [{"type": "motherOf", "role": "child"}]}, {"key": "event.newborn", "claims": [{"type": "motherOf", "role": "child", "not": true}]}],
-    "loreRefs": ["naming.naming_customs"],
+    "textKey": "event.newborn",
+    "texts": [
+      {"key": "event.newborn.mother_died", "when": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse", "not": true}]},
+      {"key": "event.newborn.widow", "when": [{"type": "motherOf", "role": "child"}, {"type": "hasRole", "role": "spouse", "not": true}]},
+      {"key": "event.newborn.first", "when": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse"}, {"type": "offspring", "of": "child", "max": 1}]},
+      {"key": "event.newborn.many", "when": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse"}, {"type": "offspring", "of": "child", "min": 4}]},
+      {"key": "event.newborn.rain", "when": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse"}, {"type": "period", "in": ["old", "early"]}, {"type": "rainy"}]},
+      {"key": "event.newborn.boat", "when": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse"}, {"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.newborn.lamp", "when": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse"}, {"type": "period", "in": ["turn"]}, {"type": "year", "min": 2425}]},
+      {"key": "event.newborn.surname", "when": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse"}, {"type": "year", "min": 2460}]},
+      {"key": "event.newborn.paper", "when": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse"}, {"type": "period", "in": ["modern"]}, {"type": "reads"}]},
+      {"key": "event.newborn.mother_many", "when": [{"type": "motherOf", "role": "child"}, {"type": "hasRole", "role": "spouse"}, {"type": "offspring", "of": "child", "min": 4}]},
+      {"key": "event.newborn.mother_fire", "when": [{"type": "motherOf", "role": "child"}, {"type": "hasRole", "role": "spouse"}, {"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.newborn.mother_lamp", "when": [{"type": "motherOf", "role": "child"}, {"type": "hasRole", "role": "spouse"}, {"type": "period", "in": ["turn", "modern"]}, {"type": "year", "min": 2425}]},
+      {"key": "event.newborn.mother_surname", "when": [{"type": "motherOf", "role": "child"}, {"type": "hasRole", "role": "spouse"}, {"type": "year", "min": 2460}]},
+      {"key": "event.newborn.mother", "when": [{"type": "motherOf", "role": "child"}, {"type": "hasRole", "role": "spouse"}]},
+      {"key": "event.newborn", "claims": [{"type": "motherOf", "role": "child", "not": true}, {"type": "hasRole", "role": "spouse"}]}
+    ],
+    "loreRefs": ["naming.naming_customs", "material.kerosene_lamps_1880s", "material.coconut_oil_lamps_19c"],
     "contextTags": [],
     "roles": { "actor": {}, "child": {}, "spouse": {}, "elder": {} },
     "trigger": { "weight": 0 },
@@ -377,8 +394,17 @@
   },
   "family.grandchild_naming": {
     "id": "family.grandchild_naming",
-    "textKey": "event.grandchild_naming", "loose": {"elder": "ผู้เฒ่า = ตัวเรา"},
-    "loreRefs": ["naming.naming_customs"],
+    "textKey": "event.grandchild_naming",
+    "texts": [
+      {"key": "event.grandchild_naming.first_named", "when": [{"type": "offspring", "of": "grandchild", "max": 1}, {"type": "year", "min": 2460}]},
+      {"key": "event.grandchild_naming.first_boat", "when": [{"type": "offspring", "of": "grandchild", "max": 1}, {"type": "period", "in": ["old", "early"]}, {"type": "sameHome", "role": "parent", "not": true}]},
+      {"key": "event.grandchild_naming.first", "when": [{"type": "offspring", "of": "grandchild", "max": 1}, {"type": "sameHome", "role": "parent"}]},
+      {"key": "event.grandchild_naming.spirit", "when": [{"type": "offspring", "of": "grandchild", "min": 2, "lost": true}, {"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.grandchild_naming.again", "when": [{"type": "offspring", "of": "grandchild", "min": 2, "lost": true}]},
+      {"key": "event.grandchild_naming"}
+    ], "loreRefs": ["naming.naming_customs", "material.coconut_oil_lamps_19c", "material.kerosene_lamps_1880s", "material.electricity_bangkok"],
+    "slots": {"light": "era.light"},
+    "loose": {"elder": "คนเฒ่าแถวนั้น ไม่ใช่คนในเรือน"},
     "contextTags": [],
     "roles": { "actor": {}, "parent": {}, "child": {} },
     "trigger": { "weight": 0 },
@@ -1492,6 +1518,21 @@
   "career.gift_offered": {
     "id": "career.gift_offered",
     "textKey": "event.gift_offered",
+    "texts": [
+      {"key": "event.gift_offered.known_refuser", "when": [{"type": "seen", "event": "career.gift_offered", "option": "refuse", "min": 1}]},
+      {"key": "event.gift_offered.known_taker", "when": [{"type": "seen", "event": "career.gift_offered", "option": "accept", "min": 2}]},
+      {"key": "event.gift_offered.porcelain", "when": [{"type": "period", "in": ["early"]}]},
+      {"key": "event.gift_offered.not_bribe", "when": [{"type": "period", "in": ["turn"]}, {"type": "year", "min": 2435}]},
+      {"key": "event.gift_offered.store_box", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
+      {"key": "event.gift_offered.case_number", "when": [{"type": "period", "in": ["turn", "modern"]}, {"type": "year", "min": 2435}]},
+      {"key": "event.gift_offered.envelope", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.gift_offered.hat", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.gift_offered.tray", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.gift_offered.two_sides", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.gift_offered.wife", "when": [{"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.gift_offered"}
+    ],
+    "loose": {"parent": "พ่อของคู่ความ"},
     "contextTags": [],
     "roles": {
       "actor": {}
@@ -1507,7 +1548,7 @@
     "options": [
       {
         "id": "accept",
-        "textKey": "event.gift_offered.accept",
+        "textKey": "event.gift_offered.accept", "texts": [{"key": "event.gift_offered.accept.salaried", "when": [{"type": "year", "min": 2435}]}],
         "effects": [
           {
             "op": "wealth",
@@ -1536,12 +1577,25 @@
             "delta": 0.1
           }
         ]
-      }
-    ]
+      },
+      {"id": "report", "textKey": "event.gift_offered.report", "conditions": [{"type": "year", "min": 2435}], "effects": [{"op": "favor", "role": "actor", "delta": 0.15}, {"op": "stress", "role": "actor", "delta": 0.02}]}
+    ],
+    "loreRefs": ["social.court_bribes_1898", "material.bangkok_shop_goods_1898"]
   },
   "career.rival_accuses": {
     "id": "career.rival_accuses",
     "textKey": "event.rival_accuses",
+    "texts": [
+      {"key": "event.rival_accuses.again", "when": [{"type": "seen", "event": "career.rival_accuses", "withRole": "rival", "min": 1}]},
+      {"key": "event.rival_accuses.chair", "when": [{"type": "period", "in": ["turn"]}, {"type": "year", "min": 2435}]},
+      {"key": "event.rival_accuses.file", "when": [{"type": "period", "in": ["turn", "modern"]}, {"type": "year", "min": 2435}]},
+      {"key": "event.rival_accuses.spelling", "when": [{"type": "period", "in": ["turn", "modern"]}, {"type": "reads"}]},
+      {"key": "event.rival_accuses.meeting", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.rival_accuses.betel_box", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.rival_accuses.mat", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.rival_accuses.helpful", "when": [{"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.rival_accuses"}
+    ],
     "contextTags": [],
     "roles": {
       "actor": {},
@@ -1805,7 +1859,8 @@
           }
         ]
       }
-    ]
+    ],
+    "loreRefs": ["social.visiting_manners_1898"]
   },
   "career.reported": {
     "id": "career.reported",
@@ -2514,6 +2569,25 @@
   "festival.holy_day": {
     "id": "festival.holy_day",
     "textKey": "event.holy_day",
+    "texts": [
+      {"key": "event.holy_day.sailors", "when": [{"type": "period", "in": ["early"]}, {"type": "year", "min": 2399}, {"type": "place", "in": "capital"}]},
+      {"key": "event.holy_day.net", "when": [{"type": "period", "in": ["old"]}]},
+      {"key": "event.holy_day.bells", "when": [{"type": "period", "in": ["early"]}, {"type": "place", "in": "capital"}]},
+      {"key": "event.holy_day.tea", "when": [{"type": "period", "in": ["early"]}]},
+      {"key": "event.holy_day.moored", "when": [{"type": "period", "in": ["early"]}, {"type": "place", "in": "capital", "not": true}]},
+      {"key": "event.holy_day.road", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}]},
+      {"key": "event.holy_day.school", "when": [{"type": "period", "in": ["turn"]}, {"type": "year", "min": 2427}]},
+      {"key": "event.holy_day.jacket", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
+      {"key": "event.holy_day.flowers", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.holy_day.street", "when": [{"type": "period", "in": ["modern"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2457}]},
+      {"key": "event.holy_day.skirts", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.holy_day.kid", "when": [{"type": "hasRole", "role": "child"}]},
+      {"key": "event.holy_day.grey", "when": [{"type": "age", "min": 55}]},
+      {"key": "event.holy_day.shaven", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.holy_day.cat", "when": [{"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.holy_day"}
+    ],
+    "loose": {"child": "เด็กที่มาเรียนในวัด"},
     "contextTags": [],
     "variables": {
       "moon": {
@@ -2648,11 +2722,31 @@
           }
         ]
       }
-    ]
+    ],
+    "loreRefs": ["social.temple_schools_1898", "attire.bangkok_1898", "material.floating_houses_19c", "material.electricity_bangkok"]
   },
   "festival.temple_fair": {
     "id": "festival.temple_fair",
     "textKey": "event.temple_fair",
+    "texts": [
+      {"key": "event.temple_fair.foreign_coin", "when": [{"type": "period", "in": ["early"]}, {"type": "year", "min": 2399}]},
+      {"key": "event.temple_fair.kitchen", "when": [{"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.temple_fair.bulls", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.temple_fair.tongues", "when": [{"type": "period", "in": ["early"]}]},
+      {"key": "event.temple_fair.boats", "when": [{"type": "period", "in": ["early"]}, {"type": "place", "in": "capital"}]},
+      {"key": "event.temple_fair.tram_crowd", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2440}]},
+      {"key": "event.temple_fair.golden", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
+      {"key": "event.temple_fair.mirror", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital", "not": true}]},
+      {"key": "event.temple_fair.gate", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.temple_fair.bulb", "when": [{"type": "period", "in": ["modern"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2457}]},
+      {"key": "event.temple_fair.bicycle", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.temple_fair.kid", "when": [{"type": "hasRole", "role": "child"}]},
+      {"key": "event.temple_fair.grey", "when": [{"type": "age", "min": 55}, {"type": "seen", "event": "festival.temple_fair", "min": 3}]},
+      {"key": "event.temple_fair.mats", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.temple_fair.gilding", "when": [{"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.temple_fair"}
+    ],
+    "loose": {"child": "เด็กในงาน"},
     "contextTags": [],
     "roles": {
       "actor": {},
@@ -2689,9 +2783,10 @@
           }
         ]
       },
+      {"id": "tram", "textKey": "event.temple_fair.tram", "conditions": [{"type": "year", "min": 2431}, {"type": "place", "in": "capital"}, {"type": "purse", "min": 1}], "effects": [{"op": "wealth", "role": "actor", "delta": -0.4}, {"op": "stress", "role": "actor", "delta": -0.05}]},
       {
         "id": "box",
-        "textKey": "event.temple_fair.box",
+        "textKey": "event.temple_fair.box", "texts": [{"key": "event.temple_fair.box.modern", "when": [{"type": "period", "in": ["modern"]}]}],
         "risk": {
           "base": 0.55,
           "factors": [
@@ -2893,11 +2988,31 @@
         "textKey": "event.temple_fair.stay",
         "effects": []
       }
-    ]
+    ],
+    "loreRefs": ["ritual.temple_fair_1898", "material.bangkok_tram_2431", "material.bangkok_shop_goods_1898", "material.electricity_bangkok", "social.muay_gloves_undated"]
   },
   "festival.lanterns": {
     "id": "festival.lanterns",
     "textKey": "event.lanterns",
+    "texts": [
+      {"key": "event.lanterns.sailing_ship", "when": [{"type": "period", "in": ["early"]}, {"type": "year", "min": 2399}, {"type": "place", "in": "capital"}]},
+      {"key": "event.lanterns.timber", "when": [{"type": "period", "in": ["early", "turn"]}, {"type": "place", "in": "capital", "not": true}]},
+      {"key": "event.lanterns.alone", "when": [{"type": "household", "has": "others", "not": true}]},
+      {"key": "event.lanterns.procession", "when": [{"type": "period", "in": ["old"]}]},
+      {"key": "event.lanterns.raft", "when": [{"type": "period", "in": ["early"]}, {"type": "place", "in": "capital"}]},
+      {"key": "event.lanterns.ship", "when": [{"type": "period", "in": ["early"]}, {"type": "place", "in": "capital"}]},
+      {"key": "event.lanterns.kerosene", "when": [{"type": "period", "in": ["turn"]}, {"type": "year", "min": 2425}]},
+      {"key": "event.lanterns.steamer", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
+      {"key": "event.lanterns.elder_light", "when": [{"type": "period", "in": ["modern"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2457}, {"type": "age", "min": 50}]},
+      {"key": "event.lanterns.electric", "when": [{"type": "period", "in": ["modern"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2457}]},
+      {"key": "event.lanterns.newspaper", "when": [{"type": "period", "in": ["modern"]}, {"type": "reads"}]},
+      {"key": "event.lanterns.trousers", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.lanterns.kid", "when": [{"type": "hasRole", "role": "child"}]},
+      {"key": "event.lanterns.bank", "when": [{"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.lanterns.told", "when": [{"type": "period", "in": ["old", "early", "turn"]}, {"type": "household", "has": "others"}]},
+      {"key": "event.lanterns"}
+    ],
+    "loose": {"child": "เด็กของบ้านอื่นบนตลิ่ง"},
     "contextTags": [],
     "roles": {
       "actor": {},
@@ -3062,12 +3177,26 @@
         "textKey": "event.lanterns.stay",
         "effects": []
       }
-    ]
+    ],
+    "loreRefs": ["ritual.river_floats_1898", "material.floating_houses_19c", "material.kerosene_lamps_1880s", "material.electricity_bangkok"]
   },
   "festival.bathing": {
     "id": "festival.bathing",
-    "textKey": "event.bathing", "loose": {"alone": "ผู้เฒ่าให้พรอยู่คนเดียว ไม่ใช่เรือนเรา", "child": "พูดถึงธรรมเนียมของทุกบ้าน", "elder": "พูดถึงธรรมเนียมของทุกบ้าน", "parent": "พูดถึงธรรมเนียมของทุกบ้าน"},
-    "contextTags": [],
+    "textKey": "event.bathing",
+    "texts": [
+      {"key": "event.bathing.away", "when": [{"type": "sameHome", "role": "parent", "not": true}]},
+      {"key": "event.bathing.half_mat", "when": [{"type": "kin", "who": "spouse", "role": "parent", "not": true}]},
+      {"key": "event.bathing.old_city", "when": [{"type": "year", "min": 2325, "max": 2350}, {"type": "age", "role": "parent", "min": 60}]},
+      {"key": "event.bathing.names", "when": [{"type": "age", "role": "parent", "min": 65}]},
+      {"key": "event.bathing.well", "when": [{"type": "period", "in": ["early"]}]},
+      {"key": "event.bathing.bottle", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
+      {"key": "event.bathing.shirt", "when": [{"type": "period", "in": ["turn"]}]},
+      {"key": "event.bathing.sleeves", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.bathing.chair", "when": [{"type": "period", "in": ["modern"]}, {"type": "age", "role": "parent", "min": 60}]},
+      {"key": "event.bathing.gentle", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.bathing.told", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.bathing"}
+    ], "loose": {"alone": "ผู้เฒ่าให้พรอยู่คนเดียว ไม่ใช่เรือนเรา", "child": "พูดถึงธรรมเนียมของทุกบ้าน", "elder": "พูดถึงธรรมเนียมของทุกบ้าน", "parent": "พูดถึงธรรมเนียมของทุกบ้าน"}, "contextTags": [],
     "roles": {
       "actor": {},
       "parent": {}
@@ -3115,11 +3244,33 @@
           }
         ]
       }
-    ]
+    ],
+    "loreRefs": ["ritual.new_year_water_1898", "material.bangkok_shop_goods_1898"]
   },
   "family.death": {
     "id": "family.death",
     "textKey": "event.death",
+    "texts": [
+      {"key": "event.death.two_plates", "when": [{"type": "tie", "role": "deceased", "in": ["spouse"]}, {"type": "wedYears", "role": "deceased", "min": 15}, {"type": "bond", "role": "deceased", "min": 0.35}, {"type": "sameHome", "role": "deceased"}]},
+      {"key": "event.death.water_jar", "when": [{"type": "tie", "role": "deceased", "in": ["spouse"]}, {"type": "wedYears", "role": "deceased", "min": 15}, {"type": "bond", "role": "deceased", "min": 0.35}, {"type": "sameHome", "role": "deceased"}]},
+      {"key": "event.death.new_cloth", "when": [{"type": "tie", "role": "deceased", "in": ["spouse"]}, {"type": "wedYears", "role": "deceased", "max": 5}]},
+      {"key": "event.death.cold_house", "when": [{"type": "tie", "role": "deceased", "in": ["spouse"]}, {"type": "bond", "role": "deceased", "max": 0.05}]},
+      {"key": "event.death.comb", "when": [{"type": "tie", "role": "deceased", "in": ["spouse"]}, {"type": "sameHome", "role": "deceased"}]},
+      {"key": "event.death.cradle", "when": [{"type": "tie", "role": "deceased", "in": ["child"]}, {"type": "age", "role": "deceased", "max": 2}, {"type": "sameHome", "role": "deceased"}]},
+      {"key": "event.death.clay", "when": [{"type": "tie", "role": "deceased", "in": ["child"]}, {"type": "age", "role": "deceased", "min": 3, "max": 9}, {"type": "sameHome", "role": "deceased"}]},
+      {"key": "event.death.fingers", "when": [{"type": "tie", "role": "deceased", "in": ["child"]}, {"type": "age", "role": "deceased", "min": 16}]},
+      {"key": "event.death.scar", "when": [{"type": "tie", "role": "deceased", "in": ["child"]}, {"type": "age", "role": "deceased", "min": 3}]},
+      {"key": "event.death.told_asleep", "when": [{"type": "tie", "role": "deceased", "in": ["parent"]}, {"type": "age", "max": 14}, {"type": "sameHome", "role": "deceased"}]},
+      {"key": "event.death.cough", "when": [{"type": "tie", "role": "deceased", "in": ["parent"]}, {"type": "sameHome", "role": "deceased"}, {"type": "age", "min": 15}, {"type": "age", "role": "deceased", "min": 50}]},
+      {"key": "event.death.last_bowl", "when": [{"type": "tie", "role": "deceased", "in": ["parent"]}, {"type": "sameHome", "role": "deceased", "not": true}]},
+      {"key": "event.death.bed_space", "when": [{"type": "tie", "role": "deceased", "in": ["sibling"]}, {"type": "age", "max": 14}, {"type": "sameHome", "role": "deceased"}]},
+      {"key": "event.death.face", "when": [{"type": "tie", "role": "deceased", "in": ["sibling"]}, {"type": "age", "min": 15}, {"type": "age", "role": "deceased", "min": 15}]},
+      {"key": "event.death.shared", "when": [{"type": "tie", "role": "deceased", "in": ["sibling"], "within": 8}, {"type": "age", "min": 15}, {"type": "age", "role": "deceased", "min": 15}]},
+      {"key": "event.death.carpenter", "when": [{"type": "tie", "role": "deceased", "in": ["grandchild"]}, {"type": "age", "role": "deceased", "max": 9}]},
+      {"key": "event.death.vigil", "when": [{"type": "tie", "role": "deceased", "in": ["grandchild"]}, {"type": "age", "min": 45}]},
+      {"key": "event.death.betel", "when": [{"type": "tie", "role": "deceased", "in": ["grandparent"]}]},
+      {"key": "event.death"}
+    ],
     "contextTags": [],
     "variables": {
       "tie": {
@@ -3282,6 +3433,13 @@
   "family.death_bad": {
     "id": "family.death_bad",
     "textKey": "event.death_bad",
+    "texts": [
+      {"key": "event.death_bad.spouse", "when": [{"type": "tie", "role": "deceased", "in": ["spouse"]}]},
+      {"key": "event.death_bad.child", "when": [{"type": "tie", "role": "deceased", "in": ["child"]}]},
+      {"key": "event.death_bad.parent", "when": [{"type": "tie", "role": "deceased", "in": ["parent"]}]},
+      {"key": "event.death_bad.sibling", "when": [{"type": "tie", "role": "deceased", "in": ["sibling"]}]},
+      {"key": "event.death_bad"}
+    ],
     "contextTags": [],
     "variables": {
       "tie": {
@@ -3499,7 +3657,19 @@
     ]
   },
   "ritual.topknot": {
-    "id": "ritual.topknot", "textKey": "event.topknot", "contextTags": [],
+    "id": "ritual.topknot", "textKey": "event.topknot",
+    "texts": [
+      {"key": "event.topknot.foreign_gift", "when": [{"type": "period", "in": ["early"]}, {"type": "year", "min": 2399}]},
+      {"key": "event.topknot.waited", "when": [{"type": "seen", "event": "ritual.topknot", "option": "wait", "withRole": "child", "min": 1}]},
+      {"key": "event.topknot.music", "when": [{"type": "period", "in": ["early"]}]},
+      {"key": "event.topknot.coins", "when": [{"type": "period", "in": ["turn"]}, {"type": "place", "in": "capital"}, {"type": "year", "min": 2431}]},
+      {"key": "event.topknot.argue", "when": [{"type": "period", "in": ["turn"]}]},
+      {"key": "event.topknot.last_one", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.topknot.barber", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.topknot.count", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.topknot.water", "when": [{"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.topknot"}
+    ], "contextTags": [],
     "roles": { "actor": {}, "child": {} }, "trigger": { "weight": 0 }, "percepts": [],
     "options": [
       { "id": "grand", "textKey": "event.topknot.grand",
@@ -3508,9 +3678,11 @@
           { "op": "bond", "role": "child", "toward": "actor", "affection": 0.05 } ] },
       { "id": "temple", "textKey": "event.topknot.temple",
         "effects": [ { "op": "topknot", "role": "child" }, { "op": "wealth", "role": "actor", "delta": -3 }, { "op": "merit", "role": "actor", "delta": 1 } ] },
+      {"id": "home", "textKey": "event.topknot.home", "conditions": [{"type": "period", "in": ["modern"]}], "effects": [{"op": "topknot", "role": "child"}, {"op": "stress", "role": "child", "delta": -0.03}]},
       { "id": "wait", "textKey": "event.topknot.wait",
         "effects": [ { "op": "bond", "role": "child", "toward": "actor", "affection": -0.02 } ] }
-    ]
+    ],
+    "loreRefs": ["ritual.topknot_1898"]
   },
   "family.parent_illness": {
     "id": "family.parent_illness", "textKey": "event.parent_illness", "contextTags": [],
@@ -3910,7 +4082,20 @@
   },
   "family.child_wedding": {
     "id": "family.child_wedding",
-    "textKey": "event.child_wedding", "texts": [{"key": "event.child_wedding.son", "when": [{"type": "sex", "is": "m", "role": "child"}]}, {"key": "event.child_wedding", "claims": [{"type": "sex", "is": "m", "role": "child", "not": true}]}],
+    "textKey": "event.child_wedding",
+    "texts": [
+      {"key": "event.child_wedding.used_to_it", "when": [{"type": "seen", "event": "family.child_wedding", "min": 1}]},
+      {"key": "event.child_wedding.son_questions", "when": [{"type": "sex", "is": "m", "role": "child"}, {"type": "period", "in": ["turn"]}]},
+      {"key": "event.child_wedding.son_told", "when": [{"type": "sex", "is": "m", "role": "child"}, {"type": "period", "in": ["modern"]}]},
+      {"key": "event.child_wedding.son_fruit", "when": [{"type": "sex", "is": "m", "role": "child"}]},
+      {"key": "event.child_wedding.son_mud", "when": [{"type": "sex", "is": "m", "role": "child"}, {"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.child_wedding.son", "when": [{"type": "sex", "is": "m", "role": "child"}]},
+      {"key": "event.child_wedding.boats", "when": [{"type": "sex", "is": "f", "role": "child"}, {"type": "period", "in": ["early"]}]},
+      {"key": "event.child_wedding.landing", "when": [{"type": "sex", "is": "f", "role": "child"}]},
+      {"key": "event.child_wedding.answers", "when": [{"type": "sex", "is": "f", "role": "child"}, {"type": "period", "in": ["turn"]}]},
+      {"key": "event.child_wedding.known", "when": [{"type": "sex", "is": "f", "role": "child"}, {"type": "period", "in": ["modern"]}]},
+      {"key": "event.child_wedding", "claims": [{"type": "sex", "is": "f", "role": "child"}]}
+    ],
     "contextTags": [],
     "roles": {
       "actor": {},
@@ -4005,7 +4190,8 @@
           }
         ]
       }
-    ]
+    ],
+    "loreRefs": ["ritual.wedding_1884"]
   },
   "scheme.assassin": {
     "id": "scheme.assassin",
@@ -4803,6 +4989,18 @@
   "skill.muay_sparring": {
     "id": "skill.muay_sparring",
     "textKey": "event.muay_sparring",
+    "texts": [
+      {"key": "event.muay_sparring.shoulders", "when": [{"type": "age", "max": 19}, {"type": "seen", "event": "skill.muay_sparring", "min": 1}]},
+      {"key": "event.muay_sparring.master", "when": [{"type": "skill", "skill": "combat", "min": 45}]},
+      {"key": "event.muay_sparring.knees", "when": [{"type": "age", "min": 38}]},
+      {"key": "event.muay_sparring.cane", "when": [{"type": "period", "in": ["old"]}]},
+      {"key": "event.muay_sparring.boatman", "when": [{"type": "period", "in": ["early"]}]},
+      {"key": "event.muay_sparring.hurry", "when": [{"type": "period", "in": ["turn"]}]},
+      {"key": "event.muay_sparring.crowd", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.muay_sparring.bench", "when": [{"type": "period", "in": ["modern"]}]},
+      {"key": "event.muay_sparring.rope", "when": [{"type": "period", "in": ["old", "early", "turn"]}]},
+      {"key": "event.muay_sparring"}
+    ],
     "contextTags": ["situation:combat"],
     "roles": {
       "actor": {}
@@ -4822,7 +5020,7 @@
     "options": [
       {
         "id": "spar",
-        "textKey": "event.muay_sparring.spar",
+        "textKey": "event.muay_sparring.spar", "texts": [{"key": "event.muay_sparring.spar.modern", "when": [{"type": "period", "in": ["modern"]}]}],
         "risk": {
           "base": 0.35,
           "factors": [
@@ -4904,7 +5102,8 @@
           }
         ]
       }
-    ]
+    ],
+    "loreRefs": ["social.muay_gloves_undated"]
   },
   "marriage.visit_first": {
     "id": "marriage.visit_first",
@@ -8005,14 +8204,24 @@
   "barge.levy": {"id": "barge.levy", "textKey": "event.barge_levy", "loose": {"capital": "หมายไปถึงหัวเมืองด้วย เรียกให้เข้าไปพาย"}, "contextTags": [], "roles": {"actor": {}, "son": {}, "kin": {}}, "trigger": {"weight": 0, "ageRange": [18, 50], "requires": [{"type": "sex", "is": "m"}]}, "percepts": [], "options": [{"id": "serve", "textKey": "event.barge_levy.serve", "effects": [{"op": "barge", "role": "actor", "action": "serve"}, {"op": "skill", "role": "actor", "skill": "combat", "delta": 1}, {"op": "stress", "role": "actor", "delta": 0.02}]}, {"id": "pay", "textKey": "event.barge_levy.pay", "conditions": [{"type": "purse", "min": 3}], "effects": [{"op": "wealth", "role": "actor", "delta": -3}, {"op": "barge", "role": "actor", "action": "pay"}]}, {"id": "send_son", "textKey": "event.barge_levy.send_son", "conditions": [{"type": "householdHead"}, {"type": "hasRole", "role": "son"}], "effects": [{"op": "barge", "role": "actor", "action": "send", "rower": "son"}, {"op": "stress", "role": "son", "delta": 0.02}]}, {"id": "send_kin", "textKey": "event.barge_levy.send_kin", "conditions": [{"type": "householdHead"}, {"type": "hasRole", "role": "kin"}], "effects": [{"op": "barge", "role": "actor", "action": "send", "rower": "kin"}, {"op": "stress", "role": "kin", "delta": 0.02}]}, {"id": "dodge", "textKey": "event.barge_levy.dodge", "risk": {"base": 0.25, "hintKey": "risk.levy_dodge", "successKey": "outcome.barge.hide", "fail": {"textKey": "outcome.barge.caught", "effects": [{"op": "barge", "role": "actor", "action": "dodge"}, {"op": "wealth", "role": "actor", "delta": -5}, {"op": "merit", "role": "actor", "delta": -1}, {"op": "wound", "role": "actor", "part": {"tag": "body:torso"}, "kind": "blunt", "severity": [0.05, 0.15]}, {"op": "stress", "role": "actor", "delta": 0.04}]}}, "effects": [{"op": "barge", "role": "actor", "action": "dodge"}, {"op": "stress", "role": "actor", "delta": 0.01}]}], "loreRefs": ["ritual.royal_balons_1680s", "social.officer_rowers_from_band_1680s", "ritual.kathin_water_procession_rama4", "event.barge_procession_options"]},
   "barge.rowing": {"id": "barge.rowing", "textKey": "event.barge_rowing", "contextTags": [], "roles": {"actor": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "steady", "textKey": "event.barge_rowing.steady", "effects": [{"op": "merit", "role": "actor", "delta": 0.5}, {"op": "stress", "role": "actor", "delta": -0.02}]}, {"id": "chant", "textKey": "event.barge_rowing.chant", "risk": {"base": 0.4, "factors": [{"source": "skill", "skill": "speech", "weight": -0.4, "reasonKey": "speech"}], "hintKey": "risk.barge_chant", "successKey": "outcome.barge.chant_ok", "fail": {"textKey": "outcome.barge.chant_flat", "effects": [{"op": "stress", "role": "actor", "delta": 0.03}]}}, "effects": [{"op": "merit", "role": "actor", "delta": 1}, {"op": "skill", "role": "actor", "skill": "speech", "delta": 1}, {"op": "stress", "role": "actor", "delta": -0.03}]}, {"id": "push", "textKey": "event.barge_rowing.push", "risk": {"base": 0.45, "factors": [{"source": "skill", "skill": "combat", "weight": -0.35, "reasonKey": "combat"}], "hintKey": "risk.barge_push", "successKey": "outcome.barge.push_ok", "fail": {"textKey": "outcome.barge.push_lashed", "effects": [{"op": "wound", "role": "actor", "part": {"tag": "body:torso"}, "kind": "blunt", "severity": [0.05, 0.15]}, {"op": "stress", "role": "actor", "delta": 0.04}]}}, "effects": [{"op": "wealth", "role": "actor", "delta": 1}, {"op": "skill", "role": "actor", "skill": "combat", "delta": 2}]}, {"id": "ask_lead", "textKey": "event.barge_rowing.ask_lead", "conditions": [{"type": "skill", "skill": "speech", "min": 40}, {"type": "seen", "event": "barge.rowing", "min": 1}, {"type": "seen", "event": "barge.rowing", "option": "ask_lead", "max": 0}], "effects": [{"op": "merit", "role": "actor", "delta": 1}, {"op": "prestige", "role": "actor", "delta": 2}, {"op": "skill", "role": "actor", "skill": "speech", "delta": 2}, {"op": "stress", "role": "actor", "delta": -0.03}]}, {"id": "lead", "textKey": "event.barge_rowing.lead", "conditions": [{"type": "seen", "event": "barge.rowing", "option": "ask_lead", "min": 1}, {"type": "year", "max": 2298}], "effects": [{"op": "merit", "role": "actor", "delta": 1}, {"op": "prestige", "role": "actor", "delta": 1}, {"op": "skill", "role": "actor", "skill": "speech", "delta": 1}, {"op": "stress", "role": "actor", "delta": -0.04}]}, {"id": "lead_he", "textKey": "event.barge_rowing.lead_he", "conditions": [{"type": "seen", "event": "barge.rowing", "option": "ask_lead", "min": 1}, {"type": "year", "min": 2299}], "effects": [{"op": "merit", "role": "actor", "delta": 1}, {"op": "prestige", "role": "actor", "delta": 1}, {"op": "skill", "role": "actor", "skill": "speech", "delta": 1}, {"op": "stress", "role": "actor", "delta": -0.04}]}], "loreRefs": ["ritual.royal_balons_1680s", "social.officer_rowers_from_band_1680s", "ritual.kathin_water_procession_rama4", "event.barge_procession_options", "ritual.kap_he_ruea_thammathibet"]},
   "barge.official": {"id": "barge.official", "textKey": "event.barge_official", "contextTags": [], "variables": {"boat": {"oneOf": []}}, "roles": {"actor": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "grand", "textKey": "event.barge_official.grand", "conditions": [{"type": "purse", "min": 8}], "effects": [{"op": "wealth", "role": "actor", "delta": -8}, {"op": "favor", "role": "actor", "delta": 0.04}, {"op": "prestige", "role": "actor", "delta": 1}]}, {"id": "custom", "textKey": "event.barge_official.custom", "conditions": [{"type": "purse", "min": 2}], "effects": [{"op": "wealth", "role": "actor", "delta": -2}]}, {"id": "frugal", "textKey": "event.barge_official.frugal", "risk": {"base": 0.3, "hintKey": "risk.barge_frugal", "successKey": "outcome.barge.frugal_ok", "fail": {"textKey": "outcome.barge.frugal_late", "effects": [{"op": "favor", "role": "actor", "delta": -0.5}, {"op": "stress", "role": "actor", "delta": 0.05}]}}, "effects": [{"op": "stress", "role": "actor", "delta": 0.01}]}], "loreRefs": ["ritual.royal_balons_1680s", "social.officer_rowers_from_band_1680s", "ritual.kathin_water_procession_rama4", "event.barge_procession_options"]},
-  "festival.barge_watch": {"id": "festival.barge_watch", "textKey": "event.barge_watch", "contextTags": [], "variables": {"rowerNote": {"oneOf": []}}, "roles": {"actor": {}, "stranger": {}, "beloved": {}, "child": {}}, "trigger": { "requires": [{"type": "place", "in": "capital"}],"weight": 0}, "percepts": [], "options": [{"id": "close", "textKey": "event.barge_watch.close", "texts": [{"key": "event.barge_watch.close.visit", "when": [{"type": "place", "in": "capital", "visiting": true}]}], "effects": [{"op": "merit", "role": "actor", "delta": 0.5}, {"op": "stress", "role": "actor", "delta": -0.02}]}, {"id": "together", "textKey": "event.barge_watch.together", "conditions": [{"type": "hasRole", "role": "stranger"}], "resist": [{"source": "personality", "trait": "boldness", "invert": true, "weight": 0.6, "reasonKey": "bashful"}], "effects": [{"op": "relation", "role": "actor", "toward": "stranger", "kind": "acquaintance", "atLeast": 0.4}, {"op": "relation", "role": "stranger", "toward": "actor", "kind": "acquaintance", "atLeast": 0.4}]}, {"id": "child", "textKey": "event.barge_watch.child", "conditions": [{"type": "hasRole", "role": "child"}], "effects": [{"op": "bond", "role": "child", "toward": "actor", "affection": 0.03}, {"op": "stress", "role": "actor", "delta": -0.02}]}, {"id": "porch", "textKey": "event.barge_watch.porch", "texts": [{"key": "event.barge_watch.porch.visit", "when": [{"type": "place", "in": "capital", "visiting": true}]}], "effects": [{"op": "stress", "role": "actor", "delta": -0.04}]}, {"id": "work", "textKey": "event.barge_watch.work", "conditions": [{"type": "place", "in": "capital", "visiting": false}, {"type": "age", "min": 12}], "effects": [{"op": "wealth", "role": "actor", "delta": 0.3}]}], "loreRefs": ["ritual.royal_balons_1680s", "material.boats_1680s", "ritual.barge_procession_bangkok_1822", "event.barge_procession_options"]},
+  "festival.barge_watch": {"id": "festival.barge_watch", "textKey": "event.barge_watch", "texts": [{"key": "event.barge_watch.raft", "when": [{"type": "period", "in": ["early"]}]}, {"key": "event.barge_watch.knees", "when": [{"type": "period", "in": ["turn"]}, {"type": "year", "min": 2416}]}, {"key": "event.barge_watch.windows", "when": [{"type": "period", "in": ["modern"]}]}, {"key": "event.barge_watch.gilt", "when": [{"type": "period", "in": ["old"]}]}, {"key": "event.barge_watch"}], "loose": {"elder": "คนเฒ่าที่ท่าน้ำ"}, "contextTags": [], "variables": {"rowerNote": {"oneOf": []}}, "roles": {"actor": {}, "stranger": {}, "beloved": {}, "child": {}}, "trigger": {"requires": [{"type": "place", "in": "capital"}], "weight": 0}, "percepts": [], "options": [{"id": "close", "textKey": "event.barge_watch.close", "texts": [{"key": "event.barge_watch.close.visit_standing", "when": [{"type": "place", "in": "capital", "visiting": true}, {"type": "year", "min": 2416}]}, {"key": "event.barge_watch.close.visit", "when": [{"type": "place", "in": "capital", "visiting": true}]}, {"key": "event.barge_watch.close.standing", "when": [{"type": "year", "min": 2416}]}], "effects": [{"op": "merit", "role": "actor", "delta": 0.5}, {"op": "stress", "role": "actor", "delta": -0.02}]}, {"id": "together", "textKey": "event.barge_watch.together", "conditions": [{"type": "hasRole", "role": "stranger"}], "resist": [{"source": "personality", "trait": "boldness", "invert": true, "weight": 0.6, "reasonKey": "bashful"}], "effects": [{"op": "relation", "role": "actor", "toward": "stranger", "kind": "acquaintance", "atLeast": 0.4}, {"op": "relation", "role": "stranger", "toward": "actor", "kind": "acquaintance", "atLeast": 0.4}]}, {"id": "child", "textKey": "event.barge_watch.child", "texts": [{"key": "event.barge_watch.child.standing", "when": [{"type": "year", "min": 2416}]}], "conditions": [{"type": "hasRole", "role": "child"}], "effects": [{"op": "bond", "role": "child", "toward": "actor", "affection": 0.03}, {"op": "stress", "role": "actor", "delta": -0.02}]}, {"id": "porch", "textKey": "event.barge_watch.porch", "texts": [{"key": "event.barge_watch.porch.visit_standing", "when": [{"type": "place", "in": "capital", "visiting": true}, {"type": "year", "min": 2416}]}, {"key": "event.barge_watch.porch.visit", "when": [{"type": "place", "in": "capital", "visiting": true}]}, {"key": "event.barge_watch.porch.standing", "when": [{"type": "year", "min": 2416}]}], "effects": [{"op": "stress", "role": "actor", "delta": -0.04}]}, {"id": "work", "textKey": "event.barge_watch.work", "conditions": [{"type": "place", "in": "capital", "visiting": false}, {"type": "age", "min": 12}], "effects": [{"op": "wealth", "role": "actor", "delta": 0.3}]}], "loreRefs": ["ritual.royal_balons_1680s", "material.boats_1680s", "ritual.barge_procession_bangkok_1822", "event.barge_procession_options", "material.floating_houses_19c"]},
   "novice.lessons": {"id": "novice.lessons", "textKey": "event.novice_lessons", "loose": {"reads": "กำลังหัดอ่าน"}, "texts": [{"key": "event.novice_lessons.reads", "when": [{"type": "skill", "skill": "literacy", "min": 40}]}, {"key": "event.novice_lessons", "claims": [{"type": "skill", "skill": "literacy", "max": 39}]}], "contextTags": [], "roles": {"actor": {}}, "trigger": {"at": ["temple"], "weight": 3, "ageRange": [8, 15], "cooldownDays": 200}, "percepts": [], "options": [{"id": "letters", "textKey": "event.novice_lessons.letters", "texts": [{"key": "event.novice_lessons.letters.reads", "when": [{"type": "skill", "skill": "literacy", "min": 40}]}], "effects": [{"op": "skill", "role": "actor", "skill": "literacy", "delta": 4}, {"op": "stress", "role": "actor", "delta": 0.03}]}, {"id": "pali", "textKey": "event.novice_lessons.pali", "effects": [{"op": "skill", "role": "actor", "skill": "literacy", "delta": 1}, {"op": "merit", "role": "actor", "delta": 1}, {"op": "stress", "role": "actor", "delta": 0.01}]}, {"id": "sums", "textKey": "event.novice_lessons.sums", "effects": [{"op": "skill", "role": "actor", "skill": "stewardship", "delta": 3}, {"op": "stress", "role": "actor", "delta": 0.02}]}, {"id": "daydream", "textKey": "event.novice_lessons.daydream", "effects": [{"op": "stress", "role": "actor", "delta": -0.03}]}], "loreRefs": ["ritual.novice_schooling_1680s", "event.novice_life_options"]},
   "novice.food": {"id": "novice.food", "textKey": "event.novice_food", "contextTags": [], "roles": {"actor": {}, "caregiver": {"relationToActor": "caregiver"}}, "trigger": {"at": ["temple"], "weight": 2, "ageRange": [8, 15], "cooldownDays": 200}, "percepts": [], "options": [{"id": "fine", "textKey": "event.novice_food.fine", "effects": [{"op": "bond", "role": "caregiver", "toward": "actor", "affection": 0.02}, {"op": "skill", "role": "actor", "skill": "literacy", "delta": 1}]}, {"id": "homesick", "textKey": "event.novice_food.homesick", "effects": [{"op": "bond", "role": "actor", "toward": "caregiver", "affection": 0.05}, {"op": "stress", "role": "actor", "delta": -0.02}]}, {"id": "share", "textKey": "event.novice_food.share", "effects": [{"op": "merit", "role": "actor", "delta": 1}, {"op": "stress", "role": "actor", "delta": 0.01}]}, {"id": "go_home", "textKey": "event.novice_food.go_home", "effects": [{"op": "disrobe", "role": "actor"}, {"op": "stress", "role": "actor", "delta": -0.05}]}], "loreRefs": ["ritual.novice_schooling_1680s", "event.novice_life_options"]},
   "novice.alms": {"id": "novice.alms", "textKey": "event.novice_alms", "loose": {"child": "เด็กในย่าน"}, "contextTags": [], "roles": {"actor": {}}, "trigger": {"at": ["temple"], "weight": 2, "ageRange": [8, 15], "cooldownDays": 200}, "percepts": [], "options": [{"id": "composed", "textKey": "event.novice_alms.composed", "effects": [{"op": "merit", "role": "actor", "delta": 1}, {"op": "stress", "role": "actor", "delta": 0.01}]}, {"id": "carry", "textKey": "event.novice_alms.carry", "effects": [{"op": "merit", "role": "actor", "delta": 1}, {"op": "prestige", "role": "actor", "delta": 0.2}, {"op": "stress", "role": "actor", "delta": 0.03}]}, {"id": "grin", "textKey": "event.novice_alms.grin", "effects": [{"op": "stress", "role": "actor", "delta": -0.02}]}], "loreRefs": ["ritual.alms_round_1680s", "ritual.novice_schooling_1680s", "event.novice_life_options"]},
   "city2326.wall": {"id": "city2326.wall", "textKey": "event.city2326_wall", "loreRefs": ["event.bangkok_construction_2326", "event.bangkok_construction_options"], "contextTags": [], "roles": {"actor": {}}, "trigger": {"weight": 0, "ageRange": [18, 70], "requires": [{"type": "sex", "is": "m"}, {"type": "office", "minRank": 1}]}, "percepts": [], "options": [{"id": "rush", "textKey": "event.city2326_wall.rush", "risk": {"base": 0.35, "hintKey": "risk.city2326_rush", "successKey": "outcome.city2326.rush_ok", "fail": {"textKey": "outcome.city2326.rush_fled", "effects": [{"op": "favor", "role": "actor", "delta": -0.2}, {"op": "stress", "role": "actor", "delta": 0.06}]}}, "effects": [{"op": "favor", "role": "actor", "delta": 0.2}, {"op": "merit", "role": "actor", "delta": -1}, {"op": "stress", "role": "actor", "delta": 0.03}]}, {"id": "steady", "textKey": "event.city2326_wall.steady", "risk": {"base": 0.25, "hintKey": "risk.city2326_steady", "successKey": "outcome.city2326.steady_ok", "fail": {"textKey": "outcome.city2326.steady_late", "effects": [{"op": "favor", "role": "actor", "delta": -0.1}, {"op": "stress", "role": "actor", "delta": 0.03}]}}, "effects": [{"op": "favor", "role": "actor", "delta": 0.03}]}, {"id": "feed", "textKey": "event.city2326_wall.feed", "conditions": [{"type": "purse", "min": 6}], "effects": [{"op": "wealth", "role": "actor", "delta": -6}, {"op": "favor", "role": "actor", "delta": 0.1}, {"op": "merit", "role": "actor", "delta": 1}, {"op": "prestige", "role": "actor", "delta": 0.5}]}]},
   "city2326.levy": {"id": "city2326.levy", "textKey": "event.city2326_levy", "loose": {"capital": "เกณฑ์คนไปก่อกำแพง หมายไปถึงทุกเมือง"}, "texts": [{"key": "event.city2326_levy.no_elder", "when": [{"type": "household", "has": "elder", "not": true}]}, {"key": "event.city2326_levy", "claims": [{"type": "household", "has": "elder"}]}], "loreRefs": ["event.bangkok_construction_2326", "event.bangkok_construction_options"], "contextTags": [], "roles": {"actor": {}, "son": {}, "kin": {}}, "trigger": {"weight": 0, "ageRange": [18, 50], "requires": [{"type": "sex", "is": "m"}, {"type": "noOffice"}, {"type": "estate", "in": ["noble", "royal"], "not": true}]}, "percepts": [], "options": [{"id": "serve", "textKey": "event.city2326_levy.serve", "risk": {"base": 0.15, "hintKey": "risk.city2326_serve", "successKey": "outcome.city2326.serve_ok", "fail": {"textKey": "outcome.city2326.serve_ill", "effects": [{"op": "ill", "role": "actor"}, {"op": "stress", "role": "actor", "delta": 0.05}]}}, "effects": [{"op": "merit", "role": "actor", "delta": 0.5}, {"op": "stress", "role": "actor", "delta": 0.03}]}, {"id": "pay", "textKey": "event.city2326_levy.pay", "conditions": [{"type": "purse", "min": 4}], "effects": [{"op": "wealth", "role": "actor", "delta": -4}]}, {"id": "send_son", "textKey": "event.city2326_levy.send_son", "conditions": [{"type": "householdHead"}, {"type": "hasRole", "role": "son"}], "effects": [{"op": "stress", "role": "son", "delta": 0.03}, {"op": "bond", "role": "son", "toward": "actor", "affection": -0.02}]}, {"id": "send_kin", "textKey": "event.city2326_levy.send_kin", "conditions": [{"type": "householdHead"}, {"type": "hasRole", "role": "kin"}], "effects": [{"op": "stress", "role": "kin", "delta": 0.03}, {"op": "bond", "role": "kin", "toward": "actor", "affection": -0.03}]}, {"id": "dodge", "textKey": "event.city2326_levy.dodge", "risk": {"base": 0.3, "hintKey": "risk.levy_dodge", "successKey": "outcome.city2326.hide", "fail": {"textKey": "outcome.city2326.caught", "effects": [{"op": "wealth", "role": "actor", "delta": -5}, {"op": "merit", "role": "actor", "delta": -1}, {"op": "wound", "role": "actor", "part": {"tag": "body:torso"}, "kind": "blunt", "severity": [0.05, 0.15]}, {"op": "stress", "role": "actor", "delta": 0.04}]}}, "effects": [{"op": "stress", "role": "actor", "delta": 0.01}]}]},
   "festival.city_celebration": {"id": "festival.city_celebration", "textKey": "event.city_celebration", "loreRefs": ["event.bangkok_celebration_2328", "event.bangkok_celebration_options"], "contextTags": [], "roles": {"actor": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "kathong", "textKey": "event.city_celebration.kathong", "conditions": [{"type": "office", "minRank": 0}, {"type": "purse", "min": 2}], "effects": [{"op": "wealth", "role": "actor", "delta": -2}, {"op": "merit", "role": "actor", "delta": 1.5}, {"op": "favor", "role": "actor", "delta": 0.05}]}, {"id": "almshouse", "textKey": "event.city_celebration.almshouse", "conditions": [{"type": "purse", "min": 1}], "effects": [{"op": "wealth", "role": "actor", "delta": -1}, {"op": "merit", "role": "actor", "delta": 1}, {"op": "stress", "role": "actor", "delta": -0.03}]}, {"id": "lakhon", "textKey": "event.city_celebration.lakhon", "effects": [{"op": "wealth", "role": "actor", "delta": -0.3}, {"op": "stress", "role": "actor", "delta": -0.06}]}, {"id": "alms_tree", "textKey": "event.city_celebration.alms_tree", "risk": {"base": 0.3, "hintKey": "risk.city_alms_tree", "successKey": "outcome.city_celebration.alms_ok", "fail": {"textKey": "outcome.city_celebration.alms_crush", "effects": [{"op": "wound", "role": "actor", "part": {"tag": "body:torso"}, "kind": "blunt", "severity": [0.03, 0.1]}]}}, "effects": [{"op": "wealth", "role": "actor", "delta": 1}, {"op": "prestige", "role": "actor", "delta": -0.3}]}]},
-  "trade.junk_offer": {"id": "trade.junk_offer", "textKey": "event.junk_offer", "loose": {"first": "พูดถึงทะเล"}, "loreRefs": ["social.junk_monsoon_cycle_2365", "social.junk_venture_owners_risk", "social.junk_venture_options"], "contextTags": [], "roles": {"actor": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "big", "textKey": "event.junk_offer.big", "hintKey": "event.junk_offer.big.hint", "conditions": [{"type": "purse", "min": 20}], "effects": [{"op": "wealth", "role": "actor", "delta": -20}, {"op": "junk", "role": "actor", "action": "big"}]}, {"id": "small", "textKey": "event.junk_offer.small", "hintKey": "event.junk_offer.small.hint", "conditions": [{"type": "purse", "min": 8}], "effects": [{"op": "wealth", "role": "actor", "delta": -8}, {"op": "junk", "role": "actor", "action": "small"}]}, {"id": "guarantee", "textKey": "event.junk_offer.guarantee", "hintKey": "event.junk_offer.guarantee.hint", "conditions": [{"type": "purse", "min": 15}], "effects": [{"op": "wealth", "role": "actor", "delta": 2}, {"op": "junk", "role": "actor", "action": "guarantee"}]}, {"id": "decline", "textKey": "event.junk_offer.decline", "effects": []}]},
+  "trade.junk_offer": {"id": "trade.junk_offer", "textKey": "event.junk_offer",
+    "texts": [
+      {"key": "event.junk_offer.guarantor", "when": [{"type": "seen", "event": "trade.junk_offer", "option": "guarantee", "min": 1}]},
+      {"key": "event.junk_offer.visitor", "when": [{"type": "seen", "event": "trade.junk_offer", "option": "decline", "min": 2}]},
+      {"key": "event.junk_offer.same_man", "when": [{"type": "seen", "event": "trade.junk_offer", "min": 1}]},
+      {"key": "event.junk_offer.upriver", "when": [{"type": "place", "in": "capital", "not": true}]},
+      {"key": "event.junk_offer.masts", "when": [{"type": "place", "in": "capital"}]},
+      {"key": "event.junk_offer.samples", "when": [{"type": "period", "in": ["early"]}]},
+      {"key": "event.junk_offer.told", "when": [{"type": "period", "in": ["early"]}, {"type": "place", "in": "capital"}]},
+      {"key": "event.junk_offer"}
+    ], "loreRefs": ["social.junk_monsoon_cycle_2365", "social.junk_venture_owners_risk", "social.junk_venture_options"], "loose": {"first": "พูดถึงทะเล"}, "contextTags": [], "roles": {"actor": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "big", "textKey": "event.junk_offer.big", "hintKey": "event.junk_offer.big.hint", "conditions": [{"type": "purse", "min": 20}], "effects": [{"op": "wealth", "role": "actor", "delta": -20}, {"op": "junk", "role": "actor", "action": "big"}]}, {"id": "small", "textKey": "event.junk_offer.small", "hintKey": "event.junk_offer.small.hint", "conditions": [{"type": "purse", "min": 8}], "effects": [{"op": "wealth", "role": "actor", "delta": -8}, {"op": "junk", "role": "actor", "action": "small"}]}, {"id": "guarantee", "textKey": "event.junk_offer.guarantee", "hintKey": "event.junk_offer.guarantee.hint", "conditions": [{"type": "purse", "min": 15}], "effects": [{"op": "wealth", "role": "actor", "delta": 2}, {"op": "junk", "role": "actor", "action": "guarantee"}]}, {"id": "decline", "textKey": "event.junk_offer.decline", "effects": []}]},
   "trade.junk_result": {"id": "trade.junk_result", "textKey": "event.junk_result", "loreRefs": ["social.junk_monsoon_cycle_2365", "social.junk_venture_owners_risk", "social.junk_venture_options"], "contextTags": [], "roles": {"actor": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "ok", "textKey": "event.junk_result.ok", "effects": []}, {"id": "merit", "textKey": "event.junk_result.merit", "conditions": [{"type": "purse", "min": 1}], "effects": [{"op": "wealth", "role": "actor", "delta": -1}, {"op": "merit", "role": "actor", "delta": 1}]}]},
   "family.promoted_home": {"id": "family.promoted_home", "textKey": "event.promoted_home", "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}}, "trigger": {"weight": 0, "requires": [{"type": "hasRole", "role": "spouse"}]}, "percepts": [], "options": [{"id": "feast", "textKey": "event.promoted_home.feast", "conditions": [{"type": "purse", "min": 6}], "effects": [{"op": "wealth", "role": "actor", "delta": -6}, {"op": "prestige", "role": "actor", "delta": 1}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.05}, {"op": "stress", "role": "actor", "delta": -0.04}]}, {"id": "quiet", "textKey": "event.promoted_home.quiet", "effects": [{"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.08}, {"op": "bond", "role": "actor", "toward": "spouse", "affection": 0.05}, {"op": "stress", "role": "actor", "delta": -0.05}]}, {"id": "cloth", "textKey": "event.promoted_home.cloth", "conditions": [{"type": "purse", "min": 3}], "effects": [{"op": "wealth", "role": "actor", "delta": -3}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.12}]}, {"id": "patron", "textKey": "event.promoted_home.patron", "effects": [{"op": "favor", "role": "actor", "delta": 0.06}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": -0.04}]}]},
   "family.demoted_home": {"id": "family.demoted_home", "textKey": "event.demoted_home", "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}}, "trigger": {"weight": 0, "requires": [{"type": "hasRole", "role": "spouse"}]}, "percepts": [], "options": [{"id": "talk", "textKey": "event.demoted_home.talk", "effects": [{"op": "stress", "role": "actor", "delta": -0.08}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.05}, {"op": "bond", "role": "actor", "toward": "spouse", "affection": 0.05}]}, {"id": "silent", "textKey": "event.demoted_home.silent", "effects": [{"op": "stress", "role": "actor", "delta": 0.03}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": -0.04}]}, {"id": "alms", "textKey": "event.demoted_home.alms", "conditions": [{"type": "purse", "min": 2}], "effects": [{"op": "wealth", "role": "actor", "delta": -2}, {"op": "merit", "role": "actor", "delta": 1}, {"op": "stress", "role": "actor", "delta": -0.05}]}]},
@@ -8021,7 +8230,21 @@
   "husband.gift_for_wife": {"id": "husband.gift_for_wife", "textKey": "event.husband_gift_for_wife", "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "take", "textKey": "event.husband_gift_for_wife.take", "risk": {"base": 0.35, "hintKey": "risk.husband_gift_for_wife.take", "successKey": "outcome.husband_gift_for_wife.take", "fail": {"textKey": "outcome.husband_gift_for_wife.take_fail", "effects": [{"op": "wealth", "role": "actor", "delta": 8}, {"op": "favor", "role": "spouse", "delta": -0.35}, {"op": "stress", "role": "actor", "delta": 0.08}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": -0.06}]}}, "effects": [{"op": "wealth", "role": "actor", "delta": 8}, {"op": "merit", "role": "actor", "delta": -1}]}, {"id": "refuse", "textKey": "event.husband_gift_for_wife.refuse", "effects": [{"op": "favor", "role": "spouse", "delta": 0.06}, {"op": "merit", "role": "actor", "delta": 0.5}]}, {"id": "listen", "textKey": "event.husband_gift_for_wife.listen", "effects": [{"op": "favor", "role": "spouse", "delta": 0.1}, {"op": "stress", "role": "actor", "delta": 0.04}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.03}]}]},
   "husband.superior_visits": {"id": "husband.superior_visits", "textKey": "event.husband_superior_visits", "loose": {"servant": "บ่าวของผู้ใหญ่ในกรม"}, "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "grand", "textKey": "event.husband_superior_visits.grand", "conditions": [{"type": "purse", "min": 5}], "effects": [{"op": "wealth", "role": "actor", "delta": -5}, {"op": "favor", "role": "spouse", "delta": 0.18}]}, {"id": "cook", "textKey": "event.husband_superior_visits.cook", "risk": {"base": 0.45, "hintKey": "risk.husband_superior_visits.cook", "factors": [{"source": "skill", "skill": "cooking", "weight": -0.5, "reasonKey": "skill"}], "successKey": "outcome.husband_superior_visits.cook", "fail": {"textKey": "outcome.husband_superior_visits.cook_fail", "effects": [{"op": "stress", "role": "actor", "delta": 0.05}, {"op": "favor", "role": "spouse", "delta": -0.03}]}}, "effects": [{"op": "favor", "role": "spouse", "delta": 0.14}, {"op": "skill", "role": "actor", "skill": "cooking", "delta": 2}]}, {"id": "excuse", "textKey": "event.husband_superior_visits.excuse", "effects": [{"op": "favor", "role": "spouse", "delta": -0.06}, {"op": "stress", "role": "actor", "delta": -0.02}]}]},
   "husband.punished": {"id": "husband.punished", "textKey": "event.husband_punished", "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "fine", "textKey": "event.husband_punished.fine", "effects": [{"op": "wealth", "role": "spouse", "perSakdina": -0.05, "perOffence": true}, {"op": "favor", "role": "spouse", "delta": 0.4}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.08}]}, {"id": "plead", "textKey": "event.husband_punished.plead", "risk": {"base": 0.5, "hintKey": "risk.husband_punished.plead", "factors": [{"source": "skill", "skill": "speech", "weight": -0.4, "reasonKey": "skill"}], "successKey": "outcome.husband_punished.plead", "fail": {"textKey": "outcome.husband_punished.plead_fail", "effects": [{"op": "career", "role": "spouse", "action": "demote"}, {"op": "stress", "role": "actor", "delta": 0.08}]}}, "effects": [{"op": "favor", "role": "spouse", "delta": 0.4}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.08}]}, {"id": "accept", "textKey": "event.husband_punished.accept", "effects": [{"op": "career", "role": "spouse", "action": "demote"}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": -0.05}]}]},
-  "family.teach_child": {"id": "family.teach_child", "textKey": "event.teach_child", "loreRefs": ["event.household_life_options", "material.family_craft_manual"], "contextTags": [], "roles": {"actor": {}, "child": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "combat", "textKey": "event.teach_child.combat", "conditions": [{"type": "skill", "skill": "combat", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "combat", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "speech", "textKey": "event.teach_child.speech", "conditions": [{"type": "skill", "skill": "speech", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "speech", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "stewardship", "textKey": "event.teach_child.stewardship", "conditions": [{"type": "skill", "skill": "stewardship", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "stewardship", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "literacy", "textKey": "event.teach_child.literacy", "conditions": [{"type": "skill", "skill": "literacy", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "literacy", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "medicine", "textKey": "event.teach_child.medicine", "conditions": [{"type": "skill", "skill": "medicine", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "medicine", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "manual", "textKey": "event.teach_child.manual", "conditions": [{"type": "manual"}], "effects": [{"op": "teach", "role": "child", "skill": "goldsmith", "manual": true}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.04}]}, {"id": "play", "textKey": "event.teach_child.play", "effects": [{"op": "stress", "role": "child", "delta": -0.06}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.03}]}]},
+  "family.teach_child": {"id": "family.teach_child", "textKey": "event.teach_child",
+    "texts": [
+      {"key": "event.teach_child.sails", "when": [{"type": "period", "in": ["early"]}, {"type": "year", "min": 2399}, {"type": "place", "in": "capital"}]},
+      {"key": "event.teach_child.again", "when": [{"type": "seen", "event": "family.teach_child", "withRole": "child", "min": 1}]},
+      {"key": "event.teach_child.chinese", "when": [{"type": "period", "in": ["early"]}]},
+      {"key": "event.teach_child.salary", "when": [{"type": "period", "in": ["turn"]}, {"type": "year", "min": 2435}, {"type": "noOffice"}]},
+      {"key": "event.teach_child.temple_school", "when": [{"type": "period", "in": ["turn"]}, {"type": "year", "min": 2427}]},
+      {"key": "event.teach_child.page", "when": [{"type": "period", "in": ["modern"]}, {"type": "reads", "role": "child"}]},
+      {"key": "event.teach_child.lock", "when": [{"type": "period", "in": ["turn", "modern"]}]},
+      {"key": "event.teach_child.sums", "when": [{"type": "period", "in": ["turn", "modern"]}]},
+      {"key": "event.teach_child.rain", "when": [{"type": "rainy"}]},
+      {"key": "event.teach_child.knife", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.teach_child.row", "when": [{"type": "period", "in": ["old", "early"]}]},
+      {"key": "event.teach_child"}
+    ], "loreRefs": ["event.household_life_options", "material.family_craft_manual", "social.temple_schools_1898"], "contextTags": [], "roles": {"actor": {}, "child": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "combat", "textKey": "event.teach_child.combat", "conditions": [{"type": "skill", "skill": "combat", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "combat", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "speech", "textKey": "event.teach_child.speech", "conditions": [{"type": "skill", "skill": "speech", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "speech", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "stewardship", "textKey": "event.teach_child.stewardship", "conditions": [{"type": "skill", "skill": "stewardship", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "stewardship", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "literacy", "textKey": "event.teach_child.literacy", "conditions": [{"type": "skill", "skill": "literacy", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "literacy", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "medicine", "textKey": "event.teach_child.medicine", "conditions": [{"type": "skill", "skill": "medicine", "min": 20}], "effects": [{"op": "teach", "role": "child", "skill": "medicine", "teacher": "actor"}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.05}]}, {"id": "manual", "textKey": "event.teach_child.manual", "conditions": [{"type": "manual"}], "effects": [{"op": "teach", "role": "child", "skill": "goldsmith", "manual": true}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.04}]}, {"id": "play", "textKey": "event.teach_child.play", "effects": [{"op": "stress", "role": "child", "delta": -0.06}, {"op": "bond", "role": "child", "toward": "actor", "affection": 0.03}]}]},
   "family.heir_slighted": {"id": "family.heir_slighted", "textKey": "event.heir_slighted", "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "kin": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "share", "textKey": "event.heir_slighted.share", "conditions": [{"type": "purse", "min": 10}], "effects": [{"op": "wealth", "role": "actor", "delta": -10}, {"op": "wealth", "role": "kin", "delta": 10}, {"op": "bond", "role": "kin", "toward": "actor", "affection": 0.12}]}, {"id": "duty", "textKey": "event.heir_slighted.duty", "effects": [{"op": "bond", "role": "kin", "toward": "actor", "affection": 0.06}, {"op": "stress", "role": "actor", "delta": 0.03}, {"op": "prestige", "role": "actor", "delta": 0.5}]}, {"id": "firm", "textKey": "event.heir_slighted.firm", "effects": [{"op": "bond", "role": "kin", "toward": "actor", "affection": -0.15}, {"op": "relation", "role": "kin", "toward": "actor", "kind": "grudge", "delta": 0.3}]}]},
   "family.hidden_estate": {"id": "family.hidden_estate", "textKey": "event.hidden_estate", "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "kin": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "dig", "textKey": "event.hidden_estate.dig", "risk": {"base": 0.5, "hintKey": "risk.hidden_estate.dig", "successKey": "outcome.hidden_estate.dig", "fail": {"textKey": "outcome.hidden_estate.dig_fail", "effects": [{"op": "bond", "role": "kin", "toward": "actor", "affection": -0.15}, {"op": "stress", "role": "actor", "delta": 0.05}]}}, "effects": [{"op": "wealth", "role": "actor", "delta": 10}, {"op": "bond", "role": "kin", "toward": "actor", "affection": -0.05}]}, {"id": "ask", "textKey": "event.hidden_estate.ask", "hintKey": "event.hidden_estate.ask.hint", "effects": [{"op": "wealth", "role": "actor", "delta": 4}, {"op": "bond", "role": "kin", "toward": "actor", "affection": -0.06}]}, {"id": "drop", "textKey": "event.hidden_estate.drop", "effects": [{"op": "merit", "role": "actor", "delta": 1}, {"op": "stress", "role": "actor", "delta": 0.03}, {"op": "bond", "role": "kin", "toward": "actor", "affection": 0.05}]}]},
   "family.inlaw_friction": {"id": "family.inlaw_friction", "textKey": "event.inlaw_friction", "texts": [{"key": "event.inlaw_friction.v2", "when": [{"type": "household", "has": "servant"}]}, {"key": "event.inlaw_friction"}], "loreRefs": ["event.household_life_options"], "contextTags": [], "roles": {"actor": {}, "spouse": {}, "elder": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "elder", "textKey": "event.inlaw_friction.elder", "effects": [{"op": "bond", "role": "elder", "toward": "actor", "affection": 0.05}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": -0.08}]}, {"id": "spouse", "textKey": "event.inlaw_friction.spouse", "effects": [{"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.07}, {"op": "bond", "role": "elder", "toward": "actor", "affection": -0.08}]}, {"id": "kitchen", "textKey": "event.inlaw_friction.kitchen", "conditions": [{"type": "purse", "min": 5}], "effects": [{"op": "wealth", "role": "actor", "delta": -5}, {"op": "stress", "role": "actor", "delta": -0.05}, {"op": "bond", "role": "spouse", "toward": "actor", "affection": 0.03}, {"op": "bond", "role": "elder", "toward": "actor", "affection": 0.02}]}, {"id": "ignore", "textKey": "event.inlaw_friction.ignore", "effects": [{"op": "stress", "role": "actor", "delta": 0.06}]}]},

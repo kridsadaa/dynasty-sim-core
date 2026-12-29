@@ -7669,6 +7669,85 @@
       "alt": "คนเดินทางหิ้วห่อผ้าลงเรือค้าที่ท่าน้ำหัวเมืองยามเช้า คนเรือถือถ่อรออยู่",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.fair_tram",
+      "file": "art/scene.fair_tram.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.temple_fair.tram_crowd"
+      ],
+      "alt": "ผู้คนลงจากรถรางหน้าประตูวัดตอนพลบค่ำ พ่อจูงลูกสองคนไปงานวัด",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.fair_bulb",
+      "file": "art/scene.fair_bulb.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.temple_fair.bulb"
+      ],
+      "alt": "ไฟฟ้าดวงหนึ่งส่องร้านขายของในลานวัดยามค่ำ จักรยานสองคันพิงกำแพงวัด",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.holyday_road",
+      "file": "art/scene.holyday_road.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.holy_day.jacket"
+      ],
+      "alt": "หลวงตานั่งบนศาลา ชายสวมเสื้อขาวคุกเข่าถวายของ เด็กนักเรียนนั่งเรียงอยู่ด้านหลัง",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.holyday_street",
+      "file": "art/scene.holyday_street.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.holy_day.street"
+      ],
+      "alt": "พระสามรูปเดินบิณฑบาตบนถนนก่อนสว่าง ไฟฟ้าริมถนนยังไม่ดับ มีคนใส่บาตรหน้าบ้าน",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lanterns_electric",
+      "file": "art/scene.lanterns_electric.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lanterns.electric",
+        "text:event.lanterns.elder_light"
+      ],
+      "alt": "ชายสูงวัยกับคนหนุ่มสาวลอยกระทงริมตลิ่งคืนเดือนเพ็ญ ฝั่งตรงข้ามมีไฟฟ้าเรียงเป็นแถว",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.lanterns_kerosene",
+      "file": "art/scene.lanterns_kerosene.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.lanterns.kerosene",
+        "text:event.lanterns.steamer"
+      ],
+      "alt": "คนบนท่าปล่อยกระทงรูปเรือไฟใต้แสงตะเกียงน้ำมันก๊าด",
+      "width": 1024,
+      "height": 576
+    },
+    {
+      "id": "scene.accused_office",
+      "file": "art/scene.accused_office.webp",
+      "style": "reality",
+      "tags": [
+        "text:event.rival_accuses.meeting"
+      ],
+      "alt": "ในห้องประชุมกระทรวง คนหนึ่งยืนกล่าวโทษ มือวางบนแฟ้ม อีกคนนั่งฟัง เสมียนก้มหน้าจด",
+      "width": 1024,
+      "height": 576
     }
   ]
 }

@@ -102,7 +102,7 @@ test('บทฉบับที่เลือกไว้ไม่เปลี�
 });
 
 test('content ผิด (ไม่มีบทกลาง เงื่อนไขไม่รู้จัก role ไม่มีจริง) หยุดตั้งแต่โหลด', async () => {
-  const { buildContentDB } = await import('../content');
+  const { buildContentDB, MAX_TEXTS } = await import('../content');
   const load = (f: string) => JSON.parse(readFileSync(`public/content/${f}.json`, 'utf8'));
   const raw = () => Object.fromEntries(['names', 'tags', 'anatomy', 'traitKinds', 'events', 'rules', 'intents', 'offices', 'chores', 'balance', 'places'].map((f) => [f, load(f)])) as never as Parameters<typeof buildContentDB>[0];
   const breaks: Array<[RegExp, (t: Array<Record<string, unknown>>) => void]> = [
@@ -110,7 +110,7 @@ test('content ผิด (ไม่มีบทกลาง เงื่อนไ
     [/ไม่รู้จักเงื่อนไข/, (t) => { t[0]!['when'] = [{ type: 'nope' }]; }],
     [/role ghost/, (t) => { t[0]!['when'] = [{ type: 'reads', role: 'ghost' }]; }],
     [/ไม่มี when/, (t) => { delete t[0]!['when']; }],
-    [/บทเกิน/, (t) => { for (let i = 0; i < 8; i++) t.unshift({ ...t[0], key: `x${i}` }); }],
+    [/บทเกิน/, (t) => { for (let i = 0; i < MAX_TEXTS; i++) t.unshift({ ...t[0], key: `x${i}` }); }],
   ];
   assert.doesNotThrow(() => buildContentDB(raw()));
   for (const [says, spoil] of breaks) {
@@ -123,13 +123,20 @@ test('content ผิด (ไม่มีบทกลาง เงื่อนไ
 test('ลูกชายแต่งงานไม่เล่าเหมือนฝ่ายหญิง · แม่ที่คลอดเองไม่ยืนรอรับลูก', () => {
   const { ctx, me } = game(3);
   const son = guest(ctx, me, 'm', 20), girl = guest(ctx, me, 'f', 19);
-  assert.equal(told(ctx, 'family.child_wedding', { actor: me.id, child: son.id, spouse: girl.id }), 'event.child_wedding.son');
-  assert.equal(told(ctx, 'family.child_wedding', { actor: me.id, child: girl.id, spouse: son.id }), 'event.child_wedding');
+  assert.equal(told(ctx, 'family.child_wedding', { actor: me.id, child: son.id, spouse: girl.id }), 'event.child_wedding.son_fruit');
+  assert.equal(told(ctx, 'family.child_wedding', { actor: me.id, child: girl.id, spouse: son.id }), 'event.child_wedding.boats');
   const p = prepareEvent(ctx, 'family.child_wedding', { actor: me.id, child: son.id, spouse: girl.id });
   assert.ok(eventView(ctx, p, text).options.every((o) => !o.text.includes('ยกให้')));
   ctx.state.familyNodes[son.familyNodeId]!.motherId = girl.familyNodeId;
-  assert.equal(told(ctx, 'family.newborn', { actor: girl.id, child: son.id }), 'event.newborn.mother');
-  assert.equal(told(ctx, 'family.newborn', { actor: me.id, child: son.id }), 'event.newborn');
+  for (let i = 0; i < 6; i++) {
+    assert.match(told(ctx, 'family.newborn', { actor: girl.id, child: son.id, spouse: me.id })!, /^event\.newborn\.mother/);
+    assert.ok(!/mother|widow/.test(told(ctx, 'family.newborn', { actor: me.id, child: son.id, spouse: girl.id })!));
+  }
+  // ไม่มีคู่ครองผูกมา = อีกฝ่ายตายแล้ว: ไม่เล่าบทดีใจ
+  for (let i = 0; i < 3; i++) {
+    assert.equal(told(ctx, 'family.newborn', { actor: girl.id, child: son.id }), 'event.newborn.widow');
+    assert.equal(told(ctx, 'family.newborn', { actor: me.id, child: son.id }), 'event.newborn.mother_died');
+  }
 });
 
 test('ท้องอ่อนไม่เล่าเป็นท้องแก่ · แม่ที่ตายแล้วไม่ได้แต่งตัวให้เจ้าสาว · คนอ่านไม่ออกไม่ยืนอ่านหมาย', () => {
@@ -249,7 +256,7 @@ test('ทุกเรื่องที่มีหลายบท: ในสภ
     if ((def.trigger.requires ?? []).some((c) => !checkCondition(ctx, me, c, b))) continue;
     const place = content.historyEvents.filter((h) => h.event === def.id);
     if (name === 'ต่างเมือง' && place.length && place.every((h) => h.place)) continue;
-    const p = prepareEvent(ctx, def.id, b);
+    const p = prepareEvent(ctx, def.id, b, ('rowerNote' in (def.variables ?? {}) ? { rowerNote: '' } : {}) as never);
     for (const l of untrue(ctx, p, text[p.instance.textKey!]!)) if (!l.includes('อายุ')) bad.push(`${name} → ${l}`);
   }
   assert.deepEqual(bad, []);

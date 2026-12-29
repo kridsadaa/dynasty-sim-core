@@ -3071,5 +3071,9 @@
       "result": "supported",
       "checked": "อ่านตัวบทมาตรา 46 จากวิกิซอร์ซ เล่ม 2 ส่วน 1 เอง การแปลความกรณีมีลูกเป็นของผู้อ่าน"
     }
-  }
+  },
+  {"id": "social.temple_schools_1898", "domain": "social", "title": "โรงเรียนในลานวัด", "period": [2427, 2453], "claim": {"place": "โรงเรียนภาษาไทยของรัฐบาลมักตั้งในบริเวณวัด", "limit": "ไม่บอกว่าเด็กทุกคนได้เรียน และรายการนี้ไม่พูดเรื่องกฎหมายบังคับเรียน"}, "summary": "เด็กที่เดินไปเรียนที่วัดเล่าได้ในช่วงปฏิรูป", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 3", "quote": "usually in some part of the temple grounds"}], "verified": false},
+  {"id": "social.visiting_manners_1898", "domain": "social", "title": "รับแขกบนเสื่อ และห้องรับแขกแบบใหม่ของคนมีฐานะ", "period": [2390, 2453], "claim": {"common": "แขกนั่งบนพื้น เจ้าบ้านส่งเสื่อหรือหนังให้", "elite": "บ้านใหญ่มีห้องรับแขก โต๊ะ เก้าอี้ เปียโน", "1884": "เรือนสามัญไม่มีเตียง โต๊ะ หรือเก้าอี้"}, "summary": "เก้าอี้เป็นของบ้านใหญ่กับที่ทำการ ไม่ใช่ของเรือนทั่วไป", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 6"}, {"sourceId": "src.missionaries_siam_laos_1884", "locator": "บทที่ 8"}], "verified": false},
+  {"id": "social.court_bribes_1898", "domain": "social", "title": "ของกำนัลในคดียังมีอยู่หลังมีเงินเดือน", "period": [2431, 2453], "claim": {"seen": "คนในสมัยนั้นว่าสินบนเป็นปัญหาของศาลทั่วประเทศ"}, "summary": "บทคู่ความเอาของมาให้ยังจริงหลัง 2435 คนให้และคนรับรู้ว่าไม่ควร", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทว่าด้วยกฎหมาย", "quote": "Bribery has been the curse of every court"}], "verified": false},
+  {"id": "social.muay_gloves_undated", "domain": "social", "title": "มวยคาดเชือกเปลี่ยนเป็นสวมนวม ไม่ทราบปี", "period": [2411, 2489], "claim": {"change": "เปลี่ยนไปพร้อมการจัดระเบียบมวยของรัฐสมัยใหม่", "unknown": "ไม่พบปีที่เลิกคาดเชือก"}, "summary": "ตั้งแต่ 2454 บทไม่บอกว่าคาดเชือกหรือสวมนวม", "status": "inferred", "projection": "แหล่งไม่ให้ปี เกมจึงเลี่ยงไม่ระบุ", "citations": [{"sourceId": "src.muay_nation_article", "locator": "ส่วนว่าด้วยกติกาสมัยใหม่"}], "verified": false}
 ]

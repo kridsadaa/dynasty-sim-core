@@ -799,7 +799,8 @@ export type Period = 'old' | 'early' | 'turn' | 'modern';
 /** not = กลับคำตอบ ("ยังไม่เคย" "ไม่มี") ใช้ได้กับทุกข้อ */
 export type Condition = ConditionFact & { not?: true };
 export type ConditionFact =
-  | { type: 'age'; min?: number; max?: number }
+  /** อายุของ actor หรือของคนใน role */
+  | { type: 'age'; min?: number; max?: number; role?: string }
   | { type: 'capability'; capability: CapabilityId; min: Unit }
   | { type: 'estate'; in: Estate[] }
   /** มีคนผูกกับ role นี้ใน event (เช่น ยังมีคู่ครอง/พ่อแม่ที่มีชีวิต) */
@@ -877,7 +878,19 @@ export type ConditionFact =
   /** actor เป็นแม่ของคนใน role */
   | { type: 'motherOf'; role: string }
   /** actor กับคนใน role มีลูกด้วยกันที่ยังอยู่ (under = มีคนอายุต่ำกว่านี้) */
-  | { type: 'sharedChild'; role: string; under?: number };
+  | { type: 'sharedChild'; role: string; under?: number }
+  /** คนใน role เป็นอะไรกับ actor ตามผังตระกูล — ใช้กับคนที่ตายแล้วได้ */
+  | { type: 'tie'; role: string; in: TieClass[]; /** อายุห่างกันไม่เกินกี่ปี (โตมาด้วยกัน) */ within?: number }
+  /** คนใน role อยู่เรือนเดียวกับ actor */
+  | { type: 'sameHome'; role: string }
+  /** ความรักที่ actor มีต่อคนใน role (-1..1) */
+  | { type: 'bond'; role: string; min?: number; max?: number }
+  /** แต่งกับคนใน role มาแล้วกี่ปี — ไม่รู้วันแต่ง = เงื่อนไขไม่จริง */
+  | { type: 'wedYears'; role: string; min?: number; max?: number }
+  /** actor มีลูก/หลานมาแล้วกี่คน นับคนล่าสุดและคนที่ตายแล้ว */
+  | { type: 'offspring'; of: 'child' | 'grandchild'; min?: number; max?: number; /** มีคนที่ตายไปแล้วจริง */ lost?: true };
+
+export type TieClass = 'spouse' | 'child' | 'parent' | 'sibling' | 'grandchild' | 'grandparent';
 
 /** บทหนึ่งฉบับของเรื่อง — ฉบับท้ายสุดของรายการเป็นบทกลาง ไม่มี when (systems/events.ts tellingOf) */
 export interface EventText {
@@ -2001,6 +2014,8 @@ export interface GameState {
     playerDynastyId: DynastyId;
     /** บทฉบับไหนเล่าไปแล้วเมื่อปีไหน กี่ครั้ง (EventText.key) — เซฟเก่าไม่มี = ยังไม่เคยเล่า */
     told?: Record<string, [year: number, times: number]>;
+    /** ของใหม่ที่เข้าเรือนแล้ว → ปี (systems/goods.ts) — เซฟเก่าไม่มี */
+    goods?: Record<string, number>;
     /** เดินทางเข้าเมืองหลวงไปดูงานใหญ่ถึงวันนี้ (historyEvents.ts) */
     visitCapitalUntil?: Day;
     /** ชื่อที่ผู้เล่นพิมพ์ตั้งเองในเซฟนี้ — เข้าตัวสุ่มชื่อของ NPC ที่เกิดทีหลังด้วย (optional: เซฟเก่าไม่มี) */

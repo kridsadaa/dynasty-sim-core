@@ -1564,5 +1564,12 @@
     "reliability": 4,
     "url": "https://so03.tci-thaijo.org/index.php/liberalarts/article/view/278265",
     "notes": "งานวิชาการชั้นรอง อ่านหน้า 438, 441, 444 แล้ว"
-  }
+  },
+  {"id": "src.young_1898", "title": "The Kingdom of the Yellow Robe: Being Sketches of the Domestic and Religious Rites and Ceremonies of the Siamese", "author": "Ernest Young", "kind": "primary", "composedYear": 2441, "describesPeriod": [2431, 2441], "reliability": 3, "url": "https://www.gutenberg.org/files/48111/48111-h/48111-h.htm", "notes": "ครูอังกฤษที่เคยอยู่กรุงเทพฯ เล่าสิ่งที่เห็นเอง สายตาคนนอก และเห็นกรุงเทพฯ มากกว่าหัวเมือง"},
+  {"id": "src.missionaries_siam_laos_1884", "title": "Siam and Laos, as Seen by Our American Missionaries", "author": "Mary Backus (ผู้รวบรวม)", "kind": "primary", "composedYear": 2427, "describesPeriod": [2390, 2427], "reliability": 3, "url": "https://www.gutenberg.org/ebooks/63879", "notes": "หลายคนเขียน ปีที่เห็นของแต่ละบทไม่ระบุ มุมมองมิชชันนารี"},
+  {"id": "src.cort_1886", "title": "Siam, or the Heart of Farther India", "author": "Mary Lovina Cort", "kind": "primary", "composedYear": 2429, "describesPeriod": [2417, 2429], "reliability": 2, "notes": "ร่างออกแบบ docs/design-era-life.md อ่านบทที่ 5 ไว้ รอบนี้เปิดซ้ำไม่ได้ ต้องตรวจซ้ำ"},
+  {"id": "src.egat_history", "title": "ประวัติกิจการไฟฟ้าไทย (หน้าเว็บการไฟฟ้าฝ่ายผลิตฯ)", "kind": "secondary", "describesPeriod": [2427, 2489], "reliability": 3, "url": "https://www.egat.co.th/home/en/?p=5119", "notes": "หน้าประวัติขององค์กร ปีเขียนไม่ระบุ"},
+  {"id": "src.wikipedia_trams_bangkok", "title": "Trams in Bangkok (Wikipedia)", "kind": "secondary", "describesPeriod": [2431, 2489], "reliability": 1, "url": "https://en.wikipedia.org/wiki/Trams_in_Bangkok", "notes": "แหล่งไม่ตรงกันเรื่องปีที่เปลี่ยนเป็นไฟฟ้า บทจึงพูดแค่ว่ารถราง"},
+  {"id": "src.bot_banknotes", "title": "วิวัฒนาการธนบัตรไทย (หน้าเว็บธนาคารแห่งประเทศไทย)", "kind": "secondary", "describesPeriod": [2394, 2489], "reliability": 4, "url": "https://www.bot.or.th/", "notes": "ปีเขียนไม่ระบุ แหล่งอื่นให้วันเริ่มต่างกันราวสองสัปดาห์"},
+  {"id": "src.muay_nation_article", "title": "บทความเรื่องมวยไทยกับการสร้างรัฐชาติ (วารสารมนุษยศาสตร์และสังคมศาสตร์)", "kind": "secondary", "describesPeriod": [2411, 2489], "reliability": 3, "url": "https://so02.tci-thaijo.org/index.php/HUSOTSU/article/download/199975/139771", "notes": "ปีเขียนไม่ได้จดไว้ ไม่ให้ปีที่เลิกคาดเชือก"}
 ]

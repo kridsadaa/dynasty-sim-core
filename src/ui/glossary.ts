@@ -21,6 +21,12 @@ export const TERMS: readonly Term[] = [
   { word: 'เมียกลางนอก', says: 'เมียน้อย หญิงที่ชายขอมาเลี้ยงเป็นอนุภรรยา กฎหมายเรียกไว้คู่กับเมียกลางเมือง (เมียหลวง) และเมียกลางทาษี', from: ['social.wife_categories'] },
   { word: 'ค่าตัว', says: 'เงินที่ทาสหรือญาติต้องส่งให้นายจึงจะพ้นจากการเป็นทาส', from: ['social.slave_types', 'social.slave_wife_leave_price'] },
   { word: 'ตำลึง', says: 'หน่วยเงิน 1 ตำลึงเท่ากับ 4 บาท', from: ['vocab.currency_units'] },
+  { word: 'ขันหมาก', says: 'ขันใส่หมากพลูที่ฝ่ายชายยกไปขอหญิง พ่อแม่รับไว้ถือว่าตกลง', from: ['kinship.betrothal_khanmak_three_seals'] },
+  { word: 'อยู่ไฟ', says: 'แม่ที่เพิ่งคลอดนอนข้างกองไฟหลายวันจนถึงหนึ่งเดือน ลูกคนแรกอยู่นานที่สุด', from: ['ritual.yu_fai_placenta'] },
+  { word: 'ทำขวัญ', says: 'พิธีเรียกขวัญให้อยู่กับตัว ทำตอนเด็กครบเดือน โกนจุก หรือก่อนบวช', from: ['ritual.month_old_tham_khwan', 'psyche.khwan_doctor'] },
+  { word: 'คาดเชือก', says: 'พันมือด้วยเชือกแทนนวมเวลาชกมวย', from: ['ritual.temple_festival_1680s', 'social.muay_gloves_undated'] },
+  { word: 'ไต้', says: 'เชื้อไฟมัดเป็นท่อนสำหรับจุดให้แสง ใช้กันจนมีน้ำมันก๊าด', from: ['material.kerosene_lamps_1880s'] },
+  { word: 'สำเภา', says: 'เรือใบใหญ่ที่แล่นค้าขายกับเมืองจีน เข้ามาต้นปีและออกกลางปีตามลมมรสุม', from: ['social.junk_monsoon_cycle_2365'] },
 ];
 
 /** คำเก่าที่อยู่ในข้อความ — ตัดคำที่เจอแล้วออกก่อน "ไพร่หลวง" จึงไม่นับเป็น "ไพร่" ซ้ำ · ตำลึงมีแทบทุกเรื่อง ดูได้ในเมนู */

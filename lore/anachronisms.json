@@ -10,5 +10,41 @@
     "validFrom": 2453,
     "note": "'ครับ' พัฒนาจาก 'ขอรับ' สมัย ร.6 เป็นต้นมา — ยุคอยุธยา/ธนบุรีใช้ 'ขอรับ' หรือสำนวนตามฐานะ",
     "loreRef": "vocab.phom_khrap_post_ayutthaya"
+  },
+  {
+    "term": "รถราง",
+    "validFrom": 2431,
+    "note": "รถรางกรุงเทพฯ เปิดปี 2431",
+    "loreRef": "material.bangkok_tram_2431"
+  },
+  {
+    "term": "ไฟฟ้า",
+    "validFrom": 2427,
+    "note": "ไฟฟ้าดวงแรกในกรุงเทพฯ ปี 2427",
+    "loreRef": "material.electricity_bangkok"
+  },
+  {
+    "term": "น้ำมันก๊าด",
+    "validFrom": 2425,
+    "note": "ตะเกียงน้ำมันก๊าดในเกมเริ่มปี 2425",
+    "loreRef": "material.kerosene_lamps_1880s"
+  },
+  {
+    "term": "ธนบัตร",
+    "validFrom": 2445,
+    "note": "ธนบัตรของรัฐบาลเริ่มปี 2445",
+    "loreRef": "material.paper_money_2445"
+  },
+  {
+    "term": "เงินเดือน",
+    "validFrom": 2435,
+    "note": "เกมเริ่มใช้คำว่าเงินเดือนปี 2435",
+    "loreRef": "social.official_salaries_reform"
+  },
+  {
+    "term": "รถไฟ",
+    "validFrom": 2440,
+    "note": "ทางรถไฟสายแรกของหลวงเปิดปี 2440 (รายการ lore เดียวกัน)",
+    "loreRef": "event.railway_2440"
   }
 ]

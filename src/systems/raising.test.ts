@@ -435,6 +435,7 @@ test('ถึงวันแต่ง: ยอมก็แต่งและเง
     const kid = h.add(sex, 17, 'ก', h.me);
     const other = promised(h, kid);
     h.ctx.state.meta.day = kid.promise!.weddingDay;
+    other.social.estate = other.social.estate === 'phrai_som' ? 'phrai_luang' : 'phrai_som'; // บ้านโน้นฐานะเปลี่ยน = มีเรื่องให้ตัดสิน
     assert.equal(promiseToday(h.ctx, true).ask, kid);
     assert.equal(promiseToday(h.ctx, true).ask, undefined); // ถามครั้งเดียว
     const p = promiseDayEvent(h.ctx, kid);

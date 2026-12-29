@@ -190,18 +190,47 @@ for (const img of manifest.images) {
 // ---------- anachronism lint ----------
 // ช่วงปีที่ข้อความถูกใช้ (ชั้นยุค docs/design-eras.md): event ที่มีเงื่อนไข 'year' ใน trigger.requires หรือถูกนัดปีใน historyEvents
 // ตรวจกับช่วงนั้นแทนทั้งเกม — event หลัง 2456 ใช้คำว่า "นามสกุล" ได้ ส่วนข้อความอื่นตรวจกับทั้งเกมเหมือนเดิม
-type EventLite = { id: string; textKey: string; trigger?: { requires?: Array<{ type: string; min?: number; max?: number }> } };
+type CondLite = { type: string; min?: number; max?: number; in?: string[]; not?: boolean };
+type TextLite = { key: string; when?: CondLite[] };
+type EventLite = { id: string; textKey: string; trigger?: { requires?: CondLite[] }; texts?: TextLite[]; options?: Array<{ textKey: string; conditions?: CondLite[]; texts?: TextLite[] }> };
 const eventDefs = Object.values(readJson<Record<string, EventLite>>('public', 'content', 'events.json'));
+/** ตรงกับ systems/facts.ts periodOf (เทสต์ facts.test.ts ตรวจ) */
+const PERIOD_YEARS: Record<string, YearRange> = { old: [game[0], 2324], early: [2325, 2410], turn: [2411, 2453], modern: [2454, game[1]] };
 const scheduled = readJson<{ historyEvents?: Array<{ year: number; event: string }> }>('public', 'content', 'rules.json').historyEvents ?? [];
 const windowOf = new Map<string, YearRange>();
+const versioned = new Set<string>();
 for (const d of eventDefs) {
   const years = scheduled.filter((h) => h.event === d.id).map((h) => h.year);
   const cond = d.trigger?.requires?.find((c) => c.type === 'year');
   const w: YearRange | undefined = years.length ? [Math.min(...years), Math.max(...years)]
     : cond ? [Math.max(game[0], cond.min ?? game[0]), Math.min(game[1], cond.max ?? game[1])] : undefined;
   if (w) windowOf.set(d.textKey, w);
+  // บทและตัวเลือกที่ผูกกับปีหรือช่วงยุค ตรวจกับช่วงของบทนั้นเอง
+  const narrow = (key: string, conds: CondLite[] | undefined, base: YearRange) => {
+    let [from, to] = base;
+    for (const c of conds ?? []) {
+      if (c.not) continue;
+      const r: YearRange | undefined = c.type === 'year' ? [c.min ?? -Infinity, c.max ?? Infinity]
+        : c.type === 'period' && c.in ? [Math.min(...c.in.map((p) => PERIOD_YEARS[p]![0])), Math.max(...c.in.map((p) => PERIOD_YEARS[p]![1]))] : undefined;
+      if (r) [from, to] = [Math.max(from, r[0]), Math.min(to, r[1])];
+    }
+    if (from > to) errors.push(`events.json › ${d.id}: ${key} ไม่มีปีไหนที่ใช้ได้ (${from}–${to})`);
+    windowOf.set(key, [from, to]);
+    versioned.add(key);
+    return [from, to] as YearRange;
+  };
+  for (const t of d.texts ?? []) if (t.when) narrow(t.key, t.when, w ?? game);
+  for (const o of d.options ?? []) {
+    const at = narrow(o.textKey, o.conditions, w ?? game);
+    for (const t of o.texts ?? []) narrow(t.key, t.when, at);
+  }
 }
 const textWindow = (key: string): YearRange => {
+  // คำในช่อง (era.light.turn, era.light@2425)
+  const slot = /\.(old|early|turn|modern)$/.exec(key);
+  if (key.startsWith('era.') && slot) return PERIOD_YEARS[slot[1]!]!;
+  const step = /^era\..+@(\d{4})$/.exec(key);
+  if (step) return [Number(step[1]), game[1]];
   for (let k = key; k.includes('.'); k = k.slice(0, k.lastIndexOf('.'))) {
     const w = windowOf.get(k);
     if (w) return w;
@@ -216,7 +245,8 @@ for (const rule of anachronisms) {
     const used = textWindow(key);
     if (valid[0] <= used[0] && used[1] <= valid[1]) continue;
     const msg = `text.th.json › ${key}: ใช้ "${rule.term}" (ข้อความใช้ช่วง ${used.join('–')}) — ${rule.note}`;
-    (overlaps(valid, used) ? warnings : errors).push(msg);
+    // บทที่บอกช่วงของตัวเองไว้ ไม่มีข้ออ้างให้เหลื่อม
+    (overlaps(valid, used) && !versioned.has(key) ? warnings : errors).push(msg);
   }
 }
 

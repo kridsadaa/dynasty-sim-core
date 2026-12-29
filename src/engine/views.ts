@@ -1001,10 +1001,25 @@ function riskEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][num
 }
 
 /** ชื่อคนในแต่ละ role (พ่อแม่ของ actor เรียกแบบลูก) และตัวแปรของ event — ใช้เติมข้อความ event และบรรทัดผลของตัวเลือก */
+/** ขั้นปีของช่องคำ: `era.light@2425` ทับคำของช่วงตั้งแต่ปีนั้น — ของใช้ไม่ได้เปลี่ยนตรงวันเปลี่ยนช่วง */
+const stepsOf = new WeakMap<TextTable, Map<string, Array<[number, string]>>>();
+export function eraWord(text: TextTable, key: string, year: number): string {
+  let all = stepsOf.get(text);
+  if (!all) {
+    stepsOf.set(text, all = new Map());
+    for (const k in text) {
+      const m = /^(.+)@(\d{4})$/.exec(k);
+      if (m) all.set(m[1]!, [...(all.get(m[1]!) ?? []), [Number(m[2]), text[k]!] as [number, string]].sort((a, b) => a[0] - b[0]));
+    }
+  }
+  const base = text[`${key}.${periodOf(year)}`] ?? '';
+  return all.get(key)?.reduce((word, [from, w]) => (year >= from ? w : word), base) ?? base;
+}
+
 export function eventVars(ctx: Ctx, p: PreparedEvent, text: TextTable): Record<string, string> {
   const vars: Record<string, string> = {};
   // ช่องคำตามยุค (def.slots) — ยุคของวันที่เรื่องเกิด
-  for (const [slot, key] of Object.entries(p.def.slots ?? {})) vars[slot] = text[`${key}.${periodOf(yearOf(ctx, p.instance.day))}`] ?? '';
+  for (const [slot, key] of Object.entries(p.def.slots ?? {})) vars[slot] = eraWord(text, key, yearOf(ctx, p.instance.day));
   const actorNode = ctx.state.familyNodes[p.actor.familyNodeId];
   // ญาติที่ตาย: คำเรียกมากับ event (tie) — "เมีย(บัว)"
   const tie = p.instance.vars['tie'] ? ctx.tags.label(p.instance.vars['tie']) : '';
