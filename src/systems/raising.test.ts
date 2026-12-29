@@ -84,7 +84,7 @@ test('ไม่มีใครมีเรื่องทำอยู่: รอ
   h.add('m', 10, 'ก', h.me);
   const before = JSON.stringify(h.ctx.state);
   assert.deepEqual(raisingYearTick(h.ctx), []);
-  assert.deepEqual(sonCareerYearTick(h.ctx), []);
+  assert.deepEqual(sonCareerYearTick(h.ctx), { lines: [], events: [] });
   assert.equal(raiseYearEvent(h.ctx), null);
   assert.deepEqual(promiseToday(h.ctx, true), { lines: [] });
   assert.equal(JSON.stringify(h.ctx.state), before);
