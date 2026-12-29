@@ -2171,7 +2171,7 @@ async function start(from: 'new' | string, heroName?: string, look?: number) {
     if (from === 'new') {
       // รายการภาพมักโหลดเสร็จตั้งแต่หน้าเริ่ม — เน็ตช้ารอไม่เกินวินาทีครึ่ง แล้วใช้ไอคอนแทนหน้า
       await Promise.race([artLoaded, new Promise((done) => setTimeout(done, 1500))]);
-      logView.add({ type: 'faces', kind: 'family', title: 'รู้จักครอบครัวก่อน', people: known.filter((k) => k.kin).slice(0, 6) });
+      logView.add({ type: 'faces', kind: 'family', title: 'รู้จักครอบครัวก่อน', people: known.filter((k) => /^(พ่อ|แม่|พี่|น้อง|ปู่|ย่า|ตา$|ยาย)/.test(k.tie)) });
       for (const line of await engine.request({ type: 'viewOpening' })) write(line, 'family');
     }
     renderDynasty(await engine.request({ type: 'viewDynasty' }));

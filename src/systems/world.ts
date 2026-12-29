@@ -404,7 +404,8 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     if (next) out.push({ type: 'event', prepared: next });
   };
   const toldNow = () => S.meta.told && { ...S.meta.told };
-  for (const req of [...(player && atHome ? tickFestivals(ctx, awayLabor(ctx, player)) : []), ...barge.events]) {
+  // ดูที่อยู่อีกครั้ง: เด็กที่เข้าเป็นเณรเมื่อเช้าวันนี้ไม่ได้ไปงานวัดอย่างคนอยู่เรือน
+  for (const req of [...(player && atHome && whereabouts(ctx, player) === 'home' ? tickFestivals(ctx, awayLabor(ctx, player)) : []), ...barge.events]) {
     const told = toldNow();
     ask(prepareEvent(ctx, req.event, req.bindings, req.vars), told);
   }
