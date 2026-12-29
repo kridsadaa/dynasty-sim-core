@@ -125,7 +125,14 @@ function claimLegacy(ctx: Ctx, me: Character): void {
   if (next) unlockDynastyLegacy(ctx, me, next);
 }
 
+/** sim:competent แบบไม่พยายามขยายกลับให้เท่าเดิม — แยกผลของกฎออกจากผลของบอต */
+const REGAIN = process.env.BOT_NO_REGAIN !== '1';
+/** เรือนใหญ่สุดที่ตระกูลเคยอยู่ในเกมนี้ — คนเล่นเป็นอยากได้คืนก่อนซื้อที่นาเพิ่ม (วัดเป้า "กลับถึงขั้นเดิม" ใน design ค3) */
+const biggest = new WeakMap<Ctx['state'], number>();
+
 function runHousehold(ctx: Ctx, me: Character, policy: Policy): void {
+  const home = me.householdId ? ctx.state.households[me.householdId] : undefined;
+  if (home) biggest.set(ctx.state, Math.max(biggest.get(ctx.state) ?? 1, home.tier ?? 1, home.lostHouse?.tier ?? 1));
   const hh = canManage(ctx, me);
   if (hh) {
     hh.care = 'generous';
@@ -133,7 +140,7 @@ function runHousehold(ctx: Ctx, me: Character, policy: Policy): void {
     const expand = expandHouseCost(ctx, hh);
     const full = landOf(ctx, hh) >= landCap(hh);
     if ((!hh.lostHouse || hh.resettle) && homeProblem(ctx, me, 'board') === undefined) homeAct(ctx, me, 'board');
-    else if (expand !== null && !growProblem(ctx, hh) && money > expand + 40 && (full || houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh) - 1)) expandHousehold(ctx, me);
+    else if (expand !== null && !growProblem(ctx, hh) && money > expand + 40 && ((REGAIN && (hh.tier ?? 1) < biggest.get(ctx.state)!) || full || houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh) - 1)) expandHousehold(ctx, me);
     else if (!full && money > landCost(ctx, hh) + 30 && (policy === 'plain' || landCost(ctx, hh) <= PAYBACK_YEARS * nextPlotYield(ctx, hh))) buyHouseholdLand(ctx, me);
   }
   if (!me.office && me.social.estate !== 'monk') {
