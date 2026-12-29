@@ -1003,7 +1003,7 @@ function riskEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][num
   if (!o.risk) return [];
   const who = (role: string) => ctx.state.characters[p.instance.bindings[role] ?? ('' as Character['id'])];
   const chance = Math.round(riskChance(ctx, p.actor, o.risk, who) * 20) / 20; // ปัดทีละ 5% — เดาได้แค่คร่าวๆ
-  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...raisedWifeEffects(ctx, p, o.risk.fail.effects), ...everydayEffects(o.risk.fail.effects.filter((e) => e.op !== 'war' || e.action !== 'leave'), vars, true, true, false, !!p.def.nodes), ...othersFeel(o.risk.fail.effects, vars, said), ...skillEffects(ctx, p.actor, o.risk.fail.effects, vars, text)];
+  const fail = o.params?.harm ? [fx('risk', o.params.harm, 'bad')] : [...raisedWifeEffects(ctx, p, o.risk.fail.effects), ...everydayEffects(o.risk.fail.effects.filter((e) => (e.op !== 'war' || e.action !== 'leave') && (e.op !== 'intent' || hasIntent(ctx, p, e))), vars, true, true, false, !!p.def.nodes), ...othersFeel(o.risk.fail.effects, vars, said), ...skillEffects(ctx, p.actor, o.risk.fail.effects, vars, text)];
   const tired = isHeavy(p.actor) ? ' (ใจหนักอยู่ จึงพลาดง่ายขึ้น)' : '';
   return [{ ...fx('risk', `${fill(text[ageKey(ctx, p, o.risk.hintKey, text)] ?? o.risk.hintKey, { ...vars, ...o.params })}${tired}`, 'warn', chance), ...(fail.length ? { fail } : {}) }];
 }
