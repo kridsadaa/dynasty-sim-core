@@ -16,6 +16,7 @@
     "sim:policy": "tsx src/simpolicy.ts",
     "sim:competent": "tsx src/simcompetent.ts",
     "sim:repeat": "tsx src/simrepeat.ts",
+    "sim:monk": "tsx src/simmonk.ts",
     "art:prompts": "tsx src/art/prompts.ts",
     "art:sheet": "tsx src/art/sheet.ts",
     "art:faces": "tsx src/art/faces-cut.ts",
