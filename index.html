@@ -299,6 +299,13 @@
       .ev-body.plain { grid-template-columns: minmax(0, 1fr); }
       .ev-side figure.art { margin: 0 0 8px; }
       .story { font-size: 17px; line-height: 1.7; margin: 0 0 8px; }
+      /* บทสนทนา: ที่พูดไปแล้วจางและเลื่อนย้อนได้ คำพูดใหม่อยู่ใต้ลงมา */
+      .talk-past { max-height: 9.5em; overflow-y: auto; margin: 0 0 8px; padding: 0 8px 4px 0; font-size: 15px; line-height: 1.6; color: var(--muted); border-bottom: 1px solid var(--line); }
+      .talk-past p { margin: 0 0 4px; }
+      .talk-past .did { display: flex; gap: 6px; margin-bottom: 8px; }
+      .talk-past .did .ic { flex: none; width: 18px; height: 18px; margin-top: 3px; }
+      .talk-now:focus { outline: none; }
+      #event .manner { margin: -2px 0 8px; font-size: 15px; font-style: normal; color: var(--muted); }
       .cast { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; line-height: 1.4; }
       .cast > div { display: flex; align-items: center; gap: 8px; }
       .cast small { display: block; color: var(--muted); font-size: 13px; }

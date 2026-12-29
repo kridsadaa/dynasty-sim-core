@@ -2,6 +2,7 @@ import { ageOf, isAlive, must, yearOf, WED_AGE, grown, type Ctx } from '../core/
 import type { Character, CharacterId, Distance, RelationKind, TradeDef } from '../core/types';
 import { livingSpouse, marriedShare, marriesThisYear, namesInUse, pickName, singleSpawnAge, spawnCharacter, spouseNamesOfDynasty } from './factory';
 import { institutionActive } from './eras';
+import { forget } from './talk';
 
 // ============================================================================
 // คนรู้จักนอกตระกูล — เพื่อนบ้าน คนต่างตำบล คนต่างเมืองที่พบในงานวัด
@@ -76,12 +77,12 @@ export function spawnLocal(ctx: Ctx, knower: Character, o: LocalOpts): Character
  * คนนอกต่างเพศที่ยังไม่มีคู่และอายุใกล้กัน (ไม่เกิน 6 ปี และถึงวัยออกเรือนแล้ว — WED_AGE) — สุ่มจากคนที่ ch รู้จัก
  * ไม่มีและ spawn → คนใหม่ละแวกบ้าน; ได้ใครมาก็อย่างน้อยเคยเห็นหน้ากัน
  */
-export function singlePeer(ctx: Ctx, ch: Character, spawn: boolean): Character | undefined {
+export function singlePeer(ctx: Ctx, ch: Character, spawn: boolean, fits: (c: Character) => boolean = () => true): Character | undefined {
   const sex = ch.sex === 'm' ? 'f' : 'm';
   // อายุราวคราวเดียวกัน แต่ไม่เลยช่วงออกเรือนของอีกฝ่าย (คนใหม่ไม่ใช่สาวแก่)
   const age = singleSpawnAge(ctx, sex, ageOf(ctx, ch), WED_AGE);
   const close = (c: Character) => Math.abs(ageOf(ctx, c) - age) <= 6;
-  const candidates = knownLocals(ctx, ch).filter((c) => c.sex === sex && isSingle(ctx, c) && close(c) && grown(ctx, c));
+  const candidates = knownLocals(ctx, ch).filter((c) => c.sex === sex && isSingle(ctx, c) && close(c) && grown(ctx, c) && fits(c));
   let other = ctx.rng.pick(candidates);
   if (!other && spawn) other = spawnLocal(ctx, ch, { sex, age: singleSpawnAge(ctx, sex, age + Math.floor(ctx.rng.range(-2, 3)), WED_AGE), distance: 'near', single: true });
   if (other && familiarity(ctx, ch.id, other.id) <= 0) setRelation(ctx, ch.id, other.id, 'acquaintance', 0.05);
@@ -124,6 +125,7 @@ export function forgetLocal(ctx: Ctx, ch: Character): void {
   for (const id of ch.traitIds) delete S.traits[id];
   for (const id of ch.woundIds) delete S.wounds[id];
   for (const id of ch.bodyPartIds) delete S.bodyParts[id];
+  for (const c of Object.values(S.characters)) if (c.talks?.[ch.id]) forget(c, ch.id);
   delete S.familyNodes[ch.familyNodeId];
   delete S.characters[ch.id];
 }

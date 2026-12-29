@@ -25,6 +25,8 @@ export interface ArtManifest {
 const weightOf = (tag: string) =>
   tag === 'dress:late' ? 20 // ช่วง 2454 เป็นต้นไป การแต่งกายตามยุคสำคัญกว่าบทบาทย่อย (เมียเอก ขั้นยศ)
     : tag === 'role:pregnant' ? 8
+    : tag.startsWith('period:') ? 0 // ใช้คัดออกอย่างเดียว ไม่ทำให้ภาพผิดเรื่องได้คะแนน
+    : tag.startsWith('now:') ? 40 // จังหวะนี้ของบทสนทนา มาก่อนภาพของฉากเปิด
     : tag.startsWith('history:') || tag.startsWith('fiction:') ? 4 // ภาพของเหตุการณ์นั้นมาก่อนภาพกลางของชนิดเดียวกัน (historykind:)
     : tag.startsWith('text:') ? 20 // ภาพของข้อความแบบนั้นโดยเฉพาะ มาก่อนภาพกลางของ event เดียวกัน
     : tag.startsWith('look:') ? 0.5 // แบบหน้าใช้ตัดสินเฉพาะภาพที่ตรงอย่างอื่นเท่ากัน
@@ -49,6 +51,9 @@ export function pickArt(manifest: ArtManifest | null, style: ArtStyle, wanted: r
     if (wantSex && img.tags.some((t) => t.startsWith('sex:')) && !img.tags.includes(wantSex)) continue;
     if (wantAge && img.tags.some((t) => t.startsWith('age:')) && !img.tags.includes(wantAge)) continue;
     if (style === 'portrait' && !portraitFits(img, want)) continue;
+    // ภาพฉากที่ติด period: (ทรงผม เสื้อผ้า ตะเกียงของช่วงนั้น) ขึ้นเฉพาะช่วงของมัน
+    const imgPeriods = img.tags.filter((t) => t.startsWith('period:'));
+    if (imgPeriods.length && !imgPeriods.some((t) => want.has(t))) continue;
     // ภาพที่ติดขั้นยศใช้เฉพาะคนที่ยศขั้นนั้น — ไม่มีภาพขั้นนั้นก็ถอยไปใช้ภาพของบทบาทเดียวกันที่ไม่ติดขั้นยศ
     const imgRanks = img.tags.filter((t) => t.startsWith('rank:'));
     if (imgRanks.length && !imgRanks.some((t) => want.has(t))) continue;

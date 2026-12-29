@@ -159,7 +159,8 @@ test('ทุกภาพใน assets.spec.json มี tag ที่มีอย
     for (const t of i.tags) {
       if (t === i.id.replace('icon.', 'icon:')) continue; // เหรียญเรียกตาม id
       const ok = t === 'legend:any' || /^house:[1-4]$/.test(t) || /^look:[0-4]$/.test(t) || nodes.has(t) || PORTRAIT_TAGS.has(t) || (t.startsWith('historykind:') && kinds.has(t.slice(12)))
-        || (t.startsWith('text:') ? texts.has(t.slice(5)) : t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
+        || /^period:(old|early|turn|modern)$/.test(t)
+        || (t.startsWith('text:') ? texts.has(t.slice(5)) : t.startsWith('now:') ? texts.has(t.slice(4)) : t.startsWith('event:') ? events.includes(t.slice(6)) : t.startsWith('group:') ? groups.has(t.slice(6)) : tags.has(t));
       assert.ok(ok, `${i.id}: tag ${t} ไม่มีอยู่จริง`);
     }
   }
@@ -228,7 +229,8 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 
 // event ที่ยังรอภาพใหม่ — สร้างภาพแล้วให้ลบออกจากรายการนี้ (ว่างได้)
 // 2460–2489: ภาพที่มีเป็นผู้คนและเรือสมัยอยุธยา ยืมแล้วขัดกับเรื่อง (docs/design-2484.md)
-const AWAITING_ART = new Set<string>([]);
+// เรื่องที่บึง (0.22.0): มีภาพเฉพาะบางบทบางยุค ไม่มีภาพกลาง เพราะภาพเรือลำเดียวของเด็กสองคนไม่ตรงกับเรื่อง (BACKLOG บทสนทนา 0.22.0)
+const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends']);
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;
@@ -297,4 +299,14 @@ test('จอแคบ: ภาพที่ของสำคัญอยู่ข
     const top = (1 - seen) * Number(m[3]) / 100;
     assert.ok(top <= from! && top + seen >= to!, `${id}: เห็น ${top.toFixed(3)}–${(top + seen).toFixed(3)}`);
   }
+});
+
+test('ภาพที่ติดช่วงยุคไม่ขึ้นนอกช่วง และภาพของจังหวะบทสนทนามาก่อนภาพฉากเปิด', () => {
+  const m: ArtManifest = { styleVersion: 't', images: [img('old', 'reality', ['text:a', 'period:old']), img('plain', 'reality', ['event:x.y']), img('step', 'reality', ['now:b'])] };
+  const pick = (...context: string[]) => pickArt(m, 'reality', eventArtTags('x.y', context, 'a'))?.id;
+  assert.equal(pick('period:old'), 'old');
+  assert.equal(pick('period:modern'), 'plain');
+  assert.equal(pick(), 'plain');
+  assert.equal(pick('period:old', 'now:b'), 'step');
+  assert.equal(pickArt(m, 'reality', ['period:old']), null, 'ยุคตรงอย่างเดียวไม่พอ');
 });

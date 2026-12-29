@@ -76,7 +76,8 @@ export interface ReplyData {
   play: ClockState;
   pause: ClockState;
   setSpeed: ClockState;
-  choose: { lines: string[]; result?: ChoiceResult };
+  /** next = ยังคุยกันอยู่ เรื่องเดิมจังหวะต่อไป (ยังไม่มีผลสรุป) */
+  choose: { lines: string[]; result?: ChoiceResult; next?: EventView };
   viewPlayer: CharacterView;
   viewDynasty: DynastyView;
   viewPending: EventView[];
@@ -140,7 +141,8 @@ export interface ChoiceResult {
   title: string;
   did: string;
   stop: boolean;
-  outcome?: { text: string; failed: boolean };
+  /** talk = คำตอบสุดท้ายของบทสนทนา ไม่ใช่สำเร็จหรือพลาด */
+  outcome?: { text: string; failed: boolean; talk?: true };
   /** "บุญ +0.5" — good บอกสีว่าดีหรือร้ายสำหรับผู้เล่น */
   /** key: merit stress wealth favor prestige หรือ skill:<id> · word: เล่าเป็นคำ (ตัวเลขมีเฉพาะเงิน) */
   changes: Array<{ key: string; label: string; word: string; delta: string; good: boolean }>;
@@ -287,6 +289,10 @@ export interface EventView {
     hint?: string;
   }>;
   cast?: EventCast[];
+  /** บทสนทนาที่คุยกันไปแล้วอย่างน้อยหนึ่งจังหวะ: คำพูดก่อนหน้ากับสิ่งที่เราเลือก เรียงเก่าไปใหม่ (text = คำพูดล่าสุด) */
+  past?: Array<{ told: string; did: string }>;
+  /** ท่าทีของอีกฝ่ายตอนพูด */
+  manner?: string;
   /** เหตุที่คนนี้พูดหรือไปได้แค่ไหน (systems/standing.ts) */
   footing?: string;
   triggered: string[]; // ปมที่ถูกกระตุ้น (สำหรับ UI แสดง "ใจสั่น...")

@@ -2,7 +2,7 @@
 // exit code ≠ 0 เมื่อมีข้อใดผิด → ใช้เป็น regression test ได้โดยไม่ต้องมี test framework
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildContentDB } from './content';
+import { buildContentDB, everyOption, everyReply } from './content';
 import { epochJd, formatLunar, formatPortuguese, gregorianToJd, lunarFromJd, solarDate, yearsToDays } from './core/calendar';
 import { ageOf, commitRng, dayOfYear, isAlive, isNovice, lunarOf, makeCtx, yearOf, yearStart, type Ctx } from './core/ctx';
 import { bargeToday, bargeYear } from './systems/barge';
@@ -302,7 +302,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
         for (let p: PreparedEvent | null = sig.prepared; p; ) {
           const opt = p.options.find((o) => !p!.locked.has(o.id));
           if (!opt) throw new Error(`seed ${seed}: event ${p.def.id} ไม่มีตัวเลือกที่เลือกได้`);
-          seenEvents[p.def.id] = (seenEvents[p.def.id] ?? 0) + 1;
+          if (!p.instance.node) seenEvents[p.def.id] = (seenEvents[p.def.id] ?? 0) + 1; // จังหวะถัดไปของบทสนทนาเดิม ไม่ใช่เรื่องใหม่
           p = prepareFollowUp(ctx, p, chooseOption(ctx, p, opt.id));
         }
       } else if (sig.type === 'playerDied') {
@@ -3409,8 +3409,10 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   for (const e of Object.values(content.events)) {
     if (e.id === 'family.legend_truth') continue;
     const keys = new Set<string>([e.textKey]);
-    for (const o of e.options) { keys.add(o.textKey); if (o.replyKey) for (const t of o.replyKey.includes('$tell') ? CAUSES : ['']) keys.add(o.replyKey.replace('$tell', t)); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
-    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(['home.kin_troubled', 'home.kin_drinks', 'home.snap', 'home.crowded_quarrel'].includes(e.id) ? ['worry'] : []), ...(e.id === 'home.ask_leave' ? ['people'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'raise.tired' ? ['plan', 'why'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {plan} {why} มาจาก raiseMenu.ts, {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
+    for (const t of e.texts ?? []) keys.add(t.key);
+    for (const r of everyReply(e)) for (const k of [r.key, r.why, r.sign]) if (k) keys.add(k);
+    for (const o of everyOption(e)) { keys.add(o.textKey); for (const t of o.texts ?? []) keys.add(t.key); for (const c of o.closed ?? []) keys.add(c.reason); if (o.replyKey) for (const t of o.replyKey.includes('$tell') ? CAUSES : ['']) keys.add(o.replyKey.replace('$tell', t)); if (o.risk) { if (o.risk.successKey) keys.add(o.risk.successKey); keys.add(o.risk.fail.textKey); } }
+    const names = new Set<string>([...Object.keys(e.roles), ...Object.keys(e.variables ?? {}), ...Object.keys(e.slots ?? {}), ...(e.id === 'trade.junk_result' ? ['news'] : []), ...(['home.kin_troubled', 'home.kin_drinks', 'home.snap', 'home.crowded_quarrel'].includes(e.id) ? ['worry'] : []), ...(e.id === 'home.ask_leave' ? ['people'] : []), ...(e.travel === 'visit' ? ['place', 'kin'] : []), ...(e.id === 'body.wound_infected' ? ['wound', 'origin', 'cause'] : []), ...(e.id.startsWith('goal.') ? ['goal'] : []), ...(e.id === 'raise.tired' ? ['plan', 'why'] : []), ...(e.id === 'dark.battlefield' ? ['feud'] : []), ...(e.id === 'dark.blackmail' ? ['secret'] : [])]); // {plan} {why} มาจาก raiseMenu.ts, {feud} {secret} มาจาก dark.ts, {news} มาจาก junk.ts, {place} {kin} มาจาก lifeEvents.ts
     for (const k of keys) {
       const t = textTh[k];
       if (t === undefined) { badText.push(`${e.id}: ไม่มีข้อความ ${k}`); continue; }

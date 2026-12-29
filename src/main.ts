@@ -1720,6 +1720,8 @@ function nameForm(label: string, value: string, submitText: string, onSubmit: (n
 let scene: { ev?: EventView; next?: () => void } = {};
 let openedAt = 0;
 let choosing = false;
+/** บรรทัดบันทึกของจังหวะก่อนๆ ในบทสนทนาที่ยังไม่จบ */
+const talkLines: string[] = [];
 const guarded = () => choosing || performance.now() - openedAt < GUARD_MS;
 modal.addEventListener('click', (e) => {
   if (!('ev' in scene || 'next' in scene) || !guarded()) return;
@@ -1748,12 +1750,22 @@ async function choose(ev: EventView, o: EventView['options'][number], name?: str
   heldLog = [];
   try {
     const r = await engine.request({ type: 'choose', instanceId: ev.instanceId, optionId: o.id, name });
+    // ยังคุยกันอยู่: จังหวะใหม่ขึ้นแทนที่ในหน้าต่างเดิม บันทึกและผลสรุปมาครั้งเดียวตอนจบ
+    if (r.next) {
+      talkLines.push(...r.lines);
+      renderEvent(r.next);
+      modal.querySelector<HTMLElement>('.talk-now')?.focus({ preventScroll: true });
+      for (const box of modal.querySelectorAll('.talk-past')) box.scrollTop = box.scrollHeight;
+      await refresh();
+      return;
+    }
+    r.lines.unshift(...talkLines.splice(0));
     // เลือกผู้สืบ: ผลคือการสืบทอด อยู่ในกล่องเดียวกับคำถาม
     const passed = r.result ? undefined : heldLog.find((p) => p.type === 'handover');
     if (passed) {
       heldLog.splice(heldLog.indexOf(passed), 1);
       tell({ title: ev.title, did: o.text, lines: [passedTo(passed), ...passed.lines], medal: 'page.legacy' }, 'inherit');
-    } else tell({ title: ev.title, did: o.text, lines: r.lines, failed: !!r.result?.outcome?.failed, changes: r.result ? changePieces(r.result) : [], medal: eventMedal(ev.artTags, latestPlayer?.year ?? 0, o.id) });
+    } else tell({ title: ev.title, did: r.result?.did ?? o.text, lines: r.lines, failed: !!r.result?.outcome?.failed, changes: r.result ? changePieces(r.result) : [], medal: eventMedal(ev.artTags, latestPlayer?.year ?? 0, o.id) });
     releaseLog();
     if (r.result?.stop && !deathNoticeOpen) {
       showResult(r.result); // ขึ้นแทนที่ในหน้าต่างเดิม เวลาหยุดรอจนกดไปต่อ

@@ -11,6 +11,7 @@ import { serviceLabor } from './marriage';
 import { hasPerk, perkSum } from './perks';
 import { practice } from './skillxp';
 import { adjustBond } from './will';
+import { recalled } from './talk';
 import { whereabouts } from './whereabouts';
 import { addStress } from './stress';
 
@@ -133,6 +134,9 @@ function odds(ctx: Ctx, def: IntentDef, ap: IntentApproachDef, actor: Character,
     const ageGap = Math.abs(ageOf(ctx, actor) - ageOf(ctx, target)) - 6;
     if (ageGap > 0) push('age_gap', -0.03 * ageGap);
   }
+  // คุยกันจนรู้ว่าเขาอยากได้อะไรในชีวิต (บทสนทนา talk.ts) — ผู้ใหญ่พูดแทนแล้วไม่มีผล
+  if (def.target === 'court' && !ap.formal && recalled(actor, target.id, 'wish') !== undefined) push('knows', ctx.content.balance.talk.knowsWish);
+  if (def.target === 'court' && recalled(actor, target.id, 'agreed') !== undefined) push('agreed', ctx.content.balance.talk.agreed);
   push('events', bonus);
   const [lo, hi] = I.oddsRange;
   return { odds: Math.min(hi, Math.max(lo, f.reduce((a, x) => a + x.value, 0))), factors: f };

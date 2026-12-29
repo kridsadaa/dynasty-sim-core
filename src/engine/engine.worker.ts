@@ -350,10 +350,12 @@ async function handle(cmd: Command): Promise<unknown> {
         return { lines: [] } satisfies ReplyData['choose'];
       }
       const p = must(pending.get(cmd.instanceId), 'event นี้ไม่ได้รออยู่');
-      const before = choiceSnapshot(c, p);
+      const before = (p.begun as ReturnType<typeof choiceSnapshot> | undefined) ?? choiceSnapshot(c, p);
       const rep = chooseOption(c, p, cmd.optionId, { name: cmd.name });
       const result = choiceResult(c, p, before, rep, text);
       pending.delete(cmd.instanceId);
+      // บทสนทนาไปต่อ: จังหวะใหม่ใช้ instance เดิม · ผลสรุปครั้งเดียวตอนจบ เทียบกับก่อนเริ่มคุย
+      p.begun = before;
       const lines = rep.trauma.flatMap((t) =>
         t.branches.map((b) => `ฝังใจ: ${describeTrait(c, must(c.state.traits[b.traitId], 'trait'))}`),
       );
@@ -368,6 +370,7 @@ async function handle(cmd: Command): Promise<unknown> {
       // เซฟทันทีหลังเลือก — ปิดแท็บก่อนเดินเวลาแล้วโหลด จะไม่เจอ event เดิมซ้ำ
       // (DB เปิดค้างไว้แล้วจาก autosave ตอนหยุดเพื่อ event จึงไม่มี choose อื่นแทรกระหว่างเซฟ)
       await save('autosave');
+      if (next && rep.talk) return { lines, next: eventView(c, next, text) } satisfies ReplyData['choose'];
       announceAchievements(c);
       const died = !result.stop && settleDeathNow(c); // ไม่มีหน้าผลให้อ่าน → แจ้งการตายทันที
       // หยุดเพราะ event → ตัดสินใจครบแล้วเดินต่อเอง (มีหน้าผล → รอผู้เล่นปิดก่อน แล้ว UI ส่ง resume)
