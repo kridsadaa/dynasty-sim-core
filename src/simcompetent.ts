@@ -234,7 +234,7 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
   let from = ageOf(ctx, player());
   const resolve = (start: PreparedEvent) => {
     for (let p: PreparedEvent | null = start; p; ) {
-      events[p.def.id] = (events[p.def.id] ?? 0) + 1;
+      if (!p.instance.node) events[p.def.id] = (events[p.def.id] ?? 0) + 1;
       watch.event?.(ctx, p);
       const o = policy === 'random' ? ctx.rng.pick(p.options.filter((x) => !p!.locked.has(x.id))) : pick(p);
       if (!o) break;

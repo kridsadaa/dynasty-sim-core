@@ -19,8 +19,8 @@ export interface Seen {
   life: string;
   year: number;
   era: string;
-  /** ask = ถามผู้เล่น · auto = ทำแทน "ตามเคย" · log = บรรทัดในบันทึก */
-  kind: 'ask' | 'auto' | 'log';
+  /** ask = ถามผู้เล่น · said = คำตอบของอีกฝ่ายในบทสนทนา (จังหวะที่สองเป็นต้นไป) · auto = ทำแทน "ตามเคย" · log = บรรทัดในบันทึก */
+  kind: 'ask' | 'said' | 'auto' | 'log';
   event: string;
   /** key ของบทที่แสดงจริง · บันทึกแยกแค่บรรทัดตั้งครรภ์ ที่เหลือเป็นชนิดของบรรทัด */
   text: string;
@@ -55,6 +55,7 @@ export function record(content: ContentDB, games: number, policy: Policy = 'comp
     const at = (ctx: Ctx) => ({ game, life: ctx.state.meta.playerCharacterId as string, year: yearOf(ctx, ctx.state.meta.day), era: eraAt(ctx).id as string });
     playCompetent(content, game, policy, {
       event: (ctx, p: PreparedEvent) => {
+        if (p.instance.node) return void seen.push({ ...at(ctx), kind: 'said', event: p.def.id, text: p.instance.textKey ?? p.def.textKey });
         const v = eventView(ctx, p, text);
         const img = pickArt(art, 'reality', v.artTags ?? [], v.instanceId);
         const key = v.artTags?.find((t) => t.startsWith('text:'))?.slice(5) ?? p.def.textKey;
@@ -79,6 +80,10 @@ export interface Repeat {
   years: number;
   askPerYear: number;
   autoPerYear: number;
+  /** บทสนทนาหลายจังหวะต่อเกม (นับครั้งที่เปิด) · คลิกที่เพิ่มจากจังหวะที่สองเป็นต้นไปต่อปี · คำตอบที่เคยอ่านแล้วในเกม */
+  talksPerGame: number;
+  extraClicksPerYear: number;
+  saidAgain: number;
   /** ส่วนของเรื่องที่ถาม ซึ่งบทนั้นเคยขึ้นแล้ว */
   textInGame: number;
   textInLife: number;
@@ -100,8 +105,9 @@ const count = (xs: string[]) => xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1
 const top = (xs: string[], games: number, n: number): Array<[string, number]> =>
   [...count(xs)].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => [k, v / games]);
 
-export function measure({ seen, years, games, lateYears = 0 }: Played): Repeat {
+export function measure({ seen, years, games, lateYears = 0 }: Played, talks: ReadonlySet<string> = new Set()): Repeat {
   const ask = seen.filter((s) => s.kind === 'ask');
+  const said = seen.filter((s) => s.kind === 'said');
   /** แถวที่ของชิ้นนั้นเคยขึ้นแล้วในขอบเขตเดียวกัน (และไม่เกิน span ปี นับจากครั้งล่าสุด) */
   const again = (rows: Seen[], what: (s: Seen) => string, scope: (s: Seen) => string, span = Infinity) => {
     const last = new Map<string, number>();
@@ -128,6 +134,9 @@ export function measure({ seen, years, games, lateYears = 0 }: Played): Repeat {
     years: total,
     askPerYear: share(ask.length, total),
     autoPerYear: share(seen.filter((s) => s.kind === 'auto').length, total),
+    talksPerGame: share(ask.filter((s) => talks.has(s.event)).length, games),
+    extraClicksPerYear: share(said.length, total),
+    saidAgain: share(again(said, text, game).length, said.length),
     textInGame: share(repeated.length, ask.length),
     textInLife: share(again(ask, text, life).length, ask.length),
     within: { 3: share(again(ask, text, game, 3).length, ask.length), 5: share(again(ask, text, game, 5).length, ask.length), 10: share(again(ask, text, game, 10).length, ask.length) },
@@ -160,6 +169,7 @@ export function report(r: Repeat, games: number, content: ContentDB): string[] {
     '',
     '| สิ่งที่วัด | ค่า |', '|---|---|',
     `| เรื่องที่ถามผู้เล่นต่อปี / ที่ทำแทน "ตามเคย" ต่อปี | ${r.askPerYear.toFixed(2)} / ${r.autoPerYear.toFixed(2)} |`,
+    `| บทสนทนาต่อเกม / คลิกที่เพิ่มต่อปี / คำตอบที่เคยอ่านแล้วในเกม | ${r.talksPerGame.toFixed(1)} / ${r.extraClicksPerYear.toFixed(2)} / ${pct(r.saidAgain)} |`,
     `| บทเคยอ่านแล้วในเกมเดียวกัน / ในชีวิตเดียวกัน | ${pct(r.textInGame)} / ${pct(r.textInLife)} |`,
     `| บทเดิมกลับมาภายใน 3 / 5 / 10 ปี | ${pct(r.within[3])} / ${pct(r.within[5])} / ${pct(r.within[10])} |`,
     `| ภาพเคยเห็นแล้วในเกมเดียวกัน | ${pct(r.picInGame)} |`,
@@ -178,5 +188,5 @@ export function report(r: Repeat, games: number, content: ContentDB): string[] {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const games = Number(process.argv[2] ?? 3);
   const content = loadContent();
-  console.log(report(measure(record(content, games, (process.argv[3] ?? 'competent') as Policy, Number(process.argv[4] ?? 0))), games, content).join('\n'));
+  console.log(report(measure(record(content, games, (process.argv[3] ?? 'competent') as Policy, Number(process.argv[4] ?? 0)), new Set(Object.values(content.events).filter((e) => e.nodes).map((e) => e.id))), games, content).join('\n'));
 }
