@@ -6,6 +6,7 @@ import { homeProblem, houseName, houseValue, isHut, saleOf, stateOf, tierName } 
 import { occupationOf } from './livelihood';
 import { purse, spend } from './marriage';
 import { capitalAt, placeName, refugeOf } from './places';
+import { addPrestige } from './prestige';
 import { canManage, houseCapacity, houseDiscountFactor, houseMembersCount, houseTierOf } from './servants';
 import { practice } from './skillxp';
 import { addStress } from './stress';
@@ -119,7 +120,7 @@ export function buildingTick(ctx: Ctx): string[] {
     for (const id of hh.memberIds) { const c = ctx.state.characters[id]; if (isAlive(c) && ageOf(ctx, c) >= 15 && whereabouts(ctx, c) === 'home') addStress(ctx, c, B(ctx).buildStress, 'labor'); }
     if (gain) {
       const dyn = ctx.state.dynasties[by!.dynastyId!]!;
-      dyn.prestige += gain;
+      addPrestige(ctx, dyn, gain, 'house', `${houseName(hh)}หลังแรกของตระกูล`);
       dyn.homeStyles = [...(dyn.homeStyles ?? []), b.style];
     }
     if (!hh.memberIds.includes(ctx.state.meta.playerCharacterId)) continue;

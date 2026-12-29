@@ -6,6 +6,7 @@ import { livingParents, livingSpouse, singleLabel, wed } from './factory';
 import { houseFace } from './house';
 import { adjustBond } from './will';
 import { addStress } from './stress';
+import { addPrestige, dynastyOf } from './prestige';
 
 // ============================================================================
 // Marriage — แต่งงานเป็นเรื่องของสองบ้าน ไม่ใช่สองคน
@@ -144,8 +145,7 @@ function startService(ctx: Ctx, actor: Character, host: Character): void {
 }
 
 function losePrestige(ctx: Ctx, ch: Character, amount: number): void {
-  const dyn = ch.dynastyId ? ctx.state.dynasties[ch.dynastyId] : undefined;
-  if (dyn) dyn.prestige = Math.max(0, dyn.prestige - amount);
+  addPrestige(ctx, dynastyOf(ctx, ch), -amount, 'deed', 'ผิดธรรมเนียมเรื่องแต่งงาน');
 }
 
 export interface StepResult {

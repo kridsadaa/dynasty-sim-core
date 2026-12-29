@@ -6,6 +6,7 @@ import { npcSinsot, purse, settleNpcSinsot, sinsotFor, spend } from './marriage'
 import { addNote, commonGate, hardTimes, inCare, raiseTie, willing, type Gate } from './raising';
 import { unwell } from './branching';
 import { whereabouts } from './whereabouts';
+import { addPrestige, dynastyOf } from './prestige';
 
 // ============================================================================
 // หมั้นไว้ให้ (docs/design-raising.md ข้อ 7) — ข้อตกลงของผู้ใหญ่สองบ้าน มีวันนัดแต่งหลังทั้งสองคนอายุครบ 18
@@ -123,8 +124,7 @@ export function breakPromise(ctx: Ctx, child: Character, shame: boolean, why = '
   note(ctx, child, p, name, 'stopped', why);
   if (!shame) return [`เลิกหมั้น${child.name}กับ${name} ไม่มีบ้านไหนเสียหน้า`];
   child.marks = { ...child.marks, 'raise:promise': today(ctx) };
-  const dyn = child.dynastyId ? ctx.state.dynasties[child.dynastyId] : undefined;
-  if (dyn) dyn.prestige = Math.max(0, dyn.prestige - P(ctx).breakPrestige);
+  addPrestige(ctx, dynastyOf(ctx, child), -P(ctx).breakPrestige, 'deed', `เลิกหมั้น${child.name}`);
   return [`${child.name}เลิกหมั้นกับ${name} ผู้ใหญ่บ้านนั้นไม่พอใจ${child.sex === 'm' ? ' ไม่คืนขันหมาก' : ''}`];
 }
 export const breakProblem = (ctx: Ctx, me: Character, child: Character): Gate =>

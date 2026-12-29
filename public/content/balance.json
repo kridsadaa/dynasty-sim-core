@@ -246,6 +246,8 @@
     "distanceWeights": { "near": 0.55, "town": 0.35, "far": 0.1 },
     "oppositeSexWhenSingle": 0.65
   },
+  "kinPrestige": { "perYear": [0, 0.03, 0.06, 0.2, 0.35], "near": [1, 0.6, 0.3], "top": 3, "cap": 0.5, "halfAbove": 60, "removed": 2, "trial": 4, "lossCap": 4, "recent": 12,
+    "luang": { "skill": 55, "years": 12, "clean": 5, "chance": 0.04 }, "trialChance": 0.25 },
   "raising": {
     "minGuardianAge": 18, "ages": [7, 17], "years": 3, "minDays": 180, "keepNotes": 8,
     "skill": { "cost": 1, "gain": 4, "halfFrom": 50, "teacherMin": 20, "teacherLead": 5, "pupils": 2, "poor": 0.1, "affection": 0.3, "aptitude": 0.2, "heavy": 0.2, "fit": [0.6, 1.4] },

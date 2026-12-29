@@ -391,7 +391,7 @@ async function handle(cmd: Command): Promise<unknown> {
     case 'viewPlayer':
       return playerView(need(), text);
     case 'viewDynasty':
-      return dynastyView(need());
+      return dynastyView(need(), text);
     case 'viewTree':
       return treeView(need());
     case 'viewCharacter':
@@ -547,7 +547,7 @@ async function handle(cmd: Command): Promise<unknown> {
       const c = need();
       const me = must(c.state.characters[c.state.meta.playerCharacterId], 'player');
       const line = unlockDynastyLegacy(c, me, cmd.trackId);
-      return { line, dynasty: dynastyView(c), player: playerView(c, text) } satisfies ReplyData['unlockLegacy'];
+      return { line, dynasty: dynastyView(c, text), player: playerView(c, text) } satisfies ReplyData['unlockLegacy'];
     }
     case 'abandonIntent': {
       const c = need();

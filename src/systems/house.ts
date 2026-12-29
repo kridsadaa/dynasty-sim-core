@@ -10,6 +10,7 @@ import { practice } from './skillxp';
 import { standing } from './standing';
 import { addStress, easeStress } from './stress';
 import { whereabouts } from './whereabouts';
+import { addPrestige, dynastyOf } from './prestige';
 
 // ============================================================================
 // ตัวเรือน (docs/design-era-life.md ค) — ความทรุดโทรม การซ่อม เสียเรือนตอนกรุงแตก ย้ายเมืองแล้วตั้งเรือนใหม่
@@ -497,8 +498,7 @@ export function houseYearTick(ctx: Ctx): string[] {
   }
   if (s.wear > worn) {
     for (const c of living(ctx, hh)) addStress(ctx, c, B(ctx).wornStress, 'house');
-    const dyn = head.dynastyId ? ctx.state.dynasties[head.dynastyId] : undefined;
-    if (dyn) dyn.prestige = Math.max(0, dyn.prestige - B(ctx).wornPrestige);
+    addPrestige(ctx, dynastyOf(ctx, head), -B(ctx).wornPrestige, 'house', 'เรือนทรุดโทรม', true);
   }
   return out;
 }

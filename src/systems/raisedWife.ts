@@ -9,6 +9,7 @@ import { isHeavy } from './stress';
 import { besieged } from './war';
 import { adjustBond, bond } from './will';
 import { livingWives, partCouple } from './wives';
+import { addPrestige, dynastyOf } from './prestige';
 
 // ============================================================================
 // เมียที่เคยเป็นทาสในเรือน อยู่ต่อไม่ได้ — ขอลา (slavewife.beg) หรือหายไป (slavewife.fled)
@@ -107,8 +108,7 @@ export function applyRaisedWife(ctx: Ctx, man: Character, wife: Character, act: 
   const home = createHousehold(ctx, wife);
   for (const k of p.withMother) joinHousehold(ctx, k, home);
   for (const k of p.hurt) adjustBond(ctx, k, man, 'affection', -B.childHurt);
-  const dyn = man.dynastyId ? ctx.state.dynasties[man.dynastyId] : undefined;
-  if (dyn) dyn.prestige += p.prestige;
+  addPrestige(ctx, dynastyOf(ctx, man), p.prestige, 'home', `${wife.name}ออกจากเรือน`);
   const lines = [act === 'gone' ? `${wife.name}ไม่ได้อยู่ในเรือนแล้ว`
     : act === 'redeemed' ? `มีคนเอาค่าตัวของ${wife.name}มาส่งครบ ${p.money} ตำลึง นางออกจากเรือนไป`
     : `${wife.name}ออกจากเรือนไป${p.freed ? ' ค่าตัวเป็นอันยกให้' : ''}`];

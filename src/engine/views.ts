@@ -1,13 +1,14 @@
 import { inBaht } from './money';
 import { DAYS_PER_YEAR, formatLunar, formatSolar } from '../core/calendar';
 import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, yearStart, type Ctx } from '../core/ctx';
-import type { CapabilityId, Character, FamilyNode, HouseCare, Household, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage } from '../core/types';
+import type { CapabilityId, Character, FamilyNode, HouseCare, Household, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage, Dynasty, PrestigeEntry, PrestigeSource } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
 import { capability, seriousWound } from '../systems/body';
 import { meritEffectiveness, replyTo, type EventReport, type PreparedEvent } from '../systems/events';
 import { displayName, livingChildren, livingParents, livingSpouse, singleLabel } from '../systems/factory';
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
+import { kinName, kinNear, kinRows } from '../systems/prestige';
 import { warBadges } from '../systems/war';
 import { buildSqueeze, CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseDesc, houseName, isHut, lookOf as houseLook, stateOf, STYLE_LABEL, tierName, waysBack } from '../systems/house';
 import { eyeLines, eyesOn, houseReason, styledHome, stylePlan, styleProblem, stylesFor, styleTraits } from '../systems/houseStyle';
@@ -26,7 +27,7 @@ import { goalOdds, goalOffers, goalTitle, occupationOf, occupationProblem, riceP
 import { husbandInOffice } from '../systems/homelife';
 import { ACHIEVEMENTS, lifeEpithet } from '../systems/achievements';
 import { yearHead } from './lines';
-import { estateHeirs, heirCandidates, PARENTAGE_TH, RELATION_TH } from '../systems/handover';
+import { prestigeDecay, estateHeirs, heirCandidates, PARENTAGE_TH, RELATION_TH } from '../systems/handover';
 import { choreSkills } from '../systems/chores';
 import { funds, marriageHint, marriageStatus, npcSinsot, purse } from '../systems/marriage';
 import { renderLegend } from '../systems/legend';
@@ -50,6 +51,7 @@ import {
 } from '../systems/branching';
 import { lookOf } from '../systems/looks';
 import type {
+  FameLine, FameView,
   AchievementView, ChronicleCard, LivelihoodView,
   InteractionView,
   BranchHouseView, FamilyUnitView, HouseholdView,
@@ -746,7 +748,35 @@ export function intentPlanView(ctx: Ctx, text: TextTable, targetId: string, kind
   };
 }
 
-export function dynastyView(ctx: Ctx): DynastyView {
+const FAME_SOURCE: Record<PrestigeSource, string> = {
+  post: 'ตำแหน่งของเรา', kin: 'ญาติ', funeral: 'งานศพ', deed: 'เรื่องที่เกิดและที่เลือกทำ', home: 'คนในเรือน', house: 'เรือน',
+  skill: 'วิชาและมรดกตระกูล', purge: 'ถูกริบราชบาตร', legacy: 'ใช้จารึกมรดก', decay: 'เปลี่ยนรุ่น',
+};
+/** แต้มเล็กบอกสองตำแหน่ง ("+0.06") แต้มใหญ่บอกหนึ่งตำแหน่ง */
+const fameAmount = (n: number): string => `${n < 0 ? '−' : '+'}${+Math.abs(n).toFixed(Math.abs(n) < 0.95 ? 2 : 1)}`;
+const fameLine = (text: string, n: number): FameLine => ({ text, amount: fameAmount(n), tone: n < 0 ? 'bad' : 'good' });
+
+function fameView(ctx: Ctx, dyn: Dynasty, me: Character | undefined, text: TextTable): FameView {
+  const B = ctx.content.balance.kinPrestige;
+  const year = yearOf(ctx, ctx.state.meta.day);
+  const log = dyn.prestigeLog;
+  const shown = (log?.recent ?? []).filter((r) => Math.abs(r.amount) >= 0.005);
+  const said = (r: PrestigeEntry) => r.what ?? text[`${ctx.content.events[r.event!]?.textKey}.title`] ?? FAME_SOURCE[r.source];
+  return {
+    year: log?.year?.at === year && Math.abs(log.year.sum) >= 0.005 ? fameAmount(log.year.sum) : null,
+    thisYear: shown.filter((r) => r.year === year).map((r) => fameLine(said(r), r.amount)),
+    kin: isAlive(me) ? kinRows(ctx, me).map((r) => ({
+      text: `${kinName(ctx, me, r.ch)} ${r.post}`, ...(r.perYear ? { amount: `ปีละ ${fameAmount(r.perYear)}`, tone: 'good' as const } : { amount: officeRank(ctx, r.ch) ? 'ไม่ได้นับ' : 'ยังไม่มีบารมีให้', tone: 'info' as const }),
+    })) : [],
+    kinNote: `นับ ${B.top} คนที่ตำแหน่งสูงและเป็นญาติใกล้ที่สุด รวมไม่เกินปีละ ${B.cap}${dyn.prestige > B.halfAbove ? ` · บารมีเกิน ${B.halfAbove} แล้ว ได้ครึ่งเดียว` : ''} · ใครทำผิดในราชการ ตระกูลเสียหน้าด้วย`,
+    since: log?.since ?? null,
+    sums: Object.entries(log?.sum ?? {}).filter(([, n]) => Math.abs(n) >= 0.005).sort((a, b) => b[1] - a[1]).map(([k, n]) => fameLine(FAME_SOURCE[k as PrestigeSource], n)),
+    past: shown.filter((r) => r.year < year).map((r) => fameLine(`พ.ศ. ${r.year} ${said(r)}`, r.amount)),
+    decay: `จะลด ${Math.round(prestigeDecay(ctx, dyn) * 100)}% เมื่อเปลี่ยนรุ่น`,
+  };
+}
+
+export function dynastyView(ctx: Ctx, text: TextTable = {}): DynastyView {
   const dyn = must(ctx.state.dynasties[ctx.state.meta.playerDynastyId], 'dynasty');
   const player = ctx.state.characters[ctx.state.meta.playerCharacterId];
   const isHead = Boolean(player && dyn.headNodeId === player.familyNodeId);
@@ -755,6 +785,7 @@ export function dynastyView(ctx: Ctx): DynastyView {
     name: dyn.name,
     ...(dyn.surname ? { surname: dyn.surname } : {}),
     prestige: Math.round(dyn.prestige * 10) / 10,
+    fame: fameView(ctx, dyn, player, text),
     taboos: dyn.taboos.map((t) => `${t.kind === 'ban' ? 'ห้าม' : 'พิธีเกี่ยวกับ'}${ctx.tags.label(t.target)} (${Math.round(t.strength * 100)}%)`),
     legends: dyn.legendIds.map((id) => ctx.state.legends[id]).filter((l) => !!l).map((l) => ({
       text: renderLegend(ctx, l!, 'current'),
@@ -863,6 +894,7 @@ function effectList(ctx: Ctx, p: PreparedEvent, effects: Effects, vars: Record<s
       out.push(ch === p.actor ? onSelf('office', f) : f);
     }
     if (e.op === 'merit' && e.delta) out.push(fx('merit', e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป', goodIf(e.delta > 0)));
+    if (e.op === 'career' && ch && ch !== p.actor && (e.action === 'demote' || e.action === 'remove') && kinNear(ctx, p.actor, ch)) out.push(fx('legacy', 'ตระกูลเสียหน้า', 'bad'));
     out.push(...bigEffects(e));
   }
   return [...out, ...skills, ...feelings(effects, vars)];
@@ -973,6 +1005,7 @@ function everydayEffects(effects: Effects, vars: Record<string, string>, showCos
     }
     if (e.op === 'stress' && e.role === 'actor' && e.delta) self('mind', 'mind', e.delta > 0 ? 'หนักใจขึ้น' : 'สบายใจขึ้น', goodIf(e.delta < 0));
     if (e.op === 'merit' && e.delta) say('merit', e.delta > 0 ? 'ได้บุญ' : 'เป็นบาป', goodIf(e.delta > 0));
+    if (e.op === 'career' && e.action === 'absolve' && e.role === 'kinsman') say('people', `${vars[e.role] ?? 'เขา'}พ้นโทษ`, 'good');
     if (e.op === 'adopt') say('baby', 'มีลูกบุญธรรมเป็นผู้สืบตระกูล', 'good');
     if (e.op === 'career' && e.action === 'dismiss') self('office', 'office', 'พ้นจากราชการ', 'bad');
     out.push(...bigEffects(e));
@@ -1031,12 +1064,12 @@ export function eventVars(ctx: Ctx, p: PreparedEvent, text: TextTable): Record<s
   // ช่องคำตามยุค (def.slots) — ยุคของวันที่เรื่องเกิด
   for (const [slot, key] of Object.entries(p.def.slots ?? {})) vars[slot] = eraWord(text, key, yearOf(ctx, p.instance.day));
   const actorNode = ctx.state.familyNodes[p.actor.familyNodeId];
-  // ญาติที่ตาย: คำเรียกมากับ event (tie) — "เมีย(บัว)"
+  // ญาติที่ตาย หรือญาติในราชการ: คำเรียกมากับ event (tie) — "เมีย(บัว)"
   const tie = p.instance.vars['tie'] ? ctx.tags.label(p.instance.vars['tie']) : '';
   for (const [role, id] of Object.entries(p.instance.bindings)) {
     const ch = ctx.state.characters[id];
     // เรียกพ่อแม่ตามที่ลูกเรียก ชื่ออยู่ในวงเล็บ: "แม่(แย้ม)" ไม่ใช่ "แย้ม"
-    const kin = ch && (ch.familyNodeId === actorNode?.motherId ? 'แม่' : ch.familyNodeId === actorNode?.fatherId ? 'พ่อ' : role === 'deceased' ? tie : '');
+    const kin = ch && (ch.familyNodeId === actorNode?.motherId ? 'แม่' : ch.familyNodeId === actorNode?.fatherId ? 'พ่อ' : role === 'deceased' || role === 'kinsman' ? tie : '');
     vars[role] = !ch ? role : kin ? `${kin}(${ch.name})` : ch.name;
   }
   // ตัวแปรส่วนใหญ่เป็น tag → ชื่อไทย; บาง event ส่งข้อความมาตรงๆ (ตำนานที่เล่ากับเรื่องจริง)

@@ -13,6 +13,7 @@ import { addStress, easeStress } from './stress';
 import { besieged } from './war';
 import { whereabouts } from './whereabouts';
 import { adjustBond, bond } from './will';
+import { addPrestige, dynastyOf } from './prestige';
 
 // ============================================================================
 // ครอบครัวในเรือนและการแยกเรือน (PLAN 18b ขั้น 4, docs/design-household.md) — ตัวเลขเป็นของเกม (balance.household) ไม่ใช่หลักฐาน
@@ -240,8 +241,7 @@ export function buildFor(ctx: Ctx, me: Character, hh: Household, u: Unit, tier =
   adjustBond(ctx, u.root, me, 'affection', gain.affection);
   const cur = ctx.state.relations[`${u.root.id}|${me.id}|gratitude`]?.strength ?? 0;
   setRelation(ctx, u.root.id, me.id, 'gratitude', Math.min(1, cur + H(ctx).buildGratitude));
-  const dyn = me.dynastyId ? ctx.state.dynasties[me.dynastyId] : undefined;
-  if (dyn) dyn.prestige += gain.prestige;
+  addPrestige(ctx, dynastyOf(ctx, me), gain.prestige, 'house', `ปลูกเรือนให้${u.root.name}`);
   return `${me.name}ปลูก${HOUSE_TIERS[tier - 1]!.name}ให้${name} ใช้เงิน ${cost} ตำลึง${land ? ` แบ่งที่นาให้ ${land} แปลง` : ''} ย้ายไปอยู่กัน ${u.members.length} คน`;
 }
 

@@ -144,7 +144,8 @@
       "tags": [
         "situation:feast",
         "event:family.promoted_home",
-        "event:family.heir_slighted"
+        "event:family.heir_slighted",
+        "event:kin.raised"
       ],
       "alt": "สำรับข้าวกับปลาแห้งบนถาดไม่มีขา",
       "subject": "Top-down still life on a reed mat: a round footless lacquered wooden tray holding a mound of rice, dried salted fish already cut into small pieces, a small bowl of fermented shrimp paste with garlic, spring onions and fresh herbs, coconut-shell and earthenware bowls, a bamboo water tube; no whole fish, no spoons, forks or chopsticks.",
@@ -2295,7 +2296,8 @@
       "id": "scene.accused",
       "style": "reality",
       "tags": [
-        "event:career.reported"
+        "event:career.reported",
+        "event:kin.case"
       ],
       "alt": "ชายคนหนึ่งเข้ามาในกรมแล้วทุกคนเงียบ คู่ปรับกำลังฟ้องเจ้ากรม",
       "subject": "Government hall: a rival speaks against a man who has just come in.",

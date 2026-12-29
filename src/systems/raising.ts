@@ -13,6 +13,7 @@ import { besieged } from './war';
 import { whereabouts } from './whereabouts';
 import { adjustBond, bond } from './will';
 import { houseMoney } from './worries';
+import { addPrestige, dynastyOf } from './prestige';
 
 // ============================================================================
 // เลี้ยงและส่งเสริมลูกหลาน (PLAN 18b ขั้น 5, docs/design-raising.md)
@@ -405,8 +406,7 @@ function yearOfRaising(ctx: Ctx, child: Character, r: Raising): string {
   endRaising(ctx, child);
   if (r.kind === 'temple') return `${child.name}เรียนหนังสือที่วัดครบ ${r.years} ปี สึกกลับมาอยู่เรือน อ่านออกเขียนได้แล้ว`;
   if (r.kind === 'palace') {
-    const dyn = child.dynastyId ? ctx.state.dynasties[child.dynastyId] : undefined;
-    if (dyn) dyn.prestige += B.palace.prestige;
+    addPrestige(ctx, dynastyOf(ctx, child), B.palace.prestige, 'kin', `${child.name}หัดงานในวังจนครบ`);
     return `${child.name}อยู่ในวังจนอายุ ${ageOf(ctx, child)} ปี กลับมาอยู่เรือนแล้ว`;
   }
   return said === ENOUGH ? `${changed}${child.name}${title}จน${ENOUGH}` : `${changed}${child.name}${title}ครบ ${r.years} ปี ${said}`;

@@ -8991,5 +8991,211 @@
   "raise.tired": {"id": "raise.tired", "textKey": "event.raise_tired", "loreRefs": ["event.descendant_raising_options"], "contextTags": [], "roles": {"actor": {}, "child": {}, "other": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "stop", "textKey": "event.raise_tired.stop", "conditions": [{"type": "raise", "action": "stop", "role": "child"}], "effects": [{"op": "raise", "action": "stop", "role": "child"}]}, {"id": "swap", "textKey": "event.raise_tired.swap", "conditions": [{"type": "raise", "action": "swap", "role": "child"}], "effects": [{"op": "raise", "action": "swap", "role": "child"}]}, {"id": "goOn", "textKey": "event.raise_tired.goOn", "conditions": [{"type": "raise", "action": "goOn", "role": "child"}], "effects": [{"op": "raise", "action": "goOn", "role": "child"}, {"op": "stress", "role": "child", "delta": 0.05}]}]},
   "raise.son_dept": {"id": "raise.son_dept", "textKey": "event.raise_son_dept", "loreRefs": ["social.royal_pages_1680s", "event.descendant_raising_options"], "contextTags": [], "roles": {"actor": {}, "child": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "patrol", "textKey": "event.raise_son_dept.patrol", "conditions": [{"type": "raise", "action": "dept", "role": "child", "dept": "patrol"}], "effects": [{"op": "raise", "action": "dept", "role": "child", "dept": "patrol"}]}, {"id": "chamber", "textKey": "event.raise_son_dept.chamber", "conditions": [{"type": "raise", "action": "dept", "role": "child", "dept": "royal_chamber_right"}], "effects": [{"op": "raise", "action": "dept", "role": "child", "dept": "royal_chamber_right"}]}, {"id": "scholars", "textKey": "event.raise_son_dept.scholars", "conditions": [{"type": "raise", "action": "dept", "role": "child", "dept": "royal_scholars"}], "effects": [{"op": "raise", "action": "dept", "role": "child", "dept": "royal_scholars"}]}, {"id": "treasury", "textKey": "event.raise_son_dept.treasury", "conditions": [{"type": "raise", "action": "dept", "role": "child", "dept": "royal_treasury"}], "effects": [{"op": "raise", "action": "dept", "role": "child", "dept": "royal_treasury"}]}, {"id": "physicians", "textKey": "event.raise_son_dept.physicians", "conditions": [{"type": "raise", "action": "dept", "role": "child", "dept": "royal_physicians"}], "effects": [{"op": "raise", "action": "dept", "role": "child", "dept": "royal_physicians"}]}, {"id": "leaveOffice", "textKey": "event.raise_son_dept.leaveOffice", "conditions": [{"type": "raise", "action": "leaveOffice", "role": "child"}], "effects": [{"op": "raise", "action": "leaveOffice", "role": "child"}]}]},
   "raise.palace_return": {"id": "raise.palace_return", "textKey": "event.raise_palace_return", "loreRefs": ["social.palace_girls_training_r5", "event.descendant_raising_options"], "contextTags": [], "roles": {"actor": {}, "child": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "feast", "textKey": "event.raise_palace_return.feast", "conditions": [{"type": "raise", "action": "feast", "role": "child"}], "effects": [{"op": "raise", "action": "feast", "role": "child"}]}, {"id": "quiet", "textKey": "event.raise_palace_return.quiet", "conditions": [{"type": "raise", "action": "quiet", "role": "child"}], "effects": [{"op": "raise", "action": "quiet", "role": "child"}]}]},
-  "raise.promise_day": {"id": "raise.promise_day", "textKey": "event.raise_promise_day", "loreRefs": ["kinship.betrothal_khanmak_three_seals", "kinship.parental_consent_three_seals", "event.descendant_raising_options"], "contextTags": [], "roles": {"actor": {}, "child": {}, "spouse": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "wed", "textKey": "event.raise_promise_day.wed", "conditions": [{"type": "raise", "action": "wed", "role": "child"}], "effects": [{"op": "raise", "action": "wed", "role": "child"}]}, {"id": "delay", "textKey": "event.raise_promise_day.delay", "conditions": [{"type": "raise", "action": "delay", "role": "child"}], "effects": [{"op": "raise", "action": "delay", "role": "child"}]}, {"id": "breakOff", "textKey": "event.raise_promise_day.breakOff", "conditions": [{"type": "raise", "action": "breakOff", "role": "child"}], "effects": [{"op": "raise", "action": "breakOff", "role": "child"}]}]}
+  "raise.promise_day": {"id": "raise.promise_day", "textKey": "event.raise_promise_day", "loreRefs": ["kinship.betrothal_khanmak_three_seals", "kinship.parental_consent_three_seals", "event.descendant_raising_options"], "contextTags": [], "roles": {"actor": {}, "child": {}, "spouse": {}}, "trigger": {"weight": 0}, "percepts": [], "options": [{"id": "wed", "textKey": "event.raise_promise_day.wed", "conditions": [{"type": "raise", "action": "wed", "role": "child"}], "effects": [{"op": "raise", "action": "wed", "role": "child"}]}, {"id": "delay", "textKey": "event.raise_promise_day.delay", "conditions": [{"type": "raise", "action": "delay", "role": "child"}], "effects": [{"op": "raise", "action": "delay", "role": "child"}]}, {"id": "breakOff", "textKey": "event.raise_promise_day.breakOff", "conditions": [{"type": "raise", "action": "breakOff", "role": "child"}], "effects": [{"op": "raise", "action": "breakOff", "role": "child"}]}]},
+  "kin.raised": {
+    "id": "kin.raised",
+    "textKey": "event.kin_raised",
+    "texts": [
+      {
+        "key": "event.kin_raised.bow",
+        "when": [
+          {
+            "type": "sameHome",
+            "role": "kinsman"
+          },
+          {
+            "type": "tie",
+            "role": "kinsman",
+            "in": [
+              "child",
+              "grandchild"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "event.kin_raised.home",
+        "when": [
+          {
+            "type": "sameHome",
+            "role": "kinsman"
+          }
+        ]
+      },
+      {
+        "key": "event.kin_raised.called",
+        "when": [
+          {
+            "type": "sameHome",
+            "role": "kinsman"
+          }
+        ]
+      },
+      {
+        "key": "event.kin_raised",
+        "claims": [
+          {
+            "type": "sameHome",
+            "role": "kinsman",
+            "not": true
+          }
+        ]
+      }
+    ],
+    "loreRefs": [
+      "event.household_life_options"
+    ],
+    "contextTags": [],
+    "roles": {
+      "actor": {},
+      "kinsman": {}
+    },
+    "trigger": {
+      "weight": 0
+    },
+    "percepts": [],
+    "options": [
+      {
+        "id": "feast",
+        "textKey": "event.kin_raised.feast",
+        "conditions": [
+          {
+            "type": "purse",
+            "min": 4
+          }
+        ],
+        "effects": [
+          {
+            "op": "wealth",
+            "role": "actor",
+            "delta": -4
+          },
+          {
+            "op": "bond",
+            "role": "kinsman",
+            "toward": "actor",
+            "affection": 0.08
+          },
+          {
+            "op": "stress",
+            "role": "actor",
+            "delta": -0.03
+          }
+        ]
+      },
+      {
+        "id": "quiet",
+        "textKey": "event.kin_raised.quiet",
+        "effects": [
+          {
+            "op": "bond",
+            "role": "kinsman",
+            "toward": "actor",
+            "affection": 0.04
+          }
+        ]
+      }
+    ]
+  },
+  "kin.case": {
+    "id": "kin.case",
+    "textKey": "event.kin_case",
+    "texts": [
+      {
+        "key": "event.kin_case.home",
+        "when": [
+          {
+            "type": "sameHome",
+            "role": "kinsman"
+          }
+        ]
+      },
+      {
+        "key": "event.kin_case",
+        "claims": [
+          {
+            "type": "sameHome",
+            "role": "kinsman",
+            "not": true
+          }
+        ]
+      }
+    ],
+    "loreRefs": [
+      "event.household_life_options"
+    ],
+    "contextTags": [],
+    "roles": {
+      "actor": {},
+      "kinsman": {}
+    },
+    "trigger": {
+      "weight": 0
+    },
+    "percepts": [],
+    "options": [
+      {
+        "id": "help",
+        "textKey": "event.kin_case.help",
+        "conditions": [
+          {
+            "type": "purse",
+            "min": 8
+          }
+        ],
+        "effects": [
+          {
+            "op": "wealth",
+            "role": "actor",
+            "delta": -8
+          },
+          {
+            "op": "career",
+            "role": "kinsman",
+            "action": "absolve"
+          },
+          {
+            "op": "bond",
+            "role": "kinsman",
+            "toward": "actor",
+            "affection": 0.12
+          }
+        ]
+      },
+      {
+        "id": "sit",
+        "textKey": "event.kin_case.sit",
+        "effects": [
+          {
+            "op": "bond",
+            "role": "kinsman",
+            "toward": "actor",
+            "affection": 0.08
+          },
+          {
+            "op": "stress",
+            "role": "actor",
+            "delta": 0.02
+          }
+        ]
+      },
+      {
+        "id": "apart",
+        "textKey": "event.kin_case.apart",
+        "effects": [
+          {
+            "op": "bond",
+            "role": "kinsman",
+            "toward": "actor",
+            "affection": -0.15
+          },
+          {
+            "op": "prestige",
+            "role": "actor",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  }
 }

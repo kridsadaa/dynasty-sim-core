@@ -663,6 +663,20 @@ export interface BranchSummary {
   drifted?: boolean;
 }
 
+/** ที่มาของบารมีตระกูล (systems/prestige.ts) */
+export type PrestigeSource = 'post' | 'kin' | 'funeral' | 'deed' | 'home' | 'house' | 'skill' | 'purge' | 'legacy' | 'decay';
+export interface PrestigeEntry { year: number; source: PrestigeSource; amount: number; what?: string; event?: EventDefId }
+export interface PrestigeLog {
+  /** ปีที่เริ่มนับยอดนี้: ปีที่ตัวที่เล่นรับช่วง หรือปีแรกที่จดในเซฟเก่า */
+  since: number;
+  sum: Partial<Record<PrestigeSource, number>>;
+  /** ใหม่สุดก่อน */
+  recent: PrestigeEntry[];
+  year?: { at: number; sum: number };
+  /** ที่เสียไปเพราะญาติในปีนั้น (มีเพดานต่อปี) */
+  kinLost?: { year: number; sum: number };
+}
+
 export interface Dynasty {
   id: DynastyId;
   name: string;
@@ -670,7 +684,10 @@ export interface Dynasty {
   surname?: string;
   founderNodeId: FamilyNodeId;
   headNodeId: FamilyNodeId;
+  /** แก้ผ่าน addPrestige เท่านั้น (systems/prestige.ts) */
   prestige: number;
+  /** ที่มาของบารมีในรุ่นนี้ — เซฟเก่าไม่มี เริ่มจดเมื่อบารมีเปลี่ยนครั้งแรก */
+  prestigeLog?: PrestigeLog;
   karma: number;
   faction: string | null; // ฝักฝ่ายในราชสำนัก — เป้าของการริบราชบาดาลตอนผลัดแผ่นดิน
   taboos: FamilyTaboo[];
@@ -1554,6 +1571,8 @@ export interface Balance {
     office: { pageAges: [number, number]; deptAges: [number, number]; page: Unit; dept: Unit; mine: Unit; patron: Unit; /** [ตำลึง, โอกาสที่เพิ่ม] */ gifts: Array<[number, number]>; per10: number; skillMax: number; skillBase: number; cap: Unit; retryYears: number; /** ส่วนของรายได้ที่ลูกเหลือเก็บต่อปี */ keep: Unit; atOnce: number; pageYears: number; deptAge: number; promote: Unit; habit: [number, number]; offence: Unit; prestige: number };
     promise: { minAge: number; gap: number; candidates: number; offerDays: number; minDays: number; retryDays: number; delayDays: number; maxDelays: number; breakPrestige: number };
   };
+  /** บารมีจากญาติ (systems/prestige.ts): perYear ตามขั้นตำแหน่ง · near [ใกล้, กลาง, ห่าง] · luang = ญาติขึ้นขั้น 3 ได้ครั้งละคน */
+  kinPrestige: { perYear: number[]; near: [number, number, number]; top: number; cap: number; halfAbove: number; removed: number; trial: number; lossCap: number; recent: number; luang: { skill: number; years: number; clean: number; chance: Unit }; trialChance: Unit };
   /** แต้มวิชา (systems/skillxp.ts): แต้มแรกของสาย แต้มถัดไปแพงขึ้นทีละ pointStep · practice = ความชำนาญจากการกระทำที่ตรงสาย */
   skills: { firstPoint: number; pointStep: number; practiceShare: number; practiceYearCap: number; practiceAct: number };
   trauma: {

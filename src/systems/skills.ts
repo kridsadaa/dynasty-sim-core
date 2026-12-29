@@ -4,6 +4,7 @@ import { purse, spend } from './marriage';
 import { hasPerk, openPerks, perkById, perkState, perkSum, SKILL_TRACKS } from './perks';
 import { addSkillXp, FOCUS_AGE, pointLine, skillPoints } from './skillxp';
 import { bandEffects, easeStress } from './stress';
+import { addPrestige } from './prestige';
 
 export { hasPerk, SKILL_TRACKS } from './perks';
 export { FOCUS_AGE } from './skillxp';
@@ -153,7 +154,7 @@ export function unlockDynastyLegacy(ctx: Ctx, ch: Character, trackId: LegacyTrac
   const cost = legacyCost(dyn);
   if (dyn.prestige < cost) throw new Error(`บารมีตระกูลไม่พอ (ต้องใช้ ${cost} มีอยู่ ${Math.round(dyn.prestige * 10) / 10})`);
   const step = track.steps[cur]!;
-  dyn.prestige = Math.round((dyn.prestige - cost) * 10) / 10;
+  addPrestige(ctx, dyn, Math.round((dyn.prestige - cost) * 10) / 10 - dyn.prestige, 'legacy', `จารึก${step.name}`);
   dyn.legacies = { ...dyn.legacies, [trackId]: cur + 1 };
   // หากปลดล็อกสายที่ให้ทักษะติดตัว ให้คนในตระกูลที่โตแล้วได้รับทันทีด้วย
   if (trackId === 'warrior' && cur + 1 === 2) {
@@ -199,15 +200,15 @@ export function skillsYearTick(ctx: Ctx): string[] {
   if (legacyLevel(ctx, p, 'kin') >= 3) calmBy += 0.03;
   if (calmBy) calm(calmBy);
   p.merit += perkSum(p, 'merit');
-  dyn.prestige += perkSum(p, 'prestige');
+  addPrestige(ctx, dyn, perkSum(p, 'prestige') + (hasPerk(p, 'learning_3') ? 0.5 : 0), 'skill', 'วิชาของเรา', true);
   if (p.office) p.office.favor = Math.min(1, p.office.favor + perkSum(p, 'favor'));
   if (hasPerk(p, 'learning_4')) { easeStress(ctx, p, 0.05); p.merit += 2; }
-  if (hasPerk(p, 'learning_3')) { dyn.prestige += 0.5; p.merit += 1; }
+  if (hasPerk(p, 'learning_3')) p.merit += 1;
   if (hasPerk(p, 'diplomacy_3') && p.office) p.office.favor = Math.min(1, p.office.favor + 0.03);
   if (dyn.headNodeId === p.familyNodeId) {
-    if (legacyLevel(ctx, p, 'warrior') >= 3) dyn.prestige += 0.5;
+    addPrestige(ctx, dyn, (legacyLevel(ctx, p, 'warrior') >= 3 ? 0.5 : 0) + (legacyLevel(ctx, p, 'wisdom') >= 4 ? 1 : 0), 'skill', 'มรดกตระกูล', true);
     if (legacyLevel(ctx, p, 'wisdom') >= 3) p.merit += 1.5;
-    if (legacyLevel(ctx, p, 'wisdom') >= 4) { p.merit += 2; dyn.prestige += 1; }
+    if (legacyLevel(ctx, p, 'wisdom') >= 4) p.merit += 2;
   }
   return log;
 }
