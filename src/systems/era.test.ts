@@ -158,6 +158,9 @@ test('บันทึกตั้งครรภ์มีเฉพาะคน�
 test('ของกำนัลและลานมวย: ตอบอย่างเดิมสองครั้งแล้วทำตามเคย · มีทางเลือกใหม่ของยุคถามใหม่ · ทางที่เจ็บตัวถามทุกครั้ง', () => {
   const { ctx, me } = game(2430);
   const ask = (id: string) => prepareEvent(ctx, id, { actor: me.id });
+  for (let i = 0; i < 3; i++) chooseOption(ctx, ask('career.gift_offered'), 'accept');
+  assert.equal(habitOption(ctx, me, ask('career.gift_offered')), undefined, 'เกมไม่รับของแทนเรา');
+  delete me.habits;
   for (let i = 0; i < 2; i++) { assert.equal(habitOption(ctx, me, ask('career.gift_offered')), undefined); chooseOption(ctx, ask('career.gift_offered'), 'refuse'); }
   assert.equal(habitOption(ctx, me, ask('career.gift_offered')), 'refuse');
   ctx.state.meta.day = yearStart(ctx, 2435) + 5;
