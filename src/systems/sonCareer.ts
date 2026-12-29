@@ -1,8 +1,9 @@
 import { ageOf, isAlive, must, yearOf, type Ctx } from '../core/ctx';
-import type { Character, DepartmentDef } from '../core/types';
-import { activePatron, applyCareer, blameFriend, blamePatron, canServe, eligibleDepartments, nobleFriend, officeIncome, postName, postOf, deptOf } from './career';
+import type { Character, DepartmentDef, OfficePostDef, TagId } from '../core/types';
+import { activePatron, applyCareer, blameFriend, blamePatron, canServe, eligibleDepartments, holderOf, nobleFriend, officeIncome, postName, postOf, deptOf } from './career';
 import { livingSpouse } from './factory';
 import { purse, spend } from './marriage';
+import { hearsKin, kinFall, kinNear, kinRise } from './prestige';
 import { addNote, commonGate, forceChild, raiseTie, willing, type Gate } from './raising';
 import { whereabouts } from './whereabouts';
 
@@ -96,14 +97,11 @@ export function readyForDept(ctx: Ctx, child: Character): boolean {
 }
 export const deptProblem = (ctx: Ctx, me: Character, child: Character | undefined, deptId: string | undefined): Gate =>
   !child || !raiseTie(ctx, me, child) || !readyForDept(ctx, child) ? 'ไม่ได้เป็นมหาดเล็กแล้ว' : eligibleDepartments(ctx, child).some((d) => d.id === deptId) ? undefined : 'วิชายังไม่ถึงเกณฑ์ของกรม';
-export const joinDept = (ctx: Ctx, child: Character, deptId: string): string[] => withPrestige(ctx, child, () => applyCareer(ctx, child, 'assign', deptId));
+export const joinDept = (ctx: Ctx, child: Character, deptId: string): string[] => risen(ctx, child, applyCareer(ctx, child, 'assign', deptId));
 
-/** ลูกได้เลื่อนหรือต้องโทษ บารมีตระกูลขยับทีละ prestige ไม่ใช่เท่าที่ผู้เล่นได้เอง */
-function withPrestige(ctx: Ctx, child: Character, act: () => string[], sign = 1): string[] {
-  const dyn = child.dynastyId ? ctx.state.dynasties[child.dynastyId] : undefined;
-  const before = dyn?.prestige ?? 0;
-  const lines = act();
-  if (dyn && lines.length) dyn.prestige = Math.max(0, before + sign * O(ctx).prestige);
+/** ได้เลื่อนจริง ตระกูลได้หน้าตามความใกล้ (prestige.ts) */
+function risen(ctx: Ctx, who: Character, lines: string[]): string[] {
+  if (lines.length) kinRise(ctx, who);
   return lines;
 }
 
@@ -113,17 +111,50 @@ export function promoteChance(ctx: Ctx, child: Character): number {
   return O(ctx).promote * (lo + (hi - lo) * deptNature(child, child.office?.deptId));
 }
 
-/** 1 ม.ค.: รายได้ เลื่อน และความผิดของลูกหลานที่ฝากไว้ */
-export function sonCareerYearTick(ctx: Ctx): string[] {
+/** ตำแหน่งขั้น 3 ที่ญาติคนนี้มีสิทธิ์ขึ้น: ไม่ใช่หัวหน้ากรม ไม่มีคนครอง และทั้งตระกูลมีญาติขั้นนี้ได้ครั้งละคน */
+export function luangPost(ctx: Ctx, c: Character): OfficePostDef | undefined {
+  const L = ctx.content.balance.kinPrestige.luang;
+  const post = postOf(ctx, c);
+  const dept = deptOf(ctx, c);
+  const next = post?.rank === 2 ? dept.posts.find((p) => p.rank === 3) : undefined;
+  if (!post || !next || !dept.posts.some((p) => p.rank > 3)) return undefined;
+  const day = ctx.state.meta.day;
+  const blamed = c.marks?.['office:blamed'];
+  if ((c.serviceYears ?? 0) < L.years || (day - c.office!.sinceDay) / 365 < post.minYears || (c.skills[DEPT_SKILL[dept.id] ?? ''] ?? 0) < L.skill) return undefined;
+  if (blamed !== undefined && day - blamed < L.clean * 365) return undefined;
+  const others = Object.values(ctx.state.characters).filter((o) => o !== c && isAlive(o) && !!o.office);
+  // ตัวที่เล่นอยู่กรมเดียวกัน: ที่ว่างเดียวเหลือไว้ให้เขา
+  if (next.unique && (holderOf(ctx, dept, next, c) || others.some((o) => o.id === ctx.state.meta.playerCharacterId && o.office!.deptId === dept.id))) return undefined;
+  return others.some((o) => o.id !== ctx.state.meta.playerCharacterId && (postOf(ctx, o)?.rank ?? 0) >= 3) ? undefined : next;
+}
+
+/** เรื่องของญาติที่มาถึงเรือนเรา (event kin.*) */
+export interface KinNews { event: 'kin.raised' | 'kin.case'; bindings: Record<string, Character['id']>; vars: Record<string, TagId> }
+
+/** ปีก่อนผลัดแผ่นดินหรือเปลี่ยนการปกครอง → คดีของคนตำแหน่งใหญ่ตามมาในปีนี้ */
+function afterSuccession(ctx: Ctx, year: number): string | undefined {
+  const last = ctx.content.history.find((h) => h.kind === 'succession' && h.year === year - 1);
+  return last && (last.tag === 'history:revolution_2475' ? 'หลังเปลี่ยนการปกครอง' : 'หลังผลัดแผ่นดิน');
+}
+
+/** 1 ม.ค.: รายได้ เลื่อน และความผิดของญาติที่เคยฝากไว้ · บอกผู้เล่นเมื่อเป็นญาติในวงที่คนนับ (kinNear) */
+export function sonCareerYearTick(ctx: Ctx): { lines: string[]; events: KinNews[] } {
   const S = ctx.state;
   const B = O(ctx);
+  const N = ctx.content.balance.kinPrestige;
   const me = S.characters[S.meta.playerCharacterId];
   const mate = isAlive(me) ? livingSpouse(ctx, me)?.id : undefined;
-  const out: string[] = [];
+  const lines: string[] = [];
+  const events: KinNews[] = [];
+  const upheaval = afterSuccession(ctx, yearOf(ctx, S.meta.day));
   for (const c of Object.values(S.characters)) {
     if (!placed(c) || !isAlive(c) || c.id === me?.id || c.id === mate) continue;
     const mine = isAlive(me) && !!raiseTie(ctx, me, c);
-    const say = (lines: string[]) => { if (mine) out.push(...lines); };
+    const tie = me && kinNear(ctx, me, c)?.tie;
+    const say = (more: string[]) => { if (mine || tie) lines.push(...more); };
+    const news = (event: KinNews['event'], title: string, vars: Record<string, string> = {}) => {
+      if (me && tie && hearsKin(ctx, me)) events.push({ event, bindings: { actor: me.id, kinsman: c.id }, vars: { tie, post: title as TagId, ...vars as Record<string, TagId> } });
+    };
     const post = must(postOf(ctx, c), 'post');
     c.social.wealth += Math.round(officeIncome(ctx, post.sakdina) * B.keep * 10) / 10; // ที่เหลือใช้กินอยู่ของเขาเอง
     c.serviceYears = (c.serviceYears ?? 0) + 1;
@@ -134,15 +165,30 @@ export function sonCareerYearTick(ctx: Ctx): string[] {
       continue;
     }
     if (whereabouts(ctx, c) !== 'home') continue;
+    if (post.rank >= 3 && upheaval && ctx.rng.chance(N.trialChance)) {
+      const title = postName(ctx, c);
+      const said = applyCareer(ctx, c, 'remove');
+      kinFall(ctx, c, 'trial');
+      say([`${c.name}มีคนฟ้อง${upheaval}`, ...said]);
+      news('kin.case', title, { upheaval });
+      continue;
+    }
     if (ctx.rng.chance(B.offence)) {
-      say([`${c.name}ทำผิดในราชการ`, ...withPrestige(ctx, c, () => applyCareer(ctx, c, post.rank > 1 ? 'demote' : 'remove'), -1)]);
-      if (mine) out.push(...blamePatron(ctx, me!, c), ...blameFriend(ctx, me!, c));
+      const said = applyCareer(ctx, c, post.rank > 1 ? 'demote' : 'remove');
+      c.marks = { ...c.marks, 'office:blamed': S.meta.day };
+      kinFall(ctx, c, c.office ? 'demoted' : 'removed');
+      say([`${c.name}ทำผิดในราชการ`, ...said]);
+      if (mine) lines.push(...blamePatron(ctx, me!, c), ...blameFriend(ctx, me!, c));
       continue;
     }
     const years = Math.floor((S.meta.day - c.office!.sinceDay) / 365);
     const next = deptOf(ctx, c).posts.find((p) => p.rank === post.rank + 1);
-    // ลูกไต่ได้ถึงขั้นสอง ตำแหน่งที่มีคนเดียวเหลือไว้ให้ผู้เล่น
-    if (post.rank === 1 && next && years >= post.minYears && ctx.rng.chance(promoteChance(ctx, c))) say(withPrestige(ctx, c, () => applyCareer(ctx, c, 'promote')));
+    if (post.rank === 1 && next && years >= post.minYears && ctx.rng.chance(promoteChance(ctx, c))) say(risen(ctx, c, applyCareer(ctx, c, 'promote')));
+    // ขั้นสามขึ้นได้ครั้งละคน ขั้นสี่ขึ้นไปเหลือไว้ให้ผู้เล่น
+    else if (luangPost(ctx, c) && ctx.rng.chance(N.luang.chance)) {
+      say(risen(ctx, c, applyCareer(ctx, c, 'promote')));
+      news('kin.raised', postName(ctx, c));
+    }
   }
-  return out;
+  return { lines, events };
 }

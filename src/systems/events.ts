@@ -39,6 +39,7 @@ import { takeSurname } from './surname';
 import { freeAllSlaves, landOf } from './servants';
 import { practice, studying, trackOfSkill, train } from './skillxp';
 import { addStress, meritWeight } from './stress';
+import { addPrestige, dynastyOf, kinFall } from './prestige';
 
 // ============================================================================
 // Contextual Event Injection
@@ -753,6 +754,8 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
       }
       case 'career':
         report.notes.push(...applyCareer(ctx, ch, e.action, e.dept));
+        // ผัวของตัวที่เล่นต้องโทษ บ้านเราเสียหน้าด้วย
+        if (ch !== p.actor && (e.action === 'demote' || e.action === 'remove')) kinFall(ctx, ch, ch.office ? 'demoted' : 'removed');
         break;
       case 'chore':
         report.notes.push(...applyChore(ctx, ch, e.action, p.instance.vars, e.teacher ? who(e.teacher) : undefined, e.factor));
@@ -814,9 +817,8 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       }
       case 'prestige': {
-        const dyn = ch.dynastyId ? ctx.state.dynasties[ch.dynastyId] : undefined;
         // บารมีที่ได้จากการกระทำขึ้นกับบุญ ส่วนบารมีที่เสียไม่ลดตามบุญ
-        if (dyn) dyn.prestige += e.delta > 0 ? e.delta * meritEffectiveness(ch) : e.delta;
+        addPrestige(ctx, dynastyOf(ctx, ch), e.delta > 0 ? e.delta * meritEffectiveness(ch) : e.delta, 'deed', { event: p.def.id });
         break;
       }
     }
@@ -851,7 +853,7 @@ function applyLegendTruth(ctx: Ctx, teller: Character, legendId: string | undefi
   if (action === 'keep') return [`${teller.name}เก็บเรื่องจริงไว้คนเดียว ตำนานยังเล่ากันอย่างเดิม`];
   const dyn = ctx.state.dynasties[legend.dynastyId];
   const lost = Math.round(legend.divergence * 5 * 10) / 10;
-  if (dyn) dyn.prestige = Math.max(0, dyn.prestige - lost);
+  addPrestige(ctx, dyn, -lost, 'deed', 'เรื่องจริงของตำนาน');
   legend.current = structuredClone(legend.truth);
   legend.divergence = 0;
   if (action === 'record') legend.writtenRecord = true;

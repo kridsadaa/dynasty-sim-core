@@ -105,7 +105,8 @@
       "tags": [
         "situation:feast",
         "event:family.promoted_home",
-        "event:family.heir_slighted"
+        "event:family.heir_slighted",
+        "event:kin.raised"
       ],
       "alt": "สำรับข้าวกับปลาแห้งบนถาดไม่มีขา",
       "width": 1024,
@@ -1960,7 +1961,8 @@
       "file": "art/scene.accused.webp",
       "style": "reality",
       "tags": [
-        "event:career.reported"
+        "event:career.reported",
+        "event:kin.case"
       ],
       "alt": "ชายคนหนึ่งเข้ามาในกรมแล้วทุกคนเงียบ คู่ปรับกำลังฟ้องเจ้ากรม",
       "width": 1024,

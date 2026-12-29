@@ -1,6 +1,6 @@
 import { EngineClient, requestPersistentStorage } from './engine/client';
 import type {
-  AchievementView, CharacterView, Command, LivelihoodView, ChoiceResult, ChronicleCard, ClockState, DeathNotice, DynastyView, HouseholdView, InteractionView, MatchView, EndingView, EventView, InspectView, IntentPlanView, KnownPersonView, LogKind, SaveSlotInfo,
+  AchievementView, CharacterView, Command, LivelihoodView, ChoiceResult, ChronicleCard, ClockState, DeathNotice, DynastyView, FameLine, HouseholdView, InteractionView, MatchView, EndingView, EventView, InspectView, IntentPlanView, KnownPersonView, LogKind, SaveSlotInfo,
   SkillsView, SkillTrackView, StatusBadge, TreeView, VitalRow,
   Push,
 } from './engine/protocol';
@@ -899,7 +899,7 @@ function renderSkillsAndLegacies() {
     $('skills').replaceChildren(...skillPanel(s));
   }
   const d = latestDynasty;
-  const dKey = JSON.stringify([d?.name, d?.prestige, d?.isHead, d?.nextLegacyCost, d?.legacies, pickedNode.legacy, !!artManifest]);
+  const dKey = JSON.stringify([d?.name, d?.prestige, d?.fame, d?.isHead, d?.nextLegacyCost, d?.legacies, pickedNode.legacy, !!artManifest]);
   if (d && shownRoots.legacy !== dKey) {
     shownRoots.legacy = dKey;
     const tracks = d.legacies.map((tr): RootTrack => ({
@@ -910,7 +910,7 @@ function renderSkillsAndLegacies() {
     }));
     $('legacy').replaceChildren(
       medalHead('page.legacy', `มรดกตระกูล${d.name}`),
-      el('div', `บารมีตระกูล ${d.prestige} · ขั้นถัดไปใช้ ${d.nextLegacyCost} · มรดกติดตัวลูกหลานทุกรุ่น${d.isHead ? '' : ' · เฉพาะผู้นำตระกูลจารึกได้'}`, 'muted'),
+      fameRow(d, ` · ขั้นถัดไปใช้ ${d.nextLegacyCost} · มรดกติดตัวลูกหลานทุกรุ่น${d.isHead ? '' : ' · เฉพาะผู้นำตระกูลจารึกได้'}`, 'muted', 'บารมีตระกูล'),
       ...rootTree('legacy', d.name, tracks, (t, n) => {
         const out: HTMLElement[] = [el('div', t.note, 'muted')];
         if (n.ready) {
@@ -1386,17 +1386,61 @@ async function openPlan(targetId: string, kind: string, playingBefore?: boolean)
   openModal(el('h2', plan.title), el('p', plan.text), ...(plan.replaces ? [el('p', plan.replaces, 'triggered')] : []), ...buttons, row);
 }
 
+/** ที่มาของบารมีตระกูล — เปิดด้วยการแตะเลขบารมี ใช้ได้ทั้งนิ้วและคีย์บอร์ด */
+async function openFame(d: DynastyView) {
+  if (modalOpen()) return;
+  const wasPlaying = clock.playing;
+  if (wasPlaying) await clockCmd({ type: 'pause' });
+  if (modalOpen()) return;
+  const resume = () => {
+    if (wasPlaying && !modalOpen()) void clockCmd({ type: 'play' });
+  };
+  const f = d.fame;
+  const part = (title: string, lines: FameLine[], note?: string) => {
+    if (!lines.length) return [];
+    const ul = el('ul', undefined, 'fame');
+    for (const l of lines) {
+      const li = el('li');
+      li.append(el('span', l.text), el('span', l.amount, l.tone));
+      ul.append(li);
+    }
+    return [el('h3', title), ul, ...(note ? [el('p', note, 'muted')] : [])];
+  };
+  const row = el('div', undefined, 'row');
+  row.append(leave('ปิด', () => { closeModal(); resume(); }));
+  openModal(
+    el('h2', `บารมีตระกูล ${d.prestige}`),
+    ...(f.year ? part(`ปีนี้ ${f.year}`, f.thisYear) : [el('p', 'ปีนี้ยังไม่ขึ้นไม่ลง')]),
+    ...part('ญาติที่รับราชการอยู่', f.kin, f.kinNote),
+    ...part(`รวมตั้งแต่ พ.ศ. ${f.since}`, f.sums),
+    ...part('ก่อนหน้านี้', f.past),
+    el('p', f.decay, 'muted'),
+    row,
+  );
+}
+const fameButton = (d: DynastyView, label = 'บารมี') => {
+  const b = button(`${label} ${d.prestige}`, () => void openFame(latestDynasty ?? d), 'fame-link');
+  b.setAttribute('aria-label', `${label} ${d.prestige} ดูที่มา`);
+  return b;
+};
+/** บรรทัดที่ขึ้นต้นด้วยเลขบารมีให้แตะ */
+const fameRow = (d: DynastyView, rest: string, cls?: string, label?: string) => {
+  const line = el('div', undefined, cls);
+  line.append(fameButton(d, label), rest);
+  return line;
+};
+
 function renderDynasty(v: DynastyView) {
   latestDynasty = v;
   renderSkillsAndLegacies();
   const box = $('dynasty');
   const head = el('div', undefined, 'panelhead');
   head.append(el('h2', v.name), button('มรดกและตำนาน', () => showTab('legacy'), 'small'));
-  drawIfChanged($('sideDynasty'), [v.name, v.surname, v.prestige, v.livingMembers], () => $('sideDynasty').replaceChildren(
-    head, ...(v.surname ? [el('div', `นามสกุล ${v.surname}`)] : []), el('div', `บารมี ${v.prestige} · สมาชิกที่ยังมีชีวิต ${v.livingMembers} คน`)));
+  drawIfChanged($('sideDynasty'), [v.name, v.surname, v.prestige, v.fame, v.livingMembers], () => $('sideDynasty').replaceChildren(
+    head, ...(v.surname ? [el('div', `นามสกุล ${v.surname}`)] : []), fameRow(v, ` · สมาชิกที่ยังมีชีวิต ${v.livingMembers} คน`)));
   box.replaceChildren(el('h2', `ตระกูล${v.name}`));
   if (v.surname) box.append(el('div', `นามสกุล ${v.surname}`));
-  box.append(el('div', `บารมี ${v.prestige} · สมาชิกที่ยังมีชีวิต ${v.livingMembers} · ผังตระกูล ${v.familyNodes} คน`));
+  box.append(fameRow(v, ` · สมาชิกที่ยังมีชีวิต ${v.livingMembers} · ผังตระกูล ${v.familyNodes} คน`));
   const unlockedLegacies = v.legacies.filter((l) => l.level > 0).map((l) => `${l.name} ขั้น ${l.level}`);
   if (unlockedLegacies.length) {
     box.append(el('div', `มรดกตระกูล: ${unlockedLegacies.join(' · ')}`, 'muted'));

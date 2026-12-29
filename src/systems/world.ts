@@ -33,6 +33,7 @@ import { promiseToday } from './promise';
 import { promiseDayEvent, raiseYearEvent } from './raiseMenu';
 import { raisingYearTick } from './raising';
 import { sonCareerYearTick } from './sonCareer';
+import { kinPrestigeYearTick } from './prestige';
 import { allowedAt, whereabouts } from './whereabouts';
 import { bargeToday } from './barge';
 import { epidemicToday } from './epidemic';
@@ -340,7 +341,9 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const inEvents = out.flatMap((o) => (o.type === 'event' ? Object.values(o.prepared.instance.bindings) : []));
     for (const line of meetPeople(ctx, inEvents)) out.push({ type: 'log', kind: 'people', line });
     // ราชการ: ถวายตัว รายได้ตามตำแหน่ง เลื่อนยศ/ถูกลงโทษ
-    for (const line of sonCareerYearTick(ctx)) out.push({ type: 'log', kind: 'career', line });
+    const kin = sonCareerYearTick(ctx);
+    for (const line of kin.lines) out.push({ type: 'log', kind: 'career', line });
+    if (atHome) for (const n of kin.events) out.push({ type: 'event', prepared: prepareEvent(ctx, n.event, n.bindings, n.vars) });
     const career = careerYearTick(ctx);
     for (const line of career.lines) out.push({ type: 'log', kind: 'career', line });
     // ไปทัพอยู่: ถวายตัว/ฝากตัว/เข้าเฝ้ารับยศรอปีหน้า (careerYearTick ทอยใหม่ทุกปี)
@@ -349,6 +352,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const husband = atHome ? husbandYearTick(ctx) : { lines: [], event: null };
     for (const line of husband.lines) out.push({ type: 'log', kind: 'career', line });
     if (husband.event) out.push({ type: 'event', prepared: husband.event });
+    kinPrestigeYearTick(ctx);
     // ญาติใกล้ชิดของผู้เล่นตายปีนี้ → งานศพ (คนที่ใกล้ที่สุด)
     const mourning = home(() => kinDeathEvent(ctx));
     if (mourning) {

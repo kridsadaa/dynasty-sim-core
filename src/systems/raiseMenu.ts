@@ -126,7 +126,7 @@ export function raiseActions(ctx: Ctx, me: Character, child: Character): Interac
     const P = B(ctx).palace;
     if (palace !== null) out.push(asWish(ctx, me, child, 'palace', undefined, palace, { id: 'raise_palace', group: 'future', label: 'ไปหัดงานกับผู้ใหญ่ฝ่ายในวัง', hint: `${palaceSponsor(ctx, me) ?? ''}พาไปฝาก · ค่าของ ${P.entryCost} ตำลึง แล้วปีละ ${P.cost} ตำลึง · ไม่ได้อยู่เรือนจนอายุ ${P.leaveAge} แต่รับกลับก่อนได้` }));
     const office = officeGate(ctx, me, child);
-    out.push(...opener('office', 'future', 'ฝากเข้ารับราชการ…', office, 'ผู้ใหญ่อาจไม่รับ · รายได้เป็นของเขาเอง', 'ยังไม่มีกรมที่วิชาถึง', office === undefined ? officeRows(ctx, me, child) : []));
+    out.push(...opener('office', 'future', 'ฝากเข้ารับราชการ…', office, `ผู้ใหญ่อาจไม่รับ · รายได้เป็นของเขาเอง · มีตำแหน่งแล้วตระกูลได้บารมีทุกปี ถ้าเขาทำผิดในราชการ ตระกูลเสียหน้าด้วย`, 'ยังไม่มีกรมที่วิชาถึง', office === undefined ? officeRows(ctx, me, child) : []));
   }
   if (!child.promise) {
     const promise = promiseGate(ctx, me, child);
@@ -274,7 +274,7 @@ export function raiseActHints(ctx: Ctx, me: Character, child: Character, action:
     const d = ctx.content.offices.departments.find((x) => x.id === dept);
     const first = d?.posts.find((p) => p.rank === 1);
     const fit = deptNature(child, dept);
-    return first ? [{ icon: 'chain', text: `${n}ได้ศักดินา ${first.sakdina}`, tone: 'good' }, { icon: 'legacy', text: 'ตระกูลได้หน้า', tone: 'good' }, ...(fit >= 0.6 ? [{ icon: 'people' as const, text: 'นิสัยเข้ากับงาน เลื่อนง่าย', tone: 'good' as const }] : fit <= 0.4 ? [{ icon: 'people' as const, text: 'นิสัยไม่เข้ากับงาน เลื่อนยาก', tone: 'warn' as const }] : [])] : [];
+    return first ? [{ icon: 'chain', text: `${n}ได้ศักดินา ${first.sakdina}`, tone: 'good' }, { icon: 'legacy', text: 'ตระกูลได้หน้า และได้บารมีทุกปีที่เขารับราชการ', tone: 'good' }, { icon: 'risk', text: 'เขาทำผิดเมื่อไร ตระกูลเสียหน้าด้วย', tone: 'warn' }, ...(fit >= 0.6 ? [{ icon: 'people' as const, text: 'นิสัยเข้ากับงาน เลื่อนง่าย', tone: 'good' as const }] : fit <= 0.4 ? [{ icon: 'people' as const, text: 'นิสัยไม่เข้ากับงาน เลื่อนยาก', tone: 'warn' as const }] : [])] : [];
   }
   if (action === 'feast') return [{ icon: 'money', text: `จ่าย ${B(ctx).palace.feastCost} ตำลึง`, tone: 'bad' }, { icon: 'talk', text: `${n}รักเรามากขึ้น`, tone: 'good' }];
   if (action === 'leaveOffice') return [{ icon: 'people', text: `${n}ไม่ได้รับราชการแล้ว`, tone: 'warn' }];

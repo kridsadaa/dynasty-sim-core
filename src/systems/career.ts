@@ -8,6 +8,7 @@ import { perkSum } from './perks';
 import { hasPerk, legacyLevel, SKILL_TRACKS } from './skills';
 import { institutionActive } from './eras';
 import { relationStrength, tradeOf } from './acquaintance';
+import { addPrestige, dynastyOf } from './prestige';
 import { whereabouts } from './whereabouts';
 
 // ============================================================================
@@ -122,11 +123,11 @@ export function eligibleDepartments(ctx: Ctx, ch: Character): DepartmentDef[] {
     (d.requires ?? []).every((c) => c.type !== 'skill' || (ch.skills[c.skill] ?? 0) >= (c.min ?? 0)));
 }
 
-function addPrestige(ctx: Ctx, ch: Character, delta: number): void {
-  const dyn = ch.dynastyId ? ctx.state.dynasties[ch.dynastyId] : undefined;
-  if (!dyn) return;
+/** บารมีจากตำแหน่งของตัวที่เล่น — ของญาติคิดแยกใน sonCareer.ts และ prestige.ts */
+function postPrestige(ctx: Ctx, ch: Character, delta: number, what: string): void {
+  if (ch.id !== ctx.state.meta.playerCharacterId) return;
   const mult = delta > 0 && (legacyLevel(ctx, ch, 'court') >= 2 || legacyLevel(ctx, ch, 'warrior') >= 3) ? 1.25 : 1;
-  dyn.prestige = Math.max(0, dyn.prestige + delta * mult);
+  addPrestige(ctx, dynastyOf(ctx, ch), delta * mult, 'post', what);
 }
 
 /** ผู้ใหญ่ที่ฝากตัวไว้ ยังมีชีวิตและยังเอ็นดู (ความผูกพันถึงเกณฑ์) */
@@ -206,6 +207,16 @@ function removalFine(ctx: Ctx, ch: Character): number {
   return (ch.offences ?? 0) >= C.removeAtOffence ? Math.round(Math.max(0, ch.social.wealth) * C.removedWealthShare) : 0;
 }
 
+/** ตำแหน่งที่มีคนเดียวและญาติครองอยู่: เขาขอพักให้ตัวที่เล่นรับต่อ — ไม่มีสองคนในตำแหน่งเดียว และทางราชการของตัวที่เล่นไม่ถูกขวาง */
+function giveWay(ctx: Ctx, ch: Character, post: OfficePostDef): string[] {
+  if (!post.unique) return [];
+  const old = holderOf(ctx, deptOf(ctx, ch), post, ch);
+  return old ? [`${old.name}ขอออกจากตำแหน่งให้${ch.name}รับต่อ`, ...applyCareer(ctx, old, 'retire').slice(1)] : [];
+}
+/** คนอื่นที่ครองตำแหน่งนี้อยู่ */
+export const holderOf = (ctx: Ctx, dept: DepartmentDef, post: OfficePostDef, but?: Character): Character | undefined =>
+  Object.values(ctx.state.characters).find((c) => c !== but && isAlive(c) && c.office?.postId === post.id && c.office.deptId === dept.id);
+
 /** ทำ action ราชการจาก effect ของ event — คืนบรรทัด log */
 export function applyCareer(ctx: Ctx, ch: Character, action: CareerAction, deptId?: string): string[] {
   const C = ctx.content.balance.career;
@@ -253,7 +264,7 @@ export function applyCareer(ctx: Ctx, ch: Character, action: CareerAction, deptI
       const next = to && post?.rank === 0 ? postAt(to, 1) : undefined;
       if (!to || !next) return [];
       setPost(ctx, ch, next, to);
-      addPrestige(ctx, ch, C.promotePrestige * next.rank);
+      postPrestige(ctx, ch, C.promotePrestige * next.rank, `ได้เป็น${postName(ctx, ch)}`);
       return [`${ch.name}ได้เป็น${ch.social.title ?? next.label.th} สังกัด${to.label.th} ถือศักดินา ${next.sakdina}`];
     }
     case 'enter_dept': {
@@ -269,14 +280,14 @@ export function applyCareer(ctx: Ctx, ch: Character, action: CareerAction, deptI
       const next = post && postAt(dept, post.rank + 1);
       if (!next) return [];
       setPost(ctx, ch, next, dept);
-      addPrestige(ctx, ch, C.promotePrestige * next.rank);
-      return [`${ch.name}ได้เลื่อนเป็น${ch.social.title ?? next.label.th} ${dept.label.th} ถือศักดินา ${next.sakdina}`];
+      postPrestige(ctx, ch, C.promotePrestige * next.rank, `ได้เป็น${postName(ctx, ch)}`);
+      return [`${ch.name}ได้เลื่อนเป็น${ch.social.title ?? next.label.th} ${dept.label.th} ถือศักดินา ${next.sakdina}`, ...giveWay(ctx, ch, next)];
     }
     case 'demote': {
       const prev = post && postAt(dept, post.rank - 1);
       if (!post) return [];
       // ตกจากตำแหน่งไม่ถือเป็นความอัปยศ (lore: social.court_punishments_1680s) — แต่บารมีตระกูลยังลด
-      addPrestige(ctx, ch, -C.promotePrestige * post.rank * 0.5);
+      postPrestige(ctx, ch, -C.promotePrestige * post.rank * 0.5, 'ถูกลดตำแหน่ง');
       if (!prev) return applyCareer(ctx, ch, 'remove');
       setPost(ctx, ch, prev);
       return [`${ch.name}ถูกลดลงเป็น${ch.social.title ?? prev.label.th} ศักดินา ${prev.sakdina}`, ...blamePatron(ctx, ch), ...blameFriend(ctx, ch)];

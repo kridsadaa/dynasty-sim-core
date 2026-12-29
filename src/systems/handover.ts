@@ -15,6 +15,7 @@ import { endRaising } from './raised';
 import { drawFictionEvents } from './fiction';
 import { CAPTIVE_TAG, fallLeaverLines, unearthBuried, WAR_CASH_LOSS_MULT, warCaptureMult, warDeathMult, warWhere } from './war';
 import { addStress, meritWeight } from './stress';
+import { addPrestige, newPrestigeGeneration } from './prestige';
 
 // ============================================================================
 // Generational Handover — เรียกเมื่อตัวละครผู้เล่นตาย
@@ -260,6 +261,9 @@ const DRIFT_LABEL: Record<DriftOp, string> = {
   conflate: 'ปนกับเรื่องของบรรพบุรุษที่มีชื่อเสียงกว่า',
 };
 
+/** ส่วนของบารมีที่หายไปเมื่อเปลี่ยนรุ่น */
+export const prestigeDecay = (ctx: Ctx, dyn: Dynasty): number => ctx.content.balance.inheritance.prestigeDecay * ((dyn.legacies?.kin ?? 0) >= 4 ? 0.5 : 1);
+
 export function performHandover(
   ctx: Ctx, deceasedId: Character['id'], chosenHeirId?: Character['id'], opts: { asPlayer?: boolean } = {},
 ): HandoverReport {
@@ -281,6 +285,7 @@ export function performHandover(
   const heirNode = must(ctx.state.familyNodes[heir.familyNodeId], 'heir node');
 
   // [4] funeral
+  if (opts.asPlayer !== false) newPrestigeGeneration(ctx, dyn);
   const funeralLine = holdFuneral(ctx, dead);
   if (funeralLine) log.push(funeralLine);
 
@@ -291,10 +296,10 @@ export function performHandover(
   log.push(...estate.lines);
 
   // [6] social
-  dyn.prestige *= 1 - B.prestigeDecay * (dyn.legacies?.kin && dyn.legacies.kin >= 4 ? 0.5 : 1);
+  addPrestige(ctx, dyn, -dyn.prestige * prestigeDecay(ctx, dyn), 'decay', 'เปลี่ยนรุ่น');
   // ตายจากการกระทำกล้าที่เลือกเอง: คนเล่าขานถึงความกล้า ตระกูลได้บารมี (ไม่ลงโทษผู้สืบที่ต้องเสียพ่อแม่ไปเพราะผู้เล่นกล้า)
   if (dead.deathCause && B.heroicDeathCauses.includes(dead.deathCause)) {
-    dyn.prestige += B.heroicDeathPrestige;
+    addPrestige(ctx, dyn, B.heroicDeathPrestige, 'funeral', `${dead.name}จากไปด้วยความกล้า`);
     log.push(`${dead.name}จากไปด้วยความกล้า คนในย่านเล่าขานชื่อ ตระกูลได้บารมีเพิ่ม ${B.heroicDeathPrestige}`);
   }
   // ผู้เล่นตายขณะที่ผู้นำตระกูล (เช่น บิดา) ยังอยู่ → ตำแหน่งผู้นำไม่เปลี่ยนมือ
@@ -420,10 +425,10 @@ function holdFuneral(ctx: Ctx, dead: Character): string | null {
   const funeral = Math.max(0, Math.min(wanted, dead.social.wealth));
   dead.social.wealth -= funeral;
   const dyn = dead.dynastyId ? ctx.state.dynasties[dead.dynastyId] : undefined;
-  if (dyn) dyn.prestige += funeral * B.funeralPrestigePerTamlueng;
+  addPrestige(ctx, dyn, funeral * B.funeralPrestigePerTamlueng, 'funeral', `งานศพ${dead.name}`);
   // หัวหน้าตระกูลที่คนนับถือ: คนมางานศพมาก ตระกูลได้หน้า — มีเพดาน (meritWeight)
   const mourned = dyn && dyn.headNodeId === dead.familyNodeId ? ctx.content.balance.life.meritFuneralPrestige * Math.max(0, meritWeight(dead.merit)) : 0;
-  if (dyn) dyn.prestige += mourned;
+  addPrestige(ctx, dyn, mourned, 'funeral', `งานศพ${dead.name}`);
   dead.merit += funeral * 0.01;
   const node = ctx.state.familyNodes[dead.familyNodeId];
   if (node?.summary) node.summary.merit = dead.merit; // snapshot ทำไปแล้วตอน markDead — บุญจากงานศพต้องตามไปด้วย
@@ -697,7 +702,7 @@ export function applyHistoricalShocks(ctx: Ctx, year: number, day = 0): string[]
         it.value *= 1 - loss;
         it.condition = clamp01(it.condition - loss);
       }
-      if (purged) dyn.prestige *= 0.5;
+      if (purged) addPrestige(ctx, dyn, -dyn.prestige * 0.5, 'purge', 'ถูกริบราชบาตร');
     }
     // คนตาย: คนในตระกูล หรือทุกคนในฉากเมื่อเป็นโรคระบาด/ข้าวยาก (lore: event.cholera_*, event.famine_2310_2313)
     // ศึกหลังเสียกรุงเสี่ยงเฉพาะคนวัยถูกเกณฑ์ (ages) — ตัวเลขของเกม พงศาวดารไม่มียอดตายฝ่ายไทย

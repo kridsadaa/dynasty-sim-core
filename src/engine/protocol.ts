@@ -613,11 +613,29 @@ export interface LegacyTrackView {
   steps: Array<{ tier: number; name: string; desc: string; unlocked: boolean }>;
 }
 
+/** ที่มาของบารมีตระกูล — แตะเลขบารมีแล้วเห็น */
+export interface FameView {
+  /** "+1.1" · ไม่มีอะไรเปลี่ยนปีนี้ = null */
+  year: string | null;
+  thisYear: FameLine[];
+  /** ญาติที่ครองตำแหน่งอยู่ และแต้มต่อปี */
+  kin: FameLine[];
+  kinNote: string;
+  /** ปีที่เริ่มนับยอดรุ่นนี้ */
+  since: number | null;
+  sums: FameLine[];
+  /** เรื่องก่อนปีนี้ ใหม่สุดก่อน */
+  past: FameLine[];
+  decay: string;
+}
+export interface FameLine { text: string; amount: string; tone: 'good' | 'bad' | 'info' }
+
 export interface DynastyView {
   name: string;
   /** นามสกุลที่จดแล้ว (หลัง 2456) */
   surname?: string;
   prestige: number;
+  fame: FameView;
   isHead: boolean;
   nextLegacyCost: number;
   legacies: LegacyTrackView[];

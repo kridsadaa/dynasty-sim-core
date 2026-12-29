@@ -10,6 +10,7 @@ import { institutionActive } from './eras';
 import { bandEffects, easeStress } from './stress';
 import { crowdYear, ownPlots } from './branching';
 import { boardCost, growProblem, grown, houseName, houseSettles, isHut, lostRoom, salvage, sheltered } from './house';
+import { addPrestige, dynastyOf } from './prestige';
 
 // ============================================================================
 // เรือน ที่ดิน และบ่าวไพร่
@@ -258,8 +259,7 @@ export function freeHouseholdSlave(ctx: Ctx, me: Character): string {
   hh.lastFreedDay = ctx.state.meta.day;
   r.that--;
   me.merit += 3;
-  const dyn = me.dynastyId ? ctx.state.dynasties[me.dynastyId] : undefined;
-  if (dyn) dyn.prestige += 0.5;
+  addPrestige(ctx, dynastyOf(ctx, me), 0.5, 'home', 'ปล่อยทาสเป็นไท');
   return `${me.name}ปล่อยทาสให้พ้นค่าตัวเป็นไท 1 คน ได้บุญกุศลใหญ่ (เหลือทาส ${r.that} คน)`;
 }
 
@@ -351,8 +351,7 @@ export function servantsYearTick(ctx: Ctx, householdId: HouseholdId): string[] {
   // ชาวบ้านพูดถึงนายที่ดูแลคนในเรือน — ใจกว้างได้บุญ ตระหนี่เสียหน้า
   if (r.that) {
     head.merit += care.merit;
-    const dyn = head.dynastyId ? ctx.state.dynasties[head.dynastyId] : undefined;
-    if (dyn) dyn.prestige += care.prestige + (hh.slaveTask === 'guard' ? 0.2 : 0);
+    addPrestige(ctx, dynastyOf(ctx, head), care.prestige + (hh.slaveTask === 'guard' ? 0.2 : 0), 'home', 'การดูแลทาสในเรือน', true);
   }
   return log;
 }
