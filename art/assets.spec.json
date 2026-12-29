@@ -8335,6 +8335,36 @@
       "alt": "พานขันหมากวางเรียงอยู่กลางเรือน ผู้ใหญ่ผมขาวกับลูกนั่งคุยกันอยู่ด้านหลัง",
       "subject": "Trays of wedding gifts in the hall; behind them a white-haired parent and a grown child talk quietly.",
       "loreRefs": []
+    },
+    {
+      "id": "scene.slavewife_beg",
+      "style": "reality",
+      "tags": [
+        "event:slavewife.beg"
+      ],
+      "alt": "หญิงคุกเข่าพนมมือบนนอกชานยามค่ำ ห่อผ้าวางข้างตัว ชายสูงวัยนั่งฟังอยู่ห่างๆ",
+      "subject": "A woman kneels with a cloth bundle and begs leave of the master of the house at dusk.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.slavewife_fled",
+      "style": "reality",
+      "tags": [
+        "event:slavewife.fled"
+      ],
+      "alt": "ห้องข้างครัวว่างเปล่าก่อนรุ่งสาง เสื่อม้วนเก็บเรียบร้อย เตาไม่มีไฟ ประตูเปิดค้างไว้",
+      "subject": "Before dawn an empty room, the mat rolled, the stove cold, the door left open.",
+      "loreRefs": []
+    },
+    {
+      "id": "scene.visit_capital",
+      "style": "reality",
+      "tags": [
+        "event:visit.capital"
+      ],
+      "alt": "คนเดินทางหิ้วห่อผ้าลงเรือค้าที่ท่าน้ำหัวเมืองยามเช้า คนเรือถือถ่อรออยู่",
+      "subject": "Travellers board a covered trade boat at a provincial landing.",
+      "loreRefs": []
     }
   ]
 }
