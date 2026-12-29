@@ -119,9 +119,11 @@ export function offspringCount(ctx: Ctx, ch: Character, of: 'child' | 'grandchil
   return of === 'child' ? kids.length : new Set(kids.flatMap((id) => nodes[id]?.childIds ?? [])).size;
 }
 
-/** เคยเสียลูก/หลานไปแล้วอย่างน้อยหนึ่งคน */
+/** เคยเสียลูก/หลานไปแล้วอย่างน้อยหนึ่งคน — ถามที่ผังตระกูล เพราะคนตายถูกตัดออกจาก characters (prune.ts) */
 function offspringLost(ctx: Ctx, ch: Character, of: 'child' | 'grandchild'): boolean {
-  return Object.values(ctx.state.characters).some((c) => !isAlive(c) && tieClass(ctx, ch, c) === of);
+  const nodes = ctx.state.familyNodes;
+  const kids = nodes[ch.familyNodeId]?.childIds ?? [];
+  return (of === 'child' ? kids : kids.flatMap((k) => nodes[k]?.childIds ?? [])).some((id) => (nodes[id]?.deathYear ?? null) !== null);
 }
 
 const within = (n: number | undefined, c: { min?: number; max?: number }) => n !== undefined && n >= (c.min ?? -Infinity) && n <= (c.max ?? Infinity);

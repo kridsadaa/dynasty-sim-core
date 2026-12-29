@@ -448,8 +448,14 @@ export function namingEvent(ctx: Ctx, kid: Character, parent: Character, spouse:
   return prepareEvent(ctx, 'family.grandchild_naming', { actor: player.id, parent: parent.id, child: kid.id },
     gone ? {
       tell: (parent.householdId !== null && parent.householdId === player.householdId ? 'after_death' : 'after_death_away') as TagId,
-      gone: gone.name as TagId, tie: kinTie(ctx, player, gone)!.tie as TagId,
+      gone: `${kinWord(ctx, player, gone)}(${gone.name})` as TagId,
     } : {});
+}
+
+/** คำเรียกญาติที่ตายแล้ว ใช้คู่กับชื่อในวงเล็บ แบบเดียวกับ eventVars */
+function kinWord(ctx: Ctx, me: Character, dead: Character): string {
+  const { tie } = kinTie(ctx, me, dead)!;
+  return tie === 'kin:parent' ? (dead.sex === 'm' ? 'พ่อ' : 'แม่') : ctx.content.tags[tie]!.label.th;
 }
 
 /** คนใกล้ตัว (คู่ครอง ลูก พ่อแม่) ที่ตายในหนึ่งปีนี้ — คนล่าสุด */

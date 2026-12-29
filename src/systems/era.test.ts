@@ -134,7 +134,7 @@ test('ตั้งชื่อหลาน: ถามหลานคนแรก
   son.householdId = son.householdId === me.householdId ? null : me.householdId;
   const q = Array.from({ length: 40 }, () => namingEvent(ctx, second, son, bride)).find(Boolean)!;
   assert.notEqual(q.instance.vars['tell'], p.instance.vars['tell'], 'อยู่คนละเรือนใช้คนละบท');
-  assert.match(eventView(ctx, q, text).text, new RegExp(`เมีย${wife.name}`));
+  assert.match(eventView(ctx, q, text).text, new RegExp(`เมีย\\(${wife.name}\\)`));
   wife.deathDay = ctx.state.meta.day - 800;
   assert.equal(asks(second), 0, 'พ้นปีแล้ว');
 });
@@ -232,4 +232,19 @@ test('ทางเลือกของยุค: รถราง ตัดจ�
   assert.match(opts(2415, 'festival.barge_watch').find((o) => o.id === 'porch')!.text, /หมอบ/);
   for (const o of opts(2416, 'festival.barge_watch')) assert.doesNotMatch(o.text, /หมอบ/);
   assert.doesNotMatch(opts(2465, 'festival.temple_fair').find((o) => o.id === 'box')!.text, /คาดเชือก/);
+});
+
+test('บทที่พูดถึงหลานคนก่อนขึ้นได้จริงเมื่อหลานตายและถูกตัดออกจากรายชื่อแล้ว', () => {
+  const { ctx, me, add } = game(2380, false, 60);
+  const wife = add('f', 55), bride = add('f', 28);
+  const son = add('m', 30, { father: me, mother: wife });
+  marry(ctx, son, bride);
+  const lost = add('m', 3, { father: son, mother: bride }), kid = add('m', 0, { father: son, mother: bride });
+  const pick = () => tell(ctx, 'family.grandchild_naming', { actor: me.id, parent: son.id, child: kid.id });
+  assert.equal(pick(), 'event.grandchild_naming', 'หลานคนก่อนยังอยู่');
+  const node = ctx.state.familyNodes[lost.familyNodeId]!;
+  node.deathYear = 2379;
+  node.characterId = null as never;
+  delete ctx.state.characters[lost.id];
+  assert.match(pick(), /\.(spirit|again)$/);
 });
