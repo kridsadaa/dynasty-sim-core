@@ -1573,5 +1573,47 @@
   {"id": "src.bot_banknotes", "title": "วิวัฒนาการธนบัตรไทย (หน้าเว็บธนาคารแห่งประเทศไทย)", "kind": "secondary", "describesPeriod": [2394, 2489], "reliability": 4, "url": "https://www.bot.or.th/", "notes": "ปีเขียนไม่ระบุ แหล่งอื่นให้วันเริ่มต่างกันราวสองสัปดาห์"},
   {"id": "src.muay_nation_article", "title": "บทความเรื่องมวยไทยกับการสร้างรัฐชาติ (วารสารมนุษยศาสตร์และสังคมศาสตร์)", "kind": "secondary", "describesPeriod": [2411, 2489], "reliability": 3, "url": "https://so02.tci-thaijo.org/index.php/HUSOTSU/article/download/199975/139771", "notes": "ปีเขียนไม่ได้จดไว้ ไม่ให้ปีที่เลิกคาดเชือก"},
   {"id": "src.porphant_tsubouchi_2001", "title": "บทความเรื่องคนกรุงเทพฯ จากทะเบียนบ้าน พ.ศ. 2426 (Southeast Asian Studies 39(3), 2001; ชื่อเรื่องต้องตรวจซ้ำ)", "author": "Porphant Ouyyanont and Yoshihiro Tsubouchi", "kind": "secondary", "composedYear": 2544, "describesPeriod": [2426, 2426], "reliability": 4, "notes": "สรุปจากทะเบียนบ้านกรุงเทพฯ พ.ศ. 2426 ใช้ตาราง 4–5"},
-  {"id": "src.panya_provincial_2567", "title": "งานศึกษาเรือนปั้นหยาในหัวเมืองหลัง พ.ศ. 2435 (ชื่อเรื่องต้องตรวจซ้ำ)", "author": "พัชรีรัต หารไชย และคณะ", "kind": "secondary", "composedYear": 2567, "describesPeriod": [2435, 2489], "reliability": 3, "url": "https://doi.org/10.14456/bei.2024.18", "notes": "กรณีศึกษาเมืองเดียว"}
+  {"id": "src.panya_provincial_2567", "title": "งานศึกษาเรือนปั้นหยาในหัวเมืองหลัง พ.ศ. 2435 (ชื่อเรื่องต้องตรวจซ้ำ)", "author": "พัชรีรัต หารไชย และคณะ", "kind": "secondary", "composedYear": 2567, "describesPeriod": [2435, 2489], "reliability": 3, "url": "https://doi.org/10.14456/bei.2024.18", "notes": "กรณีศึกษาเมืองเดียว"},
+  {
+    "id": "src.bruguiere_1829",
+    "title": "Description of Siam in 1829 (จดหมายของบรูกีแยร์ แปลอังกฤษ พิมพ์ใน Journal of the Siam Society 96, 2008)",
+    "author": "Barthélemy Bruguière; แปลโดย Kennon Breazeale และ Michael Smithies",
+    "kind": "primary",
+    "composedYear": 2372,
+    "describesPeriod": [
+      2370,
+      2372
+    ],
+    "reliability": 2,
+    "url": "https://thesiamsociety.org/wp-content/uploads/2008/03/JSS_096_0e_BishopBarthelemyBruguiere_DescriptionOfSiam1829.pdf",
+    "notes": "บาทหลวงฝรั่งเศสที่อยู่บางกอก เล่าวัดด้วยน้ำเสียงดูแคลนเพราะเป็นคนต่างศาสนา ใช้เฉพาะลำดับพิธีและกิจวัตรที่บอกตรงๆ ไม่ใช้คำตัดสินของผู้เขียน"
+  },
+  {
+    "id": "src.mbu_monk_words_2563",
+    "title": "วิเคราะห์การใช้คำศัพท์สำหรับพระสงฆ์เพื่อการเรียนการสอนราชาศัพท์ (รายงานการวิจัย)",
+    "author": "ณัฐวุฒิ คล้ายสุวรรณ และคณะ สถาบันวิจัยญาณสังวร มหาวิทยาลัยมหามกุฏราชวิทยาลัย",
+    "kind": "secondary",
+    "composedYear": 2563,
+    "describesPeriod": [
+      2288,
+      2563
+    ],
+    "reliability": 3,
+    "url": "https://yri.mbu.ac.th/wp-content/uploads/2022/12/วิเคราะห์การใช้คำศัพท์สำหรับพระสงฆ์ฯ.pdf",
+    "notes": "งานสมัยใหม่ รวมคำที่ใช้กับพระสงฆ์ ไม่ได้บอกว่าแต่ละคำเริ่มใช้เมื่อไร"
+  },
+  {
+    "id": "src.mahavagga_iii_bmc",
+    "title": "The Buddhist Monastic Code II บทที่ 11 Rains-residence (สรุปมหาวรรค วัสสูปนายิกขันธกะ)",
+    "author": "Ṭhānissaro Bhikkhu",
+    "kind": "secondary",
+    "composedYear": 2550,
+    "describesPeriod": [
+      2288,
+      2489
+    ],
+    "reliability": 4,
+    "url": "https://www.dhammatalks.org/vinaya/bmc/Section0050.html",
+    "notes": "คำอธิบายพระวินัยบาลีโดยพระชาวอเมริกันสายวัดป่าไทย ใช้บอกว่ากติกาว่าอย่างไร ไม่ได้บอกว่าวัดไทยแต่ละสมัยทำตามแค่ไหน"
+  }
 ]
