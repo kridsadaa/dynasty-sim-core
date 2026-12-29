@@ -22,7 +22,7 @@ import { SKILL_TRACKS, perkById } from './perks';
 import { capitalAt, followCapital, placeOf } from './places';
 import { bootstrapScenario, START_YEAR } from './scenario';
 import { adjustBond, bond } from './will';
-import { YEARLY_HOME_EVENTS } from './world';
+import { advanceDay, YEARLY_HOME_EVENTS } from './world';
 
 const content = loadContent();
 const text = JSON.parse(readFileSync('public/content/text.th.json', 'utf8')) as Record<string, string>;
@@ -374,4 +374,24 @@ test('เซฟเก่า (ไม่มี meta.origin): ความรู้
   for (const c of [...knownLocals(back, me), ...Object.values(S.characters)]) assert.equal(c.perks, undefined);
   assert.equal(guideOf(back, me, 'martial'), undefined);
   assert.equal(childWrongEvent(back), null);
+});
+
+test('วันที่เข้าเป็นเณร ไม่มีงานวัดหรืองานบุญอย่างคนอยู่เรือนในวันเดียวกัน', () => {
+  const W = content.balance;
+  const F = { ...W.festivals }, chance0 = W.world.noviceChance;
+  try {
+    W.festivals.templeFairsPerYear = 1e6;
+    W.festivals.fairMonths = [1, 12];
+    const run = (chance: number) => {
+      W.world.noviceChance = chance;
+      const { ctx, me } = game(23);
+      ctx.state.meta.day = yearStart(ctx, START_YEAR + 1) - 1;
+      const out = advanceDay(ctx);
+      return { novice: me.noviceUntilYear !== undefined, fair: out.some((s) => (s.type === 'event' || s.type === 'habit') && s.prepared.def.id === 'festival.temple_fair') };
+    };
+    assert.deepEqual([run(0), run(1)], [{ novice: false, fair: true }, { novice: true, fair: false }]);
+  } finally {
+    Object.assign(W.festivals, F);
+    W.world.noviceChance = chance0;
+  }
 });

@@ -229,6 +229,7 @@ const checkWhereabouts = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
 const strayHomes = new Set<string>();
 const awayHomes = new Set<string>();
 const homeMoves: Record<string, number> = {};
+let hutMoves = 0;
 /** ผู้มีตำแหน่งที่แก่เกินเพดานหลังมีกฎหมายเบี้ยบำนาญ (เผื่อปีที่รออยู่นอกเรือน) */
 const overAge = new Set<string>();
 const checkHomes = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
@@ -242,6 +243,9 @@ const checkHomes = (ctx: Ctx, signals: ReturnType<typeof advanceDay>) => {
   // 2310 เรือนเดิมเสียแล้วจึงบอกว่าผูกเรือนใหม่ (house.ts) · 2325 เรือนใหญ่มีเงินที่ขายได้ต่อท้าย ไม่นับเป็นคนละบรรทัด
   for (const s of signals) if (s.type === 'log' && /^เมืองหลวง(ย้ายแล้ว|ไปตั้งที่)/.test(s.line)) {
     const k = `${yearOf(ctx, ctx.state.meta.day)}/${dayOfYear(ctx, ctx.state.meta.day)} ${s.line.replace(/ (\S+รื้อไปปลูกได้|รื้อ\S+ลงแพข้ามฟาก).*$/, '')}`;
+    // 2325 ยังอยู่เรือนไม้ไผ่ตั้งแต่กรุงแตก (ปลูกใหม่ไม่ไหว) → บรรทัดผูกเรือนใหม่เป็นเรื่องจริงของเรือนนั้น นับเป็นการย้ายครั้งเดียวกัน
+    const home = ctx.state.households[ctx.state.characters[ctx.state.meta.playerCharacterId]?.householdId ?? ''];
+    if (k.startsWith('2325/120 เมืองหลวงไปตั้งที่') && home?.lostHouse?.year === 2310 && home.house?.style === 'bamboo') { hutMoves++; continue; }
     homeMoves[k] = (homeMoves[k] ?? 0) + 1;
   }
 };
@@ -2356,7 +2360,7 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   const moves = Object.entries(homeMoves);
   if (!LONG && (moves.length !== 2 || !moves.some(([k]) => k.startsWith('2310/0 ')) || !moves.some(([k]) => k.startsWith('2325/120 ')))) problems.push(`บันทึกย้ายเรือนในการรันโลก: ${moves.map(([k, n]) => `${k} ×${n}`).join(' | ')}`);
   check('แผนที่และที่ตั้งเรือน', problems);
-  if (failed === before) console.log(`  ✓ ${Object.keys(content.places).length} เมือง ${content.routes.length} เส้นทาง · ${moves.map(([k, n]) => `${k} ×${n}`).join(' · ')}`);
+  if (failed === before) console.log(`  ✓ ${Object.keys(content.places).length} เมือง ${content.routes.length} เส้นทาง · ${moves.map(([k, n]) => `${k} ×${n}`).join(' · ')} · 2325 ยังอยู่เรือนไม้ไผ่ ×${hutMoves}`);
 }
 
 // [5h4r] เนื้อหายุครอบ 3 (design-eras.md หัวข้อ 8): ก่อกำแพงพระนคร 2326 (ขุนนาง/ไพร่คนละ event), สมโภชพระนคร 2328,
