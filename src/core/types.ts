@@ -328,6 +328,8 @@ export interface Character {
    * "event@คน" และ "event.option@คน" (คนใน role อื่นนอกจาก actor) ดู Condition 'seen'
    */
   seen?: Record<string, number>;
+  /** เรื่องที่จำได้ว่าคุยกับใครไว้ → ปี (systems/talk.ts) จำนวนคนและเรื่องจำกัด */
+  talks?: Record<CharacterId, Record<string, number>>;
   /** ปีที่โกนจุก (lore: ritual.topknot_cutting) */
   topknotCutYear?: number;
   /** ปีที่ป่วยหนักล่าสุด (event family.parent_illness) — ไม่ถามซ้ำในปีเดียวกัน */
@@ -840,7 +842,7 @@ export type ConditionFact =
   /** ตัวเลือกนี้ทำกับลูกหลานใน role ได้ตอนนี้ (raising.ts) · dept = ให้อยู่กรมนี้ */
   | { type: 'raise'; action: RaiseAction | 'dept'; role: string; dept?: string }
   /** เรื่องที่ role หนักใจอยู่มีข้อใดข้อหนึ่งในนี้ (Character.troubles) */
-  | { type: 'trouble'; role: string; in: TroubleCause[] }
+  | { type: 'trouble'; role: string; in: TroubleCause[]; /** ต้นเหตุยังอยู่ตอนนี้ (worries.ts troubleNow) */ now?: true }
   /** (role = เช็กคนนั้นแทน actor) ไปนอนวัดได้: กรุงไม่ถูกล้อม ไม่ท้อง ไม่ป่วยหนัก ไม่มีแผลหนัก (worries.ts templeStayProblem) */
   | { type: 'templeStay'; role?: string; /** ผู้เล่นใช้ทางคลายใจของปีนี้ไปแล้ว = ไปอีกไม่ได้ */ spaced?: true }
   /** เรือนที่อยู่มีที่นา */
@@ -888,7 +890,20 @@ export type ConditionFact =
   /** แต่งกับคนใน role มาแล้วกี่ปี — ไม่รู้วันแต่ง = เงื่อนไขไม่จริง */
   | { type: 'wedYears'; role: string; min?: number; max?: number }
   /** actor มีลูก/หลานมาแล้วกี่คน นับคนล่าสุดและคนที่ตายแล้ว */
-  | { type: 'offspring'; of: 'child' | 'grandchild'; min?: number; max?: number; /** มีคนที่ตายไปแล้วจริง */ lost?: true };
+  | { type: 'offspring'; of: 'child' | 'grandchild'; min?: number; max?: number; /** มีคนที่ตายไปแล้วจริง */ lost?: true }
+  // ---- บทสนทนา (systems/talk.ts) ----
+  /** นิสัยของ actor หรือคนใน role (0..1) */
+  | { type: 'nature'; role?: string; trait: keyof Personality; min?: number; max?: number }
+  /** ความสัมพันธ์ที่จดไว้ (0 = ไม่มี) จาก actor ไปหา role · by: 'role' = ที่คนใน role มีต่อ actor */
+  | { type: 'relation'; role: string; kind: RelationKind; by?: 'role'; min?: number; max?: number }
+  /** คนใน role อยากคุยกับ actor แค่ไหน (0..1) คิดจากความสัมพันธ์ นิสัย และฐานะ — talk.ts leaning */
+  | { type: 'leaning'; role: string; min?: number; max?: number }
+  /** actor จำเรื่องนี้เกี่ยวกับคนใน role ได้ ('wish' ตรงกับ 'wish.far' ด้วย) · within = ไม่เกินกี่ปี */
+  | { type: 'recall'; role: string; topic: string; within?: number }
+  /** actor กำลังเกี้ยวหรือหมั้นอยู่กับคนใน role */
+  | { type: 'courting'; role: string }
+  /** บ้านของคนนอกใน role: อาชีพและระยะทาง */
+  | { type: 'local'; role: string; trade?: string[]; distance?: Distance[] };
 
 export type TieClass = 'spouse' | 'child' | 'parent' | 'sibling' | 'grandchild' | 'grandparent';
 
@@ -941,7 +956,9 @@ export type Effect =
   | { op: 'surname'; role: string; style: 'ancestor' | 'place' | 'district' }
   /** ความตั้งใจที่ role กำลังทำอยู่: เดินหน้า/ถอยหลัง (progress) และโอกาสสำเร็จ (odds) */
   /** end: เลิกความตั้งใจนั้นเลย (เกี้ยวแล้วพูดผิดร้ายแรง) */
-  | { op: 'intent'; role: string; progress?: number; odds?: number; end?: boolean }
+  | { op: 'intent'; role: string; progress?: number; odds?: number; end?: boolean; /** เฉพาะเมื่อความตั้งใจนั้นมีต่อคนใน role นี้ */ with?: string }
+  /** role จำเรื่องที่คุยกับ with ไว้ (Character.talks) · forget = ลืมเรื่องนี้ (นัดที่จบแล้ว) */
+  | { op: 'remember'; role: string; with: string; topic: string; forget?: true }
   /** ความสัมพันธ์ของ role ต่อ toward: delta บวกเข้าค่าเดิม, atLeast ยกขึ้นอย่างน้อยเท่านี้ */
   | { op: 'relation'; role: string; toward: string; kind: RelationKind; delta?: number; atLeast?: number }
   /** role แต่งงานกับ with — ที่อยู่หลังแต่งตามธรรมเนียม (ดู wed ใน factory.ts) */
@@ -1064,8 +1081,37 @@ export interface OptionRisk {
   fail: { textKey: string; effects: Effect[] };
 }
 
+/**
+ * คำตอบของอีกฝ่ายในบทสนทนา — อ่านจากบนลงล่าง ข้อแรกที่จริงคือคำตอบ (ไม่ทอยลูกเต๋า) ข้อสุดท้ายไม่มี when
+ * เลือกก่อนที่ผลของตัวเลือกจะเกิด สิ่งที่บอกไว้ใต้ตัวเลือกจึงตรงกับที่ได้จริงเสมอ
+ */
+export interface Reply extends EventText {
+  /** ท่าทีที่ตัวละครเห็น ขึ้นใต้คำพูด ("ไม่ค่อยสบตา") */
+  why?: string;
+  /** สิ่งที่พอเดาได้ก่อนพูด ขึ้นใต้ตัวเลือกที่พามาถึงคำตอบนี้ */
+  sign?: string;
+  /** เกิดพร้อมผลของตัวเลือก */
+  effects?: Effect[];
+  /** เคยเล่าในเกมนี้ไม่เกิน balance.talk.repeatYears ปี → ข้ามไปข้อถัดไป (ข้อสุดท้ายใส่ไม่ได้) */
+  once?: true;
+}
+
+/** จังหวะหนึ่งของบทสนทนา: อีกฝ่ายพูด (replies) แล้วเราเลือก (options) */
+export interface TalkNode {
+  replies: Reply[];
+  options: EventOption[];
+}
+
 export interface EventOption {
   id: string;
+  /** พาไปจังหวะนี้ของเรื่องเดียวกัน (GameEventDef.nodes) — ไม่มี = จบ */
+  talk?: string;
+  /** ตัวเลือกที่จบบท: อีกฝ่ายตอบว่าอย่างไร */
+  replies?: Reply[];
+  /** ขึ้นเฉพาะหลังบทหรือคำตอบ key เหล่านี้ */
+  after?: string[];
+  /** ปิดไว้พร้อมเหตุผลที่อ่านได้ — ข้อแรกที่จริง */
+  closed?: Array<{ when: Condition[]; reason: string }>;
   textKey: string;
   /** ถ้อยคำของตัวเลือกตามสถานะจริง (id และผลเท่าเดิม) — ฉบับแรกที่ใช้ได้ ไม่มีเลย = textKey */
   texts?: EventText[];
@@ -1122,6 +1168,10 @@ export interface GameEventDef {
   };
   percepts: PerceptTemplate[];
   options: EventOption[];
+  /** จังหวะต่อๆ ไปของบทสนทนา (docs/design-dialogue.md) — มีข้อนี้ = เป็นบทสนทนา */
+  nodes?: Record<string, TalkNode>;
+  /** เรื่องของคนสองคนที่อาจเป็นคู่กัน: actor กับ role นี้ต้อง 18 ขึ้นไปและไม่ใช่ญาติ ตรวจทุกจังหวะ */
+  courting?: string;
 }
 
 /** Rule ที่ match ปม/ร่างกาย กับ context แล้ว inject ผลลัพธ์ — global, ไม่ผูกกับ event ใด */
@@ -1149,8 +1199,11 @@ export interface EventInstance {
   resolvedTags: TagId[];
   optionId: string | null;
   injectedRuleIds: string[];
-  /** บทฉบับที่เลือกตอนเตรียมเรื่อง (def.texts) — ไม่มี = เรื่องที่ยังใช้แบบเดิม หรือเซฟเก่า */
+  /** บทฉบับที่เลือกตอนเตรียมเรื่อง (def.texts) — ไม่มี = เรื่องที่ยังใช้แบบเดิม หรือเซฟเก่า · ในบทสนทนา = คำตอบล่าสุด */
   textKey?: string;
+  /** บทสนทนา: อยู่จังหวะไหน และที่พูดกันมาแล้ว (key ของบท key ของตัวเลือก) */
+  node?: string;
+  said?: Array<{ told: string; chose: string }>;
 }
 
 // ============================================================================
@@ -1764,6 +1817,24 @@ export interface Balance {
   matchmaking: { candidates: number; searchDays: number; sameEstateShare: Unit; maxWives: number };
   /** เส้นแบ่งของข้อเท็จจริงที่บทอ้าง (systems/facts.ts): อ่านออก (literacy) · เด็ก · คนแก่ · ท้องแก่/กลาง (วันที่เหลือ) — ของเกม */
   facts: { readsAt: number; childUnder: number; elderFrom: number; lateDays: number; midDays: number };
+  /** บทสนทนา (systems/talk.ts) — ของเกม */
+  talk: {
+    /** เรื่องคุยยาวเรื่องใหม่ห่างกันอย่างน้อยกี่วัน (นัดที่ตกลงกันไว้ไม่นับ) */
+    gapDays: number;
+    /** คำตอบที่ใส่ once ไม่กลับมาภายในกี่ปี */
+    repeatYears: number;
+    /** จำเรื่องที่คุยได้กี่คน คนละกี่เรื่อง */
+    people: number; topics: number;
+    leaning: Record<'base' | 'familiar' | 'friend' | 'gratitude' | 'grudge' | 'agreeable' | 'bold' | 'estate' | 'refused' | 'speech', number>;
+    /** ปฏิเสธไปแล้ว ท่าทียังห่างอยู่กี่ปี */
+    refusedYears: number;
+    /** จำเรื่องที่เขาอยากได้ → โอกาสเกี้ยวเพิ่ม */
+    knowsWish: number;
+    /** เขาบอกแล้วว่าไม่ขัดถ้าผู้ใหญ่ไปพูด → โอกาสเกี้ยวเพิ่ม */
+    agreed: number;
+    /** โอกาสต่อปีของเรื่องในบึง: คนโต คู่ผัวเมีย และเด็กโตกับเพื่อน */
+    spousePerYear: number; friendsPerYear: number; spouseAgeMax: number; friendsAge: [number, number];
+  };
   /** ฐานะของคนต่อคน (systems/standing.ts): คู่ [voice, away] ของแต่ละข้อเท็จจริง — ของเกม */
   standing: Record<'bound' | 'raised' | 'minor' | 'parent' | 'child' | 'estate' | 'office' | 'sharedChild' | 'kinHome' | 'noHome' | 'means', [number, number]> & { meansAt: number };
   /** เมียที่เคยเป็นทาสขอลาหรือหนี (systems/raisedWife.ts) — ของเกม */

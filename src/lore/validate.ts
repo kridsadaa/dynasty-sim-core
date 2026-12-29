@@ -192,7 +192,8 @@ for (const img of manifest.images) {
 // ตรวจกับช่วงนั้นแทนทั้งเกม — event หลัง 2456 ใช้คำว่า "นามสกุล" ได้ ส่วนข้อความอื่นตรวจกับทั้งเกมเหมือนเดิม
 type CondLite = { type: string; min?: number; max?: number; in?: string[]; not?: boolean };
 type TextLite = { key: string; when?: CondLite[] };
-type EventLite = { id: string; textKey: string; trigger?: { requires?: CondLite[] }; texts?: TextLite[]; options?: Array<{ textKey: string; conditions?: CondLite[]; texts?: TextLite[] }> };
+type OptionLite = { textKey: string; conditions?: CondLite[]; texts?: TextLite[]; replies?: TextLite[] };
+type EventLite = { id: string; textKey: string; trigger?: { requires?: CondLite[] }; texts?: TextLite[]; options?: OptionLite[]; nodes?: Record<string, { replies: TextLite[]; options: OptionLite[] }> };
 const eventDefs = Object.values(readJson<Record<string, EventLite>>('public', 'content', 'events.json'));
 /** ตรงกับ systems/facts.ts periodOf (เทสต์ facts.test.ts ตรวจ) */
 const PERIOD_YEARS: Record<string, YearRange> = { old: [game[0], 2324], early: [2325, 2410], turn: [2411, 2453], modern: [2454, game[1]] };
@@ -220,9 +221,11 @@ for (const d of eventDefs) {
     return [from, to] as YearRange;
   };
   for (const t of d.texts ?? []) if (t.when) narrow(t.key, t.when, w ?? game);
-  for (const o of d.options ?? []) {
+  const talk = Object.values(d.nodes ?? {});
+  for (const r of talk.flatMap((n) => n.replies)) if (r.when) narrow(r.key, r.when, w ?? game);
+  for (const o of [...(d.options ?? []), ...talk.flatMap((n) => n.options)]) {
     const at = narrow(o.textKey, o.conditions, w ?? game);
-    for (const t of o.texts ?? []) narrow(t.key, t.when, at);
+    for (const t of [...(o.texts ?? []), ...(o.replies ?? [])]) narrow(t.key, t.when, at);
   }
 }
 const textWindow = (key: string): YearRange => {

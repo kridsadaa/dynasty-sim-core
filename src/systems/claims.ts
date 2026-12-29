@@ -1,5 +1,6 @@
 import { ageOf, type Ctx } from '../core/ctx';
 import type { Condition, ConditionFact, ContentDB, EventText, GameEventDef } from '../core/types';
+import { everyOption, everyReply } from '../content';
 import { checkCondition, type PreparedEvent } from './events';
 import { canRead, householdHas, inCapital, parentOf, pregnancyStage } from './facts';
 
@@ -41,6 +42,9 @@ export const claimsIn = (text: string): Claim[] => CLAIMS.filter((c) => c.patter
 
 /** บททุกฉบับของเรื่อง: ฉบับใน texts หรือ .v2/.v3 แบบเดิม พร้อมสิ่งที่ฉบับนั้นประกาศ */
 export function versionsOf(def: GameEventDef, text: Record<string, string>): Array<{ key: string; said: Condition[] }> {
+  return [...storyVersions(def, text), ...everyReply(def).map((r) => ({ key: r.key, said: [...(r.when ?? []), ...(r.claims ?? [])] }))];
+}
+function storyVersions(def: GameEventDef, text: Record<string, string>): Array<{ key: string; said: Condition[] }> {
   if (def.texts) return def.texts.map((t: EventText) => ({ key: t.key, said: [...(t.when ?? []), ...(t.claims ?? [])] }));
   const out = [{ key: def.textKey, said: [] as Condition[] }];
   for (let i = 2; text[`${def.textKey}.v${i}`]; i++) out.push({ key: `${def.textKey}.v${i}`, said: [] });
@@ -79,9 +83,10 @@ export function lintTexts(content: ContentDB, text: Record<string, string>): str
       }
     }
     for (const id of Object.keys(def.loose ?? {})) if (!used.has(id)) bad.push(`${def.id}: loose.${id} ไม่มีคำนั้นในบทแล้ว`);
-    for (const o of def.options) for (const k of [o.textKey, ...(o.texts ?? []).map((t) => t.key)]) if (text[k] === undefined) bad.push(`${def.id}: ไม่มีข้อความ ${k}`);
+    for (const o of everyOption(def)) for (const k of [o.textKey, ...(o.texts ?? []).map((t) => t.key), ...(o.closed ?? []).map((c) => c.reason)]) if (text[k] === undefined) bad.push(`${def.id}: ไม่มีข้อความ ${k}`);
     const told = new Set(versionsOf(def, text).map((v) => v.key));
-    for (const o of def.options) for (const k of [o.textKey, ...(o.texts ?? []).map((t) => t.key)]) if (told.has(k)) bad.push(`${def.id}: ตัวเลือก ${o.id} ใช้ข้อความ ${k} ซ้ำกับบทเรื่อง`);
+    for (const r of everyReply(def)) for (const k of [r.why, r.sign]) if (k && text[k] === undefined) bad.push(`${def.id}: ไม่มีข้อความ ${k}`);
+    for (const o of everyOption(def)) for (const k of [o.textKey, ...(o.texts ?? []).map((t) => t.key)]) if (told.has(k)) bad.push(`${def.id}: ตัวเลือก ${o.id} ใช้ข้อความ ${k} ซ้ำกับบทเรื่อง`);
     for (const [slot, k] of Object.entries(def.slots ?? {})) for (const at of ['old', 'early', 'turn', 'modern']) if (text[`${k}.${at}`] === undefined) bad.push(`${def.id}: ช่อง ${slot} ไม่มีคำของช่วง ${at}`);
   }
   return bad;
@@ -89,7 +94,7 @@ export function lintTexts(content: ContentDB, text: Record<string, string>): str
 
 /** สิ่งที่บทบนจอพูดแต่ไม่จริงกับคนนี้ตอนนี้ · story = ข้อความดิบก่อนเติมชื่อ — ฉบับที่ประกาศข้อนั้นไว้ ถามตามที่ประกาศ ("ข่าวจากพระนคร" ของคนต่างเมืองประกาศว่าไม่ได้อยู่ในกรุง) */
 export function untrue(ctx: Ctx, p: PreparedEvent, story: string): string[] {
-  const t = p.def.texts?.find((v) => v.key === p.instance.textKey);
+  const t = [...(p.def.texts ?? []), ...everyReply(p.def)].find((v) => v.key === p.instance.textKey);
   const said = [...(t?.when ?? []), ...(t?.claims ?? [])];
   const true_ = (c: Claim) => {
     const own = said.filter((d) => c.by.includes(d.type));

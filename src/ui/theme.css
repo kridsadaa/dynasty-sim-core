@@ -99,6 +99,11 @@ body:not(.playing) #slotsBox { max-width: 560px; padding: 12px 16px; background:
   #event.scene { padding: 0 6px 0 2px; }
   .ev-head { margin-inline: -2px -6px; padding: 5px 10px 15px; }
   .ev-side figure.art img { aspect-ratio: 5 / 2; object-position: center 35%; }
+  /* บทสนทนาตั้งแต่จังหวะที่สอง: ภาพเหลือเป็นแถบ มีหน้าคนพูดทับมุม */
+  .ev-body.talking .ev-side { position: relative; }
+  .ev-body.talking .ev-side figure.art img { aspect-ratio: auto; height: 96px; }
+  .ev-body.talking .cast { position: absolute; left: 12px; bottom: 16px; padding: 2px 10px 2px 2px; border-radius: 999px; background: var(--panel); }
+  .ev-body.talking .cast .face { width: 40px; height: 40px; }
   /* ของสำคัญอยู่ตั้งแต่หน้าคนลงไปถึงขอบล่าง (พานที่ตก ถุงเงินกับชาม) — ต้องเห็นราว 13–96% ของความสูง */
   .ev-side figure.art:is([data-art="scene.page_mistake"], [data-art="scene.kin_loan"]) img { aspect-ratio: 21 / 10; object-position: center 80%; }
   #tabs .nav[aria-current] { border-top-color: var(--gilt); }

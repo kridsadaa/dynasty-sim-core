@@ -89,6 +89,20 @@ export interface EventHost {
   pick: (o: Option) => void;
 }
 
+/** ที่คุยกันมาแล้ว ตัวจาง เลื่อนย้อนอ่านได้ */
+function pastTalk(past: NonNullable<EventView['past']>): HTMLElement {
+  const box = el('div', undefined, 'talk-past');
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', 'ที่คุยกันมาแล้ว');
+  box.tabIndex = 0;
+  for (const p of past) {
+    const did = el('p', undefined, 'did');
+    did.append(icon('choice'), el('span', p.did));
+    box.append(el('p', p.told), did);
+  }
+  return box;
+}
+
 /** เรื่องและภาพ — ใช้ทั้งตอนเลือกและตอนพิมพ์ชื่อ */
 export function eventParts(ev: EventView, host: EventHost): { top: HTMLElement; side: HTMLElement; story: HTMLElement } {
   const side = el('div', undefined, 'ev-side');
@@ -106,7 +120,17 @@ export function eventParts(ev: EventView, host: EventHost): { top: HTMLElement; 
     side.append(cast);
   }
   const story = el('div', undefined, 'ev-main');
-  story.append(storyText(ev.text, 'story'), ...narrationRow(ev));
+  if (ev.past) story.append(pastTalk(ev.past));
+  const now = storyText(ev.text, 'story');
+  if (ev.past) {
+    // คำพูดใหม่รับโฟกัส โปรแกรมอ่านจอจึงอ่านคำพูดก่อนปุ่ม
+    const said = el('div', undefined, 'talk-now');
+    said.tabIndex = -1;
+    said.setAttribute('aria-live', 'polite');
+    said.append(now);
+    story.append(said);
+  } else story.append(now, ...narrationRow(ev));
+  if (ev.manner) story.append(el('p', ev.manner, 'manner'));
   if (ev.footing) story.append(el('p', ev.footing, 'footing'));
   story.append(...termRow([ev.title, ev.footing ?? '', ...ev.options.map((o) => o.text)].join(' '), ev.text));
   if (ev.triggered.length) story.append(el('p', `ใจสั่นขึ้นมา… (${ev.triggered.join(', ')})`, 'triggered'));
@@ -116,8 +140,8 @@ export function eventParts(ev: EventView, host: EventHost): { top: HTMLElement; 
   return { top, side, story };
 }
 
-const columns = (side: HTMLElement, main: HTMLElement) => {
-  const box = el('div', undefined, `ev-body${side.childElementCount ? '' : ' plain'}`);
+const columns = (side: HTMLElement, main: HTMLElement, talking = false) => {
+  const box = el('div', undefined, `ev-body${side.childElementCount ? '' : ' plain'}${talking ? ' talking' : ''}`);
   if (side.childElementCount) box.append(side);
   box.append(main);
   return box;
@@ -143,7 +167,7 @@ export function eventWindow(ev: EventView, host: EventHost): HTMLElement[] {
     b.onmouseleave = b.onblur = () => host.hint([]);
     story.append(b);
   });
-  return [top, columns(side, story)];
+  return [top, columns(side, story, !!ev.past)];
 }
 
 /** ตัวเลือกที่ต้องพิมพ์ชื่อ: เรื่องเดิม แทนที่ตัวเลือกด้วยช่องชื่อ */
@@ -160,10 +184,11 @@ export function resultWindow(r: ChoiceResult, hold: HTMLElement, next: () => voi
   did.append(el('span', 'ที่เลือก: ', 'muted'), el('strong', r.did));
   box.append(did);
   if (r.outcome) {
-    const o = el('div', undefined, `outcome ${r.outcome.failed ? 'bad' : 'good'}`);
+    const o = el('div', undefined, `outcome ${r.outcome.talk ? 'talk' : r.outcome.failed ? 'bad' : 'good'}`);
     const verdict = el('b');
     verdict.append(icon(r.outcome.failed ? 'close' : 'check'), r.outcome.failed ? 'ไม่สำเร็จ' : 'สำเร็จ');
-    o.append(verdict, el('p', r.outcome.text));
+    if (!r.outcome.talk) o.append(verdict);
+    o.append(el('p', r.outcome.text));
     box.append(o);
   }
   const foot = el('div', undefined, 'ev-foot');

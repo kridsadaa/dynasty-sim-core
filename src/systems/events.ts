@@ -3,7 +3,7 @@ import { travelOptions } from './travel';
 import { ageOf, lunarOf, must, newId, yearOf, grown, type Ctx, isAlive } from '../core/ctx';
 import { clamp01 } from '../core/rng';
 import type {
-  Character, Condition, Effect, EventInstance, EventOption, EventText, GameEventDef, Percept,
+  Character, Condition, Effect, EventInstance, EventOption, EventText, GameEventDef, Percept, Reply,
   TagId, Trait, VarRef, WoundId, LegendId,
 } from '../core/types';
 import { capability, inflictWound, selectPart, seriousWound } from './body';
@@ -16,7 +16,7 @@ import { leaveMonkhood, ordainForLife } from './monk';
 import { adoptChild } from './adoption';
 import { applyMarriageStep, canPay, purse, settleNpcSinsot, spend } from './marriage';
 import { buryValuables, joinTaksin, leaveCity, stayInCity, warWhere } from './war';
-import { templeStayProblem } from './worries';
+import { templeStayProblem, troubleNow } from './worries';
 import { houseAct, houseActProblem } from './branching';
 import { raiseAct, raiseActProblem } from './raiseMenu';
 import { applyBarge } from './barge';
@@ -31,6 +31,7 @@ import { recordHabit } from './festivals';
 import { disrobeNovice, markNursing, markTopknot } from './lifeEvents';
 import { eraAt } from './eras';
 import { factHolds } from './facts';
+import { forget, remember, talkAllowed, talkHolds } from './talk';
 import { enlist } from './draft';
 import { takeSurname } from './surname';
 import { freeAllSlaves, landOf } from './servants';
@@ -61,11 +62,13 @@ export interface PreparedEvent {
   instance: EventInstance;
   actor: Character;
   options: ResolvedOption[];
-  locked: Map<string, string>; // optionId → ruleId ที่ล็อก ('will' = ใจไม่ยอม ดู resist)
+  locked: Map<string, string>; // optionId → ruleId ที่ล็อก ('will' = ใจไม่ยอม ดู resist · 'closed:<key>' = ปิดไว้พร้อมเหตุผล EventOption.closed)
   /** แรงต้านในใจต่อตัวเลือก (เฉพาะที่ ≥ strainAt) — ล็อกหรือฝืนใจ */
   resist: Map<string, Resistance>;
   extraEffects: Effect[];
   hits: TraitHit[];
+  /** บทสนทนา: สภาพก่อนเริ่มคุย (engine/views.ts choiceSnapshot) — ผลสรุปครั้งเดียวตอนจบ */
+  begun?: object;
 }
 
 /** PreparedEvent แบบ plain data — เซฟคู่กับ GameState เพื่อให้ event ที่รอผู้เล่นอยู่ไม่หายเมื่อโหลดเซฟ */
@@ -76,6 +79,7 @@ export interface PendingEventSnapshot {
   resist?: Array<[string, Resistance]>; // ไม่มีในเซฟก่อนมีระบบ will
   extraEffects: Effect[];
   hits: Array<{ traitId: Trait['id']; strength: number; scope: TraitHit['scope']; optionId?: string }>;
+  begun?: object;
 }
 
 export function snapshotEvent(p: PreparedEvent): PendingEventSnapshot {
@@ -86,6 +90,7 @@ export function snapshotEvent(p: PreparedEvent): PendingEventSnapshot {
     resist: [...p.resist],
     extraEffects: p.extraEffects,
     hits: p.hits.map((h) => ({ traitId: h.trait.id, strength: h.strength, scope: h.scope, optionId: h.optionId })),
+    ...(p.begun ? { begun: p.begun } : {}),
   };
 }
 
@@ -96,6 +101,13 @@ export function restoreEvent(ctx: Ctx, s: PendingEventSnapshot): PreparedEvent |
   const actorId = instance?.bindings.actor;
   const actor = actorId ? ctx.state.characters[actorId] : undefined;
   if (!instance || instance.optionId !== null || !def || !actor) return null;
+  if (!talkAllowed(ctx, def, instance.bindings)) return null;
+  // เซฟเก่าที่ค้างเรื่องนี้ตอนยังไม่เป็นบทสนทนา หรือค้างจังหวะที่ไม่มีแล้ว → เริ่มเรื่องเดิมใหม่กับคนเดิม
+  const here = instance.node === undefined ? def.options : def.nodes?.[instance.node]?.options ?? [];
+  if (def.nodes && !s.options.some((o) => here.some((x) => x.id === o.id))) {
+    delete ctx.state.eventLog[instance.id];
+    return prepareEvent(ctx, def.id, instance.bindings, instance.vars);
+  }
   return {
     def, instance, actor,
     options: s.options,
@@ -106,6 +118,7 @@ export function restoreEvent(ctx: Ctx, s: PendingEventSnapshot): PreparedEvent |
       const trait = ctx.state.traits[h.traitId];
       return trait ? [{ trait, strength: h.strength, scope: h.scope, optionId: h.optionId }] : [];
     }),
+    ...(s.begun ? { begun: s.begun } : {}),
   };
 }
 
@@ -116,6 +129,7 @@ export function prepareEvent(
 ): PreparedEvent {
   const def = must(ctx.content.events[defId], defId);
   const actor = must(ctx.state.characters[must(bindings.actor, 'actor binding')], 'actor');
+  if (!talkAllowed(ctx, def, bindings)) throw new Error(`${defId}: สองคนนี้คุยเรื่องคู่กันไม่ได้ (อายุต่ำกว่า 18 หรือเป็นญาติ)`);
 
   const vars: Record<string, TagId> = {};
   for (const [k, v] of Object.entries(def.variables ?? {})) vars[k] = varOverride[k] ?? must(ctx.rng.pick(v.oneOf), k);
@@ -137,16 +151,49 @@ export function prepareEvent(
   const told = tellingOf(ctx, def, actor, bindings);
   if (told) instance.textKey = told;
 
-  const baseOptions = [...(def.travel ? travelOptions(ctx, def.travel, actor, bindings) : []), ...def.options]
-    .filter((o) => (o.conditions ?? []).every((c) => checkCondition(ctx, actor, c, bindings)))
-    .map((o) => ({ ...o, textKey: o.texts?.find((t) => textHolds(ctx, actor, t, bindings))?.key ?? o.textKey, tags: (o.tags ?? []).map(sub) }));
-
+  const baseOptions = optionsAt(ctx, [...(def.travel ? travelOptions(ctx, def.travel, actor, bindings) : []), ...def.options], actor, instance);
   const prepared: PreparedEvent = {
-    def, instance, actor, options: baseOptions, locked: new Map(), resist: new Map(), extraEffects: [], hits: [],
+    def, instance, actor, options: baseOptions, locked: closedOptions(ctx, baseOptions, actor, bindings), resist: new Map(), extraEffects: [], hits: [],
   };
   inject(ctx, prepared);
   applyWill(ctx, prepared);
   return prepared;
+}
+
+/** ตัวเลือกที่มีได้ตอนนี้ พร้อมถ้อยคำตามสถานะจริง */
+function optionsAt(ctx: Ctx, options: EventOption[], actor: Character, i: EventInstance): ResolvedOption[] {
+  return options
+    .filter((o) => allHold(ctx, actor, o.conditions, i.bindings) && (!o.after || o.after.includes(i.textKey ?? '')))
+    .map((o) => ({ ...o, textKey: o.texts?.find((t) => textHolds(ctx, actor, t, i.bindings))?.key ?? o.textKey, tags: (o.tags ?? []).map((t) => (isVar(t) ? must(i.vars[t.slice(1)], t) : t)) }));
+}
+const closedOptions = (ctx: Ctx, options: ResolvedOption[], actor: Character, bindings: Record<string, Character['id']>) =>
+  new Map(options.flatMap((o): Array<[string, string]> => {
+    const why = o.closed?.find((c) => allHold(ctx, actor, c.when, bindings));
+    return why ? [[o.id, `closed:${why.reason}`]] : [];
+  }));
+
+/** อีกฝ่ายจะตอบตัวเลือกนี้ว่าอย่างไร — คิดก่อนผลเกิด หน้าจอจึงบอกล่วงหน้าได้ตรงกับที่ได้จริง (ไม่ใช้ rng ไม่จดอะไร) */
+export function replyTo(ctx: Ctx, p: PreparedEvent, o: Pick<EventOption, 'talk' | 'replies'>): Reply | undefined {
+  const list = o.talk === undefined ? o.replies : p.def.nodes?.[o.talk]?.replies;
+  const year = yearOf(ctx, ctx.state.meta.day);
+  const stale = (r: Reply) => !!r.once && year - (ctx.state.meta.told?.[r.key]?.[0] ?? -Infinity) < ctx.content.balance.talk.repeatYears;
+  return list?.find((r) => !stale(r) && textHolds(ctx, p.actor, r, p.instance.bindings));
+}
+
+/** จังหวะถัดไปของเรื่องเดิม: instance เดิม บทเป็นคำตอบของอีกฝ่าย ตัวเลือกชุดใหม่ — ไม่มีใครคุยต่อได้แล้ว = จบ */
+function enterNode(ctx: Ctx, p: PreparedEvent, { node, reply }: NonNullable<EventReport['talk']>): PreparedEvent | null {
+  const def = p.def.nodes?.[node];
+  if (!def || !talkAllowed(ctx, p.def, p.instance.bindings)) return null;
+  const i = p.instance;
+  const chose = p.options.find((o) => o.id === i.optionId);
+  i.said = [...(i.said ?? []), { told: i.textKey ?? p.def.textKey, chose: chose?.textKey ?? '' }];
+  i.node = node;
+  i.textKey = reply;
+  i.optionId = null;
+  const options = optionsAt(ctx, def.options, p.actor, i);
+  const next: PreparedEvent = { def: p.def, instance: i, actor: p.actor, options, locked: closedOptions(ctx, options, p.actor, i.bindings), resist: new Map(), extraEffects: [], hits: [], begun: p.begun };
+  applyWill(ctx, next);
+  return next;
 }
 
 const allHold = (ctx: Ctx, ch: Character, cs: Condition[] | undefined, bindings: Record<string, Character['id']>) =>
@@ -192,6 +239,7 @@ function applyWill(ctx: Ctx, p: PreparedEvent): void {
 
 /** event ถัดไปที่ตัวเลือกพาไป (followUp) — role และตัวแปรชุดเดิม */
 export function prepareFollowUp(ctx: Ctx, p: PreparedEvent, report: EventReport): PreparedEvent | null {
+  if (report.talk) return enterNode(ctx, p, report.talk);
   if (!report.followUp || !ctx.content.events[report.followUp]) return null;
   // เรื่องต่อที่ต้องมีคนครบ (เช่น เมียตอนได้เลื่อนยศ) ไม่มีคนนั้นก็จบแค่นี้
   if (!requirementsMet(ctx, ctx.content.events[report.followUp]!, p.actor, p.instance.bindings)) return null;
@@ -213,6 +261,8 @@ function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
     case 'period': case 'place': case 'at': case 'kin': case 'household': case 'pregnancy': case 'reads': case 'raisedWife': case 'motherOf': case 'sharedChild':
     case 'tie': case 'sameHome': case 'bond': case 'wedYears': case 'offspring':
       return factHolds(ctx, ch, c, (role) => { const id = bindings[role]; return id ? ctx.state.characters[id] : undefined; });
+    case 'nature': case 'relation': case 'leaning': case 'recall': case 'courting': case 'local':
+      return talkHolds(ctx, ch, c, (role) => { const id = bindings[role]; return id ? ctx.state.characters[id] : undefined; });
     case 'age': {
       const of = c.role ? ctx.state.characters[bindings[c.role]!] : ch;
       if (!of) return false;
@@ -267,7 +317,7 @@ function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return raiseActProblem(ctx, ch, ctx.state.characters[bindings[c.role]!], c.action, c.dept) === undefined;
     case 'trouble': {
       const who = ctx.state.characters[bindings[c.role]!];
-      return !!who?.troubles?.some((t) => c.in.includes(t.cause));
+      return !!who?.troubles?.some((t) => c.in.includes(t.cause) && (!c.now || troubleNow(ctx, who, t.cause)));
     }
     case 'templeStay': {
       const who = c.role ? ctx.state.characters[bindings[c.role]!] : ch;
@@ -311,6 +361,8 @@ export function requirementsMet(ctx: Ctx, def: GameEventDef, actor: Character, b
 /** จดว่าเลือกอะไรกับใคร (Character.seen) — ไม่ลบทิ้งเหมือน eventLog จึงใช้ทำ event ครั้งเดียวได้ */
 function recordSeen(p: PreparedEvent, optionId: string): void {
   const seen = (p.actor.seen ??= {});
+  // จังหวะหลังๆ ของบทสนทนานับแค่ตัวเลือก — คุยกับใครเรื่องอะไรอยู่ใน Character.talks
+  if (p.instance.node !== undefined) { const k = `${p.def.id}.${optionId}`; seen[k] = (seen[k] ?? 0) + 1; return; }
   const base = [p.def.id, `${p.def.id}.${optionId}`];
   const others = Object.entries(p.instance.bindings).filter(([r]) => r !== 'actor').map(([, id]) => id);
   for (const k of [...base, ...base.flatMap((b) => others.map((id) => `${b}@${id}`))]) seen[k] = (seen[k] ?? 0) + 1;
@@ -408,6 +460,8 @@ export interface EventReport {
   /** เลือกทั้งที่ใจต้าน */
   strained?: Resistance;
   followUp?: GameEventDef['id'];
+  /** บทสนทนาไปต่อที่จังหวะนี้ ด้วยคำตอบนี้ */
+  talk?: { node: string; reply: string };
   /** ชื่อที่ตั้งให้ใครสักคนใน event นี้ */
   named?: { characterId: Character['id']; name: string; byPlayer: boolean };
   /** บรรทัด log จาก effect (แต่งงานแล้วไปอยู่ที่ไหน) */
@@ -438,11 +492,19 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
     return id ? ctx.state.characters[id] : undefined;
   };
   let effects = opt.effects;
+  const reply = replyTo(ctx, p, opt);
+  if (reply) {
+    effects = [...effects, ...(reply.effects ?? [])];
+    const told = (ctx.state.meta.told ??= {});
+    told[reply.key] = [yearOf(ctx, ctx.state.meta.day), (told[reply.key]?.[1] ?? 0) + 1];
+    if (opt.talk) report.talk = { node: opt.talk, reply: reply.key };
+    else report.outcome = { failed: false, textKey: reply.key };
+  }
   if (opt.risk) {
     const failed = ctx.rng.chance(riskChance(ctx, p.actor, opt.risk, who));
     report.outcome = { failed, textKey: failed ? opt.risk.fail.textKey : opt.risk.successKey };
     if (failed) effects = opt.risk.fail.effects;
-  } else if (opt.replyKey) {
+  } else if (opt.replyKey && !reply) {
     report.outcome = { failed: false, textKey: opt.replyKey.replace('$tell', p.instance.vars['tell'] ?? '') };
   }
 
@@ -631,7 +693,7 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
       case 'intent': {
         // ความตั้งใจที่ role ทำอยู่ (คนละไม่เกินหนึ่ง) — ไม่มีแล้ว (เพิ่งจบ) ก็ไม่ต้องทำอะไร
         const i = Object.values(ctx.state.intents).find((x) => x.actorId === ch.id);
-        if (!i) break;
+        if (!i || (e.with && i.targetId !== who(e.with)?.id)) break;
         if (e.end) {
           delete ctx.state.intents[i.id];
           break;
@@ -648,6 +710,12 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         const cur = prev?.strength ?? 0;
         const next = Math.max(-1, Math.min(1, Math.max(cur + (e.delta ?? 0), e.atLeast ?? -1)));
         ctx.state.relations[id] = { id, from: ch.id, to: other.id, kind: e.kind, strength: next, sinceDay: prev?.sinceDay ?? ctx.state.meta.day };
+        break;
+      }
+      case 'remember': {
+        const other = who(e.with);
+        if (other && e.forget) forget(ch, other.id, e.topic);
+        else if (other) remember(ctx, ch, other.id, e.topic);
         break;
       }
       case 'marry': {

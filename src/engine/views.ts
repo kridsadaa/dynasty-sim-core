@@ -4,7 +4,7 @@ import { ageOf, dayOfYear, isAlive, isNovice, lunarOf, must, solarOf, yearOf, ye
 import type { CapabilityId, Character, FamilyNode, Household, Item, Parentage, Personality, SkillTrackId, Trait, Trouble, Wound, WoundStage } from '../core/types';
 import { DISTANCE_TH, familiarity, isSingle, knownLocals, localOrigin, relationStrength, tradeOf } from '../systems/acquaintance';
 import { capability, seriousWound } from '../systems/body';
-import { meritEffectiveness, type EventReport, type PreparedEvent } from '../systems/events';
+import { meritEffectiveness, replyTo, type EventReport, type PreparedEvent } from '../systems/events';
 import { displayName, livingChildren, livingParents, livingSpouse, singleLabel } from '../systems/factory';
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
@@ -832,7 +832,7 @@ function effectList(ctx: Ctx, p: PreparedEvent, effects: Effects, vars: Record<s
     const dark = /^(dark\.|scheme\.|cloth2486|flood2485)/.test(p.def.id) ? darkEffects(effects, vars) : [];
     const gain = effects.flatMap((e) => (e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) > 0 && !tellsGain
       ? [onSelf('money', fx('money', `${priced ? 'ได้กำไร' : 'ได้เงิน'} ${+e.delta!.toFixed(1)} ตำลึง`, 'good'))] : []));
-    return [...skills, ...gain, ...dark, ...everydayEffects(effects, vars, duty || !priced, !!p.actor.office, duty)]; // วิชาก่อน — เป็นผลหลักของตัวเลือกฝึก
+    return [...skills, ...gain, ...dark, ...everydayEffects(effects, vars, duty || !priced, !!p.actor.office, duty, !!p.def.nodes)]; // วิชาก่อน — เป็นผลหลักของตัวเลือกฝึก
   }
   const out: EventEffect[] = [];
   for (const e of effects) {
@@ -915,8 +915,9 @@ function darkEffects(effects: Effects, vars: Record<string, string>): EventEffec
   return out;
 }
 
+/** peer: บทสนทนาของคนรุ่นเดียวกัน — ไม่ใช่ผู้ใหญ่เอ็นดูเด็ก */
 /** showCost: บอกเงินที่เสียด้วย (ข้อความตัวเลือกไม่ได้บอกราคา) · duty: เสียความโปรดปรานเพราะทิ้งราชการไปทำเรื่องนี้ */
-function everydayEffects(effects: Effects, vars: Record<string, string>, showCost = false, hasOffice = true, duty = false): EventEffect[] {
+function everydayEffects(effects: Effects, vars: Record<string, string>, showCost = false, hasOffice = true, duty = false, peer = false): EventEffect[] {
   const out: EventEffect[] = [];
   const say = (icon: EventEffect['icon'], text: string, tone?: EventEffect['tone'], chance?: number) => out.push(fx(icon, text, tone, chance));
   const self = (row: VitalRow['id'], icon: EventEffect['icon'], text: string, tone?: EventEffect['tone'], chance?: number) => out.push(onSelf(row, fx(icon, text, tone, chance)));
@@ -941,6 +942,7 @@ function everydayEffects(effects: Effects, vars: Record<string, string>, showCos
     if (e.op === 'relation' && e.role !== 'actor' && e.toward === 'actor' && e.delta) {
       const who = vars[e.role] ?? e.role;
       if (e.kind === 'grudge' || e.kind === 'rival') say('talk', e.delta > 0 ? `${who}ไม่พอใจ` : `${who}หายเคือง`, goodIf(e.delta < 0));
+      else if (peer && (e.kind === 'friend' || e.kind === 'gratitude')) say('talk', e.kind === 'gratitude' ? `${who}เห็นน้ำใจ` : `${who}สนิทใจขึ้น`, goodIf(e.delta > 0));
       else if (e.kind === 'friend' || e.kind === 'gratitude' || e.kind === 'affection') say('talk', e.delta > 0 ? `${who}เอ็นดู` : `${who}ห่างเหิน`, goodIf(e.delta > 0));
     }
     if (e.op === 'relation' && e.role === 'actor' && (e.kind === 'grudge' || e.kind === 'rival')) {
@@ -1035,14 +1037,17 @@ export function eventVars(ctx: Ctx, p: PreparedEvent, text: TextTable): Record<s
 }
 
 /** หัวเรื่อง — ฉบับของ texts มีหัวของตัวเองได้ (<key>.title) */
+/** บทที่เปิดเรื่อง — ในบทสนทนา textKey เปลี่ยนไปตามคำตอบ */
+const openingKey = (p: PreparedEvent): string | undefined => p.instance.said?.[0]?.told ?? p.instance.textKey;
 const titleOf = (p: PreparedEvent, text: TextTable): string =>
-  (p.instance.textKey && text[`${p.instance.textKey}.title`]) || (text[`${p.def.textKey}.title`] ?? p.def.id);
+  (openingKey(p) && text[`${openingKey(p)}.title`]) || (text[`${p.def.textKey}.title`] ?? p.def.id);
 
 /**
  * event ที่มาซ้ำทุกปี (งานบุญ) มีข้อความหลายแบบ: key, key.v2, key.v3… — เลือกตาม id ของ event แล้วใช้ฉบับผู้ใหญ่ของแบบนั้นถ้ามี (key.v2.adult)
  * ครั้งเดียวกันได้ข้อความเดิมเสมอ (โหลดเซฟแล้วไม่เปลี่ยน)
  */
 function variantKey(ctx: Ctx, p: PreparedEvent, text: TextTable): string {
+  if (p.instance.node !== undefined) return p.instance.textKey ?? p.def.textKey; // บทสนทนา: คำตอบล่าสุด
   // ระบบที่สร้างเรื่องเลือกแบบข้อความตามสถานะจริงมาแล้ว (vars.tell)
   const told = `${p.def.textKey}.${p.instance.vars['tell'] ?? ''}`;
   if (text[told]) return told;
@@ -1141,6 +1146,13 @@ function raisedWifeEffects(ctx: Ctx, p: PreparedEvent, effects: Effects): EventE
 
 /** ทุกอย่างที่บอกได้ก่อนเลือก เรียงตามที่แสดง ความเสี่ยงอยู่ท้าย */
 function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][number], text: TextTable, vars: Record<string, string>, story: string): EventEffect[] {
+  // บทสนทนา: ท่าทีที่พอเดาได้ขึ้นก่อน แล้วรวมผลของคำตอบที่จะได้จริง
+  const reply = replyTo(ctx, p, o);
+  if (reply) {
+    const { replies: _r, talk: _t, ...rest } = o;
+    const sign = reply.sign ? [fx('people', fill(text[reply.sign] ?? reply.sign, vars))] : [];
+    return [...sign, ...optionEffects(ctx, p, { ...rest, effects: [...o.effects, ...(reply.effects ?? [])] }, text, vars, story)];
+  }
   const own = text[ageKey(ctx, p, o.textKey, text)] ?? o.textKey;
   const said = `${story} ${own}`;
   const told = o.hintKey ? written(o.hintKey.startsWith('travel.') ? 'boat' : 'choice', fill(text[o.hintKey] ?? o.hintKey, { ...vars, ...o.params })) : stepEffects(ctx, p, o.effects);
@@ -1206,25 +1218,32 @@ export function eventView(ctx: Ctx, p: PreparedEvent, text: TextTable): EventVie
   };
   const textKey = variantKey(ctx, p, text);
   const template = text[textKey] ?? p.def.textKey;
-  const effects = new Map(p.options.map((o) => [o, optionEffects(ctx, p, o, text, vars, template)]));
+  const line = (k: string) => text[ageKey(ctx, p, k, text)] ?? k;
+  const past = (p.instance.said ?? []).map((s) => ({ told: fill(line(s.told), vars), did: fill(line(s.chose), vars) }));
+  // คนที่เอ่ยชื่อไว้ตั้งแต่ต้นบทสนทนายังอยู่ในฉาก
+  const scene = [...(p.instance.said ?? []).map((s) => line(s.told)), template].join(' ');
+  const manner = p.instance.node === undefined ? undefined : p.def.nodes?.[p.instance.node]?.replies.find((r) => r.key === textKey)?.why;
+  const effects = new Map(p.options.map((o) => [o, optionEffects(ctx, p, o, text, vars, scene)]));
   return {
     instanceId: p.instance.id,
     title: titleOf(p, text),
     text: fill(template, vars),
-    cast: castOf(ctx, p, template),
+    cast: castOf(ctx, p, scene),
+    ...(past.length ? { past } : {}),
+    ...(manner ? { manner: fill(text[manner] ?? manner, vars) } : {}),
     footing: footingLine(ctx, p),
     options: p.options.map((o) => ({
       id: o.id,
       text: fill(text[ageKey(ctx, p, o.textKey, text)] ?? o.textKey, { ...vars, ...o.params }),
       locked: p.locked.has(o.id),
       injected: !!o.injectedBy,
-      note: willNote(o.id),
+      note: p.locked.get(o.id)?.startsWith('closed:') ? fill(line(p.locked.get(o.id)!.slice(7)), vars) : willNote(o.id),
       nameInput: o.input === 'name' ? nameInput(ctx, p) : undefined,
       hint: effects.get(o)!.map(effectText).join(' · ') || undefined,
       effects: effects.get(o)!,
     })),
     triggered: [...new Set(p.hits.map((h) => describeTrait(ctx, h.trait)))],
-    artTags: eventArtTags(p.def.id, ctx.tags.expand(p.instance.resolvedTags), textKey, ctx.state.characters[p.instance.bindings['actor']!]?.sex),
+    artTags: eventArtTags(p.def.id, ctx.tags.expand(p.instance.resolvedTags), p.instance.node === undefined ? textKey : openingKey(p), ctx.state.characters[p.instance.bindings['actor']!]?.sex),
   };
 }
 
@@ -1438,6 +1457,8 @@ export function inspectView(ctx: Ctx, nodeId: string, text: TextTable): InspectV
       `ผลตอนนี้: ${mindEffect(ctx, ch)}`,
     ]);
   }
+  if (me && me.id !== ch.id) section('ที่คุยกันไว้', Object.entries(me.talks?.[ch.id] ?? {}).reverse()
+    .flatMap(([topic, year]) => (text[`talk.topic.${topic}`] ? [`${fill(text[`talk.topic.${topic}`]!, { who: ch.name, me: me.name })} (พ.ศ. ${year})`] : [])));
   section('บุญที่ทำไว้', isAlive(ch) ? meritLines(ctx, ch) : []);
   section('ชีวิตคู่', marriageStatus(ctx, ch));
   section('ปมในใจ (รวมปมแฝง)', ch.traitIds.map((id) => S.traits[id]).filter((x): x is Trait => !!x).map((tr) => {
@@ -1777,20 +1798,23 @@ export function choiceResult(
     const name = vars[role!] ?? role!;
     relations.push({ role: role!, word: feelingWord(prev, v), who: dir === 'in' ? `${name}รู้สึกต่อ${p.actor.name}` : `${p.actor.name}รู้สึกต่อ${name}`, before: prev, after: v });
   }
+  const opt = p.options.find((o) => o.id === report.optionId);
+  const talk = !!p.def.nodes && !!opt?.replies;
   const outcome = report.outcome?.textKey
-    ? { text: fill(text[ageKey(ctx, p, report.outcome.textKey, text)] ?? report.outcome.textKey, vars), failed: report.outcome.failed }
+    ? { text: fill(text[ageKey(ctx, p, report.outcome.textKey, text)] ?? report.outcome.textKey, vars), failed: report.outcome.failed, ...(talk ? { talk: true as const } : {}) }
     : undefined;
   // เปลี่ยนนิดเดียว (ช่วยงานบ้านทุกวัน) ไม่ต้องเด้งหน้าผล — บันทึกยังมีบรรทัดตามปกติ
   // ตัวเลือกเสี่ยงที่สำเร็จแต่เปลี่ยนแค่ความหนักใจ/บุญเล็กน้อย (ขอไปเล่นแล้วแม่ยอม) ไม่ต้องเด้ง — พลาดเด้งเสมอ
   const shifted = relations.some((r) => Math.abs(r.after - r.before) >= RESULT_MIN_SHIFT);
   const weighty = changes.some((c) => c.label !== STAT_LABEL.stress![0] && c.label !== STAT_LABEL.merit![0]);
-  const stop = shifted || !!(outcome && (outcome.failed || weighty));
-  const opt = p.options.find((o) => o.id === report.optionId);
+  // คำตอบสุดท้ายของบทสนทนาต้องได้อ่านเสมอ
+  const stop = shifted || !!(outcome && (outcome.failed || weighty || talk));
   // ครั้งที่ไม่ขึ้นหน้าผลเมื่อก่อนไม่บอกอะไรเลย → บอกความรู้สึกเฉพาะคนที่ข้อความเอ่ยชื่อแล้ว ไม่เฉลยคนที่เรื่องยังปิดไว้
-  const told = [text[variantKey(ctx, p, text)], opt && text[ageKey(ctx, p, opt.textKey, text)], report.outcome?.textKey && text[ageKey(ctx, p, report.outcome.textKey, text)]].join(' ');
+  const told = [...(p.instance.said ?? []).map((s) => text[s.told]), text[variantKey(ctx, p, text)], opt && text[ageKey(ctx, p, opt.textKey, text)], report.outcome?.textKey && text[ageKey(ctx, p, report.outcome.textKey, text)]].join(' ');
   return {
     title: titleOf(p, text),
-    did: opt ? fill(text[ageKey(ctx, p, opt.textKey, text)] ?? opt.textKey, { ...vars, ...opt.params }) : report.optionId,
+    did: [...(p.instance.said ?? []).map((s) => fill(text[ageKey(ctx, p, s.chose, text)] ?? s.chose, vars)),
+      opt ? fill(text[ageKey(ctx, p, opt.textKey, text)] ?? opt.textKey, { ...vars, ...opt.params }) : report.optionId].join(' → '),
     outcome, changes, stop,
     relations: relations.filter((r) => stop || told.includes(`{${r.role}}`)).map(({ role: _role, ...r }) => r),
   };
