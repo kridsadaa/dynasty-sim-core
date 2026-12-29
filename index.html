@@ -192,8 +192,10 @@
       .work-row button { font-size: 14px; padding: 4px 10px; }
       .work-row button.on { border-color: var(--accent); color: var(--accent); }
       .ach { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
-      .ach li { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+      .ach li, .toast.won { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; --medal: 56px; }
+      .ach li { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px 6px 8px; }
       .ach li.locked { color: var(--muted); }
+      .ach li.locked .medal { filter: grayscale(1); opacity: .5; }
       .ach li b { display: block; }
       .card-preview { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto 12px; border: 1px solid var(--line); }
       .pill.info { border-color: var(--line); color: var(--muted); }

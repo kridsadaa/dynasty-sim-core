@@ -5360,6 +5360,347 @@
       "height": 256
     },
     {
+      "id": "icon.ach.fall_2310",
+      "file": "art/icon.ach.fall_2310.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.fall_2310"
+      ],
+      "alt": "กำแพงอิฐแตก มีต้นไม้อ่อนงอกในรอยร้าว",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.cholera_2363",
+      "file": "art/icon.ach.cholera_2363.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.cholera_2363"
+      ],
+      "alt": "โอ่งน้ำดินกับเตาไฟ",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.first_heir",
+      "file": "art/icon.ach.first_heir.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.first_heir"
+      ],
+      "alt": "พวงกุญแจเหล็กบนผ้าพับ",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.five_generations",
+      "file": "art/icon.ach.five_generations.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.five_generations"
+      ],
+      "alt": "ต้นไทรใหญ่หลายลำต้น",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.official",
+      "file": "art/icon.ach.official.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.official"
+      ],
+      "alt": "ลอมพอกขาวบนตั่ง",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.dept_head",
+      "file": "art/icon.ach.dept_head.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.dept_head"
+      ],
+      "alt": "ชุดเครื่องหมากทองบนพาน",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.rich",
+      "file": "art/icon.ach.rich.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.rich"
+      ],
+      "alt": "ไหดินใส่เงินเต็มปาก",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.big_house",
+      "file": "art/icon.ach.big_house.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.big_house"
+      ],
+      "alt": "เรือนไทยหมู่บนเสาสูง",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.full_wives",
+      "file": "art/icon.ach.full_wives.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.full_wives"
+      ],
+      "alt": "ตุ่มน้ำสองใบที่เชิงบันไดเรือนเดียว",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.close_calls",
+      "file": "art/icon.ach.close_calls.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.close_calls"
+      ],
+      "alt": "โล่บุบกับหอกหัก",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.elder_80",
+      "file": "art/icon.ach.elder_80.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.elder_80"
+      ],
+      "alt": "ไม้เท้ากับครกตำหมาก",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.elder_100",
+      "file": "art/icon.ach.elder_100.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.elder_100"
+      ],
+      "alt": "ต้นลั่นทมแก่ออกดอกเต็มต้น",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.merit",
+      "file": "art/icon.ach.merit.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.merit"
+      ],
+      "alt": "ดอกบัว เทียน และธูป",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.prestige",
+      "file": "art/icon.ach.prestige.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.prestige"
+      ],
+      "alt": "ซุ้มประตูบ้านแขวนโคม",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.legacy_top",
+      "file": "art/icon.ach.legacy_top.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.legacy_top"
+      ],
+      "alt": "สมุดข่อยหลายเล่มมัดรวมกัน",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.era_end",
+      "file": "art/icon.ach.era_end.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.era_end"
+      ],
+      "alt": "เรือประทุนจอดท่าตอนตะวันตก",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.free_house",
+      "file": "art/icon.ach.free_house.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.free_house"
+      ],
+      "alt": "ห่วงเหล็กที่เปิดออกกับเชือกขาด",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.dark_kept",
+      "file": "art/icon.ach.dark_kept.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.dark_kept"
+      ],
+      "alt": "หีบไม้มัดเชือกแน่น",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.dark_confessed",
+      "file": "art/icon.ach.dark_confessed.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.dark_confessed"
+      ],
+      "alt": "หีบเปิดฝา มีเทียนจุดอยู่ข้างใน",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.dark_one_ledger",
+      "file": "art/icon.ach.dark_one_ledger.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.dark_one_ledger"
+      ],
+      "alt": "สมุดบัญชีกับปากกา",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.era_end_2453",
+      "file": "art/icon.ach.era_end_2453.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.era_end_2453"
+      ],
+      "alt": "นาฬิกาพกเปิดฝาบนผ้าดำ",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.era_end_2484",
+      "file": "art/icon.ach.era_end_2484.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.era_end_2484"
+      ],
+      "alt": "ตะเกียงน้ำมันก๊าดจุดไฟ",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.era_end_2489",
+      "file": "art/icon.ach.era_end_2489.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.era_end_2489"
+      ],
+      "alt": "สมุดกับดอกไม้แห้ง",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.river_dive",
+      "file": "art/icon.ach.river_dive.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.river_dive"
+      ],
+      "alt": "ขดเชือกกับทุ่นลอยอยู่ริมน้ำ",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.life_monk",
+      "file": "art/icon.ach.life_monk.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.life_monk"
+      ],
+      "alt": "บาตรกับผ้าไตรพับ",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.built_house",
+      "file": "art/icon.ach.built_house.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.built_house"
+      ],
+      "alt": "ห่อผ้าวางอยู่บนบันไดเรือน",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.buried_jar",
+      "file": "art/icon.ach.buried_jar.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.buried_jar"
+      ],
+      "alt": "จอบกับไหที่ฝังอยู่ครึ่งใบ",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.temple_child",
+      "file": "art/icon.ach.temple_child.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.temple_child"
+      ],
+      "alt": "ระฆังวัดแขวนอยู่กับคาน",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.light_again",
+      "file": "art/icon.ach.light_again.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.light_again"
+      ],
+      "alt": "ชามร้าวที่ปะไว้แล้ว",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.raid_2487",
+      "file": "art/icon.ach.raid_2487.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.raid_2487"
+      ],
+      "alt": "ปากหลุมหลบภัยมีตะเกียงวางอยู่",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "icon.ach.closed",
+      "file": "art/icon.ach.closed.webp",
+      "style": "icon",
+      "tags": [
+        "icon:ach.closed"
+      ],
+      "alt": "ตลับรักดำปิดฝา",
+      "width": 256,
+      "height": 256
+    },
+    {
       "id": "scene.city_celebration",
       "file": "art/scene.city_celebration.webp",
       "style": "reality",

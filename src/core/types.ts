@@ -527,6 +527,8 @@ export interface RaisedNote {
   result: 'done' | 'partly' | 'stopped' | 'failed';
   gained?: number;
   forced?: true;
+  /** คนที่จัดให้ — ไม่มีในเซฟก่อน 0.19.0 */
+  byId?: CharacterId;
 }
 export interface FamilyPromise { toId: CharacterId; byId: CharacterId; madeDay: Day; weddingDay: Day; /** กี่หนที่ฝ่ายเราขอเลื่อน */ delays: number; /** ฐานะของอีกฝ่ายวันที่หมั้น */ estate?: Estate; /** ถามแล้วรอคำตอบอยู่ */ asked?: true }
 /** ตัวเลือกใน event raise.* (systems/raising.ts raiseActProblem / raiseAct) */
@@ -1959,6 +1961,8 @@ export interface GameState {
     junk?: JunkState;
     /** ความสำเร็จที่ปลดในเกมนี้ → ปีที่ปลด (systems/achievements.ts); เซฟเก่าไม่มี */
     achieved?: Record<string, number>;
+    /** ผู้เล่นคนล่าสุดที่เคยใจหนักมาก — ใช้กับความสำเร็จเท่านั้น; เซฟเก่าไม่มี */
+    lowPoint?: CharacterId;
     /** ข่าวจากเมืองหลวงที่ยังเดินทางมาไม่ถึงเมืองของผู้เล่น (systems/livelihood.ts) */
     news?: Array<{ day: number; line: string; art?: TagId[] }>;
   };

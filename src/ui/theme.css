@@ -99,6 +99,12 @@ body:not(.playing) #slotsBox { max-width: 560px; padding: 12px 16px; background:
   #event.scene { padding: 0 6px 0 2px; }
   .ev-head { margin-inline: -2px -6px; padding: 5px 10px 15px; }
   .ev-side figure.art img { aspect-ratio: 5 / 2; object-position: center 35%; }
+  /* ของสำคัญอยู่ตั้งแต่หน้าคนลงไปถึงขอบล่าง (พานที่ตก ถุงเงินกับชาม) — ต้องเห็นราว 13–96% ของความสูง */
+  .ev-side figure.art:is([data-art="scene.page_mistake"], [data-art="scene.kin_loan"]) img { aspect-ratio: 21 / 10; object-position: center 80%; }
   #tabs .nav[aria-current] { border-top-color: var(--gilt); }
   body:not(.playing) #tab-saves { padding: 8px; }
+}
+/* สองภาพข้างบนสูงกว่าภาพอื่น — จอกว้างแต่เตี้ยให้ภาพแคบลง ตัวเลือกจะได้ไม่ตกขอบจอ (556px = ทุกอย่างในหน้าต่างที่ไม่ใช่ภาพ เมื่อมี 3 ตัวเลือก) */
+@media (min-width: 560px) and (max-width: 819px) {
+  .ev-side figure.art:is([data-art="scene.page_mistake"], [data-art="scene.kin_loan"]) { max-width: max(300px, (100dvh - 556px) * 2.1); margin-inline: auto; }
 }

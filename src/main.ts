@@ -7,10 +7,11 @@ import type {
 import { inBaht, usesBaht } from './engine/money';
 import { drawCard, saveCard, shareCard } from './card';
 import { pickArt, portraitArtTags, type ArtManifest, type ArtStyle } from './art/select';
-import { canPromptInstall, initPwa, installOffered, isIOS, promptInstall } from './pwa';
+import { canPromptInstall, goodTimeToSuggest, initPwa, installOffered, isIOS, promptInstall } from './pwa';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, CREATOR, GIT_HASH, REPO_URL, releaseNotes, thaiDate, type ChangelogEntry } from './release';
 import { $, button, el, errorText, prefs } from './ui/dom';
 import { changePieces, eventWindow, GUARD_MS, nameWindow, optionForKey, resultWindow, speedKey, summaryToast, type EventHost } from './ui/event';
+import { achItem, achRow, achToast } from './ui/achieve';
 import { eraBarEl, renderDates } from './ui/era';
 import { eraMedal, eventMedal, medal, medalHead } from './ui/medal';
 import { buildMenus, menuPage, pagesShown, realmIcon, realmShort, sizeOf, type Page } from './ui/menu';
@@ -38,6 +39,7 @@ function artFigure(style: ArtStyle, tags: readonly string[] | undefined, seed?: 
   const img = el('img') as HTMLImageElement;
   Object.assign(img, { src: a.file, alt: a.alt, width: a.width, height: a.height, decoding: 'async' });
   const fig = el('figure', undefined, `art ${style}`);
+  fig.dataset.art = a.id;
   fig.append(img);
   return [fig];
 }
@@ -1896,8 +1898,7 @@ function onAchievements(items: Array<{ id: string; name: string; desc: string }>
   if (!fresh.length) return; // เคยปลดในเกมก่อนแล้ว ไม่เด้งซ้ำ
   prefs.set('achievements', [...known, ...fresh.map((i) => i.id)]);
   for (const i of fresh) {
-    const t = el('div', undefined, 'toast');
-    t.append(el('b', i.name), el('span', i.desc));
+    const t = achToast(i);
     t.addEventListener('animationend', () => t.remove());
     $('toasts').append(t);
   }
@@ -1913,14 +1914,9 @@ async function showAchievements() {
   }
   const known = new Set(prefs.get<string[]>('achievements', []));
   const ul = el('ul', undefined, 'ach');
-  for (const a of all) {
-    const got = known.has(a.id) || a.year !== undefined;
-    const li = el('li', undefined, got ? '' : 'locked');
-    li.append(el('b', got || !a.secret ? a.name : 'ยังไม่เปิดเผย'), el('span', got || !a.secret ? a.desc : 'เล่นไปจะรู้เอง'));
-    if (a.year !== undefined) li.append(el('div', `ปลดในเกมนี้ พ.ศ. ${a.year}`, 'muted'));
-    ul.append(li);
-  }
-  const got = all.filter((a) => known.has(a.id) || a.year !== undefined).length;
+  const rows = all.map((a) => achRow(a, known));
+  ul.append(...rows.map(achItem));
+  const got = rows.filter((r) => r.got).length;
   openModal(el('h2', `ความสำเร็จ ${got}/${all.length}`), ul, leave('ปิด', closeModal));
 }
 
@@ -1928,6 +1924,8 @@ async function showAchievements() {
 let endingShown = false;
 /** ผู้เล่นยังไม่ได้ออกจากหน้าสรุปเอง (มีหน้าต่างอื่นเปิดค้างหรือเปิดมาทับ) — ปิดหน้าต่างนั้นแล้วหน้าสรุปขึ้น */
 let endingDue = false;
+/** หน้าสรุปของเกมนี้ขึ้นแล้วจริง (endingShown เป็นจริงตั้งแต่เริ่มขอข้อมูล) — ก่อนนั้นไม่เสนอให้ติดตั้งแอป */
+let endingSeen = false;
 function endIfOver() {
   if (!clock.ended || (endingShown && !endingDue) || modalOpen() || choosing) return;
   void showEnding();
@@ -1972,7 +1970,7 @@ async function showEnding() {
   );
   row.append(button('☕ เลี้ยงน้ำร้อนน้ำชา', () => showDonate(() => openModal(...parts, row))), right);
   openModal(...parts, row);
-  endingDue = true;
+  endingDue = endingSeen = true;
 }
 
 /** ยืนยันก่อนเล่นต่อหลังปีจบ — บอกชัดว่าจากนี้ไม่ใช่ประวัติศาสตร์จริง */
@@ -1980,7 +1978,7 @@ function confirmContinue(v: EndingView, parts: Node[], row: HTMLElement) {
   const go = button('เล่นต่อ', async () => {
     try {
       await engine.request({ type: 'continueEra' });
-      endingShown = endingDue = false;
+      endingShown = endingDue = endingSeen = false;
       closeModal();
       say('เข้าสู่ยุคสมมติ กดเดินเวลาเพื่อเล่นต่อ');
     } catch (e) {
@@ -2072,7 +2070,10 @@ engine.onPush((p) => {
   }
 });
 
+/** กำลังเปิดเกม — เรื่องที่ค้างหรือหน้าสรุปอาจกำลังจะขึ้น */
+let starting = false;
 async function start(from: 'new' | string, heroName?: string, look?: number) {
+  starting = true;
   try {
     const v = from === 'new'
       ? await engine.request({ type: 'newGame', seed: Math.floor(Math.random() * 2 ** 31), heroName, look })
@@ -2084,7 +2085,7 @@ async function start(from: 'new' | string, heroName?: string, look?: number) {
     endingDue = false; // ของชีวิตก่อน
     closeModal();
     closeInspect();
-    endingShown = false;
+    endingShown = endingSeen = false;
     deathNoticeOpen = false;
     collapsed.clear();
     vitalsMemory = null;
@@ -2115,6 +2116,8 @@ async function start(from: 'new' | string, heroName?: string, look?: number) {
   } catch (e) {
     fail(e);
     if (from === 'new' && !modal.querySelector('.error')) modal.append(el('p', errorText(e), 'error'));
+  } finally {
+    starting = false;
   }
 }
 
@@ -2371,7 +2374,7 @@ async function installNow(back: () => void) {
 }
 
 function maybeSuggestInstall() {
-  if (installSuggested || modalOpen() || clock.playing) return; // ไม่ขัดจังหวะ event หรือเวลาที่กำลังเดิน
+  if (!goodTimeToSuggest({ suggested: installSuggested, windowOpen: modalOpen() || starting, playing: clock.playing, ended: clock.ended, endingSeen })) return;
   if (prefs.get('installNever', false) || !installOffered(prefs.get('pwaInstalled', false))) return;
   if (!canPromptInstall() && !isIOS()) return; // เด้งเฉพาะเมื่อติดตั้งได้จริง — เบราว์เซอร์อื่นดูวิธีได้ที่ปุ่มในหน้าเกี่ยวกับ
   installSuggested = true;

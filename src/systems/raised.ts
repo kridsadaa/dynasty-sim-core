@@ -18,7 +18,7 @@ export function endRaising(ctx: Ctx, child: Character): RaisedNote | undefined {
   const done = r.done >= r.years;
   addNote(ctx, child, {
     year: yearOf(ctx, r.startDay), kind: r.kind, ...(r.what ? { what: r.what } : {}), ...(with_ ? { with: with_ } : {}),
-    result: done ? 'done' : r.done ? 'partly' : 'stopped', gained: Math.round(r.gained * 100) / 100, ...(r.forced ? { forced: true as const } : {}),
+    result: done ? 'done' : r.done ? 'partly' : 'stopped', gained: Math.round(r.gained * 100) / 100, ...(r.forced ? { forced: true as const } : {}), byId: r.byId,
   });
   if (done && r.kind === 'skill') child.secondSkill = r.what!;
   delete child.raising;
