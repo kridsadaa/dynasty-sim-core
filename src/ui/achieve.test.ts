@@ -106,6 +106,8 @@ test('บวชไม่สึก · ฝังไห · ปลูกเรือ
   buryValuables(ctx, kin, 0.5);
   assert.ok(!got(ctx).includes('buried_jar'), 'ไหของคนอื่นไม่นับ');
   buryValuables(ctx, me, 0.5);
+  assert.ok(!got(ctx).includes('buried_jar'), 'ไหมรดกที่คนก่อนฝังไว้ไม่นับ');
+  answered(ctx, 'war.prepare', me.id, 'bury_some');
   assert.ok(got(ctx).includes('buried_jar'));
 
   const hh = ctx.state.households[me.householdId!]!;
@@ -131,7 +133,9 @@ test('ลูกเรียนที่วัด: ต้องครบกำห
   addNote(ctx, son, { year: 2331, kind: 'temple', result: 'partly' });
   addNote(ctx, son, { year: 2331, kind: 'skill', what: 'speech', result: 'done' });
   assert.ok(!got(ctx).includes('temple_child'));
-  addNote(ctx, son, { year: 2331, kind: 'temple', result: 'done' });
+  addNote(ctx, son, { year: 2331, kind: 'temple', result: 'done', byId: 'chr_other' as Character['id'] });
+  assert.ok(!got(ctx).includes('temple_child'), 'คนอื่นเป็นคนส่งไม่นับ');
+  addNote(ctx, son, { year: 2331, kind: 'temple', result: 'done', byId: me.id });
   assert.ok(got(ctx).includes('temple_child'));
 });
 
