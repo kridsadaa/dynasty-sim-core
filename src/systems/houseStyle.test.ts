@@ -368,7 +368,7 @@ test('ย้ายเมืองตอนไม่มีเงิน บอก�
   g.me.social.wealth = 0;
   const got = saleOf(g.ctx, g.hh);
   const line = moveHouse(g.ctx, g.hh, 'nakhonchaisi');
-  const paid = Number(/จ่ายไป (\d+) ตำลึง/.exec(line)![1]);
+  const paid = Number(/จ่ายไป (\d+) /.exec(line)![1]);
   assert.equal(paid, Math.min(H.boardValue, got));
   assert.equal(g.me.social.wealth, got - paid);
 });
