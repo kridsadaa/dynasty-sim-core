@@ -29,7 +29,7 @@ export const CLAIMS: readonly Claim[] = [
   { id: 'elder', pattern: /คนแก่|ผู้เฒ่า|คนเฒ่า|หญิงชรา|ปู่|(?<!ห)ย่า(?![นงม])|ตายาย|ยาย(?!า)/, by: ['household'], roles: ['elder', 'parent'], holds: (ctx, p) => ['elder', 'parent'].some((r) => p.instance.bindings[r]) || householdHas(ctx, p.actor, 'elder') },
   { id: 'parent', pattern: /(?<!พระ|พ่อ|ชื่อ|ลูก)แม่(?!น้ำ|ค้า|ทัพ|เรือน|นยำ|[ว-]|น|ครัว|หญิง|พิมพ์)|(?<!หลวง)พ่อ(?!ค้า|ครัว|บ้าน|แม่ค้า)/, by: ['kin', 'motherOf', 'sharedChild'], roles: ['elder', 'parent', 'caregiver'],
     holds: (ctx, p) => ['elder', 'parent', 'caregiver'].some((r) => p.instance.bindings[r]) || !!parentOf(ctx, p.actor, 'mother') },
-  { id: 'capital', pattern: /พระนคร|กรุงเทพ|ในกรุง|ทั้งกรุง|ออกจากกรุง|ในวัง|กระบวนเรือหลวง/, by: ['place', 'office'], holds: (ctx, p) => inCapital(ctx, p.actor) },
+  { id: 'capital', pattern: /พระนคร|กรุงเทพ|ในกรุง|ทั้งกรุง|ออกจากกรุง|ในวัง|กระบวนเรือหลวง|รถราง|ไฟฟ้า/, by: ['place', 'office'], holds: (ctx, p) => inCapital(ctx, p.actor) },
   { id: 'reads', pattern: /อ่าน|หนังสือ|ตำรา|จดหมาย/, by: ['reads', 'skill'], holds: (ctx, p) => canRead(ctx, p.actor) },
   { id: 'late', pattern: /ท้องแก่/, by: ['pregnancy'], holds: (ctx, p) => ['spouse', 'actor'].some((r) => { const c = ctx.state.characters[p.instance.bindings[r]!]; return !!c && pregnancyStage(ctx, c) === 'late'; }) },
   { id: 'first', pattern: /ครั้งแรก|คราวแรก|เพิ่งเคย|ไม่เคย/, by: ['seen'], holds: (_ctx, p) => !seenBefore(p) },

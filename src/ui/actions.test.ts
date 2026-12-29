@@ -98,7 +98,7 @@ test('"ไว้ก่อน" เงียบ 3 ปีเฉพาะคนน�
 });
 
 test('ศัพท์เก่าทุกคำมีที่มาใน lore และคำที่ซ้อนกันไม่ขึ้นซ้ำ', () => {
-  const lore = ['social', 'event', 'health', 'vocab', 'ritual'].flatMap((f) => (JSON.parse(readFileSync(`lore/entries/${f}.json`, 'utf8')) as Array<{ id: string }>).map((e) => e.id));
+  const lore = ['social', 'event', 'health', 'vocab', 'ritual', 'kinship', 'psyche', 'material'].flatMap((f) => (JSON.parse(readFileSync(`lore/entries/${f}.json`, 'utf8')) as Array<{ id: string }>).map((e) => e.id));
   for (const id of TERMS.flatMap((t) => t.from)) assert.ok(lore.includes(id), id);
   assert.deepEqual(termsIn('ไพร่หลวงไปเข้าเวร เสีย 2 ตำลึง').map((t) => t.word), ['ไพร่หลวง', 'เข้าเวร']);
   assert.deepEqual(termsIn('ไม่มีคำเก่า พาไพร่พลไป'), []);
