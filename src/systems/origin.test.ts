@@ -6,8 +6,9 @@ import { yearsToDays } from '../core/calendar';
 import { ageOf, isAlive, makeCtx, yearOf, yearStart, type Ctx } from '../core/ctx';
 import type { Character, GameState, Manner } from '../core/types';
 import { migrate } from '../engine/persistence';
-import { inspectView, knownView, playerView } from '../engine/views';
+import { inspectView, interactionTitle, knownView, playerView } from '../engine/views';
 import { loadContent } from '../simcompetent';
+import { interactionsFor } from './interactions';
 import { knownLocals, setRelation, spawnLocal } from './acquaintance';
 import { checkCondition, prepareEvent } from './events';
 import { createHousehold, emptyState, marry, spawnCharacter, wedAges } from './factory';
@@ -321,6 +322,21 @@ test('ลูกทำผิด: บทนึกถึงเรือนที่
     assert.equal(childWrongEvent(ctx), null);
   }
   for (const m of ['kind', 'strict', 'distant', 'easy'] as const) assert.equal(seen.get(m), `event.child_wrong.${m}`);
+});
+
+test('บทไหกะปิไม่พูดถึงเรือนเดิม เพราะผู้เล่นอาจยังอยู่เรือนที่โตมา', () => {
+  for (const [k, v] of Object.entries(text)) if (k.startsWith('event.child_wrong')) assert.ok(!v.includes('เรือนเดิม'), k);
+});
+
+test('ปุ่มของญาติต่างเรือนตรงกับระยะจริง: เมืองเดียวกันไปหา คนละเมืองฝากของ', () => {
+  const seen = { near: 0, far: 0 };
+  for (const { ctx, me } of MANY) for (const c of originKin(ctx)) {
+    const far = placeOf(ctx, c) !== placeOf(ctx, me);
+    seen[far ? 'far' : 'near']++;
+    assert.equal(interactionTitle(ctx, me, c), `${far ? 'ฝากของถึง' : 'ไปหา'}${c.name}`);
+    assert.equal(interactionsFor(ctx, me, c).find((a) => a.id === 'gift')!.label, far ? 'ฝากของไปให้' : 'ให้ของกำนัล', c.name);
+  }
+  assert.ok(seen.near > 0 && seen.far > 0, JSON.stringify(seen));
 });
 
 test('เงื่อนไข raisedIn: ลูกรุ่นต่อมาได้แบบบ้านจากพ่อแม่จริงตอนอายุ 15', () => {

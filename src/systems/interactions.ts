@@ -16,6 +16,7 @@ import { templeStayProblem, worstWorry } from './worries';
 import { besieged } from './war';
 import { isRaise, performRaise, raiseActions } from './raiseMenu';
 import { whereabouts } from './whereabouts';
+import { placeOf } from './places';
 
 // ============================================================================
 // เมนูตัวละคร (⋯) — สิ่งที่ผู้เล่นทำกับคนหนึ่งได้ตอนนี้ และเหตุผลถ้ายังทำไม่ได้
@@ -165,7 +166,7 @@ function plainActs(ctx: Ctx, me: Character, target: Character): Interaction[] {
     });
   }
   out.push({
-    id: 'gift', label: whereabouts(ctx, target) === 'home' ? 'ให้ของกำนัล' : 'ฝากของไปให้', hint: `${B.giftCost} ตำลึง · ${target.name}รู้สึกดีขึ้น`,
+    id: 'gift', label: whereabouts(ctx, target) === 'home' && placeOf(ctx, target) === placeOf(ctx, me) ? 'ให้ของกำนัล' : 'ฝากของไปให้', hint: `${B.giftCost} ตำลึง · ${target.name}รู้สึกดีขึ้น`,
     problem: waitText(ctx, me, 'gift', target, B.giftDays) ?? (ageOf(ctx, me) < 12 ? 'ยังเด็กเกินไป'
       : purse(ctx, me) < B.giftCost ? 'เงินไม่พอ' : undefined),
   });

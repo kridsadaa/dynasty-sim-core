@@ -650,6 +650,8 @@ function kinTies(ctx: Ctx, me: Character): Map<Character, string> {
 
 /** คำบนปุ่มและหัวหน้าต่างของสิ่งที่ทำกับคนนี้ได้ — ดูจากว่าเป็นอะไรกับผู้เล่นตอนนี้ */
 export function interactionTitle(ctx: Ctx, me: Character, target: Character, tie = kinTies(ctx, me).get(target)): string {
+  // ญาติที่มีเรือนของตัวเอง: ต้องไปหา หรืออยู่คนละเมืองก็ได้แต่ฝากของ
+  if (kinHomeOf(ctx, target)) return placeOf(ctx, target) === placeOf(ctx, me) ? `ไปหา${target.name}` : `ฝากของถึง${target.name}`;
   if (tie) {
     if (/^(พ่อ|แม่|ปู่|ย่า|ตา|ยาย)$/.test(tie)) return `ปรนนิบัติ${target.name}`;
     if (/^(ลูกชาย|ลูกสาว|หลาน|เหลน|เมีย|ผัว)/.test(tie)) return `ดูแล${target.name}`;
