@@ -8713,6 +8713,21 @@
       "alt": "ในเรือนยามเย็น ผ้าผืนดีพับวางหน้าหีบไม้ ชายคนหนึ่งนั่งหันหลังอยู่ที่ประตู",
       "subject": "Dusk: a folded length of fine cloth before a closed chest; a man sits in the doorway with his back to us.",
       "loreRefs": []
+    },
+    {
+      "id": "scene.child_wrong",
+      "style": "reality",
+      "tags": [
+        "event:family.child_wrong",
+        "period:old",
+        "period:early",
+        "period:turn"
+      ],
+      "alt": "ลานหลังครัว ไหกะปิแตกนอนอยู่กับดิน เด็กไว้จุกยืนหันหลังเอามือไพล่ ชายผ้านุ่งเปื้อน เงาผู้ใหญ่ทอดมาถึง",
+      "subject": "Behind the kitchen: a broken shrimp-paste jar on the ground, a topknotted child with hands behind the back, an adult's shadow reaching toward them.",
+      "loreRefs": [
+        "ritual.topknot_cutting"
+      ]
     }
   ]
 }

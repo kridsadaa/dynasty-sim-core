@@ -8025,6 +8025,20 @@
       "alt": "ในเรือนยามเย็น ผ้าผืนดีพับวางหน้าหีบไม้ ชายคนหนึ่งนั่งหันหลังอยู่ที่ประตู",
       "width": 1024,
       "height": 576
+    },
+    {
+      "id": "scene.child_wrong",
+      "file": "art/scene.child_wrong.webp",
+      "style": "reality",
+      "tags": [
+        "event:family.child_wrong",
+        "period:old",
+        "period:early",
+        "period:turn"
+      ],
+      "alt": "ลานหลังครัว ไหกะปิแตกนอนอยู่กับดิน เด็กไว้จุกยืนหันหลังเอามือไพล่ ชายผ้านุ่งเปื้อน เงาผู้ใหญ่ทอดมาถึง",
+      "width": 1024,
+      "height": 576
     }
   ]
 }
