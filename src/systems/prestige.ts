@@ -102,24 +102,34 @@ export function kinPrestigeYearTick(ctx: Ctx): string | undefined {
   return top && top.perYear >= K(ctx).tell ? `ปีนี้คนเกรงใจตระกูลเราเพราะ${kinName(ctx, me, top.ch)}เป็น${top.post} · บารมี +${+top.perYear.toFixed(1)}` : undefined;
 }
 
+/** บารมีที่ได้เมื่อญาติคนนี้ได้เลื่อน — ใช้ทั้งตอนบอกบนปุ่มและตอนบวกจริง (0 = ไม่ใช่ญาติในวง) */
+export function kinRiseSize(ctx: Ctx, who: Character): number {
+  const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
+  return ctx.content.balance.raising.office.prestige * ((me && kinNear(ctx, me, who)?.near) ?? 0);
+}
 /** ญาติได้เลื่อนตำแหน่ง */
 export function kinRise(ctx: Ctx, who: Character): void {
   const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
-  const near = me && kinNear(ctx, me, who)?.near;
-  if (near) addPrestige(ctx, dynastyOf(ctx, me!), ctx.content.balance.raising.office.prestige * near, 'kin', `${kinName(ctx, me!, who)}ได้เป็น${postName(ctx, who)}`);
+  if (me) addPrestige(ctx, dynastyOf(ctx, me), kinRiseSize(ctx, who), 'kin', `${kinName(ctx, me, who)}ได้เป็น${postName(ctx, who)}`);
 }
 
-/** ญาติต้องโทษ: demoted ถูกลดขั้น · removed ถูกถอดเพราะความผิด · trial ตำแหน่งใหญ่ต้องคดี — คืนบารมีที่เสียจริง */
-export function kinFall(ctx: Ctx, who: Character, kind: 'demoted' | 'removed' | 'trial'): number {
+/** บารมีที่จะเสียเพราะญาติคนนี้ หลังหักเพดานของปีนี้แล้ว — ใช้ทั้งตอนบอกบนปุ่มและตอนหักจริง */
+export function kinFallSize(ctx: Ctx, who: Character, kind: 'demoted' | 'removed' | 'trial'): number {
   const B = K(ctx);
   const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
   const near = me && kinNear(ctx, me, who)?.near;
+  const log = me && dynastyOf(ctx, me)?.prestigeLog?.kinLost;
+  const lost = log?.year === yearOf(ctx, ctx.state.meta.day) ? log.sum : 0;
+  return near ? Math.max(0, Math.min(B.lossCap - lost, near * (kind === 'demoted' ? ctx.content.balance.raising.office.prestige : B[kind]))) : 0;
+}
+/** ญาติต้องโทษ: demoted ถูกลดขั้น · removed ถูกถอดเพราะความผิด · trial ตำแหน่งใหญ่ต้องคดี — คืนบารมีที่เสียจริง */
+export function kinFall(ctx: Ctx, who: Character, kind: 'demoted' | 'removed' | 'trial'): number {
+  const me = ctx.state.characters[ctx.state.meta.playerCharacterId];
   const dyn = me && dynastyOf(ctx, me);
-  if (!near || !dyn) return 0;
+  const size = kinFallSize(ctx, who, kind);
+  if (!dyn || size <= 0) return 0;
   const year = yearOf(ctx, ctx.state.meta.day);
   const lost = dyn.prestigeLog?.kinLost?.year === year ? dyn.prestigeLog.kinLost.sum : 0;
-  const size = Math.min(B.lossCap - lost, near * (kind === 'demoted' ? ctx.content.balance.raising.office.prestige : B[kind]));
-  if (size <= 0) return 0;
   const got = -addPrestige(ctx, dyn, -size, 'kin', `${kinName(ctx, me!, who)}${{ demoted: 'ถูกลดตำแหน่ง', removed: 'ถูกถอดจากราชการ', trial: 'ต้องคดี' }[kind]}`);
   if (got > 0 && dyn.prestigeLog) dyn.prestigeLog.kinLost = { year, sum: lost + got };
   return got;

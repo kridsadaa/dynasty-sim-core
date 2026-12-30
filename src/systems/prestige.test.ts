@@ -156,6 +156,43 @@ test('ตำแหน่งที่มีคนเดียว: ผู้เล
   assert.ok(lines.some((l) => l.includes('คงขอออกจากตำแหน่ง')), lines.join('|'));
 });
 
+test('ผัวของตัวที่เล่น: ได้เลื่อนตระกูลได้หน้า ถูกลดเสียเท่ากัน ไม่มีตำแหน่งแล้วไม่ขยับ และปุ่มบอกไว้ก่อน', () => {
+  const start = (rank?: number) => {
+    const g = clan();
+    const me = g.add('แก้ว', { sex: 'f', father: g.father });
+    const him = g.add('มั่น');
+    him.dynastyId = null; // เขยคนนอก
+    marry(g.ctx, me, him);
+    g.ctx.state.meta.playerCharacterId = me.id;
+    if (rank !== undefined) g.serve(him, rank);
+    return { ctx: g.ctx, him, dyn: dynastyOf(g.ctx, me)!, ask: (id: string) => prepareEvent(g.ctx, id, { actor: me.id, spouse: him.id }) };
+  };
+  const step = content.balance.raising.office.prestige * K.near[0];
+  const fame = (g: ReturnType<typeof start>, p: ReturnType<typeof g.ask>, id: string) =>
+    eventView(g.ctx, p, text).options.find((o) => o.id === id)!.effects!.map((e) => e.text).filter((t) => t.startsWith('บารมีตระกูล'));
+  // เลขบนปุ่ม = เลขที่ได้จริง ทั้งตอนเลื่อน ลดขั้น และถูกถอด
+  const up = start(1);
+  const news = up.ask('husband.promoted');
+  assert.deepEqual([fame(up, news, 'quiet'), fame(up, news, 'decline')], [[`บารมีตระกูล +${step}`], []]);
+  chooseOption(up.ctx, news, 'quiet');
+  assert.equal(postOf(up.ctx, up.him)!.rank, 2);
+  near(up.dyn.prestige, 10 + step);
+  assert.match(up.dyn.prestigeLog!.recent[0]!.what!, /^ผัว\(มั่น\)ได้เป็น/);
+  for (const [rank, loss] of [[2, step], [0, K.removed * K.near[0]]] as const) {
+    const down = start(rank);
+    const blame = down.ask('husband.punished');
+    assert.deepEqual(fame(down, blame, 'accept'), [`บารมีตระกูล −${loss}`]);
+    chooseOption(down.ctx, blame, 'accept');
+    near(down.dyn.prestige, 10 - loss);
+  }
+  // เรื่องค้างไว้จนเขาออกจากราชการไปแล้ว
+  for (const [id, option] of [['husband.promoted', 'quiet'], ['husband.punished', 'accept']] as const) {
+    const gone = start();
+    chooseOption(gone.ctx, gone.ask(id), option);
+    assert.equal(gone.dyn.prestige, 10, id);
+  }
+});
+
 test('คดีหลังผลัดแผ่นดิน: เฉพาะญาติขั้นสามขึ้นไปและปีถัดจากผลัดแผ่นดิน บทบอกยุคตรง', () => {
   for (const [year, word] of [[2368, 'ผลัดแผ่นดิน'], [2476, 'เปลี่ยนการปกครอง'], [2380, '']] as const) {
     const g = clan(year);

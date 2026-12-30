@@ -39,7 +39,7 @@ import { takeSurname } from './surname';
 import { freeAllSlaves, landOf } from './servants';
 import { practice, studying, trackOfSkill, train } from './skillxp';
 import { addStress, meritWeight } from './stress';
-import { addPrestige, dynastyOf, kinFall } from './prestige';
+import { addPrestige, dynastyOf, kinFall, kinRise } from './prestige';
 
 // ============================================================================
 // Contextual Event Injection
@@ -752,11 +752,16 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         report.notes.push(`${wed(ctx, ch, other)}${sinsot ? ` (สินสอด ${sinsot} ตำลึง)` : ''}`);
         break;
       }
-      case 'career':
-        report.notes.push(...applyCareer(ctx, ch, e.action, e.dept));
-        // ผัวของตัวที่เล่นต้องโทษ บ้านเราเสียหน้าด้วย
-        if (ch !== p.actor && (e.action === 'demote' || e.action === 'remove')) kinFall(ctx, ch, ch.office ? 'demoted' : 'removed');
+      case 'career': {
+        const done = applyCareer(ctx, ch, e.action, e.dept);
+        report.notes.push(...done);
+        // ผัวของตัวที่เล่นได้เลื่อนหรือต้องโทษ บ้านเราได้หน้าหรือเสียหน้าด้วย — ตำแหน่งไม่เปลี่ยนจริง (done ว่าง) บารมีไม่ขยับ
+        if (ch !== p.actor && done.length) {
+          if (e.action === 'promote') kinRise(ctx, ch);
+          else if (e.action === 'demote' || e.action === 'remove') kinFall(ctx, ch, ch.office ? 'demoted' : 'removed');
+        }
         break;
+      }
       case 'chore':
         report.notes.push(...applyChore(ctx, ch, e.action, p.instance.vars, e.teacher ? who(e.teacher) : undefined, e.factor));
         break;

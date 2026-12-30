@@ -8,7 +8,7 @@ import { perkSum } from './perks';
 import { hasPerk, legacyLevel, SKILL_TRACKS } from './skills';
 import { institutionActive } from './eras';
 import { relationStrength, tradeOf } from './acquaintance';
-import { addPrestige, dynastyOf } from './prestige';
+import { addPrestige, dynastyOf, kinFallSize, kinRiseSize } from './prestige';
 import { whereabouts } from './whereabouts';
 
 // ============================================================================
@@ -551,6 +551,9 @@ export function careerHint(ctx: Ctx, ch: Character, action: CareerAction, deptId
   const post = postOf(ctx, ch);
   const dept = deptOf(ctx, ch);
   const C = ctx.content.balance.career;
+  // ญาติ (ผัว) ขยับบารมีคนละสูตรกับตัวที่เล่น (prestige.ts)
+  const mine = ch.id === ctx.state.meta.playerCharacterId;
+  const shame = (kind: 'demoted' | 'removed') => { const n = mine ? 0 : kinFallSize(ctx, ch, kind); return n ? ` · บารมีตระกูล −${+n.toFixed(1)}` : ''; };
   if (action === 'pardon') {
     const back = ctx.content.offices.departments.find((d) => d.id === ch.disgrace?.deptId);
     return back ? `ถ้าโปรด: กลับเข้า${back.label.th}ขั้นแรก` : 'ถ้าโปรด: กลับเข้าถวายตัวเป็นมหาดเล็ก';
@@ -574,7 +577,8 @@ export function careerHint(ctx: Ctx, ch: Character, action: CareerAction, deptId
     const name = next.title?.includes('{name}') ? (keep ? ch.office!.name : '…') : undefined;
     const top = to.posts.reduce((a, p) => (p.rank > a.rank ? p : a));
     const skill = careerSkill(ctx, ch);
-    return `เป็น${titleOf(next, name) ?? next.label.th} ศักดินา ${next.sakdina} · บารมีตระกูล +${C.promotePrestige * next.rank}` +
+    const fame = mine ? C.promotePrestige * next.rank : kinRiseSize(ctx, ch);
+    return `เป็น${titleOf(next, name) ?? next.label.th} ศักดินา ${next.sakdina}${fame ? ` · บารมีตระกูล +${+fame.toFixed(1)}` : ''}` +
       (action === 'assign' ? ` · สูงสุดเป็น${top.title?.includes('{name}') ? top.label.th : top.title ?? top.label.th} นา ${top.sakdina}` : '') +
       (action === 'promote' && skill.tier > 0 ? ` · ฝีมือด้าน${skill.track.name}ขั้น ${skill.tier} ช่วยให้ได้เลื่อนครั้งนี้` : '');
   }
@@ -584,11 +588,11 @@ export function careerHint(ctx: Ctx, ch: Character, action: CareerAction, deptId
   }
   if (action === 'demote') {
     const prev = post && postAt(dept, post.rank - 1);
-    return prev ? `ลดเป็น${prev.label.th} ศักดินา ${prev.sakdina}` : 'ถูกถอดจากราชการ · ยื่นเข้ากรมเองไม่ได้จนกว่าจะพ้นโทษ';
+    return prev ? `ลดเป็น${prev.label.th} ศักดินา ${prev.sakdina}${shame('demoted')}` : `ถูกถอดจากราชการ · ยื่นเข้ากรมเองไม่ได้จนกว่าจะพ้นโทษ${shame('removed')}`;
   }
   if (action === 'remove') {
     const fine = removalFine(ctx, ch);
-    return `${ch.offences ? `ความผิดครั้งที่ ${ch.offences} · ` : ''}${fine > 0 ? `ริบทรัพย์ ${fine} ตำลึง · ` : ''}ถูกถอดจากราชการ · ยื่นเข้ากรมเองไม่ได้จนกว่าจะพ้นโทษ`;
+    return `${ch.offences ? `ความผิดครั้งที่ ${ch.offences} · ` : ''}${fine > 0 ? `ริบทรัพย์ ${fine} ตำลึง · ` : ''}ถูกถอดจากราชการ · ยื่นเข้ากรมเองไม่ได้จนกว่าจะพ้นโทษ${shame('removed')}`;
   }
   return action === 'resign' ? 'ออกจากราชการ ยื่นเข้ากรมใหม่ได้' : 'ถูกถอดจากราชการ';
 }
