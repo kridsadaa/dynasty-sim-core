@@ -605,8 +605,9 @@ function personTags(ctx: Ctx, c: Character): string[] {
   const node = ctx.state.familyNodes[c.familyNodeId];
   const day = c.deathDay ?? ctx.state.meta.day;
   return portraitArtTags({
-    sex: c.sex, age: ageOf(ctx, c, day), topknotCut: c.topknotCutYear !== undefined, estate: c.social.estate,
-    roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c) ?? titleTier(c.social.title), year: yearOf(ctx, day),
+    sex: c.sex, age: ageOf(ctx, c, day), topknotCut: c.topknotCutYear !== undefined,
+    // ครองผ้าอยู่ใช้ภาพพระเสมอ ยศและชนชั้นเดิมไม่นับ (คนบวชหนึ่งพรรษายังเก็บชนชั้นเดิมไว้)
+    ...(inRobe(c) ? { estate: 'monk' as const, roles: ['monk'] } : { estate: c.social.estate, roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c) ?? titleTier(c.social.title) }), year: yearOf(ctx, day),
     ...(node ? { look: lookOf(node) } : {}),
   });
 }
@@ -1273,7 +1274,9 @@ function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][n
 function tieWord(ctx: Ctx, me: Character, c: Character, tie: string | undefined): string {
   const mine = (kind: Parameters<typeof relationStrength>[3]) => relationStrength(ctx, me.id, c.id, kind);
   const engaged = c.local && c.promise && ctx.state.characters[c.promise.toId];
-  return tie ?? (me.betrothal?.toId === c.id ? 'คู่หมั้น' : mine('patron') >= 0.3 ? 'ผู้ใหญ่ที่นับถือ'
+  const stay = me.robe ?? me.rains;
+  const temple = c.id === stay?.mentorId ? 'พระอาจารย์' : c.id === stay?.peerId ? 'บวชพร้อมกัน' : undefined;
+  return tie ?? temple ?? (me.betrothal?.toId === c.id ? 'คู่หมั้น' : mine('patron') >= 0.3 ? 'ผู้ใหญ่ที่นับถือ'
     : engaged ? `คู่หมั้นของ${engaged.name}` : mine('grudge') >= 0.3 || mine('rival') >= 0.3 ? 'ไม่ถูกกัน' : mine('friend') >= 0.5 ? 'เพื่อนสนิท' : c.local ? 'คนรู้จัก' : estateLabel(ctx, c.social.estate));
 }
 

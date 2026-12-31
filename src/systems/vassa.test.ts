@@ -37,6 +37,7 @@ function man(seed: number, year = 2330, age = 24): { ctx: Ctx; me: Character } {
 function wifeOf(ctx: Ctx, me: Character, years = 3): Character {
   const w = spawnLocal(ctx, me, { sex: 'f', age: Math.max(20, ageOf(ctx, me) - 3), distance: 'near', single: true });
   marry(ctx, me, w, ctx.state.meta.day - years * 365);
+  delete w.local; // เหมือน wed(): แต่งเข้ามาแล้วเป็นคนในเรือน
   joinHousehold(ctx, w, ctx.state.households[me.householdId!]!);
   return w;
 }
@@ -275,4 +276,14 @@ test('เดินทุกบทและทุกทางเลือกใ�
   }
   const every = IDS.flatMap((id) => { const e = content.events[id]!; return [...e.texts!.map((t) => t.key), ...everyReply(e).map((r) => r.key)]; });
   assert.deepEqual(every.filter((k) => !heard.has(k)), []);
+});
+
+test('ครองผ้าอยู่ขึ้นภาพพระแม้เป็นลูกขุนนาง และคนในวัดมีป้ายบอกว่าเป็นใคร', () => {
+  const { ctx, me } = man(5);
+  const tags = () => playerView(ctx).portraitTags!;
+  assert.ok(!tags().includes('role:monk'));
+  enter(ctx, me);
+  assert.ok(tags().includes('role:monk') && tags().includes('estate:monk'), tags().join(' '));
+  const cast = eventView(ctx, prepareEvent(ctx, 'vassa.teacher_word', { actor: me.id, mentor: me.robe!.mentorId }), text).cast!;
+  assert.deepEqual(cast.map((c) => c.tie), ['พระอาจารย์']);
 });
