@@ -92,7 +92,11 @@
       "file": "art/scene.chore_merit.webp",
       "style": "reality",
       "tags": [
-        "chore:merit"
+        "chore:merit",
+        "text:event.vassa_alms",
+        "text:event.vassa_alms.mother",
+        "text:event.vassa_alms.mother_first",
+        "text:event.vassa_alms.wife"
       ],
       "alt": "พระยืนเงียบที่หน้าประตูเรือนยามเช้า ผู้หญิงกับเด็กใส่ข้าวลงบาตร",
       "width": 1024,
@@ -271,7 +275,8 @@
         "event:festival.holy_day",
         "event:ritual.elder_precepts",
         "group:temple",
-        "event:ritual.late_ordination"
+        "event:ritual.late_ordination",
+        "event:vassa.preach"
       ],
       "alt": "ชาวบ้านนำของไปถวายพระที่วัดในวันพระ",
       "width": 1024,
@@ -315,7 +320,8 @@
       "file": "art/scene.ordination.webp",
       "style": "reality",
       "tags": [
-        "event:ritual.ordination"
+        "event:ritual.ordination",
+        "text:event.vassa_eve.grand"
       ],
       "alt": "แห่นาคไปวัดพร้อมร่มและดนตรี",
       "width": 1024,
@@ -391,7 +397,8 @@
         "event:adult.heavy_heart",
         "event:family.demoted_home",
         "event:goal.failed",
-        "event:goal.failed_last"
+        "event:goal.failed_last",
+        "text:event.ordain_wish.heavy"
       ],
       "alt": "ชายวัยกลางคนนั่งเงียบคนเดียวบนชานเรือนยามพลบค่ำ มองไปทางลำคลอง",
       "width": 1024,
@@ -435,7 +442,8 @@
       "file": "art/scene.bedside_cold.webp",
       "style": "reality",
       "tags": [
-        "event:marriage.visit_cold"
+        "event:marriage.visit_cold",
+        "event:ordain.wife"
       ],
       "alt": "หญิงนั่งกอดเข่าหันข้างอยู่ปลายแท่นนอน ชายถือของฝากนั่งมองนางอย่างลังเล",
       "width": 1024,

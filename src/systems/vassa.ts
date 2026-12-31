@@ -129,18 +129,54 @@ export function robeHolds(ctx: Ctx, me: Character, is: RobeFact): boolean {
 
 // ---- เข้าและออก --------------------------------------------------------------
 
+const plainTrade = (ctx: Ctx) => must(ctx.content.trades.find((t) => t.estate === 'phrai_som'), 'phrai trade');
+function newMentor(ctx: Ctx, me: Character): Character {
+  const age = ageOf(ctx, me);
+  const mentor = spawnLocal(ctx, me, { sex: 'm', age: Math.min(74, Math.max(age + 12, 52) + Math.floor(ctx.rng.range(0, 8))), distance: 'near', trade: plainTrade(ctx) });
+  mentor.social.estate = 'monk';
+  delete mentor.local!.wed;
+  return mentor;
+}
+const newPeer = (ctx: Ctx, me: Character): Character =>
+  spawnLocal(ctx, me, { sex: 'm', age: Math.max(20, ageOf(ctx, me) + Math.floor(ctx.rng.range(-3, 4))), distance: 'near', trade: plainTrade(ctx) });
+const knowEach = (ctx: Ctx, me: Character, c: Character) => setRelation(ctx, me.id, c.id, 'acquaintance', Math.max(0.35, relationStrength(ctx, me.id, c.id, 'acquaintance')));
+
+/** คนในวัดตายกลางพรรษา (โรคระบาด) → รูปอื่นมาแทน ทุกฉากจึงมีพระอาจารย์และเพื่อนร่วมพรรษาเสมอ */
+function fillCompany(ctx: Ctx, me: Character): string[] {
+  const r = must(me.robe, 'robe');
+  const out: string[] = [];
+  if (!person(ctx, r.mentorId)) {
+    const c = newMentor(ctx, me);
+    knowEach(ctx, me, c);
+    r.mentorId = c.id;
+    out.push(`พระอาจารย์รูปเดิมมรณภาพแล้ว พระอาจารย์${c.name}รับสอน${me.name}ต่อ`);
+  }
+  if (!person(ctx, r.peerId)) {
+    const c = newPeer(ctx, me);
+    knowEach(ctx, me, c);
+    [r.peerId, r.peerEstate] = [c.id, c.social.estate];
+    c.social.estate = 'monk';
+    out.push(`พระที่บวชพร้อมกันมรณภาพแล้ว ${c.name}ย้ายมาอยู่กุฏิข้างๆ แทน`);
+  }
+  return out;
+}
+
+/** วันนั้นชายคนนี้อยู่วัดในพรรษาที่ผ่านมาไหม — ถ้าใช่ คืนวันที่เขากลับถึงเรือน (world.ts วันกำหนดคลอด) */
+export function rainsAway(ctx: Ctx, man: Character, day: Day): Day | undefined {
+  if (!man.rains || yearOf(ctx, day) !== man.rains.year) return undefined;
+  const { from, until } = rainsOf(ctx, man.rains.year);
+  return day >= from && day < until ? until : undefined;
+}
+
 /** คนในวัด: พระอาจารย์คนเดิมถ้ายังอยู่ · เพื่อนร่วมพรรษาเป็นคนที่รู้จักอยู่แล้วถ้ามีคนวัยใกล้กัน */
 function templePeople(ctx: Ctx, me: Character): { mentor: Character; peer: Character } {
   const age = ageOf(ctx, me);
-  const plain = must(ctx.content.trades.find((t) => t.estate === 'phrai_som'), 'phrai trade');
   const old = person(ctx, me.rains?.mentorId);
-  const mentor = old && old.social.estate === 'monk' ? old : spawnLocal(ctx, me, { sex: 'm', age: Math.min(74, Math.max(age + 12, 52) + Math.floor(ctx.rng.range(0, 8))), distance: 'near', trade: plain });
-  mentor.social.estate = 'monk';
-  delete mentor.local!.wed;
+  const mentor = old && old.social.estate === 'monk' ? old : newMentor(ctx, me);
   const peer = ctx.rng.pick(knownLocals(ctx, me).filter((c) => c.sex === 'm' && c.id !== mentor.id && c.id !== me.rains?.peerId && c.local!.distance === 'near' && !c.promise
       && ageOf(ctx, c) >= 20 && Math.abs(ageOf(ctx, c) - age) <= 8 && ['phrai_som', 'phrai_luang', 'merchant'].includes(c.social.estate)))
-    ?? spawnLocal(ctx, me, { sex: 'm', age: Math.max(20, age + Math.floor(ctx.rng.range(-3, 4))), distance: 'near', trade: plain });
-  for (const c of [mentor, peer]) setRelation(ctx, me.id, c.id, 'acquaintance', Math.max(0.35, relationStrength(ctx, me.id, c.id, 'acquaintance')));
+    ?? newPeer(ctx, me);
+  for (const c of [mentor, peer]) knowEach(ctx, me, c);
   return { mentor, peer };
 }
 
@@ -331,6 +367,7 @@ export function vassaToday(ctx: Ctx): { lines: string[]; event: PreparedEvent | 
   }
   const r = me.robe;
   if (!r) return none;
+  const lines = fillCompany(ctx, me);
   if (today(ctx) >= r.until) {
     r.until = today(ctx) + 7; // ยังไม่ตอบก็ยังอยู่วัด ถามอีกครั้งสัปดาห์หน้า
     const wife = livingSpouse(ctx, me);
@@ -338,16 +375,16 @@ export function vassaToday(ctx: Ctx): { lines: string[]; event: PreparedEvent | 
     const father = parentOf(ctx, me, 'father');
     const at = (c: Character | undefined) => c && c.householdId !== null && c.householdId === me.householdId;
     const small = livingChildren(ctx, me).find((c) => at(c) && ageOf(ctx, c) >= 2 && ageOf(ctx, c) <= 5);
-    return { lines: [], event: prepareEvent(ctx, 'vassa.end', {
+    return { lines, event: prepareEvent(ctx, 'vassa.end', {
       actor: me.id, ...(person(ctx, r.mentorId) ? { mentor: r.mentorId } : {}), ...(person(ctx, r.peerId) ? { peer: r.peerId } : {}),
       ...(wife ? { wife: wife.id } : {}), ...(at(mother) ? { mother: mother!.id } : {}), ...(at(father) ? { father: father!.id } : {}), ...(small ? { child: small.id } : {}),
     }) };
   }
-  if (today(ctx) < r.next) return none;
+  if (today(ctx) < r.next) return { lines, event: null };
   const event = nextScene(ctx, me);
   const S = V(ctx).scenes;
   r.next = event && r.done.length < S.length ? Math.max(r.from + S[r.done.length]!, today(ctx) + 7) : r.until;
-  return { lines: [], event };
+  return { lines, event };
 }
 
 /** คืนก่อนบวช — ผูกคนที่ขอขมาได้จริง: แม่ พ่อ เมีย และคนที่ขัดใจกันอยู่ */

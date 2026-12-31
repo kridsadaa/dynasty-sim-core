@@ -329,7 +329,7 @@ test('หน้าจอบอกว่าใครหนักใจ เพร�
   const mind = v.vitals.find((r) => r.id === 'mind')!;
   assert.match(mind.detail!, /หนักใจเรื่องเงินที่ผ่านมา.*70%.*พลาดและล้มป่วยง่ายขึ้น/);
   assert.equal(mind.ease, true);
-  assert.deepEqual([interactionView(ctx, 'self', {}).title, interactionView(ctx, 'self', {}).actions.map((a) => a.id)], ['หาทางคลายใจ (ปีละครั้ง)', ['rest', 'temple']]);
+  assert.deepEqual([interactionView(ctx, 'self', {}).title, interactionView(ctx, 'self', {}).actions.map((a) => a.id)], ['เรื่องของตัวเอง', ['rest', 'temple', 'ordain']]);
   assert.equal(knownView(ctx, text).find((k) => k.id === wife.id)!.worry, 'หนักใจเรื่องคนที่จากไป');
   const items = inspectView(ctx, wife.familyNodeId, text).sections.find((s) => s.title === 'เรื่องที่หนักใจอยู่')!.items;
   assert.match(items[0]!, /เรื่องคนที่จากไป \(หนัก\) — ต้องใช้เวลา/);

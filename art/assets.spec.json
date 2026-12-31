@@ -128,7 +128,11 @@
       "id": "scene.chore_merit",
       "style": "reality",
       "tags": [
-        "chore:merit"
+        "chore:merit",
+        "text:event.vassa_alms",
+        "text:event.vassa_alms.mother",
+        "text:event.vassa_alms.mother_first",
+        "text:event.vassa_alms.wife"
       ],
       "alt": "พระยืนเงียบที่หน้าประตูเรือนยามเช้า ผู้หญิงกับเด็กใส่ข้าวลงบาตร",
       "subject": "Early morning in front of a house gate: a Buddhist monk in an ochre robe standing silently with his alms bowl held at his waist, eyes lowered; a woman and a child of about eight kneeling on a mat at the gate, the child lifting a spoonful of cooked rice from a covered bowl into the monk's bowl, a tray with bananas and small leaf-wrapped food beside them; misty light, bamboo fence, other houses in the background.",
@@ -332,7 +336,8 @@
         "event:festival.holy_day",
         "event:ritual.elder_precepts",
         "group:temple",
-        "event:ritual.late_ordination"
+        "event:ritual.late_ordination",
+        "event:vassa.preach"
       ],
       "alt": "ชาวบ้านนำของไปถวายพระที่วัดในวันพระ",
       "subject": "A temple compound on a holy day: villagers in clean lower cloths carrying fruit, cloth and rice in baskets toward a monastery hall, older people in white sitting on mats listening to a monk preaching from a raised seat while holding a palm-leaf fan, candles lit; whitewashed brick hall with a tiled roof, bodhi tree.",
@@ -383,7 +388,8 @@
       "id": "scene.ordination",
       "style": "reality",
       "tags": [
-        "event:ritual.ordination"
+        "event:ritual.ordination",
+        "text:event.vassa_eve.grand"
       ],
       "alt": "แห่นาคไปวัดพร้อมร่มและดนตรี",
       "subject": "A procession toward a temple: a young man of about twenty-one with a shaved head, dressed in white, walking under a tall ceremonial umbrella held by a relative, family members carrying folded yellow robes and an alms bowl, a drummer and a reed-pipe player in front.",
@@ -470,7 +476,8 @@
         "event:adult.heavy_heart",
         "event:family.demoted_home",
         "event:goal.failed",
-        "event:goal.failed_last"
+        "event:goal.failed_last",
+        "text:event.ordain_wish.heavy"
       ],
       "alt": "ชายวัยกลางคนนั่งเงียบคนเดียวบนชานเรือนยามพลบค่ำ มองไปทางลำคลอง",
       "subject": "Dusk on the veranda of a timber house: a Siamese man in his thirties seated alone, bare-chested, in a knee-length lower cloth, one forearm resting on his knee and his head slightly bowed, looking out toward a canal and fading sky; an untouched lacquered betel box beside him, a small oil lamp not yet lit, the rest of the household quiet and out of sight; still, melancholy mood.",
@@ -524,7 +531,8 @@
       "id": "scene.bedside_cold",
       "style": "reality",
       "tags": [
-        "event:marriage.visit_cold"
+        "event:marriage.visit_cold",
+        "event:ordain.wife"
       ],
       "alt": "หญิงนั่งกอดเข่าหันข้างอยู่ปลายแท่นนอน ชายถือของฝากนั่งมองนางอย่างลังเล",
       "subject": "Interior of a small timber bedchamber at night, lit by a single small oil lamp on the floor: a young Siamese woman in her twenties sits at the far end of a low raised wooden sleeping platform, turned half away with her arms wrapped around her drawn-up knees and her eyes lowered, wearing a dark wrap skirt and a white muslin breast-cloth wrapped horizontally around her chest covering both breasts with both ends thrown back over BOTH shoulders; a Siamese man in his thirties, bare-chested in a lower cloth, sits near the other end holding a small cloth-wrapped gift in both hands, looking at her with a hesitant, apologetic expression; an untouched lacquered tray of rice and a bowl on the floor beside the platform; silent, tense mood, both fully clothed.",

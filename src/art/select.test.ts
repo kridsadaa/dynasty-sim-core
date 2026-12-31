@@ -238,7 +238,9 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 // event ที่ยังรอภาพใหม่ — สร้างภาพแล้วให้ลบออกจากรายการนี้ (ว่างได้)
 // 2460–2489: ภาพที่มีเป็นผู้คนและเรือสมัยอยุธยา ยืมแล้วขัดกับเรื่อง (docs/design-2484.md)
 // เรื่องที่บึง (0.22.0): มีภาพเฉพาะบางบทบางยุค ไม่มีภาพกลาง เพราะภาพเรือลำเดียวของเด็กสองคนไม่ตรงกับเรื่อง (BACKLOG บทสนทนา 0.22.0)
-const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends']);
+// เรื่องในพรรษา (0.27.0): ยืมภาพได้บางบท (แห่นาค ใส่บาตร) ที่เหลือไม่มีภาพพระหนุ่มที่ตรงเรื่อง — รายการภาพที่ต้องวาดอยู่ใน BACKLOG
+const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends',
+  'ordain.wish', 'vassa.eve', 'vassa.first_alms', 'vassa.chant', 'vassa.quarrel', 'vassa.home_trouble', 'vassa.letter', 'vassa.night', 'vassa.teacher_word', 'vassa.end', 'rains.peer', 'rains.mentor']);
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;

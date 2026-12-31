@@ -42,7 +42,7 @@ import { junkToday } from './junk';
 import { originYearTick } from './origin';
 import { childWrongEvent, householdRiftEvent, husbandYearTick, kinSkillsYearTick, palaceSchoolEvent, teachChildEvent } from './homelife';
 import { isMonk, kinMonkYearTick, lateOrdinationEvent } from './monk';
-import { askRobeProblem, rainsVisitEvent, vassaToday } from './vassa';
+import { askRobeProblem, rainsAway, rainsVisitEvent, vassaToday } from './vassa';
 import { goalYearEvent, livelihoodMonthTick, newsArriving, newsDelay } from './livelihood';
 import { settleNpcSinsot, tickMarriage } from './marriage';
 import { householdYearTick } from './socialLearning';
@@ -647,7 +647,10 @@ export function lifeMilestones(
       const husband = ch.sex === 'm' ? ch : partner;
       // ทอยก่อนแล้วค่อยดูว่าผัวอยู่ไหม — ลำดับสุ่มเท่าเดิม ผลต่างจากเดิมแค่ปีที่ผัวไปทัพ
       if (ch.marriedDay === undefined || mother.pregnancy || !conceives(ctx, ch, mother, year) || withArmy(ctx, husband)) continue;
-      const dueDay = day + Math.round(ctx.rng.range(W.births.dueDays[0], W.births.dueDays[1]));
+      const due = day + Math.round(ctx.rng.range(W.births.dueDays[0], W.births.dueDays[1]));
+      // นับย้อนแล้วตรงกับตอนผัวอยู่วัดในพรรษา → เลื่อนไปนับจากวันที่เขากลับเรือน
+      const back = rainsAway(ctx, husband, due - CARRY_DAYS);
+      const dueDay = back === undefined ? due : back + CARRY_DAYS;
       mother.pregnancy = { memberId: ch.id, partnerId: partner.id, dueDay };
       mother.pregnantUntilDay = dueDay;
       if (closeToPlayer(ctx, mother, partner)) out.push(`${mother.name}ตั้งครรภ์`);
@@ -655,6 +658,9 @@ export function lifeMilestones(
   }
   return out;
 }
+
+/** อุ้มท้องราวเก้าเดือน */
+const CARRY_DAYS = 270;
 
 /** คลอดลูกที่ครบกำหนดวันนี้ — แม่ตายก่อนกำหนด ลูกก็ไม่ได้เกิด */
 export function deliverBirths(
