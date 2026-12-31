@@ -1,10 +1,10 @@
 import { ageOf, inRobe, isAlive, yearOf, type Ctx } from '../core/ctx';
 import type { Character } from '../core/types';
 import { prepareEvent, type PreparedEvent } from './events';
-import { joinHousehold, livingChildren, livingSpouse } from './factory';
+import { createHousehold, joinHousehold, livingChildren, livingParents, livingSpouse } from './factory';
 import { leaveHousehold } from './handover';
 import { housemates } from './facts';
-import { activeIntent } from './intent';
+import { abandonIntent, activeIntent } from './intent';
 import { bandEffects } from './stress';
 import { livingWives, partCouple } from './wives';
 
@@ -22,14 +22,15 @@ export function ordainForLife(ctx: Ctx, ch: Character, line = `${ch.name}บว�
   const out = [line];
   const wives = livingWives(ctx, ch);
   const wife = livingSpouse(ctx, ch);
-  // สินที่ไม่ได้แบ่งไว้ก่อนตกแก่เมีย (lore: kinship.marriage_law_three_seals ม.37) · แบ่งแล้วหรือไม่มีเมีย ให้ลูกที่โตแล้ว ไม่มีก็ให้ผู้ใหญ่ที่ดูแลเรือนต่อ ไม่มีใครเลยจึงถวายวัด
+  // สินที่ไม่ได้แบ่งไว้ก่อนตกแก่เมีย (lore: kinship.marriage_law_three_seals ม.37) · แบ่งแล้วหรือไม่มีเมีย ให้ลูกที่โตแล้ว ไม่มีก็ให้ผู้ใหญ่ที่ดูแลเรือนต่อ ไม่มีก็ให้เมีย (นางเลี้ยงลูกเล็กอยู่) ไม่มีใครเลยจึงถวายวัด
   const keeper = wife && ch.splitWith !== wife.id ? wife : undefined;
-  const heirs = keeper ? [keeper] : kids.length ? kids : housemates(ctx, ch).filter((c) => ageOf(ctx, c) >= 18 && c.id !== wife?.id).sort((a, b) => a.birthDay - b.birthDay).slice(0, 1);
+  const elder = housemates(ctx, ch).filter((c) => ageOf(ctx, c) >= 18 && c.id !== wife?.id).sort((a, b) => a.birthDay - b.birthDay)[0] ?? wife;
+  const heirs = keeper ? [keeper] : kids.length ? kids : elder ? [elder] : [];
   const wealth = Math.max(0, ch.social.wealth);
   for (const k of heirs) k.social.wealth += wealth / heirs.length;
   if (wealth >= 1) {
     const all = Math.round(wealth);
-    out.push(keeper ? `สิน ${all} ตำลึงตกแก่${keeper.name}` : kids.length ? `แบ่งทรัพย์ ${all} ตำลึงให้ลูกๆ` : heirs[0] ? `ฝากทรัพย์ ${all} ตำลึงไว้กับ${heirs[0].name}` : `ถวายทรัพย์ ${all} ตำลึงให้วัด`);
+    out.push(keeper ? `สิน ${all} ตำลึงตกแก่${keeper.name}` : kids.length ? `แบ่งทรัพย์ ${all} ตำลึงให้ลูกๆ` : heirs[0] ? `ยกทรัพย์ ${all} ตำลึงให้${heirs[0].name}` : `ถวายทรัพย์ ${all} ตำลึงให้วัด`);
   }
   ch.social.wealth = 0;
   ch.layLife = { estate: ch.social.estate, householdId: ch.householdId, ...(keeper && wealth >= 1 ? { kept: { by: keeper.id, amount: wealth } } : {}) };
@@ -40,6 +41,13 @@ export function ordainForLife(ctx: Ctx, ch: Character, line = `${ch.name}บว�
   delete ch.office;
   delete ch.occupation;
   delete ch.goal;
+  delete ch.robeWish;
+  out.push(...abandonIntent(ctx, ch));
+  if (ch.betrothal) {
+    const to = ctx.state.characters[ch.betrothal.toId];
+    delete ch.betrothal;
+    if (to) out.push(`การหมั้นกับ${to.name}เลิกกันไป ขันหมากที่หมั้นไว้ตกเป็นของบ้าน${to.name}`);
+  }
   leaveHousehold(ctx, ch, kids);
   ch.householdId = null;
   // บวชแล้วการเป็นผัวเมียจบ (ม.38)
@@ -67,7 +75,14 @@ export function leaveMonkhood(ctx: Ctx, ch: Character): string[] {
   delete ch.layLife;
   const kid = livingChildren(ctx, ch).find((k) => k.householdId);
   const hh = home ?? (kid?.householdId ? S.households[kid.householdId] : undefined);
-  if (hh) joinHousehold(ctx, ch, hh);
+  const old = hh ?? livingParents(ctx, ch).map((p) => (p.householdId ? S.households[p.householdId] : undefined)).find((h) => !!h);
+  if (old) joinHousehold(ctx, ch, old);
+  else {
+    // เคยอยู่คนเดียว เรือนเดิมไม่เหลือแล้ว
+    createHousehold(ctx, ch);
+    out[0] = `${ch.name}ลาสิกขา เรือนเดิมไม่เหลือแล้ว จึงตั้งเรือนใหม่`;
+  }
+  ch.disrobedYear = yearOf(ctx, S.meta.day);
   return out;
 }
 

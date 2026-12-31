@@ -354,6 +354,7 @@ function visitScene(ctx: Ctx, me: Character, wife: Character): 'marriage.visit_f
 export function slaveConcubineProblem(ctx: Ctx, me: Character): string | null {
   const hh = me.householdId ? ctx.state.households[me.householdId] : undefined;
   if (me.sex !== 'm' || !hh || hh.headId !== me.id) return 'ต้องเป็นหัวเรือน';
+  if (inRobe(me)) return 'บวชอยู่';
   if (!hh.retainers?.that || !institutionActive(ctx, 'slavery')) return 'ในเรือนไม่มีทาส';
   if (livingWives(ctx, me).length >= ctx.content.balance.matchmaking.maxWives) return 'มีเมียมากพอแล้ว';
   if (houseMembersCount(ctx, hh) >= houseCapacity(ctx, hh)) return 'คนเต็มเรือนแล้ว (ต้องขยายเรือนก่อน)';

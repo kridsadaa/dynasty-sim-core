@@ -32,6 +32,9 @@ export function pruneState(ctx: Ctx): PruneReport {
   const report: PruneReport = { charactersCollapsed: 0, charactersDrifted: 0, driftedNames: [], nodesMerged: 0, memoriesDropped: 0, eventsDropped: 0 };
   const player = must(S.characters[S.meta.playerCharacterId], 'player');
   const dist = kinDistances(ctx, player.familyNodeId);
+  // เมียเดิมที่รับสินไว้ตอนผัวบวช ยังมีเรื่องค้างกัน (สึกแล้วคืนสิน — monk.ts) ห้ามห่างหาย
+  const keeper = player.layLife?.kept && S.characters[player.layLife.kept.by];
+  if (keeper) dist.set(keeper.familyNodeId, Math.min(1, dist.get(keeper.familyNodeId) ?? 1));
   const ancestors = ancestorSet(ctx, player.familyNodeId);
 
   // คู่หมั้นของลูกหลานที่เพิ่งตาย รอให้ promise.ts แจ้งก่อน

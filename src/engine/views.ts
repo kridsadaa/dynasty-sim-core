@@ -507,13 +507,15 @@ function familyRow(ctx: Ctx, ch: Character, ties: Map<Character, string>): Vital
 }
 
 /** บวชอยู่หรือนัดไว้แล้ว ขึ้นแทนความตั้งใจ · คนอื่นที่ขอบวชได้มีปุ่มเปิดเมนู */
-function robeAim(ctx: Ctx, ch: Character): VitalRow | undefined {
+function robeAim(ctx: Ctx, ch: Character, busy: VitalRow | undefined): VitalRow | undefined {
   const base = { id: 'aim', label: 'กำลังตั้งใจ', tone: 'info' } as const;
   const left = (day: number) => daysText(Math.max(0, day - ctx.state.meta.day));
   if (ch.robe) {
     const mentor = ctx.state.characters[ch.robe.mentorId];
     return { ...base, word: 'บวชอยู่หนึ่งพรรษา', detail: `ออกพรรษา${left(ch.robe.until)} · อยู่กับพระอาจารย์${mentor?.name ?? ''} · เรื่องที่เรือนเดินต่อไปโดยไม่มีเรา`, robe: 'ลาสิกขา' };
   }
+  // มีเรื่องที่ทำค้างอยู่ด้วย (เกี้ยว ผูกมิตร) แถบความคืบหน้าเป็นของเรื่องนั้น จึงขึ้นเรื่องนั้นเป็นหลัก
+  if (ch.robeWish && busy) return { ...busy, detail: `${busy.detail} · รอวันบวช เข้าวัด${left(ch.robeWish.day)}`, robe: 'เรื่องบวช' };
   if (ch.robeWish) return { ...base, word: 'รอวันบวช', detail: `เข้าวัด${left(ch.robeWish.day)} ก่อนเข้าพรรษา อยู่จนออกพรรษา`, robe: 'เรื่องบวช' };
   return undefined;
 }
@@ -535,7 +537,7 @@ function vitalRows(ctx: Ctx, ch: Character, text: TextTable, v: { life: ReturnTy
   const ties = kinTies(ctx, ch);
   return [
     bodyRow(ctx, ch, text), mindRow(ctx, ch, text), moneyRow(ctx, ch, child, v.household),
-    officeRow(ctx, ch, child, ties), familyRow(ctx, ch, ties), robeAim(ctx, ch) ?? { ...aimRow(v.life, v.livelihood?.goal), ...(ch.id === ctx.state.meta.playerCharacterId && robeActs(ctx, ch).length ? { robe: isMonk(ch) ? 'ลาสิกขา' : 'เรื่องบวช' } : {}) },
+    officeRow(ctx, ch, child, ties), familyRow(ctx, ch, ties), robeAim(ctx, ch, v.life.intent ? aimRow(v.life, v.livelihood?.goal) : undefined) ?? { ...aimRow(v.life, v.livelihood?.goal), ...(ch.id === ctx.state.meta.playerCharacterId && robeActs(ctx, ch).length ? { robe: isMonk(ch) ? 'ลาสิกขา' : 'เรื่องบวช' } : {}) },
   ];
 }
 

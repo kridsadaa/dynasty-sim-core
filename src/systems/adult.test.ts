@@ -111,10 +111,10 @@ test('ตัวเลขในเนื้อหาไม่มีเรื่�
   }
 });
 
-test('เล่นสุ่ม 6 เกม 60 ปี: ไม่มีคนอายุต่ำกว่า 18 ในการแต่ง หมั้น เกี้ยว หนีตาม ตั้งครรภ์ หรือฉากหนุ่มสาว', () => {
+test('เล่นสุ่ม 10 เกม 60 ปี: ไม่มีคนอายุต่ำกว่า 18 ในการแต่ง หมั้น เกี้ยว หนีตาม ตั้งครรภ์ หรือฉากหนุ่มสาว', () => {
   const c = loadContent();
   const total = { wed: 0, born: 0, court: 0 };
-  for (let s = 1; s <= 6; s++) {
+  for (let s = 1; s <= 10; s++) {
     const { bad, saw } = live(c, s, 60);
     assert.deepEqual([...bad].slice(0, 5), [], `seed ${s}`);
     for (const k of ['wed', 'born', 'court'] as const) total[k] += saw[k];

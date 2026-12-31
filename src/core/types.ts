@@ -223,6 +223,8 @@ export interface Character {
   draftUntilDay?: number;
   /** ฐานะและเรือนก่อนบวชไม่สึก — ใช้ตอนลาสิกขา (systems/monk.ts) */
   layLife?: { estate: Estate; householdId: HouseholdId | null; /** สินที่ตกแก่เมียตอนบวช (ม.37) — สึกแล้วนางยังครองตัวอยู่ ได้คืน */ kept?: { by: CharacterId; amount: number } };
+  /** ปีที่ลาสิกขาหลังอยู่วัดโดยไม่กำหนดวันสึก — นับช่วงเว้นก่อนขอบวชอีก */
+  disrobedYear?: number;
   /** ปีที่นึกถึงเรื่องบวชตอนบั้นปลายครั้งล่าสุด */
   askedOrdainYear?: number;
   /** อายุเกินร้อยอยู่แล้วในเซฟก่อนมีพื้นความเสี่ยงวัยเกินร้อย (balance.mortality.centuryFrom) → ใช้กฎเดิมจนตาย — ตั้งที่ migration ใน engine/persistence.ts ที่เดียว */
@@ -909,7 +911,7 @@ export type RobeSize = 'grand' | 'quiet' | 'bare';
 /** สิ่งที่พระใหม่เอนไป: เรียนหนังสือ / อยู่กับความเงียบ / อยู่กับคนที่มาวัด */
 export type RobeLean = 'study' | 'still' | 'people';
 /** สิ่งที่บทในวัดถามได้ (systems/vassa.ts robeHolds) */
-export type RobeFact = 'first' | 'novice' | 'again' | 'grief' | 'early' | RobeSize | RobeLean | 'cannot_stay' | 'split';
+export type RobeFact = 'first' | 'novice' | 'again' | 'grief' | 'early' | RobeSize | RobeLean | 'cannot_stay' | 'split' | 'own_money';
 
 export type Condition = ConditionFact & { not?: true };
 export type ConditionFact =

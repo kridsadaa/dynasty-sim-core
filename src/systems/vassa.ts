@@ -3,6 +3,7 @@ import { ageOf, inRobe, isAlive, lunarOf, must, yearOf, type Ctx } from '../core
 import type { Character, CharacterId, Day, Effect, RobeFact, RobeLean, RobeSize } from '../core/types';
 import { knownLocals, relationStrength, setRelation, spawnLocal } from './acquaintance';
 import { meritEffectiveness, prepareEvent, type PreparedEvent } from './events';
+import { addPrestige } from './prestige';
 import { livingChildren, livingParents, livingSpouse } from './factory';
 import { housemates, parentOf, pregnancyStage } from './facts';
 import { stateOf } from './house';
@@ -79,8 +80,8 @@ function notNow(ctx: Ctx, me: Character): string | undefined {
 export function askRobeProblem(ctx: Ctx, me: Character): string | null {
   if (me.sex !== 'm' || ageOf(ctx, me) < ctx.content.balance.ordination.age[0] || inRobe(me) || me.robeWish) return null;
   if (me.rains && me.office) return 'ลาราชการไปบวชได้ครั้งเดียว';
-  const last = me.rains?.year ?? me.ordainedYear;
-  if (last !== undefined && thisYear(ctx) - last < V(ctx).gapYears) return 'เพิ่งสึกมาไม่นาน';
+  const last = Math.max(me.rains?.year ?? me.ordainedYear ?? -Infinity, me.disrobedYear ?? -Infinity);
+  if (Number.isFinite(last) && thisYear(ctx) - last < V(ctx).gapYears) return 'เพิ่งสึกมาไม่นาน';
   const from = nextRains(ctx);
   if (me.betrothal && me.betrothal.weddingDay <= from + 100) return 'นัดวันแต่งไว้แล้ว';
   return notNow(ctx, me) ?? '';
@@ -123,6 +124,7 @@ export function robeHolds(ctx: Ctx, me: Character, is: RobeFact): boolean {
     case 'grand': case 'quiet': case 'bare': return (me.robe?.size ?? me.robeWish?.size) === is;
     case 'study': case 'still': case 'people': return leanOf(ctx, me) === is;
     case 'split': return !!me.splitWith && me.splitWith === livingSpouse(ctx, me)?.id;
+    case 'own_money': return me.social.wealth >= 2;
     case 'cannot_stay': return leavesChildrenAlone(ctx, me);
   }
 }
@@ -196,7 +198,7 @@ function begin(ctx: Ctx, me: Character): string[] {
   if (size === 'quiet' && spend(ctx, me, B.quiet) < B.quiet) out.push('เงินไม่ครบ ส่วนที่ขาดเพื่อนบ้านช่วยกันออกให้');
   me.merit += B.merit[size];
   const dyn = me.dynastyId ? ctx.state.dynasties[me.dynastyId] : undefined;
-  if (dyn && size === 'grand') dyn.prestige += B.prestige * meritEffectiveness(me);
+  if (size === 'grand') addPrestige(ctx, dyn, B.prestige * meritEffectiveness(me), 'deed', 'บวชเต็มงาน');
   for (const p of livingParents(ctx, me)) p.merit += B.merit[size];
   if (me.office) me.office.favor = Math.max(-1, me.office.favor - ctx.content.balance.stress.relief.dutyFavor);
   const { mentor, peer } = templePeople(ctx, me);

@@ -14,6 +14,10 @@ import { stateOf } from './house';
 import { yearlyIncome } from './livelihood';
 import { bootstrapScenario } from './scenario';
 import { remember } from './talk';
+import { markDead } from './handover';
+import { slaveConcubineProblem } from './interactions';
+import { leaveMonkhood, ordainForLife } from './monk';
+import { pruneState } from './prune';
 import { askRobeEvent, askRobeProblem, leaveEarly, rainsAway, rainsOf, vassaToday } from './vassa';
 import { whereabouts } from './whereabouts';
 import { advanceDay } from './world';
@@ -286,4 +290,69 @@ test('ครองผ้าอยู่ขึ้นภาพพระแม้�
   assert.ok(tags().includes('role:monk') && tags().includes('estate:monk'), tags().join(' '));
   const cast = eventView(ctx, prepareEvent(ctx, 'vassa.teacher_word', { actor: me.id, mentor: me.robe!.mentorId }), text).cast!;
   assert.deepEqual(cast.map((c) => c.tie), ['พระอาจารย์']);
+});
+
+test('อยู่วัดต่อแล้วเรื่องทางโลกจบจริง สึกกลับมามีเรือน และสินที่เมียรับไว้ยังได้คืน', () => {
+  // หมั้นและเกี้ยวค้างอยู่ → เลิกตอนบวชต่อ
+  const a = man(5);
+  const love = spawnLocal(a.ctx, a.me, { sex: 'f', age: 20, distance: 'near', single: true });
+  setRelation(a.ctx, a.me.id, love.id, 'acquaintance', 0.6);
+  enter(a.ctx, a.me);
+  a.me.betrothal = { toId: love.id, weddingDay: a.ctx.state.meta.day + 400, sinsot: 10 } as never;
+  a.ctx.state.intents['int_t' as never] = { id: 'int_t', kind: 'court', approach: 'x', actorId: a.me.id, targetId: love.id, startDay: 0, progress: 0, months: 5, bonus: 0 } as never;
+  const b0 = rainsOf(a.ctx, yearOf(a.ctx, a.ctx.state.meta.day)).until;
+  a.ctx.state.meta.day = b0;
+  delete a.me.robe;
+  const said = ordainForLife(a.ctx, a.me).join(' ');
+  assert.ok(!a.me.betrothal && !Object.values(a.ctx.state.intents).some((i) => i.actorId === a.me.id));
+  assert.match(said, /การหมั้นกับ/);
+
+  // อยู่กันสองคนผัวเมีย ไม่มีลูก
+  const { ctx, me } = man(6);
+  const w = wifeOf(ctx, me);
+  const hh = ctx.state.households[me.householdId!]!;
+  for (const id of [...hh.memberIds]) if (id !== me.id && id !== w.id) { const c = ctx.state.characters[id]!; hh.memberIds = hh.memberIds.filter((x) => x !== id); c.householdId = null; }
+  ordainForLife(ctx, me);
+  ctx.state.meta.day += 400;
+  pruneState(ctx);
+  assert.ok(ctx.state.characters[w.id], 'เมียเดิมต้องยังอยู่');
+  leaveMonkhood(ctx, me);
+  assert.ok(me.social.wealth >= 99);
+  assert.ok(me.householdId && ctx.state.households[me.householdId]);
+  assert.equal(askRobeProblem(ctx, me), 'เพิ่งสึกมาไม่นาน');
+});
+
+test('อยู่คนเดียวแล้วบวชต่อ สึกมาตั้งเรือนใหม่ · แบ่งสินแล้วเหลือลูกเล็ก สินไม่ตกวัด', () => {
+  const { ctx, me } = man(7);
+  const hh = ctx.state.households[me.householdId!]!;
+  for (const c of Object.values(ctx.state.characters)) if (c.id !== me.id) c.deathDay = 1;
+  hh.memberIds = [me.id];
+  hh.headId = me.id;
+  ordainForLife(ctx, me);
+  const said = leaveMonkhood(ctx, me).join(' ');
+  assert.ok(me.householdId && ctx.state.households[me.householdId]!.headId === me.id);
+  assert.match(said, /ตั้งเรือนใหม่/);
+
+  const b = man(8);
+  const w = wifeOf(b.ctx, b.me);
+  child(b.ctx, b.me, w, 6);
+  const home = b.ctx.state.households[b.me.householdId!]!;
+  for (const id of home.memberIds) { const c = b.ctx.state.characters[id]!; if (c.id !== b.me.id && c.id !== w.id && ageOf(b.ctx, c) >= 18) c.deathDay = 1; }
+  b.me.splitWith = w.id;
+  const before = w.social.wealth;
+  assert.match(ordainForLife(b.ctx, b.me).join(' '), /ยกทรัพย์/);
+  assert.equal(w.social.wealth, before + 100);
+});
+
+test('ครองผ้าอยู่รับเมียบ่าวไม่ได้ · ตายระหว่างพรรษา คนที่บวชพร้อมกันกลับเป็นอย่างเดิม', () => {
+  const { ctx, me } = man(9);
+  const hh = ctx.state.households[me.householdId!]!;
+  hh.headId = me.id;
+  hh.retainers = { ...(hh.retainers ?? {}), that: 3 } as never;
+  enter(ctx, me);
+  assert.equal(slaveConcubineProblem(ctx, me), 'บวชอยู่');
+  const peer = ctx.state.characters[me.robe!.peerId]!;
+  assert.equal(peer.social.estate, 'monk');
+  markDead(ctx, me, 'cause.illness' as never);
+  assert.notEqual(peer.social.estate, 'monk');
 });

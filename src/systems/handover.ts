@@ -79,6 +79,9 @@ export function markDead(ctx: Ctx, ch: Character, cause: TagId): void {
   snapshotToNode(ctx, ch);
   // ความตั้งใจของคนตายจบลงทันที — ถ้าตระกูลสิ้นสายจะไม่มีรอบรายเดือนมาเก็บกวาดให้
   for (const i of Object.values(ctx.state.intents)) if (i.actorId === ch.id) delete ctx.state.intents[i.id];
+  // ตายระหว่างพรรษา: คนที่บวชพร้อมกันสึกกลับไปเป็นอย่างเดิม
+  const peer = ch.robe && ctx.state.characters[ch.robe.peerId];
+  if (peer) peer.social.estate = ch.robe!.peerEstate;
 }
 
 export function snapshotToNode(ctx: Ctx, ch: Character): void {

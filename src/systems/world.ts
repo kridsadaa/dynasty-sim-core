@@ -381,7 +381,9 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   // บวชหนึ่งพรรษา: วันเข้าวัด ฉากในวัด วันออกพรรษา (vassa.ts)
   const rains = vassaToday(ctx);
   for (const line of rains.lines) out.push({ type: 'log', kind: 'family', line });
-  if (rains.event) out.push({ type: 'event', prepared: rains.event });
+  // คืนก่อนบวชเป็นเรื่องสุดท้ายของวัน — ตอบแล้วเข้าวัดทันที เรื่องที่เรือนของวันเดียวกันต้องถามก่อน
+  const eve = rains.event?.def.id === 'vassa.eve' ? rains.event : null;
+  if (rains.event && !eve) out.push({ type: 'event', prepared: rains.event });
 
   // วันแต่งที่ผู้ใหญ่สองบ้านนัดไว้ (promise.ts)
   const promised = promiseToday(ctx, atHome);
@@ -430,6 +432,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const prepared = pickEvent(ctx, player);
     if (prepared) ask(prepared, told);
   }
+  if (eve) out.push({ type: 'event', prepared: eve });
   if (player && !isAlive(player)) out.push({ type: 'playerDied' });
   return out;
 }
