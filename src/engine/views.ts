@@ -1841,6 +1841,8 @@ const RESULT_MIN_SHIFT = 5;
 
 interface ChoiceSnapshot {
   stats: Record<string, number>;
+  /** วัตร การเรียน คนนับถือ ของพระที่ไม่กำหนดวันสึก — บอกในหน้าผล แต่ไม่นับเป็นเหตุให้หยุดเวลา · เซฟที่ค้างกลางบทสนทนาจากรุ่นก่อนไม่มี */
+  temple?: Record<string, number>;
   /** "<role>|in" = คนนั้นรู้สึกต่อผู้เล่น, "<role>|out" = ผู้เล่นรู้สึกต่อคนนั้น */
   opinions: Record<string, number>;
   /** คนที่เงินนับรวมเป็นของผู้เล่นตอนก่อนเลือก — หลังเลือกนับคนชุดเดิม (แต่งงานแยกเรือนแล้วเงินพ่อไม่ได้หายไปไหน) */
@@ -1855,6 +1857,9 @@ const STAT_LABEL: Record<string, [label: string, scale: number, digits: number, 
   wealth: ['เงินทอง', 1, 0, true],
   favor: ['ความโปรดปรานของเจ้ากรม', 100, 0, true],
   prestige: ['บารมีตระกูล', 1, 1, true],
+  'cl:discipline': ['วัตร', 100, 0, true],
+  'cl:learning': ['การเรียน', 100, 0, true],
+  'cl:following': ['คนรอบวัด', 100, 0, true],
 };
 
 export function choiceSnapshot(ctx: Ctx, p: PreparedEvent, before?: Pick<ChoiceSnapshot, 'payers' | 'housemates'>): ChoiceSnapshot {
@@ -1865,6 +1870,8 @@ export function choiceSnapshot(ctx: Ctx, p: PreparedEvent, before?: Pick<ChoiceS
   const wealth = who.reduce((sum, id) => sum + Math.max(0, ctx.state.characters[id]?.social.wealth ?? 0), 0);
   const stats: Record<string, number> = { merit: a.merit, stress: a.stress, wealth, prestige: dyn?.prestige ?? 0 };
   if (a.office) stats['favor'] = a.office.favor;
+  const temple: Record<string, number> = {};
+  if (a.cloister) for (const v of ['discipline', 'learning', 'following'] as const) temple[`cl:${v}`] = a.cloister[v];
   for (const [k, v] of Object.entries(a.skills)) stats[`skill:${k}`] = v;
   for (const t of SKILL_TRACKS) stats[`xp:${t.id}`] = totalXp(ctx, a, t.id);
   const opinions: Record<string, number> = {};
@@ -1874,7 +1881,7 @@ export function choiceSnapshot(ctx: Ctx, p: PreparedEvent, before?: Pick<ChoiceS
     opinions[`${role}|in`] = opinion(ctx, id, a.id, near);
     opinions[`${role}|out`] = opinion(ctx, a.id, id, near);
   }
-  return { stats, opinions, payers: who, housemates };
+  return { stats, temple, opinions, payers: who, housemates };
 }
 
 const HOW_MUCH = (v: number, some: number, much: number) => (v < some ? 'เล็กน้อย' : v >= much ? 'มาก' : '');
@@ -1888,6 +1895,7 @@ function changeWord(key: string, label: string, shown: number): string {
     case 'wealth': return `${up ? 'ได้' : 'เสีย'}เงิน ${+n.toFixed(1)} ตำลึง`;
     case 'favor': return `เจ้ากรม${up ? 'พอใจขึ้น' : 'พอใจน้อยลง'}${HOW_MUCH(n, 5, 15)}`;
     case 'prestige': return up ? 'ตระกูลได้หน้า' : 'ตระกูลเสียหน้า';
+    case 'cl:discipline': case 'cl:learning': case 'cl:following': return CLOISTER_FX[key.slice(3) as keyof typeof CLOISTER_FX][up ? 0 : 1];
     default: return up ? `ได้ฝึก${label}` : `${label}ถดถอย`;
   }
 }
@@ -1903,8 +1911,10 @@ export function choiceResult(
   const vars = eventVars(ctx, p, text);
   const after = choiceSnapshot(ctx, p, before);
   const changes: ChoiceResult['changes'] = [];
-  for (const [k, v] of Object.entries(after.stats)) {
-    const d = v - (before.stats[k] ?? 0);
+  // เพิ่งบวช ยังไม่มีค่าเดิมให้เทียบ จึงไม่บอก
+  const temple = Object.entries(after.temple ?? {}).filter(([k]) => k in (before.temple ?? {}));
+  for (const [k, v] of [...Object.entries(after.stats), ...temple]) {
+    const d = v - (before.stats[k] ?? before.temple?.[k] ?? 0);
     const [label, scale, digits, up] = STAT_LABEL[k] ?? (k.startsWith('xp:') ? [`ความชำนาญสาย${trackName(k.slice(3) as SkillTrackId)}`, 1, 1, true] as const : undefined)
       ?? [ctx.content.chores.skillLabels[k.slice(6)] ?? t(text, 'skill', k.slice(6)), 1, 0, true];
     const shown = d * scale;
@@ -1928,9 +1938,9 @@ export function choiceResult(
   // เปลี่ยนนิดเดียว (ช่วยงานบ้านทุกวัน) ไม่ต้องเด้งหน้าผล — บันทึกยังมีบรรทัดตามปกติ
   // ตัวเลือกเสี่ยงที่สำเร็จแต่เปลี่ยนแค่ความหนักใจ/บุญเล็กน้อย (ขอไปเล่นแล้วแม่ยอม) ไม่ต้องเด้ง — พลาดเด้งเสมอ
   const shifted = relations.some((r) => Math.abs(r.after - r.before) >= RESULT_MIN_SHIFT);
-  const weighty = changes.some((c) => c.label !== STAT_LABEL.stress![0] && c.label !== STAT_LABEL.merit![0]);
+  const weighty = changes.some((c) => c.label !== STAT_LABEL.stress![0] && c.label !== STAT_LABEL.merit![0] && !c.key.startsWith('cl:'));
   // คำตอบสุดท้ายของบทสนทนาต้องได้อ่านเสมอ
-  const stop = shifted || !!(outcome && (outcome.failed || weighty || talk));
+  const stop = shifted || !!(outcome && (outcome.failed || weighty || p.def.nodes));
   // ครั้งที่ไม่ขึ้นหน้าผลเมื่อก่อนไม่บอกอะไรเลย → บอกความรู้สึกเฉพาะคนที่ข้อความเอ่ยชื่อแล้ว ไม่เฉลยคนที่เรื่องยังปิดไว้
   const told = [...(p.instance.said ?? []).map((s) => text[s.told]), text[variantKey(ctx, p, text)], opt && text[ageKey(ctx, p, opt.textKey, text)], report.outcome?.textKey && text[ageKey(ctx, p, report.outcome.textKey, text)]].join(' ');
   return {

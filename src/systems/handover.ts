@@ -1,9 +1,10 @@
+import { lifeEpithet } from './achievements';
 import { campaignShockExempt } from './campaign';
 import { tallyYear } from './tally';
 import { DAYS_PER_YEAR } from '../core/calendar';
 import { ageOf, inRobe, isAlive, must, newId, yearOf, type Ctx } from '../core/ctx';
 import { clamp01 } from '../core/rng';
-import type { Character, Dynasty, FamilyNode, FamilyTaboo, HistoricalEvent, Item, KinRelation, Parentage, Relation, TagId } from '../core/types';
+import type { Household, Character, Dynasty, FamilyNode, FamilyTaboo, HistoricalEvent, Item, KinRelation, Parentage, Relation, TagId } from '../core/types';
 import { livingSpouse, pickCaregiverChild } from './factory';
 import { renderLegend, retellLegend, seedLegendsFromLife, type DriftOp } from './legend';
 import { pruneState, type PruneReport } from './prune';
@@ -80,6 +81,9 @@ export function markDead(ctx: Ctx, ch: Character, cause: TagId): void {
   // ความตั้งใจของคนตายจบลงทันที — ถ้าตระกูลสิ้นสายจะไม่มีรอบรายเดือนมาเก็บกวาดให้
   for (const i of Object.values(ctx.state.intents)) if (i.actorId === ch.id) delete ctx.state.intents[i.id];
   // ตายระหว่างพรรษา: คนที่บวชพร้อมกันสึกกลับไปเป็นอย่างเดิม
+  // พระที่ส่งเรือนไปแล้วเคยเป็นคนที่ผู้เล่นคุม ชีวิตของท่านจดไว้ตอนตายจริง
+  const dyn = ch.cloister?.passed && ch.dynastyId ? ctx.state.dynasties[ch.dynastyId] : undefined;
+  if (dyn) (dyn.lives ??= []).push({ name: ch.name, fromYear: yearOf(ctx, ch.birthDay), toYear: yearOf(ctx, ctx.state.meta.day), epithet: lifeEpithet(ctx, ch) });
   const peer = ch.robe && ctx.state.characters[ch.robe.peerId];
   if (peer) peer.social.estate = ch.robe!.peerEstate;
 }
@@ -289,6 +293,9 @@ function retellAll(ctx: Ctx, dyn: Dynasty, heir: Character, heirNode: FamilyNode
   return log;
 }
 
+/** เรือนที่พระจากมา */
+export const oldHome = (ctx: Ctx, monk: Character): Household | undefined => (monk.layLife?.householdId ? ctx.state.households[monk.layLife.householdId] : undefined);
+
 /** คนที่รับเรือนต่อจากพระที่ยังมีชีวิตได้ */
 export const houseTakers = (ctx: Ctx, monk: Character): Character[] =>
   heirCandidates(ctx, monk).map((h) => h.ch).filter((c) => c.social.estate !== 'monk' && !c.robe && ageOf(ctx, c) >= 18);
@@ -300,7 +307,7 @@ export const houseTakers = (ctx: Ctx, monk: Character): Character[] =>
 export function passHouse(ctx: Ctx, monk: Character, heir: Character): string[] {
   const dyn = must(monk.dynastyId ? ctx.state.dynasties[monk.dynastyId] : undefined, 'dynasty');
   const heirNode = must(ctx.state.familyNodes[heir.familyNodeId], 'heir node');
-  const log = [`${monk.name}ฝากเรือนไว้กับ${heir.name} ต่อจากนี้เรื่องเดินตาม${heir.name}`];
+  const log = [`${monk.name}ฝากเรื่องทางบ้านไว้กับ${heir.name} ต่อจากนี้เรื่องเดินตาม${heir.name}`];
   newPrestigeGeneration(ctx, dyn);
   addPrestige(ctx, dyn, -dyn.prestige * prestigeDecay(ctx, dyn), 'decay', 'เปลี่ยนรุ่น');
   const headNode = ctx.state.familyNodes[dyn.headNodeId];
@@ -310,7 +317,15 @@ export function passHouse(ctx: Ctx, monk: Character, heir: Character): string[] 
     (dyn.headHistory ??= []).push({ nodeId: heirNode.id, name: heir.name, fromYear: yearOf(ctx, ctx.state.meta.day) });
   }
   if (heirNode.generation > (dyn.agedGeneration ?? -Infinity)) log.push(...retellAll(ctx, dyn, heir, heirNode));
-  (dyn.lives ??= []).push({ name: monk.name, fromYear: yearOf(ctx, monk.birthDay), toYear: yearOf(ctx, ctx.state.meta.day), epithet: `ฝากเรือนไว้กับ${heir.name} แล้วอยู่วัดต่อ` });
+  // เรือนเดิม: ผู้รับที่อยู่ในเรือนนั้นเป็นหัวเรือน · คนที่แยกไปแล้วอยู่เรือนตัวเองต่อ · ที่ดินและของที่ยังเป็นชื่อพระตกแก่ผู้รับ
+  const home = oldHome(ctx, monk);
+  if (home && heir.householdId === home.id && home.headId !== heir.id) {
+    home.headId = heir.id;
+    delete home.keeperId;
+    log.push(`${heir.name}เป็นหัวเรือน`);
+  }
+  for (const it of Object.values(ctx.state.items)) if (it.ownerCharacterId === monk.id) it.ownerCharacterId = heir.id;
+  if (monk.cloister) monk.cloister.passed = true;
   // คนในวัดเป็นคนของพระ ไม่ใช่ของผู้รับเรือน
   if (monk.cloister) for (const k of ['mentorId', 'peerId', 'pupilId'] as const) delete monk.cloister[k];
   ctx.state.meta.playerCharacterId = heir.id;

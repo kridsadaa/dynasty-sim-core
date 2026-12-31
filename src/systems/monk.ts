@@ -7,6 +7,7 @@ import { housemates } from './facts';
 import { abandonIntent, activeIntent } from './intent';
 import { startCloister } from './cloister';
 import { bandEffects } from './stress';
+import { askRobeProblem } from './vassa';
 import { livingWives, partCouple } from './wives';
 
 // ============================================================================
@@ -118,6 +119,7 @@ export function lateOrdinationEvent(ctx: Ctx): PreparedEvent | null {
   if (!livingChildren(ctx, me).some((k) => ageOf(ctx, k) >= 18)) return null;
   const year = yearOf(ctx, S.meta.day);
   if (year - (me.askedOrdainYear ?? -99) < O.lifeEveryYears || !ctx.rng.chance(O.lifeChance)) return null;
+  if (askRobeProblem(ctx, me, true) !== '') return null; // ศึก ลูกเล็ก เพิ่งสึก — กติกาเดียวกับเมนู
   me.askedOrdainYear = year;
   const wife = livingSpouse(ctx, me);
   return prepareEvent(ctx, 'ritual.late_ordination', { actor: me.id, ...(wife ? { wife: wife.id } : {}) });

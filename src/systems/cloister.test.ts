@@ -9,11 +9,12 @@ import { eventView, interactionView, playerView } from '../engine/views';
 import { loadContent } from '../simcompetent';
 import { relationStrength, spawnLocal } from './acquaintance';
 import { lifeEpithet } from './achievements';
-import { cloisterToday, examEvent, kinMonkEvent, monkKin } from './cloister';
+import { afterWarEvent, cloisterToday, examEvent, kinMonkEvent, monkKin } from './cloister';
 import { chooseOption, prepareEvent, prepareFollowUp, type PreparedEvent } from './events';
 import { emptyState, joinHousehold, livingSpouse, marry, spawnCharacter } from './factory';
 import { performInteraction } from './interactions';
-import { isMonk, leaveMonkhood, ordainForLife } from './monk';
+import { markDead } from './handover';
+import { isMonk, lateOrdinationEvent, leaveMonkhood, ordainForLife } from './monk';
 import { pruneState } from './prune';
 import { bootstrapScenario } from './scenario';
 import { rainsOf, vassaToday } from './vassa';
@@ -126,6 +127,8 @@ test('ส่งเรือนให้คนสืบทั้งที่ย�
   assert.ok(isAlive(me) && isMonk(me));
   assert.ok(dyn.prestige < 40 && dyn.prestige > 0);
   assert.equal(dyn.headNodeId, heir.familyNodeId);
+  assert.equal(ctx.state.households[heir.householdId!]!.headId, heir.id, 'ผู้รับเป็นหัวเรือน');
+  assert.ok(!Object.values(ctx.state.items).some((i) => i.ownerCharacterId === me.id));
   playerView(ctx, text);
   assert.equal(monkKin(ctx, heir), me);
   heir.birthDay = ctx.state.meta.day - 25 * 365;
@@ -135,6 +138,8 @@ test('ส่งเรือนให้คนสืบทั้งที่ย�
   for (let d = 0; d < 400; d++) advanceDay(ctx);
   pruneState(ctx);
   assert.ok(ctx.state.characters[me.id], 'พระยังอยู่ในเกม');
+  if (isAlive(me)) { assert.ok(!dyn.lives?.length); markDead(ctx, me, 'cause.illness' as never); }
+  assert.equal(dyn.lives?.length, 1, 'ชีวิตของพระจดตอนตายจริง');
 });
 
 test('หมายเกณฑ์: บวชไม่ครบปีถูกสอบ คนที่ท่องไม่ได้ต้องสึกแล้วได้เรื่องเกณฑ์ · ครบปีพ้น', () => {
@@ -203,6 +208,61 @@ test('พรรษาที่นับได้มีผลจริง แล�
   assert.match(lifeEpithet(ctx, me), /ศิษย์/);
 });
 
+test('บทเฉพาะขึ้นทุกครั้งที่เรื่องนั้นจริง ไม่สลับไปเป็นบทกลาง', () => {
+  const { ctx, me } = man(10);
+  ordainForLife(ctx, me);
+  cloisterToday(ctx);
+  const love = spawnLocal(ctx, me, { sex: 'f', age: 45, distance: 'near' });
+  for (let i = 0; i < 3; i++) assert.equal(prepareEvent(ctx, 'monk.leave', { actor: me.id, love: love.id }).instance.textKey, 'event.monk_leave.love');
+  me.cloister!.place = 'ruin';
+  const boy = spawnLocal(ctx, me, { sex: 'm', age: 9, distance: 'near' });
+  for (let i = 0; i < 3; i++) assert.equal(prepareEvent(ctx, 'monk.temple_boy', { actor: me.id, boy: boy.id }).instance.textKey, 'event.monk_boy.ruin');
+});
+
+test('ครูตาย: ฉากที่ถามว่าจะอยู่ต่อไหมและคำตอบพูดเรื่องครูจริง ถามครั้งเดียว', () => {
+  const { ctx, me } = man(11);
+  ordainForLife(ctx, me);
+  cloisterToday(ctx);
+  const c = me.cloister!;
+  Object.assign(c, { keysAsked: true, since: c.since - 800 });
+  ctx.state.characters[c.mentorId!]!.deathDay = ctx.state.meta.day;
+  c.next = ctx.state.meta.day;
+  const p = cloisterToday(ctx).event!;
+  assert.equal(p.instance.textKey, 'event.monk_leave.teacher');
+  assert.equal(chooseOption(ctx, p, 'stay').outcome?.textKey, 'event.monk_leave.stay.teacher');
+  c.next = ctx.state.meta.day;
+  assert.notEqual(cloisterToday(ctx).event?.def.id, 'monk.leave');
+});
+
+test('ตั้งแต่ 2478 ไม่มีทางให้การเป็นผัวเมียจบด้วยการบวช · ลาราชการไปแล้วขอลาอีกไม่ได้', () => {
+  const { ctx, me } = man(12, 2480, 55);
+  const w = wifeOf(ctx, me);
+  const ids = () => prepareEvent(ctx, 'ordain.wife', { actor: me.id, wife: w.id });
+  assert.ok(!ids().options.some((o) => o.id === 'life'));
+  const b = man(12, 2335, 55);
+  b.me.office = { dept: 'x' } as never;
+  b.me.rains = { year: 2320, full: true, mentorId: b.me.id, peerId: b.me.id };
+  const p = prepareEvent(b.ctx, 'ritual.late_ordination', { actor: b.me.id });
+  assert.ok(p.locked.has('rains') && !p.locked.has('ordain'));
+});
+
+test('บวชไม่สึกตอนบั้นปลายไม่ถามระหว่างศึกหรือเมื่อลูกเล็กไม่มีคนดูแล · หลังศึกถามเฉพาะปีถัดไปและคนที่บวชได้', () => {
+  const { ctx, me } = man(13, 2335, 55);
+  child(ctx, me, 25);
+  const asked = () => { for (let i = 0; i < 80; i++) { delete me.askedOrdainYear; if (lateOrdinationEvent(ctx)) return true; } return false; };
+  assert.ok(asked());
+  ctx.state.meta.day = yearStart(ctx, 2309) + 105;
+  me.birthDay = ctx.state.meta.day - 55 * 366;
+  assert.ok(!asked());
+  const key = content.historyEvents.find((h) => h.resolve)!;
+  for (const [years, age, want] of [[1, 30, true], [12, 45, false], [1, 18, false]] as const) {
+    const b = man(14, key.year + years, age);
+    b.me.stress = 0.6;
+    b.ctx.state.meta.campaigns = { [key.resolve!]: { mode: 'self', soldier: b.me.id } };
+    assert.equal(!!afterWarEvent(b.ctx), want, `${years} ปี อายุ ${age}`);
+  }
+});
+
 /** สภาพหลายแบบของเรื่องหนึ่งเรื่อง */
 function scene(seed: number, id: string): { ctx: Ctx; b: Record<string, Character['id']> } {
   const { ctx, me } = man(seed, id === 'temple2326.papers' ? 2326 : 2335, id === 'temple.exam_dodge' ? 30 : 58);
@@ -242,7 +302,7 @@ function scene(seed: number, id: string): { ctx: Ctx; b: Record<string, Characte
   if (flip(0.3)) c.unlisted = true;
   if (flip()) c.pupilId = boy.id;
   add('mentor', S.characters[c.mentorId!], 0.8); add('peer', S.characters[c.peerId!], 0.7); add('pupil', c.pupilId ? boy : undefined);
-  if (id === 'monk.leave') { const k = seed % 4; c.teacherGone = true; if (k === 0) add('love', love); else if (k === 1) add('kin', kin); else if (k === 2) delete c.teacherGone; }
+  if (id === 'monk.leave') { const k = seed % 4; c.teacherGone = 'asked'; if (k === 0) add('love', love); else if (k === 1) add('kin', kin); else if (k === 2) delete c.teacherGone; }
   else {
     add('eldest', kids[0], 0.7); add('able', b['eldest'] ? kids[1] : undefined, 0.6); add('wife', w, 0.8); add('kin', kin); add('a', kids[0]); add('b', kids[1]);
     add('foe', foe, 0.5); add('boy', boy); add('child', kids[0], 0.6);

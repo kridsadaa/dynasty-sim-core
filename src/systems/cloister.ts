@@ -6,7 +6,7 @@ import { campaignBindings, SOLDIER_AGES } from './campaign';
 import { meritEffectiveness, prepareEvent, type PreparedEvent } from './events';
 import { createHousehold, joinHousehold, livingChildren, livingParents, livingSpouse, marry } from './factory';
 import { canRead, parentOf } from './facts';
-import { heirCandidates } from './handover';
+import { heirCandidates, oldHome } from './handover';
 import { ricePrice } from './livelihood';
 import { isMonk, leaveMonkhood, ordainForLife } from './monk';
 import { placeOf } from './places';
@@ -14,6 +14,7 @@ import { addPrestige, dynastyOf } from './prestige';
 import { easeStress, isHeavy } from './stress';
 import { adjustBond, bond } from './will';
 import { askRobeProblem, leaveEarly, newMentor, newPeer, giver, homeTrouble } from './vassa';
+import { besieged } from './war';
 import { whereabouts } from './whereabouts';
 import { troubleNow } from './worries';
 
@@ -65,10 +66,11 @@ export function startCloister(ctx: Ctx, me: Character): Cloister {
   if (mentor && isMonk(mentor)) c.mentorId = mentor.id;
   return c;
 }
-/** พระที่อยู่มาก่อนมีระบบนี้: นับพรรษาย้อนจากปีที่บวช (อาจรวมปีที่เคยสึก เซฟเก่าไม่ได้จดไว้) */
+/** พระที่อยู่มาก่อนมีระบบนี้: นับพรรษาย้อนจากปีที่บวชครั้งล่าสุดเท่าที่จดไว้ */
 function adopt(ctx: Ctx, me: Character): Cloister {
   const c = startCloister(ctx, me);
-  c.rains = Math.max(c.rains, me.ordainedYear === undefined ? 0 : thisYear(ctx) - me.ordainedYear);
+  const from = Math.max(me.ordainedYear ?? thisYear(ctx), me.rains?.year ?? 0, me.disrobedYear ?? 0);
+  c.rains = Math.max(c.rains, thisYear(ctx) - from);
   c.since = Math.min(c.since, today(ctx) - c.rains * 365);
   c.keysAsked = true;
   c.next = today(ctx) + 30;
@@ -94,7 +96,7 @@ function company(ctx: Ctx, me: Character, c: Cloister): string[] {
     know(ctx, me, m);
     c.mentorId = m.id;
     if (gone) {
-      c.teacherGone = true;
+      c.teacherGone = 'new';
       out.push(`พระอาจารย์รูปเดิมมรณภาพ พระอาจารย์${m.name}รับดูแลวัดต่อ`);
     }
   }
@@ -119,7 +121,6 @@ const wifeBefore = (ctx: Ctx, me: Character): Character | undefined => {
   const w = person(ctx, me.layLife?.wifeId);
   return w && !livingSpouse(ctx, w) ? w : undefined;
 };
-const oldHome = (ctx: Ctx, me: Character) => (me.layLife?.householdId ? ctx.state.households[me.layLife.householdId] : undefined);
 const keyHolder = (ctx: Ctx, me: Character): Character | undefined => person(ctx, oldHome(ctx, me)?.headId as CharacterId | undefined);
 
 export function cloisterHolds(ctx: Ctx, me: Character, w: Want, bindings: Record<string, CharacterId>): boolean {
@@ -137,7 +138,7 @@ export function cloisterHolds(ctx: Ctx, me: Character, w: Want, bindings: Record
     case 'keen': return !!kin && kin.personality.agreeableness >= 0.5;
     case 'old_love': return !!bindings['love'];
     case 'teacher_gone': return !!c?.teacherGone;
-    case 'home_trouble': return !!homeCause(ctx, me);
+    case 'home_trouble': return homeCause(ctx, me);
   }
 }
 
@@ -191,9 +192,7 @@ export function cloisterAct(ctx: Ctx, me: Character, e: Extract<Effect, { op: 'c
     case 'list': if (c) delete c.unlisted; return [];
     case 'unlist': if (c) c.unlisted = true; return [];
     case 'war': {
-      const out = me.robe ? leaveEarly(ctx, me) : leaveMonkhood(ctx, me);
-      delete me.homecoming; // หมายเรียกแล้ว ไม่มีเวลาไปคุยกับใคร
-      return out;
+      return me.robe ? leaveEarly(ctx, me) : leaveMonkhood(ctx, me);
     }
     case 'last': if (c) c.last = e.word; return [];
     case 'home': return homeWith(ctx, me, e.with, e.to ? who(e.to) : undefined);
@@ -218,8 +217,9 @@ function homeWith(ctx: Ctx, me: Character, kind: 'wife' | 'child' | 'own', to: C
     if (me.householdId !== hh.id) joinHousehold(ctx, me, hh);
     return [`${me.name}ไปอยู่เรือนเดียวกับ${to.name}`];
   }
-  // อยู่เรือนเดียวกับนางอยู่ → แยกออกไป · มีเรือนของตัวเองอยู่แล้วก็อยู่ต่อ
-  if (!to || to.householdId !== me.householdId) return [];
+  // อยู่เรือนเดียวกับนางหรือเรือนคนอื่น → แยกออกไป · มีเรือนของตัวเองอยู่แล้วก็อยู่ต่อ
+  const hh = me.householdId ? ctx.state.households[me.householdId] : undefined;
+  if (hh?.headId === me.id && to?.householdId !== hh.id) return [];
   createHousehold(ctx, me);
   return [`${me.name}ตั้งเรือนใหม่เอง`];
 }
@@ -258,12 +258,12 @@ function quarrel(ctx: Ctx, me: Character): { a: Character; b: Character; grudge:
 }
 
 /** เรือนเดิมลำบากถึงขั้นอยากให้สึกกลับไป: เหลือแต่เด็ก หรือคนถือกุญแจใจหนักและเงินขาด */
-function homeCause(ctx: Ctx, me: Character): Character | undefined {
+function homeCause(ctx: Ctx, me: Character): boolean {
   const hh = oldHome(ctx, me);
   const head = keyHolder(ctx, me);
-  if (!hh || !head) return undefined;
+  if (!hh || !head) return false;
   const adults = hh.memberIds.map((id) => person(ctx, id)).filter((x) => x && ageOf(ctx, x) >= 18);
-  return !adults.length || (isHeavy(head) && troubleNow(ctx, head, 'money')) ? head : undefined;
+  return !adults.length || (isHeavy(head) && troubleNow(ctx, head, 'money'));
 }
 
 /** หญิงที่รู้จักกันดีมาก่อนและผัวเพิ่งตาย — คนนอกฉากไม่ได้จำลองคู่ จึงเกิดตรงนี้ */
@@ -276,10 +276,13 @@ function widow(ctx: Ctx, me: Character): Character | undefined {
 function leaveScene(ctx: Ctx, me: Character, c: Cloister): Scene | undefined {
   const year = thisYear(ctx);
   const id = 'monk.leave';
-  if (c.teacherGone) return { id, weight: 1 };
+  if (c.teacherGone === 'new') { c.teacherGone = 'asked'; return { id, weight: 1 }; }
   if (year - (c.leaveYear ?? -99) < C(ctx).leaveEvery || c.rains < 1) return undefined;
-  const head = homeCause(ctx, me);
-  if (head) return { id, weight: 1, roles: { kin: head.id } };
+  if (homeCause(ctx, me)) {
+    const head = keyHolder(ctx, me)!;
+    const comes = ageOf(ctx, head) >= 14 && whereabouts(ctx, head) === 'home' && placeOf(ctx, head) === placeOf(ctx, me); // เด็กเล็กหรือคนที่ไม่อยู่ ไม่ได้มาเอง ใช้บทที่ไม่บอกชื่อ
+    return { id, weight: 1, roles: comes ? { kin: head.id } : {} };
+  }
   const love = ctx.rng.chance(0.15) ? widow(ctx, me) : undefined;
   if (love) {
     delete love.local!.wed;
@@ -298,6 +301,8 @@ function pickScene(ctx: Ctx, me: Character, c: Cloister): Scene | undefined {
   const B = C(ctx);
   const year = thisYear(ctx);
   const doy = dayOfYear(ctx, today(ctx));
+  if (besieged(ctx, me)) return undefined; // กรุงถูกล้อม เรื่องของวันปกติไม่เกิด
+  if (c.teacherGone === 'asked') delete c.teacherGone;
   const age = ageOf(ctx, me);
   const seen = (id: string) => me.seen?.[id] ?? 0;
   const first = today(ctx) - c.since < 365;
@@ -308,7 +313,7 @@ function pickScene(ctx: Ctx, me: Character, c: Cloister): Scene | undefined {
     const kids = livingChildren(ctx, me).filter((k) => hh?.memberIds.includes(k.id) && ageOf(ctx, k) >= 18 && !inRobe(k)).sort((a, b) => a.birthDay - b.birthDay);
     const wife = person(ctx, me.layLife?.wifeId);
     const atHome = wife && hh?.memberIds.includes(wife.id) ? wife : undefined;
-    const able = kids.slice(1).sort((a, b) => ableness(b) - ableness(a))[0];
+    const able = kids.slice(1).filter((k) => ableness(k) > ableness(kids[0]!)).sort((a, b) => ableness(b) - ableness(a))[0];
     // บวชออกมาจากเรือนที่ตัวเองเป็นหัว และมีคนให้เลือกมากกว่าหนึ่ง
     if (me.layLife?.head && kids.length + (atHome ? 1 : 0) >= 2) {
       return { id: 'ordain.house', weight: 1, roles: { ...(kids[0] ? { eldest: kids[0].id } : {}), ...(able ? { able: able.id } : {}), ...(atHome ? { wife: atHome.id } : {}) } };
@@ -381,6 +386,7 @@ export function cloisterToday(ctx: Ctx): { lines: string[]; event: PreparedEvent
   const me = person(ctx, ctx.state.meta.playerCharacterId);
   if (!me) return { lines: [], event: null };
   if (me.homecoming && !inRobe(me)) {
+    if (whereabouts(ctx, me) === 'army') return { lines: [], event: null }; // ไปทัพอยู่ กลับมาแล้วค่อยถาม
     const wife = person(ctx, me.homecoming.wifeId);
     delete me.homecoming;
     if (!wife || livingSpouse(ctx, wife) || livingSpouse(ctx, me) || whereabouts(ctx, me) !== 'home') return { lines: [], event: null };
@@ -389,6 +395,10 @@ export function cloisterToday(ctx: Ctx): { lines: string[]; event: PreparedEvent
   }
   if (!isMonk(me)) return { lines: [], event: null };
   const c = me.cloister ?? adopt(ctx, me);
+  delete c.passed;
+  // ผู้เล่นกลับมาคุมพระที่เคยส่งเรือนไปแล้ว: พรรษาระหว่างนั้นนับให้ครบ
+  const missed = thisYear(ctx) - 1 - c.counted;
+  if (missed > 0) { c.rains += missed; c.counted += missed; }
   const lines = company(ctx, me, c);
   if (dayOfYear(ctx, today(ctx)) >= RAINS_END && c.counted < thisYear(ctx)) {
     // บวชหลังเข้าพรรษาแล้ว ปีนั้นยังไม่นับ
@@ -410,7 +420,6 @@ export function cloisterToday(ctx: Ctx): { lines: string[]; event: PreparedEvent
   // พ่อไม่อยู่เรือนแล้ว พี่น้องมีเรื่องกันขึ้นมาใหม่
   if (scene.id === 'monk.kin_quarrel') for (const [x, y] of [['a', 'b'], ['b', 'a']] as const) setRelation(ctx, roles[x]!, roles[y]!, 'grudge', Math.max(0.25, relationStrength(ctx, roles[x]!, roles[y]!, 'grudge')));
   const event = prepareEvent(ctx, scene.id, roles);
-  if (scene.id === 'monk.leave') delete c.teacherGone;
   return { lines, event };
 }
 
@@ -456,7 +465,8 @@ export function afterWarEvent(ctx: Ctx): PreparedEvent | null {
   const went = Object.entries(ctx.state.meta.campaigns ?? {}).find(([k, s]) => s.mode === 'self' && s.soldier === me.id && me.marks?.[`afterwar:${k}`] === undefined);
   if (!went) return null;
   (me.marks ??= {})[`afterwar:${went[0]}`] = today(ctx); // ถามเฉพาะต้นปีแรกหลังกลับ ใจไม่หนักก็ผ่านไป
-  if (me.stress < 0.3 || askRobeProblem(ctx, me)) return null;
+  const end = ctx.content.historyEvents.find((h) => h.resolve === went[0]);
+  if (!end || thisYear(ctx) - end.year > 1 || me.stress < 0.3 || askRobeProblem(ctx, me) !== '') return null;
   const wife = livingSpouse(ctx, me);
   return prepareEvent(ctx, 'ordain.after_war', { actor: me.id, ...(wife ? { wife: wife.id } : {}) });
 }

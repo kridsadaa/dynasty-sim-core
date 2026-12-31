@@ -918,7 +918,7 @@ export type RobeSize = 'grand' | 'quiet' | 'bare';
 /** สิ่งที่พระใหม่เอนไป: เรียนหนังสือ / อยู่กับความเงียบ / อยู่กับคนที่มาวัด */
 export type RobeLean = 'study' | 'still' | 'people';
 /** สิ่งที่บทในวัดถามได้ (systems/vassa.ts robeHolds) */
-export type RobeFact = 'first' | 'novice' | 'again' | 'grief' | 'early' | RobeSize | RobeLean | 'cannot_stay' | 'split' | 'own_money' | 'no_heir';
+export type RobeFact = 'first' | 'novice' | 'again' | 'grief' | 'early' | RobeSize | RobeLean | 'cannot_stay' | 'split' | 'own_money' | 'no_heir' | 'leave_used';
 
 export type Condition = ConditionFact & { not?: true };
 export type ConditionFact =
@@ -1061,8 +1061,10 @@ export interface Cloister {
   placeYear: number;
   /** ไม่ได้ลงบัญชีไว้ตอนมีกฎ 2326 — ไปวัดต่างเมืองไม่ได้จนกว่าจะลง */
   unlisted?: true;
-  /** ครูเพิ่งตาย ยังไม่ได้ถามว่าจะอยู่ต่อไหม */
-  teacherGone?: true;
+  /** ครูเพิ่งตาย: new = ยังไม่ได้ถามว่าจะอยู่ต่อไหม · asked = ถามแล้ว เก็บไว้จนถึงฉากถัดไปให้คำตอบตรงเรื่อง */
+  teacherGone?: 'new' | 'asked';
+  /** ส่งเรือนให้คนสืบแล้ว ผู้เล่นไปเล่นคนอื่น — ตายเมื่อไรจึงจดลงชีวิตที่ผ่านมาของตระกูล */
+  passed?: true;
   /** ปีที่ถามเรื่องสึกครั้งล่าสุด */
   leaveYear?: number;
   /** ถามเรื่องคนถือกุญแจเรือนแล้ว */

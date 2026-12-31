@@ -79,9 +79,10 @@ function notNow(ctx: Ctx, me: Character): string | undefined {
 }
 
 /** ขอบวชจากเมนูได้ไหม — null = ไม่ต้องแสดงเลย, '' = ได้, ข้อความ = เหตุที่ยังไม่ได้ */
-export function askRobeProblem(ctx: Ctx, me: Character): string | null {
+/** forLife = จะไม่สึก: ออกจากราชการไปเลย จึงไม่นับว่าลาไปแล้วกี่ครั้ง */
+export function askRobeProblem(ctx: Ctx, me: Character, forLife = false): string | null {
   if (me.sex !== 'm' || ageOf(ctx, me) < ctx.content.balance.ordination.age[0] || inRobe(me) || me.robeWish) return null;
-  if (me.rains && me.office) return 'ลาราชการไปบวชได้ครั้งเดียว';
+  if (!forLife && leaveUsed(me)) return 'ลาราชการไปบวชได้ครั้งเดียว';
   const last = Math.max(me.rains?.year ?? me.ordainedYear ?? -Infinity, me.disrobedYear ?? -Infinity);
   if (Number.isFinite(last) && thisYear(ctx) - last < V(ctx).gapYears) return 'เพิ่งสึกมาไม่นาน';
   const from = nextRains(ctx);
@@ -115,6 +116,9 @@ function leanOf(ctx: Ctx, me: Character): RobeLean | undefined {
   return (l[top] ?? 0) >= V(ctx).leanAt ? top : undefined;
 }
 
+/** รับราชการอยู่และเคยลาไปบวชแล้ว */
+const leaveUsed = (me: Character) => !!me.rains && !!me.office;
+
 /** เงื่อนไข { type: 'robe' } ใน events.json */
 export function robeHolds(ctx: Ctx, me: Character, is: RobeFact): boolean {
   switch (is) {
@@ -128,6 +132,7 @@ export function robeHolds(ctx: Ctx, me: Character, is: RobeFact): boolean {
     case 'split': return !!me.splitWith && me.splitWith === livingSpouse(ctx, me)?.id;
     case 'own_money': return me.social.wealth >= 2;
     case 'cannot_stay': return leavesChildrenAlone(ctx, me);
+    case 'leave_used': return leaveUsed(me);
     case 'no_heir': return !heirCandidates(ctx, me).some((h) => h.ch.social.estate !== 'monk');
   }
 }

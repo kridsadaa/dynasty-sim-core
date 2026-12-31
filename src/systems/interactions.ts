@@ -113,8 +113,9 @@ export function robeActs(ctx: Ctx, me: Character): Interaction[] {
   if (me.social.estate === 'monk') {
     return [
       ...houseTakers(ctx, me).slice(0, 4).map((h): Interaction => ({
-        id: 'pass_house', arg: h.id, label: `ให้${h.name}รับเรือน แล้วไปเล่นเป็น${h.name}`, hint: `${me.name}ยังอยู่วัดต่อ แวะไปหาได้ · บารมีตระกูลลดลงเหมือนเปลี่ยนรุ่น · กลับมาเล่นเป็น${me.name}ไม่ได้อีก`,
-        confirm: `ต่อจากนี้เล่นเป็น${h.name} กลับมาเล่นเป็น${me.name}ไม่ได้อีก ตกลงไหม?`,
+        id: 'pass_house', arg: h.id, label: h.householdId && h.householdId === me.layLife?.householdId ? `ให้${h.name}รับเรือน แล้วไปเล่นเป็น${h.name}` : `ไปเล่นเป็น${h.name}`,
+        hint: `${me.name}ยังอยู่วัดต่อ แวะไปหาได้ · ที่ดินและของที่ยังเป็นของ${me.name}ตกแก่${h.name} · บารมีตระกูลลดลงเหมือนเปลี่ยนรุ่น · เปลี่ยนกลับเองไม่ได้`,
+        confirm: `ต่อจากนี้เล่นเป็น${h.name} เปลี่ยนกลับเองไม่ได้ ตกลงไหม?`,
       })),
       { id: 'disrobe', label: 'ลาสิกขา', hint: 'กลับไปใช้ชีวิตที่เรือน ตำแหน่งและอาชีพเดิมไม่กลับมาด้วย', confirm: 'ลาสิกขาวันนี้เลยหรือ?' },
     ];
