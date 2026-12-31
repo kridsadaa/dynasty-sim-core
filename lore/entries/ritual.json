@@ -756,5 +756,36 @@
       }
     ],
     "verified": false
+  },
+  {
+    "id": "ritual.monk_field_huts_1680s",
+    "domain": "ritual",
+    "title": "หลังเกี่ยวข้าว พระไปเฝ้าตื่นกลางคืนในกระท่อมใบไม้กลางนาสามสัปดาห์",
+    "period": [
+      2230,
+      2231
+    ],
+    "appliesAs": "pattern",
+    "projection": "ลา ลูแบร์เห็นสมัยพระนารายณ์ — เกมใช้เป็นแบบแผนถึงราว 2400 ซึ่งเป็นการอนุมาน ยังไม่มีแหล่งว่าทำกันถึงเมื่อไร",
+    "claim": {
+      "when": "หลังเกี่ยวข้าว นานสามสัปดาห์",
+      "hut": "กระท่อมกิ่งไม้ใบไม้ปลูกเรียงเป็นสี่เหลี่ยม",
+      "day": "กลางวันกลับไปวัดและนอนในกุฏิ"
+    },
+    "summary": "ใช้ในเรื่อง monk.field_hut",
+    "status": "attested",
+    "citations": [
+      {
+        "sourceId": "src.la_loubere_en_1693",
+        "locator": "Part III ch. XVII \"Of the Talapoins and their Convents\"",
+        "quote": "After the Rice-Harvest the Talapoins do go for three Weeks to watch in the Nights in the middle of the Fields"
+      }
+    ],
+    "verified": false,
+    "aiCheck": {
+      "date": "2026-12-31",
+      "result": "supported",
+      "checked": "อ่านตัวบทจากหน้าออนไลน์ที่อ้าง ข้อความที่ยกมาตรงกับหน้านั้น"
+    }
   }
 ]

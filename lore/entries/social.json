@@ -3075,5 +3075,74 @@
   {"id": "social.temple_schools_1898", "domain": "social", "title": "โรงเรียนในลานวัด", "period": [2427, 2453], "claim": {"place": "โรงเรียนภาษาไทยของรัฐบาลมักตั้งในบริเวณวัด", "limit": "ไม่บอกว่าเด็กทุกคนได้เรียน และรายการนี้ไม่พูดเรื่องกฎหมายบังคับเรียน"}, "summary": "เด็กที่เดินไปเรียนที่วัดเล่าได้ในช่วงปฏิรูป", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 3", "quote": "usually in some part of the temple grounds"}], "verified": false},
   {"id": "social.visiting_manners_1898", "domain": "social", "title": "รับแขกบนเสื่อ และห้องรับแขกแบบใหม่ของคนมีฐานะ", "period": [2390, 2453], "claim": {"common": "แขกนั่งบนพื้น เจ้าบ้านส่งเสื่อหรือหนังให้", "elite": "บ้านใหญ่มีห้องรับแขก โต๊ะ เก้าอี้ เปียโน", "1884": "เรือนสามัญไม่มีเตียง โต๊ะ หรือเก้าอี้"}, "summary": "เก้าอี้เป็นของบ้านใหญ่กับที่ทำการ ไม่ใช่ของเรือนทั่วไป", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทที่ 6"}, {"sourceId": "src.missionaries_siam_laos_1884", "locator": "บทที่ 8"}], "verified": false},
   {"id": "social.court_bribes_1898", "domain": "social", "title": "ของกำนัลในคดียังมีอยู่หลังมีเงินเดือน", "period": [2431, 2453], "claim": {"seen": "คนในสมัยนั้นว่าสินบนเป็นปัญหาของศาลทั่วประเทศ"}, "summary": "บทคู่ความเอาของมาให้ยังจริงหลัง 2435 คนให้และคนรับรู้ว่าไม่ควร", "status": "attested", "citations": [{"sourceId": "src.young_1898", "locator": "บทว่าด้วยกฎหมาย", "quote": "Bribery has been the curse of every court"}], "verified": false},
-  {"id": "social.muay_gloves_undated", "domain": "social", "title": "มวยคาดเชือกเปลี่ยนเป็นสวมนวม ไม่ทราบปี", "period": [2411, 2489], "claim": {"change": "เปลี่ยนไปพร้อมการจัดระเบียบมวยของรัฐสมัยใหม่", "unknown": "ไม่พบปีที่เลิกคาดเชือก"}, "summary": "ตั้งแต่ 2454 บทไม่บอกว่าคาดเชือกหรือสวมนวม", "status": "inferred", "projection": "แหล่งไม่ให้ปี เกมจึงเลี่ยงไม่ระบุ", "citations": [{"sourceId": "src.muay_nation_article", "locator": "ส่วนว่าด้วยกติกาสมัยใหม่"}], "verified": false}
+  {"id": "social.muay_gloves_undated", "domain": "social", "title": "มวยคาดเชือกเปลี่ยนเป็นสวมนวม ไม่ทราบปี", "period": [2411, 2489], "claim": {"change": "เปลี่ยนไปพร้อมการจัดระเบียบมวยของรัฐสมัยใหม่", "unknown": "ไม่พบปีที่เลิกคาดเชือก"}, "summary": "ตั้งแต่ 2454 บทไม่บอกว่าคาดเชือกหรือสวมนวม", "status": "inferred", "projection": "แหล่งไม่ให้ปี เกมจึงเลี่ยงไม่ระบุ", "citations": [{"sourceId": "src.muay_nation_article", "locator": "ส่วนว่าด้วยกติกาสมัยใหม่"}], "verified": false},
+  {
+    "id": "social.monk_exam_1680s",
+    "domain": "social",
+    "title": "พระพ้นการเข้าเวรหกเดือน แต่พระเจ้าแผ่นดินให้สอบความรู้ คนที่ไม่รู้พอถูกให้สึก",
+    "period": [
+      2230,
+      2231
+    ],
+    "appliesAs": "pattern",
+    "projection": "หลักฐานสมัยพระนารายณ์ — เกมขยายไปใช้ตอนหมายเกณฑ์ทัพทุกศึก และให้คนบวชครบปีพ้นโดยไม่ต้องสอบ สองข้อนี้เป็นของเกม",
+    "claim": {
+      "exempt": "พ้นการเข้าเวรหกเดือน",
+      "exam": "สอบภาษาบาลีและหนังสือบาลีเป็นครั้งคราว",
+      "result": "คนที่รู้ไม่พอถูกให้สึกหลายพันคน"
+    },
+    "summary": "ใช้ในเรื่อง temple.exam_dodge และเหตุที่พระไม่ถูกเกณฑ์ไปทัพในเกม",
+    "status": "attested",
+    "citations": [
+      {
+        "sourceId": "src.la_loubere_en_1693",
+        "locator": "Part III ch. XVII \"Of the Talapoins and their Convents\"",
+        "quote": "exempted from the six Months Service"
+      },
+      {
+        "sourceId": "src.la_loubere_en_1693",
+        "locator": "Part III ch. XVII \"Of the Talapoins and their Convents\"",
+        "quote": "because they had not been found learned enough"
+      }
+    ],
+    "verified": false,
+    "aiCheck": {
+      "date": "2026-12-31",
+      "result": "supported",
+      "checked": "อ่านตัวบทจากหน้าออนไลน์ที่อ้าง ข้อความที่ยกมาตรงกับหน้านั้น"
+    }
+  },
+  {
+    "id": "social.monk_papers_three_seals",
+    "domain": "social",
+    "title": "กฎพระสงฆ์ พ.ศ. 2326: พระข้ามเมืองต้องมีหนังสือประทับตรา และให้ทำบัญชีพระเณรทุกรูป",
+    "period": [
+      2326,
+      2348
+    ],
+    "claim": {
+      "travel": "พระในกรุงจะไปจำพรรษาหัวเมือง หรือพระหัวเมืองจะเข้ามาเรียน ต้องมีหนังสือบอกชื่อ พรรษา อุปัชฌาย์อาจารย์ ประทับตรา (กฎ 3)",
+      "register": "ให้ราชาคณะ เจ้าคณะ อธิการทำบัญชีหางว่าวพระเณรทั้งสองธุระ (กฎ 4)"
+    },
+    "summary": "ใช้ในเรื่อง temple2326.papers และข้อที่ปิดทางไปวัดต่างแขวงใน monk.rains_place — คนที่หลบไม่ลงบัญชีแล้วยังอยู่วัดได้เป็นของเกม",
+    "status": "attested",
+    "citations": [
+      {
+        "sourceId": "src.three_seals_law",
+        "locator": "กฎพระสงฆ์ กฎ 3 จ.ศ. 1145 — ประมวลกฎหมายรัชกาลที่ 1 เล่ม 3 ส่วน 1 บนวิกิซอร์ซ",
+        "quote": "ก็ให้มีหนังสือสัญาชื่อตัวแลวสาชื่ออุประฌาอาจารยแลอารามตีตราราชาคณะเจ้าอธิการณะกรุงเปนสำคัญ"
+      },
+      {
+        "sourceId": "src.three_seals_law",
+        "locator": "กฎพระสงฆ์ กฎ 4 จ.ศ. 1145 — ประมวลกฎหมายรัชกาลที่ 1 เล่ม 3 ส่วน 1 บนวิกิซอร์ซ",
+        "quote": "ทำบาญชียหางว่าวภิกษุสามเณรฝ่ายคันฐธุระวิปัศะนาธุระส่งให้สังกะรีธรรมการ"
+      }
+    ],
+    "verified": false,
+    "aiCheck": {
+      "date": "2026-12-31",
+      "result": "supported",
+      "checked": "อ่านตัวบทจากหน้าออนไลน์ที่อ้าง ข้อความที่ยกมาตรงกับหน้านั้น"
+    }
+  }
 ]

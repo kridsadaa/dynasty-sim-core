@@ -17,6 +17,7 @@ import { besieged } from './war';
 import { isRaise, performRaise, raiseActions } from './raiseMenu';
 import { whereabouts } from './whereabouts';
 import { placeOf } from './places';
+import { houseTakers, passHouse } from './handover';
 import { leaveMonkhood } from './monk';
 import { askRobeEvent, askRobeProblem, daysText, leaveEarly } from './vassa';
 
@@ -30,14 +31,14 @@ import { askRobeEvent, askRobeProblem, daysText, leaveEarly } from './vassa';
 //  จ้างคนลอบฆ่า              → event วางแผน (เฉพาะคนนอกตระกูล) — สำเร็จแล้วบาปติดตัว พลาดแล้วความแตก
 //  ลอบเป็นชู้ / ปล่อยข่าวใส่ร้าย → event สายมืด (dark.ts)
 //  คลายใจ (balance.stress.relief)  → พักงาน/ไปวัด/ปรับทุกข์ รวมกันปีละครั้ง · ช่วยคนอื่นปีละครั้งต่อคน — ทุกทางมีราคา
-//  บวช (ordain ordain_drop disrobe) → ขอบวชหนึ่งพรรษา เปลี่ยนใจก่อนถึงวัน หรือลาสิกขา (vassa.ts monk.ts) — ครองผ้าอยู่ทำเรื่องกับคนอื่นจากเมนูนี้ไม่ได้
+//  บวช (ordain ordain_drop disrobe pass_house) → พระที่อยู่ยาวส่งเรือนให้คนสืบแล้วไปเล่นคนนั้น · ขอบวชหนึ่งพรรษา เปลี่ยนใจก่อนถึงวัน หรือลาสิกขา (vassa.ts monk.ts) — ครองผ้าอยู่ทำเรื่องกับคนอื่นจากเมนูนี้ไม่ได้
 //  เลี้ยงดูลูกหลาน (raise_*) อยู่ที่ raiseMenu.ts · group/page บอกหน้าจอว่าอยู่หมวดหรือหน้าไหน
 //  ตัวเลขทั้งหมดเป็นค่าของเกม
 // ============================================================================
 
 /** ทางคลายใจของตัวเอง (rest temple) — เป้าคือตัวผู้เล่น · confide = ปรับทุกข์กับคนสนิท · comfort/respite = ช่วยคนใกล้ตัวที่หนักใจ */
 export type InteractionId = 'open' | 'raise_skill' | 'raise_habit' | 'raise_temple' | 'raise_palace' | 'raise_office' | 'raise_search' | 'raise_promise' | 'raise_stop' | 'raise_break'
-  | 'ordain' | 'ordain_drop' | 'disrobe' | 'rest' | 'temple' | 'confide' | 'comfort' | 'respite' | 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
+  | 'ordain' | 'ordain_drop' | 'disrobe' | 'pass_house' | 'rest' | 'temple' | 'confide' | 'comfort' | 'respite' | 'befriend' | 'court' | 'minor_wife' | 'gift' | 'visit' | 'affair' | 'slander' | 'assassin';
 
 /** targetId แทนตัวผู้เล่นเอง (หน้าจอไม่ถือ id ของผู้เล่น) */
 export const SELF = 'self';
@@ -47,7 +48,7 @@ const SLANDER_DAYS = 365;
 
 /** หมวดในหน้าต่าง เรียงตามที่แสดง */
 export type InteractionGroup = 'current' | 'heart' | 'robe' | 'know' | 'teach' | 'future' | 'secret';
-const GROUP: Partial<Record<InteractionId, InteractionGroup>> = { befriend: 'know', court: 'know', minor_wife: 'know', affair: 'secret', slander: 'secret', assassin: 'secret', ordain: 'robe', ordain_drop: 'robe', disrobe: 'robe' };
+const GROUP: Partial<Record<InteractionId, InteractionGroup>> = { befriend: 'know', court: 'know', minor_wife: 'know', affair: 'secret', slander: 'secret', assassin: 'secret', ordain: 'robe', ordain_drop: 'robe', disrobe: 'robe', pass_house: 'robe' };
 
 export interface Interaction {
   id: InteractionId;
@@ -109,7 +110,15 @@ export function robeActs(ctx: Ctx, me: Character): Interaction[] {
       confirm: 'ยังไม่ออกพรรษา ลาสิกขาวันนี้เลยหรือ? บวชใหม่ได้ แต่ต้องรออีกหลายปี',
     }];
   }
-  if (me.social.estate === 'monk') return [{ id: 'disrobe', label: 'ลาสิกขา', hint: 'กลับไปใช้ชีวิตที่เรือน ตำแหน่งและอาชีพเดิมไม่กลับมาด้วย', confirm: 'ลาสิกขาวันนี้เลยหรือ?' }];
+  if (me.social.estate === 'monk') {
+    return [
+      ...houseTakers(ctx, me).slice(0, 4).map((h): Interaction => ({
+        id: 'pass_house', arg: h.id, label: `ให้${h.name}รับเรือน แล้วไปเล่นเป็น${h.name}`, hint: `${me.name}ยังอยู่วัดต่อ แวะไปหาได้ · บารมีตระกูลลดลงเหมือนเปลี่ยนรุ่น · กลับมาเล่นเป็น${me.name}ไม่ได้อีก`,
+        confirm: `ต่อจากนี้เล่นเป็น${h.name} กลับมาเล่นเป็น${me.name}ไม่ได้อีก ตกลงไหม?`,
+      })),
+      { id: 'disrobe', label: 'ลาสิกขา', hint: 'กลับไปใช้ชีวิตที่เรือน ตำแหน่งและอาชีพเดิมไม่กลับมาด้วย', confirm: 'ลาสิกขาวันนี้เลยหรือ?' },
+    ];
+  }
   if (me.robeWish) return [{ id: 'ordain_drop', label: 'เปลี่ยนใจ ยังไม่บวช', hint: `นัดไว้ว่าจะเข้าวัด ${daysText(Math.max(0, me.robeWish.day - day))}` }];
   const no = askRobeProblem(ctx, me);
   if (no === null) return [];
@@ -238,6 +247,11 @@ export function performInteraction(ctx: Ctx, me: Character, target: Character, i
     case 'ordain_drop':
       delete me.robeWish;
       return { lines: [`${me.name}ไปบอกที่วัดว่าเปลี่ยนใจ ปีนี้ยังไม่บวช`] };
+    case 'pass_house': {
+      const heir = houseTakers(ctx, me).find((h) => h.id === arg);
+      if (!heir) throw new Error('คนนี้รับเรือนไม่ได้แล้ว');
+      return { lines: passHouse(ctx, me, heir) };
+    }
     case 'disrobe':
       return { lines: me.robe ? leaveEarly(ctx, me) : leaveMonkhood(ctx, me) };
     case 'rest':

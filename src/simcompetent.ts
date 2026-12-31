@@ -58,8 +58,8 @@ for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['
 
 /** คนตั้งใจบวช: ตัวเลือกที่เลือกเสมอ เรียงตามที่อยากได้ */
 const DEVOUT: Record<string, string[]> = {
-  'ritual.ordination': ['grand', 'quiet'], 'ordain.wish': ['quiet', 'grand', 'bare'], 'ordain.wife': ['ask', 'keep', 'keep_grand', 'bare'],
-  'vassa.eve': ['mother', 'father', 'wife', 'foe', 'sleep'], 'vassa.end': ['leave'], 'ritual.late_ordination': ['ordain'], 'monk.leave': ['stay'],
+  'ritual.ordination': ['grand', 'quiet'], 'ordain.wish': ['quiet', 'grand', 'bare'], 'ordain.wife': ['ask', 'keep', 'keep_grand', 'bare', 'life_give', 'life_split', 'life_go'],
+  'vassa.eve': ['mother', 'father', 'wife', 'foe', 'sleep'], 'vassa.end': ['leave'], 'ritual.late_ordination': ['ordain', 'wife'], 'temple.exam_dodge': ['exam'], 'end.last_teaching': ['pupils'], 'monk.leave': ['stay'],
   'career.present_page': ['stay'], 'career.petition': ['stay'], 'career.recall': ['stay'],
 };
 
@@ -285,7 +285,9 @@ export function playCompetent(content: ContentDB, seed: number, policy: Policy =
       if (!p.instance.node) events[p.def.id] = (events[p.def.id] ?? 0) + 1;
       watch.event?.(ctx, p);
       const open = p.options.filter((x) => !p!.locked.has(x.id));
-      const wish = policy === 'ordain' ? DEVOUT[p.def.id]?.map((id) => open.find((x) => x.id === id)).find((x) => x) : undefined;
+      // เลย 50 แล้วคนตั้งใจบวชบอกเมียว่าจะไม่สึก
+      const ways = p.def.id === 'ordain.wife' && ageOf(ctx, p.actor) >= 50 ? ['life', ...DEVOUT[p.def.id]!] : DEVOUT[p.def.id];
+      const wish = policy === 'ordain' ? ways?.map((id) => open.find((x) => x.id === id)).find((x) => x) : undefined;
       const o = wish ?? (HAPHAZARD.has(policy) ? ctx.rng.pick(open) : pick(ctx, p));
       if (!o) break;
       p = prepareFollowUp(ctx, p, chooseOption(ctx, p, o.id));

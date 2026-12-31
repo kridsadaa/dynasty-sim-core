@@ -9,6 +9,8 @@ import { housemates, parentOf, pregnancyStage } from './facts';
 import { stateOf } from './house';
 import { activeIntent } from './intent';
 import { purse, spend } from './marriage';
+import { cloisterTies, leanCloister, ordainToStay } from './cloister';
+import { heirCandidates } from './handover';
 import { ordainForLife } from './monk';
 import { placeOf } from './places';
 import { mayCourt } from './talk';
@@ -126,20 +128,21 @@ export function robeHolds(ctx: Ctx, me: Character, is: RobeFact): boolean {
     case 'split': return !!me.splitWith && me.splitWith === livingSpouse(ctx, me)?.id;
     case 'own_money': return me.social.wealth >= 2;
     case 'cannot_stay': return leavesChildrenAlone(ctx, me);
+    case 'no_heir': return !heirCandidates(ctx, me).some((h) => h.ch.social.estate !== 'monk');
   }
 }
 
 // ---- เข้าและออก --------------------------------------------------------------
 
 const plainTrade = (ctx: Ctx) => must(ctx.content.trades.find((t) => t.estate === 'phrai_som'), 'phrai trade');
-function newMentor(ctx: Ctx, me: Character): Character {
+export function newMentor(ctx: Ctx, me: Character): Character {
   const age = ageOf(ctx, me);
   const mentor = spawnLocal(ctx, me, { sex: 'm', age: Math.min(74, Math.max(age + 12, 52) + Math.floor(ctx.rng.range(0, 8))), distance: 'near', trade: plainTrade(ctx) });
   mentor.social.estate = 'monk';
   delete mentor.local!.wed;
   return mentor;
 }
-const newPeer = (ctx: Ctx, me: Character): Character =>
+export const newPeer = (ctx: Ctx, me: Character): Character =>
   spawnLocal(ctx, me, { sex: 'm', age: Math.max(20, ageOf(ctx, me) + Math.floor(ctx.rng.range(-3, 4))), distance: 'near', trade: plainTrade(ctx) });
 const knowEach = (ctx: Ctx, me: Character, c: Character) => setRelation(ctx, me.id, c.id, 'acquaintance', Math.max(0.35, relationStrength(ctx, me.id, c.id, 'acquaintance')));
 
@@ -202,6 +205,10 @@ function begin(ctx: Ctx, me: Character): string[] {
   for (const p of livingParents(ctx, me)) p.merit += B.merit[size];
   if (me.office) me.office.favor = Math.max(-1, me.office.favor - ctx.content.balance.stress.relief.dutyFavor);
   const { mentor, peer } = templePeople(ctx, me);
+  if (wish.life) {
+    if (leavesChildrenAlone(ctx, me)) return [...out, `ลูกยังเล็ก ไม่มีผู้ใหญ่คนอื่นอยู่ที่เรือน ${me.name}จึงยังไม่บวช`];
+    return [...out, ...ordainToStay(ctx, me, mentor, peer)];
+  }
   me.robe = {
     from: today(ctx), until: Math.max(rainsOf(ctx, thisYear(ctx)).until, today(ctx) + 90), size, mentorId: mentor.id, peerId: peer.id, peerEstate: peer.social.estate,
     next: today(ctx) + B.scenes[0]!, done: [], leans: {},
@@ -239,7 +246,7 @@ export function robeAct(ctx: Ctx, me: Character, e: Extract<Effect, { op: 'robe'
   switch (e.action) {
     case 'wish': {
       const payer = e.payer ? who(e.payer) : undefined;
-      me.robeWish = { asked: today(ctx), day: nextRains(ctx), size: e.size ?? 'quiet', ...(payer ? { payerId: payer.id } : {}) };
+      me.robeWish = { asked: today(ctx), day: nextRains(ctx), size: e.size ?? 'quiet', ...(e.life ? { life: true as const } : {}), ...(payer ? { payerId: payer.id } : {}) };
       return [`${me.name}ไปบอกไว้ที่วัดแล้ว จะเข้าวัดก่อนเข้าพรรษา ${daysText(me.robeWish.day - today(ctx))}`];
     }
     case 'split': {
@@ -258,6 +265,7 @@ export function robeAct(ctx: Ctx, me: Character, e: Extract<Effect, { op: 'robe'
     }
     case 'begin': return begin(ctx, me);
     case 'lean': {
+      if (e.lean) leanCloister(me, e.lean);
       if (me.robe && e.lean) me.robe.leans[e.lean] = (me.robe.leans[e.lean] ?? 0) + 1;
       return [];
     }
@@ -283,7 +291,7 @@ type Scene = { id: string; weight: number; roles?: Record<string, CharacterId> }
 const near = (ctx: Ctx, me: Character, c: Character | undefined): c is Character => isAlive(c) && placeOf(ctx, c) === placeOf(ctx, me) && whereabouts(ctx, c) === 'home';
 
 /** คนที่มารอใส่บาตรเช้าวันที่สี่ — แม่ พ่อ เมีย ลูก ตามที่มีจริงและอยู่เมืองเดียวกัน */
-function giver(ctx: Ctx, me: Character): Record<string, CharacterId> {
+export function giver(ctx: Ctx, me: Character): Record<string, CharacterId> {
   const mother = parentOf(ctx, me, 'mother');
   const father = parentOf(ctx, me, 'father');
   const wife = livingSpouse(ctx, me);
@@ -292,7 +300,7 @@ function giver(ctx: Ctx, me: Character): Record<string, CharacterId> {
 }
 
 /** เรื่องเดือดร้อนจริงที่เรือนตอนนี้ */
-function homeTrouble(ctx: Ctx, me: Character): Scene | undefined {
+export function homeTrouble(ctx: Ctx, me: Character): Scene | undefined {
   const id = 'vassa.home_trouble';
   const year = thisYear(ctx);
   const wife = livingSpouse(ctx, me);
@@ -419,6 +427,7 @@ export function rainsVisitEvent(ctx: Ctx): PreparedEvent | null {
 
 /** คนในวัดที่ยังมีเรื่องค้างกับเรา ห้ามห่างหายไปเอง (acquaintance.ts meetPeople) */
 export function templeTies(ctx: Ctx, me: Character): CharacterId[] {
+  if (me.cloister) return cloisterTies(me);
   const r = me.robe ?? me.rains;
   if (!r) return [];
   if (!me.robe && me.rains && thisYear(ctx) - me.rains.year > V(ctx).meetYears[1]) return [];

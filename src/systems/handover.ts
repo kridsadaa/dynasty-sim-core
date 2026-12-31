@@ -269,6 +269,59 @@ const DRIFT_LABEL: Record<DriftOp, string> = {
 /** ส่วนของบารมีที่หายไปเมื่อเปลี่ยนรุ่น */
 export const prestigeDecay = (ctx: Ctx, dyn: Dynasty): number => ctx.content.balance.inheritance.prestigeDecay * ((dyn.legacies?.kin ?? 0) >= 4 ? 0.5 : 1);
 
+/** รุ่นใหม่ขึ้นมาแทน: ตำนานของตระกูลถูกเล่าต่ออีกทอด */
+function retellAll(ctx: Ctx, dyn: Dynasty, heir: Character, heirNode: FamilyNode): string[] {
+  const log: string[] = [];
+  dyn.agedGeneration = heirNode.generation;
+  for (const lid of dyn.legendIds) {
+    const legend = ctx.state.legends[lid];
+    if (!legend) continue;
+    const ops = [...new Set(retellLegend(ctx, legend, heir))].map((op) => DRIFT_LABEL[op]);
+    if ((heir.skills['literacy'] ?? 0) >= 30 && !legend.writtenRecord) {
+      legend.writtenRecord = true; // จดลงสมุดข่อย → บิดเบือนช้าลงนับจากนี้
+      ops.push('จดลงสมุดข่อย');
+    }
+    const about = ctx.state.familyNodes[legend.truth.subjectNodeId]?.name;
+    if (ops.length) {
+      log.push(`ตำนาน${about ? `เรื่อง${about}` : ''}ถูกเล่าต่อโดย ${heir.name}: ${ops.join(', ')} (คลาดจากความจริง ${Math.round(legend.divergence * 100)}%)`);
+    }
+  }
+  return log;
+}
+
+/** คนที่รับเรือนต่อจากพระที่ยังมีชีวิตได้ */
+export const houseTakers = (ctx: Ctx, monk: Character): Character[] =>
+  heirCandidates(ctx, monk).map((h) => h.ch).filter((c) => c.social.estate !== 'monk' && !c.robe && ageOf(ctx, c) >= 18);
+
+/**
+ * พระส่งเรือนให้คนสืบ แล้วผู้เล่นไปเล่นเป็นคนนั้น (docs/design-monk-path.md 6.2) — ไม่มีใครตาย
+ * ไม่มีงานศพ มรดก หรือการตกผลึกข้อห้าม (ทรัพย์แบ่งไปแล้วตอนบวช) · บารมีลดตามการเปลี่ยนรุ่นเท่ากับตอนตาย ไม่ให้เป็นทางเลี่ยง
+ */
+export function passHouse(ctx: Ctx, monk: Character, heir: Character): string[] {
+  const dyn = must(monk.dynastyId ? ctx.state.dynasties[monk.dynastyId] : undefined, 'dynasty');
+  const heirNode = must(ctx.state.familyNodes[heir.familyNodeId], 'heir node');
+  const log = [`${monk.name}ฝากเรือนไว้กับ${heir.name} ต่อจากนี้เรื่องเดินตาม${heir.name}`];
+  newPrestigeGeneration(ctx, dyn);
+  addPrestige(ctx, dyn, -dyn.prestige * prestigeDecay(ctx, dyn), 'decay', 'เปลี่ยนรุ่น');
+  const headNode = ctx.state.familyNodes[dyn.headNodeId];
+  const headAlive = isAlive(headNode?.characterId ? ctx.state.characters[headNode.characterId] : undefined);
+  if ((dyn.headNodeId === monk.familyNodeId || !headAlive) && dyn.headNodeId !== heirNode.id) {
+    dyn.headNodeId = heirNode.id;
+    (dyn.headHistory ??= []).push({ nodeId: heirNode.id, name: heir.name, fromYear: yearOf(ctx, ctx.state.meta.day) });
+  }
+  if (heirNode.generation > (dyn.agedGeneration ?? -Infinity)) log.push(...retellAll(ctx, dyn, heir, heirNode));
+  (dyn.lives ??= []).push({ name: monk.name, fromYear: yearOf(ctx, monk.birthDay), toYear: yearOf(ctx, ctx.state.meta.day), epithet: `ฝากเรือนไว้กับ${heir.name} แล้วอยู่วัดต่อ` });
+  // คนในวัดเป็นคนของพระ ไม่ใช่ของผู้รับเรือน
+  if (monk.cloister) for (const k of ['mentorId', 'peerId', 'pupilId'] as const) delete monk.cloister[k];
+  ctx.state.meta.playerCharacterId = heir.id;
+  heir.succeededYear = yearOf(ctx, ctx.state.meta.day);
+  raisedTakesOver(ctx, heir);
+  promiseTakesOver(ctx, heir);
+  const drifted = driftLine(pruneState(ctx));
+  if (drifted) log.push(drifted);
+  return log;
+}
+
 export function performHandover(
   ctx: Ctx, deceasedId: Character['id'], chosenHeirId?: Character['id'], opts: { asPlayer?: boolean } = {},
 ): HandoverReport {
@@ -322,20 +375,7 @@ export function performHandover(
   log.push(...crystallizeTaboos(ctx, dead, heir, heirNode, dyn, newGeneration));
 
   // [8] retell
-  if (newGeneration) dyn.agedGeneration = heirNode.generation;
-  for (const lid of newGeneration ? dyn.legendIds : []) {
-    const legend = ctx.state.legends[lid];
-    if (!legend) continue;
-    const ops = [...new Set(retellLegend(ctx, legend, heir))].map((op) => DRIFT_LABEL[op]);
-    if ((heir.skills['literacy'] ?? 0) >= 30 && !legend.writtenRecord) {
-      legend.writtenRecord = true; // จดลงสมุดข่อย → บิดเบือนช้าลงนับจากนี้
-      ops.push('จดลงสมุดข่อย');
-    }
-    const about = ctx.state.familyNodes[legend.truth.subjectNodeId]?.name;
-    if (ops.length) {
-      log.push(`ตำนาน${about ? `เรื่อง${about}` : ''}ถูกเล่าต่อโดย ${heir.name}: ${ops.join(', ')} (คลาดจากความจริง ${Math.round(legend.divergence * 100)}%)`);
-    }
-  }
+  if (newGeneration) log.push(...retellAll(ctx, dyn, heir, heirNode));
 
   // household: กฎส่วนตัวของผู้ตายหายไป เหลือเฉพาะที่ตกผลึกเป็นข้อห้ามตระกูลแล้ว (ปฏิบัติต่อในเรือนทายาท)
   leaveHousehold(ctx, dead, [estate.houseHeir, heir]);

@@ -45,6 +45,7 @@ import { canProgress, pointPrice, practiceGain, skillPoints, totalXp, trackOfSki
 import { FOCUS_AGE, focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRACKS } from '../systems/skills';
 import { isMonk } from '../systems/monk';
 import { daysText } from '../systems/vassa';
+import { cloisterWord, PLACE_TH } from '../systems/cloister';
 import { interactionsFor, robeActs, SELF, slaveConcubineProblem } from '../systems/interactions';
 import { bandEffects, bandOf, isHeavy, meritWeight, type StressBand } from '../systems/stress';
 import { troubleText } from '../systems/worries';
@@ -431,7 +432,11 @@ function officeRow(ctx: Ctx, ch: Character, child: boolean, ties: Map<Character,
       detail: `${officeName(ctx, ch) ?? 'รับราชการ'} · ${years > 0 ? `อยู่ในตำแหน่ง ${years} ปี` : 'เพิ่งได้ตำแหน่ง'}`,
     };
   }
-  if (ch.social.estate === 'monk') return { id: 'office', label: 'ฐานะ', word: 'บวชอยู่', detail: 'อยู่วัด ไม่ได้ทำอาชีพ', tone: 'info' };
+  if (ch.social.estate === 'monk') {
+    const c = ch.cloister;
+    if (!c) return { id: 'office', label: 'ฐานะ', word: 'บวชอยู่', detail: 'อยู่วัด ไม่ได้ทำอาชีพ', tone: 'info' };
+    return { id: 'office', label: 'ฐานะ', word: c.rains ? `พระ ${c.rains} พรรษา` : 'พระ ยังไม่ครบพรรษา', tone: 'info', detail: [PLACE_TH[c.place], ...(['discipline', 'learning', 'following'] as const).map((v) => cloisterWord(c, v))].join(' · ') };
+  }
   if (child) {
     const near = [...ties].filter(([c]) => c.householdId && c.householdId === ch.householdId && ageOf(ctx, c) >= ctx.content.balance.life.adultAge);
     const parents = near.filter(([c]) => livingParents(ctx, ch).includes(c));
@@ -514,9 +519,14 @@ function robeAim(ctx: Ctx, ch: Character, busy: VitalRow | undefined): VitalRow 
     const mentor = ctx.state.characters[ch.robe.mentorId];
     return { ...base, word: 'บวชอยู่หนึ่งพรรษา', detail: `ออกพรรษา${left(ch.robe.until)} · อยู่กับพระอาจารย์${mentor?.name ?? ''} · เรื่องที่เรือนเดินต่อไปโดยไม่มีเรา`, robe: 'ลาสิกขา' };
   }
+  if (ch.cloister && isMonk(ch)) {
+    const name = (id: Character['id'] | undefined) => (id ? ctx.state.characters[id]?.name : undefined);
+    const [mentor, peer, pupil] = [name(ch.cloister.mentorId), name(ch.cloister.peerId), name(ch.cloister.pupilId)];
+    return { ...base, word: 'อยู่วัด ไม่กำหนดวันสึก', detail: [mentor && `อยู่กับพระอาจารย์${mentor}`, peer && `เพื่อนพระ${peer}`, pupil && `ศิษย์${pupil}`].filter(Boolean).join(' · ') || 'เรื่องที่เรือนเดินต่อไปโดยไม่มีเรา', robe: 'เรื่องบวช' };
+  }
   // มีเรื่องที่ทำค้างอยู่ด้วย (เกี้ยว ผูกมิตร) แถบความคืบหน้าเป็นของเรื่องนั้น จึงขึ้นเรื่องนั้นเป็นหลัก
   if (ch.robeWish && busy) return { ...busy, detail: `${busy.detail} · รอวันบวช เข้าวัด${left(ch.robeWish.day)}`, robe: 'เรื่องบวช' };
-  if (ch.robeWish) return { ...base, word: 'รอวันบวช', detail: `เข้าวัด${left(ch.robeWish.day)} ก่อนเข้าพรรษา อยู่จนออกพรรษา`, robe: 'เรื่องบวช' };
+  if (ch.robeWish) return { ...base, word: 'รอวันบวช', detail: `เข้าวัด${left(ch.robeWish.day)} ก่อนเข้าพรรษา ${ch.robeWish.life ? 'ไม่กำหนดวันสึก' : 'อยู่จนออกพรรษา'}`, robe: 'เรื่องบวช' };
   return undefined;
 }
 
@@ -537,7 +547,7 @@ function vitalRows(ctx: Ctx, ch: Character, text: TextTable, v: { life: ReturnTy
   const ties = kinTies(ctx, ch);
   return [
     bodyRow(ctx, ch, text), mindRow(ctx, ch, text), moneyRow(ctx, ch, child, v.household),
-    officeRow(ctx, ch, child, ties), familyRow(ctx, ch, ties), robeAim(ctx, ch, v.life.intent ? aimRow(v.life, v.livelihood?.goal) : undefined) ?? { ...aimRow(v.life, v.livelihood?.goal), ...(ch.id === ctx.state.meta.playerCharacterId && robeActs(ctx, ch).length ? { robe: isMonk(ch) ? 'ลาสิกขา' : 'เรื่องบวช' } : {}) },
+    officeRow(ctx, ch, child, ties), familyRow(ctx, ch, ties), robeAim(ctx, ch, v.life.intent ? aimRow(v.life, v.livelihood?.goal) : undefined) ?? { ...aimRow(v.life, v.livelihood?.goal), ...(ch.id === ctx.state.meta.playerCharacterId && robeActs(ctx, ch).length ? { robe: 'เรื่องบวช' } : {}) },
   ];
 }
 
@@ -1006,6 +1016,7 @@ function darkEffects(effects: Effects, vars: Record<string, string>): EventEffec
 }
 
 /** peer: บทสนทนาของคนรุ่นเดียวกัน — ไม่ใช่ผู้ใหญ่เอ็นดูเด็ก · showCost: บอกเงินที่เสียด้วย (ข้อความตัวเลือกไม่ได้บอกราคา) · duty: เสียความโปรดปรานเพราะทิ้งราชการไปทำเรื่องนี้ */
+const CLOISTER_FX = { discipline: ['วัตรเคร่งขึ้น', 'วัตรหย่อนลง'], learning: ['รู้มากขึ้น', 'ห่างการเรียน'], following: ['คนนับถือขึ้น', 'คนห่างไป'] } as const;
 function everydayEffects(effects: Effects, vars: Record<string, string>, showCost = false, hasOffice = true, duty = false, peer = false): EventEffect[] {
   const out: EventEffect[] = [];
   const say = (icon: EventEffect['icon'], text: string, tone?: EventEffect['tone'], chance?: number) => out.push(fx(icon, text, tone, chance));
@@ -1026,6 +1037,7 @@ function everydayEffects(effects: Effects, vars: Record<string, string>, showCos
       if (e.progress) self('aim', 'aim', e.progress > 0 ? 'เรื่องที่ตั้งใจคืบหน้า' : 'เรื่องที่ตั้งใจถอยหลัง', goodIf(e.progress > 0));
       if (e.odds) self('aim', 'aim', e.odds > 0 ? 'มีหวังสำเร็จมากขึ้น' : 'มีหวังสำเร็จน้อยลง', goodIf(e.odds > 0));
     }
+    if (e.op === 'cloister' && Math.abs(e.delta) >= 0.04) say('aim', CLOISTER_FX[e.value][e.delta > 0 ? 0 : 1], goodIf(e.delta > 0));
     if (e.op === 'goal') self('aim', 'aim', e.action === 'push' ? 'มีหวังมากขึ้น' : e.action === 'drop' ? 'เลิกเป้าหมายนี้' : 'รู้ผลอีกครั้งปีหน้า', e.action === 'push' ? 'good' : 'info');
     // คนอื่นรู้สึกต่อเรา: "{rival}ไม่พอใจ" / "{patron}เอ็นดู"
     if (e.op === 'relation' && e.role !== 'actor' && e.toward === 'actor' && e.delta) {
@@ -1276,8 +1288,8 @@ function optionEffects(ctx: Ctx, p: PreparedEvent, o: PreparedEvent['options'][n
 function tieWord(ctx: Ctx, me: Character, c: Character, tie: string | undefined): string {
   const mine = (kind: Parameters<typeof relationStrength>[3]) => relationStrength(ctx, me.id, c.id, kind);
   const engaged = c.local && c.promise && ctx.state.characters[c.promise.toId];
-  const stay = me.robe ?? me.rains;
-  const temple = c.id === stay?.mentorId ? 'พระอาจารย์' : c.id === stay?.peerId ? 'บวชพร้อมกัน' : undefined;
+  const stay = me.cloister ?? me.robe ?? me.rains;
+  const temple = c.id === stay?.mentorId ? 'พระอาจารย์' : me.cloister && c.id === me.cloister.peerId ? 'พระวัดเดียวกัน' : c.id === me.cloister?.pupilId ? 'ศิษย์' : c.id === stay?.peerId ? 'บวชพร้อมกัน' : undefined;
   return tie ?? temple ?? (me.betrothal?.toId === c.id ? 'คู่หมั้น' : mine('patron') >= 0.3 ? 'ผู้ใหญ่ที่นับถือ'
     : engaged ? `คู่หมั้นของ${engaged.name}` : mine('grudge') >= 0.3 || mine('rival') >= 0.3 ? 'ไม่ถูกกัน' : mine('friend') >= 0.5 ? 'เพื่อนสนิท' : c.local ? 'คนรู้จัก' : estateLabel(ctx, c.social.estate));
 }

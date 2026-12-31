@@ -164,7 +164,7 @@ test('เดินทุกทาง: มีทางเลือกเปิด
     explore(kid.ctx.state, (c) => prepareEvent(c, 'outing.pond_friends', { actor: kid.me.id, friend: kid.them.id }));
   }
   assert.ok(walked > 1200, `เดินได้ ${walked} ทาง`);
-  const every = TALKS.map((e) => e.id).filter((id) => !/^(ordain|vassa|rains)\./.test(id) /* เดินครบใน vassa.test.ts */).flatMap((id) => { const e = content.events[id]!; return [...e.texts!.map((t) => t.key), ...everyReply(e).map((r) => r.key)]; });
+  const every = TALKS.map((e) => e.id).filter((id) => !/^(ordain|vassa|rains|monk|kinmonk|leave|end|temple2326)\.|^temple\.exam/.test(id) /* เดินครบใน vassa.test.ts และ cloister.test.ts */).flatMap((id) => { const e = content.events[id]!; return [...e.texts!.map((t) => t.key), ...everyReply(e).map((r) => r.key)]; });
   const never = every.filter((k) => !heard.has(k));
   // เกี้ยวกันอยู่ต้องตั้งความตั้งใจจริง ทดสอบแยก · บทบ้านของแต่ละอาชีพขึ้นกับว่าสุ่มได้อาชีพไหน
   assert.deepEqual(never.filter((k) => !/courting|side\.court|\.home\./.test(k)), []);

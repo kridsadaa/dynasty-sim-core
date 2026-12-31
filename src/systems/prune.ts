@@ -33,7 +33,8 @@ export function pruneState(ctx: Ctx): PruneReport {
   const player = must(S.characters[S.meta.playerCharacterId], 'player');
   const dist = kinDistances(ctx, player.familyNodeId);
   // เมียเดิมที่รับสินไว้ตอนผัวบวช ยังมีเรื่องค้างกัน (สึกแล้วคืนสิน — monk.ts) ห้ามห่างหาย
-  const keeper = player.layLife?.kept && S.characters[player.layLife.kept.by];
+  const former = player.layLife?.kept?.by ?? player.layLife?.wifeId ?? player.homecoming?.wifeId;
+  const keeper = former && S.characters[former];
   if (keeper) dist.set(keeper.familyNodeId, Math.min(1, dist.get(keeper.familyNodeId) ?? 1));
   const ancestors = ancestorSet(ctx, player.familyNodeId);
 

@@ -24,7 +24,7 @@ import { advanceDay } from './world';
 
 const content = loadContent();
 const text = JSON.parse(readFileSync('public/content/text.th.json', 'utf8')) as Record<string, string>;
-const IDS = Object.keys(content.events).filter((id) => /^(ordain|vassa|rains)\./.test(id));
+const IDS = Object.keys(content.events).filter((id) => /^(ordain|vassa|rains)\./.test(id) && !['ordain.house', 'ordain.after_war', 'ordain.old_novice_monk'].includes(id));
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
 function man(seed: number, year = 2330, age = 24): { ctx: Ctx; me: Character } {

@@ -240,7 +240,8 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 // เรื่องที่บึง (0.22.0): มีภาพเฉพาะบางบทบางยุค ไม่มีภาพกลาง เพราะภาพเรือลำเดียวของเด็กสองคนไม่ตรงกับเรื่อง (BACKLOG บทสนทนา 0.22.0)
 // เรื่องในพรรษา (0.27.0): ยืมภาพได้บางบท (แห่นาค ใส่บาตร) ที่เหลือไม่มีภาพพระหนุ่มที่ตรงเรื่อง — รายการภาพที่ต้องวาดอยู่ใน BACKLOG
 const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends',
-  'ordain.wish', 'vassa.eve', 'vassa.first_alms', 'vassa.chant', 'vassa.quarrel', 'vassa.home_trouble', 'vassa.letter', 'vassa.night', 'vassa.teacher_word', 'vassa.end', 'rains.peer', 'rains.mentor']);
+  'ordain.wish', 'vassa.eve', 'vassa.first_alms', 'vassa.chant', 'vassa.quarrel', 'vassa.home_trouble', 'vassa.letter', 'vassa.night', 'vassa.teacher_word', 'vassa.end', 'rains.peer', 'rains.mentor',
+  'ordain.house', 'ordain.after_war', 'ordain.old_novice_monk', 'monk.rains_place', 'monk.alms_lean', 'monk.field_hut', 'monk.home_news', 'monk.kin_quarrel', 'monk.funeral', 'monk.temple_boy', 'monk.body_old', 'monk.newcomer', 'temple2326.papers', 'leave.home', 'end.last_teaching', 'kinmonk.alms', 'kinmonk.advice']);
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;

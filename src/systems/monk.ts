@@ -5,6 +5,7 @@ import { createHousehold, joinHousehold, livingChildren, livingParents, livingSp
 import { leaveHousehold } from './handover';
 import { housemates } from './facts';
 import { abandonIntent, activeIntent } from './intent';
+import { startCloister } from './cloister';
 import { bandEffects } from './stress';
 import { livingWives, partCouple } from './wives';
 
@@ -33,11 +34,13 @@ export function ordainForLife(ctx: Ctx, ch: Character, line = `${ch.name}บว�
     out.push(keeper ? `สิน ${all} ตำลึงตกแก่${keeper.name}` : kids.length ? `แบ่งทรัพย์ ${all} ตำลึงให้ลูกๆ` : heirs[0] ? `ยกทรัพย์ ${all} ตำลึงให้${heirs[0].name}` : `ถวายทรัพย์ ${all} ตำลึงให้วัด`);
   }
   ch.social.wealth = 0;
-  ch.layLife = { estate: ch.social.estate, householdId: ch.householdId, ...(keeper && wealth >= 1 ? { kept: { by: keeper.id, amount: wealth } } : {}) };
+  const was = ch.householdId ? ctx.state.households[ch.householdId] : undefined;
+  ch.layLife = { estate: ch.social.estate, householdId: ch.householdId, ...(was?.headId === ch.id ? { head: true as const } : {}), ...(wife ? { wifeId: wife.id } : {}), ...(keeper && wealth >= 1 ? { kept: { by: keeper.id, amount: wealth } } : {}) };
   delete ch.splitWith;
   ch.social.estate = 'monk';
   ch.ordainedYear ??= yearOf(ctx, ctx.state.meta.day);
-  ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, ctx.content.balance.ordination.literacy);
+  // คนที่ผู้เล่นคุมได้เรียนจริงก่อน — นับตอนออกพรรษาแรก (cloister.ts countRains)
+  if (ch.id !== ctx.state.meta.playerCharacterId) ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, ctx.content.balance.ordination.literacy);
   delete ch.office;
   delete ch.occupation;
   delete ch.goal;
@@ -53,6 +56,7 @@ export function ordainForLife(ctx: Ctx, ch: Character, line = `${ch.name}บว�
   // บวชแล้วการเป็นผัวเมียจบ (ม.38)
   for (const w of wives) partCouple(ctx, ch, w);
   if (wives.length) out.push(`${ch.name}กับ${wives.map((w) => w.name).join(' ')}พ้นจากการเป็นผัวเมียกัน`);
+  if (ch.id === ctx.state.meta.playerCharacterId) startCloister(ctx, ch);
   return out;
 }
 
@@ -72,7 +76,11 @@ export function leaveMonkhood(ctx: Ctx, ch: Character): string[] {
     ch.social.wealth += back;
     if (back >= 1) out.push(`${wife.name}คืนสินให้ ${Math.round(back)} ตำลึง`);
   }
+  const former = ch.layLife?.wifeId ? S.characters[ch.layLife.wifeId] : undefined;
+  // ม.37–38 ใช้ถึงก่อน 2478 — หลังนั้นการหย่าตามกฎหมายใหม่ยังไม่ได้ทำ จึงไม่ถาม
+  if (ch.id === S.meta.playerCharacterId && isAlive(former) && !livingSpouse(ctx, former) && yearOf(ctx, S.meta.day) < 2478) ch.homecoming = { wifeId: former.id };
   delete ch.layLife;
+  delete ch.cloister;
   const kid = livingChildren(ctx, ch).find((k) => k.householdId);
   const hh = home ?? (kid?.householdId ? S.households[kid.householdId] : undefined);
   const old = hh ?? livingParents(ctx, ch).map((p) => (p.householdId ? S.households[p.householdId] : undefined)).find((h) => !!h);
@@ -100,16 +108,17 @@ export function kinMonkYearTick(ctx: Ctx): string[] {
   return out;
 }
 
-/** ผู้เล่นชายวัยปลายที่ไม่มีเมียอยู่แล้ว และมีผู้ใหญ่คนอื่นดูแลเรือนต่อได้ */
+/** ผู้เล่นชายวัยปลายที่มีผู้ใหญ่คนอื่นดูแลเรือนต่อได้ — มีเมียอยู่ก็ถาม แต่ต้องไปพูดกับนางก่อน (ordain.wife) */
 export function lateOrdinationEvent(ctx: Ctx): PreparedEvent | null {
   const O = ctx.content.balance.ordination;
   const S = ctx.state;
   const me = S.characters[S.meta.playerCharacterId];
-  if (!me || !isAlive(me) || me.sex !== 'm' || inRobe(me) || ageOf(ctx, me) < O.lifeAge || livingSpouse(ctx, me)
+  if (!me || !isAlive(me) || me.sex !== 'm' || inRobe(me) || ageOf(ctx, me) < O.lifeAge || me.robeWish
     || me.betrothal || me.eloped || activeIntent(ctx, me.id)) return null;
   if (!livingChildren(ctx, me).some((k) => ageOf(ctx, k) >= 18)) return null;
   const year = yearOf(ctx, S.meta.day);
   if (year - (me.askedOrdainYear ?? -99) < O.lifeEveryYears || !ctx.rng.chance(O.lifeChance)) return null;
   me.askedOrdainYear = year;
-  return prepareEvent(ctx, 'ritual.late_ordination', { actor: me.id });
+  const wife = livingSpouse(ctx, me);
+  return prepareEvent(ctx, 'ritual.late_ordination', { actor: me.id, ...(wife ? { wife: wife.id } : {}) });
 }

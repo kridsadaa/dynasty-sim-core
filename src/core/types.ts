@@ -222,7 +222,7 @@ export interface Character {
   /** เป็นทหารประจำการถึงวันนี้ (systems/draft.ts) */
   draftUntilDay?: number;
   /** ฐานะและเรือนก่อนบวชไม่สึก — ใช้ตอนลาสิกขา (systems/monk.ts) */
-  layLife?: { estate: Estate; householdId: HouseholdId | null; /** สินที่ตกแก่เมียตอนบวช (ม.37) — สึกแล้วนางยังครองตัวอยู่ ได้คืน */ kept?: { by: CharacterId; amount: number } };
+  layLife?: { estate: Estate; householdId: HouseholdId | null; /** เป็นหัวเรือนอยู่ตอนบวช */ head?: true; /** เมียที่อยู่ด้วยกันตอนบวช */ wifeId?: CharacterId; /** สินที่ตกแก่เมียตอนบวช (ม.37) — สึกแล้วนางยังครองตัวอยู่ ได้คืน */ kept?: { by: CharacterId; amount: number } };
   /** ปีที่ลาสิกขาหลังอยู่วัดโดยไม่กำหนดวันสึก — นับช่วงเว้นก่อนขอบวชอีก */
   disrobedYear?: number;
   /** ปีที่นึกถึงเรื่องบวชตอนบั้นปลายครั้งล่าสุด */
@@ -285,7 +285,7 @@ export interface Character {
   /** ปีที่บวชเรียน (อย่างน้อยหนึ่งพรรษาแล้วลาสิกขา) — ไม่มี = ยังไม่บวช */
   ordainedYear?: number;
   /** ขอบวชไว้แล้ว รอวันเข้าวัด (systems/vassa.ts) · payerId = ผู้ใหญ่ที่ออกเงินงานใหญ่ */
-  robeWish?: { asked: Day; day: Day; size: RobeSize; payerId?: CharacterId };
+  robeWish?: { asked: Day; day: Day; size: RobeSize; payerId?: CharacterId; /** ตั้งใจว่าจะไม่สึก */ life?: true };
   /** บวชอยู่หนึ่งพรรษา ยังไม่ได้ตั้งใจอยู่ยาว (อยู่ยาว = social.estate 'monk') — ผู้เล่นเท่านั้น */
   robe?: {
     from: Day; until: Day; size: RobeSize;
@@ -300,6 +300,13 @@ export interface Character {
   };
   /** พรรษาล่าสุดที่จบไปแล้ว: อยู่กับใคร อยู่ครบไหม เอนไปทางไหน · met = คนที่กลับมาหาแล้ว */
   rains?: { year: number; full: boolean; mentorId: CharacterId; peerId: CharacterId; lean?: RobeLean; met?: Array<'peer' | 'mentor'> };
+  /**
+   * อยู่วัดโดยไม่กำหนดวันสึก (systems/cloister.ts) — มีคู่กับ social.estate 'monk' ของคนที่ผู้เล่นคุมหรือเคยคุม
+   * สามค่าเป็นของเกม แสดงเป็นคำ: วัตร / ความรู้ / คนนับถือ
+   */
+  cloister?: Cloister;
+  /** เพิ่งสึกหลังอยู่ยาว เมียเดิมยังครองตัวอยู่ — รุ่งขึ้นถามว่าจะอยู่กับใคร (leave.home) */
+  homecoming?: { wifeId: CharacterId };
   /** เคยเป็นเณร */
   wasNovice?: true;
   /** เมียที่แบ่งสินกันไว้แล้วก่อนบวช — บวชต่อแล้วส่วนที่เหลือไม่ตกแก่นาง */
@@ -911,7 +918,7 @@ export type RobeSize = 'grand' | 'quiet' | 'bare';
 /** สิ่งที่พระใหม่เอนไป: เรียนหนังสือ / อยู่กับความเงียบ / อยู่กับคนที่มาวัด */
 export type RobeLean = 'study' | 'still' | 'people';
 /** สิ่งที่บทในวัดถามได้ (systems/vassa.ts robeHolds) */
-export type RobeFact = 'first' | 'novice' | 'again' | 'grief' | 'early' | RobeSize | RobeLean | 'cannot_stay' | 'split' | 'own_money';
+export type RobeFact = 'first' | 'novice' | 'again' | 'grief' | 'early' | RobeSize | RobeLean | 'cannot_stay' | 'split' | 'own_money' | 'no_heir';
 
 export type Condition = ConditionFact & { not?: true };
 export type ConditionFact =
@@ -951,6 +958,9 @@ export type ConditionFact =
   | { type: 'studying'; track: SkillTrackId }
   /** เรื่องบวชของ actor (systems/vassa.ts) */
   | { type: 'robe'; is: RobeFact }
+  /** พระที่อยู่ยาว: ข้อเท็จจริง (is) หรือค่าหนึ่งในสามอยู่ในช่วง */
+  | { type: 'cloister'; is: CloisterFact }
+  | { type: 'cloister'; value: CloisterValue; min?: Unit; max?: Unit }
   /** มีโรคระบาดอยู่ในเมืองที่ actor อยู่ */
   | { type: 'epidemic' }
   /** ลงแรงได้: ไม่ท้อง ปีนี้ไม่ได้ป่วยหนัก ไม่มีแผลหนัก แขนขาใช้การได้ */
@@ -1030,6 +1040,37 @@ export type ConditionFact =
   | { type: 'local'; role: string; trade?: string[]; distance?: Distance[] };
 
 export type TieClass = 'spouse' | 'child' | 'parent' | 'sibling' | 'grandchild' | 'grandparent';
+
+/** ค่าของพระที่อยู่ยาว: วัตร ความรู้ คนนับถือ */
+export type CloisterValue = 'discipline' | 'learning' | 'following';
+/** บทที่เลือกไว้ตอนใกล้สิ้นชีวิต — คำสรุปชีวิตอ่านจากข้อนี้ */
+export type LastWord = 'pupils' | 'kids' | 'silent';
+export interface Cloister {
+  since: Day;
+  /** พรรษาที่อยู่ครบ และปีล่าสุดที่นับแล้ว */
+  rains: number;
+  counted: number;
+  discipline: Unit; learning: Unit; following: Unit;
+  /** วันของฉากถัดไป และฉากล่าสุด (event id) ไม่ให้ซ้ำติดกัน */
+  next: Day; recent: string[];
+  mentorId?: CharacterId; peerId?: CharacterId; pupilId?: CharacterId;
+  /** บวชหลังอายุ lateAge */
+  late?: true;
+  /** วัดใกล้เรือน / วัดของครูต่างตำบล / วัดร้างที่เข้าไปซ่อม และปีที่เลือกที่จำพรรษาครั้งล่าสุด */
+  place: 'near' | 'teacher' | 'ruin';
+  placeYear: number;
+  /** ไม่ได้ลงบัญชีไว้ตอนมีกฎ 2326 — ไปวัดต่างเมืองไม่ได้จนกว่าจะลง */
+  unlisted?: true;
+  /** ครูเพิ่งตาย ยังไม่ได้ถามว่าจะอยู่ต่อไหม */
+  teacherGone?: true;
+  /** ปีที่ถามเรื่องสึกครั้งล่าสุด */
+  leaveYear?: number;
+  /** ถามเรื่องคนถือกุญแจเรือนแล้ว */
+  keysAsked?: true;
+  last?: LastWord;
+}
+/** สิ่งที่บทถามได้เกี่ยวกับพระที่อยู่ยาว (systems/cloister.ts cloisterHolds) */
+export type CloisterFact = 'papers' | 'late' | Cloister['place'] | 'has_pupil' | 'poor_home' | 'heavy_home' | 'new_child' | 'keen' | 'old_love' | 'teacher_gone' | 'home_trouble';
 
 /** บทหนึ่งฉบับของเรื่อง — ฉบับท้ายสุดของรายการเป็นบทกลาง ไม่มี when (systems/events.ts tellingOf) */
 export interface EventText {
@@ -1122,7 +1163,19 @@ export type Effect =
    * บวชหนึ่งพรรษา (systems/vassa.ts): wish = ขอบวช รอวัน (payer = role ที่ออกเงินงานใหญ่) · split = แบ่งสินให้เมียก่อน · drop = เปลี่ยนใจ · begin = บวชคืนนี้
    * lean = เอนไปทาง lean อีกนิด · leave = ลาสิกขาตอนออกพรรษา · stay = อยู่ต่อโดยไม่กำหนดวันสึก
    */
-  | { op: 'robe'; role: string; action: 'wish' | 'split' | 'drop' | 'begin' | 'lean' | 'leave' | 'stay'; size?: RobeSize; payer?: string; lean?: RobeLean }
+  | { op: 'robe'; role: string; action: 'wish' | 'split' | 'drop' | 'begin' | 'lean' | 'leave' | 'stay'; size?: RobeSize; payer?: string; lean?: RobeLean; /** wish: ตั้งใจว่าจะไม่สึก */ life?: true }
+  /** พระที่อยู่ยาว: ปรับค่าหนึ่งในสาม (systems/cloister.ts) */
+  | { op: 'cloister'; role: string; value: CloisterValue; delta: number }
+  /**
+   * keys = ให้คนใน to ถือกุญแจเรือนเดิม · place = จำพรรษาที่ไหน · list/unlist = ลงบัญชีพระหรือไม่ลง · pupil = รับคนใน to เป็นศิษย์
+   * war = สึกเพราะหมายเกณฑ์ (ทั้งพรรษาเดียวและอยู่ยาว) · last = สิ่งที่ทำตอนใกล้สิ้นชีวิต
+   * home = สึกแล้วไปอยู่กับใคร (wife = คืนดีกับคนใน to, child = เรือนลูก, own = ตั้งเรือนเอง)
+   */
+  | { op: 'cloisterAct'; role: string; action: 'keys' | 'pupil'; to: string }
+  | { op: 'cloisterAct'; role: string; action: 'place'; place: Cloister['place'] }
+  | { op: 'cloisterAct'; role: string; action: 'list' | 'unlist' | 'war' }
+  | { op: 'cloisterAct'; role: string; action: 'last'; word: LastWord }
+  | { op: 'cloisterAct'; role: string; action: 'home'; with: 'wife' | 'child' | 'own'; to?: string }
   /**
    * ตำนานในตัวแปร $legend ของ event: reveal = เล่าเรื่องจริงให้ลูกหลาน (ตำนานกลับเป็นความจริง บารมีที่เคยได้จากการเสริมแต่งหายไป),
    * record = reveal แล้วจดลงสมุดข่อย, keep = ปล่อยไว้อย่างเดิม
@@ -2126,6 +2179,18 @@ export interface Balance {
       parentIll: Unit;
       /** สึกแล้วกี่ปีถึงกี่ปีที่คนในวัดยังแวะมา และโอกาสต่อปี */
       meetYears: [number, number]; meetChance: Unit;
+    };
+    /** ชีวิตพระที่อยู่ยาว (systems/cloister.ts) */
+    cloister: {
+      /** ระยะระหว่างฉาก (วัน) */
+      gap: [number, number];
+      start: Unit; lateAge: number; bodyAge: number; lastAge: number; lastChance: Unit;
+      /** จำพรรษาครบหนึ่งครั้ง: บุญต่อค่าเฉลี่ยของสามค่า ใจที่คลายเมื่อวัตรสูง ความรู้หนังสือที่เพิ่ม และบารมีเมื่อคนนับถือมาก */
+      merit: number; calm: Unit; calmFrom: Unit; literacy: number; followFrom: Unit; prestige: number;
+      placeEvery: number; leaveEvery: number;
+      /** ราคาข้าวที่ถือว่าแพง (1 = ปีปกติ) · ปีสุดท้ายของกระท่อมกลางนา */
+      dearRice: number; fieldUntil: number;
+      kinChance: Unit; kinEvery: number; adviceChance: Unit;
     };
     lifeAge: number; lifeChance: Unit; lifeEveryYears: number; lifeKinAge: number; lifeKinChance: Unit };
   career: {

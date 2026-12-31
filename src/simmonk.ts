@@ -32,6 +32,9 @@ export interface MonkLife {
   /** พรรษาที่อยู่ครบ: อยู่กี่วัน เจอกี่ฉาก (รวมวันออกพรรษา) · ออกก่อนกี่หน */
   stays: Array<{ days: number; scenes: number }>;
   early: number;
+  /** บวชไม่สึก: เรื่องที่ถูกถาม และแบบของเรื่องในสิบปีแรก (อยู่ครบสิบปีหรือไม่ดูจาก monkDays) */
+  monkAsked: number;
+  tenKinds: number;
   /** ช่วงที่เป็นพระไม่สึก (วัน) */
   monkDays: number;
 }
@@ -44,6 +47,7 @@ export function watchMonks(content: ContentDB, games: number, policy: Policy, of
     let id = '';
     let life: MonkLife | undefined;
     let kinds = new Set<string>();
+    let ten = new Set<string>();
     let hadOrdained = false;
     let stay = { days: 0, scenes: 0 };
     const at = (ctx: Ctx): Character | undefined => {
@@ -51,10 +55,11 @@ export function watchMonks(content: ContentDB, games: number, policy: Policy, of
       if (me.id !== id) {
         id = me.id;
         kinds = new Set();
+        ten = new Set();
         hadOrdained = me.ordainedYear !== undefined;
         life = me.sex !== 'm' ? undefined : {
           from: ageOf(ctx, me), to: 0, askedFirst: false, askedLife: false, before: hadOrdained, ordained: false, lived: false, lateYears: 0, lateWed: 0,
-          robeDays: 0, robeAsked: 0, robeKinds: 0, layDays: 0, layAsked: 0, stays: [], early: 0, monkDays: 0,
+          robeDays: 0, robeAsked: 0, robeKinds: 0, layDays: 0, layAsked: 0, stays: [], early: 0, monkAsked: 0, tenKinds: 0, monkDays: 0,
         };
         if (life) all.push(life);
       }
@@ -67,6 +72,7 @@ export function watchMonks(content: ContentDB, games: number, policy: Policy, of
         if (p.def.id === 'ritual.ordination') life.askedFirst = true;
         if (p.def.id === 'ritual.late_ordination') life.askedLife = true;
         if (me.robe && p.def.id.startsWith('vassa.')) stay.scenes++;
+        if (isMonk(me)) { life.monkAsked++; if (life.monkDays <= 3650) { ten.add(p.def.id); life.tenKinds = ten.size; } }
         if (inRobe(ctx, me)) { life.robeAsked++; kinds.add(p.def.id); life.robeKinds = kinds.size; }
         else if (ageOf(ctx, me) >= 20) life.layAsked++;
       },
@@ -102,6 +108,7 @@ export function rows(all: MonkLife[]): Array<[string, string]> {
   const men = all.filter((l) => l.to >= 20);
   const late = men.filter((l) => l.to >= 50);
   const monks = men.filter((l) => l.monkDays > 0);
+  const decade = monks.filter((l) => l.monkDays >= 3650);
   const first = men.filter((l) => l.ordained);
   const stays = men.flatMap((l) => l.stays);
   const years = median(monks.map((l) => l.monkDays / 365));
@@ -116,6 +123,8 @@ export function rows(all: MonkLife[]): Array<[string, string]> {
     ['ชายที่อยู่ถึง 50 แล้วเคยถูกถามเรื่องบวชไม่สึก', part(late.filter((l) => l.askedLife).length, late.length)],
     ['ปีหลังอายุ 50 ที่ถูกกั้นเพราะเมียยังอยู่', part(sum(men.map((l) => l.lateWed)), sum(men.map((l) => l.lateYears)))],
     ['เรื่องที่ถูกถามต่อปี ตอนเป็นพระ / ตอนเป็นฆราวาส', `${perYear(sum(men.map((l) => l.robeAsked)), sum(men.map((l) => l.robeDays)))} / ${perYear(sum(men.map((l) => l.layAsked)), sum(men.map((l) => l.layDays)))}`],
+    ['เรื่องต่อปีของคนที่บวชไม่สึก', perYear(sum(monks.map((l) => l.monkAsked)), sum(monks.map((l) => l.monkDays)))],
+    ['แบบของเรื่องในสิบปีแรก คนที่อยู่ครบสิบปี (มัธยฐาน / น้อยสุด)', decade.length ? `${median(decade.map((l) => l.tenKinds))} / ${Math.min(...decade.map((l) => l.tenKinds))} (${decade.length} คน)` : '–'],
     ['แบบของเรื่องในชีวิตพระหนึ่งคน (มัธยฐาน / มากสุด)', monks.length ? `${median(monks.map((l) => l.robeKinds))} / ${Math.max(...monks.map((l) => l.robeKinds))}` : '–'],
     ['ช่วงที่เป็นพระไม่สึก (มัธยฐาน ปี)', years === undefined ? '–' : `${years.toFixed(1)} (${monks.length} คน)`],
   ];

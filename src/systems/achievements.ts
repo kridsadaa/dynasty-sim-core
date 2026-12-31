@@ -81,6 +81,13 @@ export function newAchievements(ctx: Ctx): AchievementDef[] {
   return fresh;
 }
 
+/** พระที่อยู่ยาว: จำนวนพรรษาและสิ่งที่เลือกทำตอนใกล้สิ้นชีวิต (end.last_teaching) */
+function monkEpithet(ch: Character): string {
+  const c = ch.cloister;
+  const long = c && c.rains >= 10 ? `พระ ${c.rains} พรรษา` : 'พระ';
+  return !c?.last ? long : c.last === 'pupils' ? `${long}ที่ศิษย์ยังท่องบทเดิมต่อ` : c.last === 'kids' ? `${long}ที่ลูกมานั่งฟังจนค่ำ` : `${long}ที่ไม่ได้สั่งอะไรไว้`;
+}
+
 /**
  * ฉายาชีวิต: ชีวิตแบบไหน + จบอย่างไร เช่น "เจ้ากรมผู้เห็นกรุงแตก สิ้นด้วยไข้ทรพิษ"
  * เลือกเรื่องที่เด่นที่สุดของคนนั้นตามลำดับ — ไม่สุ่ม เรียกซ้ำได้ข้อความเดิม
@@ -93,7 +100,7 @@ export function lifeEpithet(ctx: Ctx, ch: Character): string {
   const by: Record<string, string> = { combat: 'นักมวย', speech: 'คนเจรจาเก่ง', stewardship: ch.sex === 'f' ? 'แม่เรือนมือหนึ่ง' : 'พ่อเรือนมือหนึ่ง', literacy: 'คนรู้หนังสือ', medicine: 'คนรู้ยา', cooking: 'คนครัวฝีมือดี', goldsmith: 'ช่างทอง', trade: 'คนค้าขาย' };
   const who = officeTier(ctx, ch) === 'head' ? 'เจ้ากรม'
     : ch.retired || (ch.office && (postOf(ctx, ch)?.rank ?? 0) > 0) ? 'ขุนนาง'
-    : isMonk(ch) ? 'พระ'
+    : isMonk(ch) ? monkEpithet(ch)
     : age < 15 ? 'เด็กที่ไปก่อนวัย'
     : ch.social.wealth >= 500 ? 'เศรษฐี'
     : ch.merit >= 60 ? 'คนใจบุญ'

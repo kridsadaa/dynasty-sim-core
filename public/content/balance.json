@@ -208,6 +208,7 @@
       "scenes": [4, 20, 37, 56, 78], "leanAt": 2, "gapYears": 3, "parentIll": 0.12,
       "meetYears": [1, 6], "meetChance": 0.5
     },
+    "cloister": { "gap": [100, 150], "start": 0.3, "lateAge": 50, "bodyAge": 60, "lastAge": 64, "lastChance": 0.2, "merit": 2, "calm": 0.05, "calmFrom": 0.45, "literacy": 3, "followFrom": 0.6, "prestige": 0.3, "placeEvery": 3, "leaveEvery": 4, "dearRice": 1.12, "fieldUntil": 2400, "kinChance": 0.35, "kinEvery": 3, "adviceChance": 0.4 },
     "lifeAge": 50, "lifeChance": 0.35, "lifeEveryYears": 6, "lifeKinAge": 32, "lifeKinChance": 0.05 },
   "career": {
     "entryAge": [13, 20], "lateEntryAge": [21, 55], "lateEntryChance": 0.15,

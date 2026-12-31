@@ -33,6 +33,7 @@ import { recordHabit } from './festivals';
 import { disrobeNovice, markNursing, markTopknot } from './lifeEvents';
 import { eraAt } from './eras';
 import { factHolds } from './facts';
+import { cloisterAct, cloisterHolds, cloisterValue, monkKin } from './cloister';
 import { robeAct, robeHolds } from './vassa';
 import { placeOf } from './places';
 import { forget, remember, talkAllowed, talkHolds } from './talk';
@@ -134,6 +135,11 @@ export function prepareEvent(
 ): PreparedEvent {
   const def = must(ctx.content.events[defId], defId);
   const actor = must(ctx.state.characters[must(bindings.actor, 'actor binding')], 'actor');
+  // เรื่องที่มีบทสำหรับบ้านที่มีพระในตระกูล: ผูกคนนั้นให้เอง ไม่มีก็ไม่ผูก (cloister.ts monkKin)
+  if ('kinMonk' in def.roles && !bindings['kinMonk']) {
+    const monk = monkKin(ctx, actor);
+    if (monk && !Object.values(bindings).includes(monk.id)) bindings = { ...bindings, kinMonk: monk.id };
+  }
   if (!talkAllowed(ctx, def, bindings)) throw new Error(`${defId}: สองคนนี้คุยเรื่องคู่กันไม่ได้ (อายุต่ำกว่า 18 หรือเป็นญาติ)`);
 
   const vars: Record<string, TagId> = {};
@@ -309,6 +315,8 @@ function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return ((ch.householdId && ctx.state.households[ch.householdId]?.retainers?.that) || 0) >= (c.min ?? 1);
     case 'robe':
       return robeHolds(ctx, ch, c.is);
+    case 'cloister':
+      return cloisterHolds(ctx, ch, c, bindings);
     case 'epidemic': {
       const p = ctx.state.meta.epidemic?.places[placeOf(ctx, ch)];
       return !!p && p.arrivedDay !== undefined && !p.over;
@@ -719,6 +727,12 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
         break;
       case 'robe':
         report.notes.push(...robeAct(ctx, ch, e, who));
+        break;
+      case 'cloister':
+        cloisterValue(ch, e.value, e.delta);
+        break;
+      case 'cloisterAct':
+        report.notes.push(...cloisterAct(ctx, ch, e, who));
         break;
       case 'intent': {
         // ความตั้งใจที่ role ทำอยู่ (คนละไม่เกินหนึ่ง) — ไม่มีแล้ว (เพิ่งจบ) ก็ไม่ต้องทำอะไร

@@ -42,6 +42,7 @@ import { junkToday } from './junk';
 import { originYearTick } from './origin';
 import { childWrongEvent, householdRiftEvent, husbandYearTick, kinSkillsYearTick, palaceSchoolEvent, teachChildEvent } from './homelife';
 import { isMonk, kinMonkYearTick, lateOrdinationEvent } from './monk';
+import { afterWarEvent, cloisterToday, kinMonkEvent } from './cloister';
 import { askRobeProblem, rainsAway, rainsVisitEvent, vassaToday } from './vassa';
 import { goalYearEvent, livelihoodMonthTick, newsArriving, newsDelay } from './livelihood';
 import { settleNpcSinsot, tickMarriage } from './marriage';
@@ -107,7 +108,9 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 185, make: (ctx) => repairEvent(ctx) },
   { day: 190, make: (ctx) => arrangedMatchEvent(ctx) },
   { day: 215, make: (ctx) => sewingEvent(ctx) },
-  { day: 205, make: (ctx) => lateOrdinationEvent(ctx) },
+  { day: 105, make: (ctx) => lateOrdinationEvent(ctx) }, // ก่อนเข้าพรรษานานพอให้ไปพูดกับเมียและขอไว้ที่วัดทัน
+  { day: 110, make: (ctx) => afterWarEvent(ctx) },
+  { day: 315, make: (ctx) => kinMonkEvent(ctx) },
   { day: 210, make: (ctx) => elderPreceptsEvent(ctx) },
   { day: 225, make: (ctx) => kinIllnessAwayEvent(ctx) },
   { day: 240, make: (ctx) => topknotEvent(ctx) },
@@ -384,6 +387,11 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   // คืนก่อนบวชเป็นเรื่องสุดท้ายของวัน — ตอบแล้วเข้าวัดทันที เรื่องที่เรือนของวันเดียวกันต้องถามก่อน
   const eve = rains.event?.def.id === 'vassa.eve' ? rains.event : null;
   if (rains.event && !eve) out.push({ type: 'event', prepared: rains.event });
+
+  // อยู่วัดยาว: นับพรรษา ฉากในวัด และเช้าหลังสึก (cloister.ts)
+  const cloister = cloisterToday(ctx);
+  for (const line of cloister.lines) out.push({ type: 'log', kind: 'family', line });
+  if (cloister.event) out.push({ type: 'event', prepared: cloister.event });
 
   // วันแต่งที่ผู้ใหญ่สองบ้านนัดไว้ (promise.ts)
   const promised = promiseToday(ctx, atHome);

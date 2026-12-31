@@ -39,7 +39,9 @@ export function refugeOf(ctx: Ctx, hh: Household): PlaceId | undefined {
 
 /** เมืองที่คนนี้อยู่ตอนนี้ — คนรู้จักที่ไม่มีเรือนในเกมถือว่าอยู่เมืองหลวง */
 export function placeOf(ctx: Ctx, c: Character): PlaceId {
-  const hh = c.householdId ? ctx.state.households[c.householdId] : undefined;
+  // พระไม่มีเรือน — วัดอยู่เมืองเดียวกับเรือนที่จากมา
+  const home = c.householdId ?? c.layLife?.householdId;
+  const hh = home ? ctx.state.households[home] : undefined;
   const kin = c.kinHome && ctx.state.meta.origin?.homes[c.kinHome.id];
   return hh ? refugeOf(ctx, hh) ?? hh.placeId : kin ? kin.placeId : capitalAt(ctx);
 }
