@@ -2457,5 +2457,25 @@
     "rationale": "ผู้ตรวจลองเล่น 0.28.0 พบว่าพระไม่มีทางเลือกตอนกรุงถูกล้อม",
     "citations": [],
     "verified": false
+  },
+  {
+    "id": "event.study_path_options",
+    "domain": "event",
+    "title": "ชีวิตเณรและการเรียนบาลี: ทางเลือกและผล (กลไกเกม)",
+    "period": [
+      2288,
+      2489
+    ],
+    "claim": {
+      "values": "ความรู้ โอกาสสอบผ่าน สายตา และการเทียบชั้นเป็นค่าของเกม",
+      "people": "พระอาจารย์ เพื่อนเณร และคนที่มารอเป็นคนแต่งขึ้น วัดไม่มีชื่อ",
+      "stay": "มีเณรที่อยู่ต่อจนบวชพระจริง แต่ไม่ทราบว่าพบบ่อยเพียงใด",
+      "war": "ศึก 2308–2310 ส่งเณรกลับเรือนเป็นของเกม"
+    },
+    "summary": "ใช้กับเรื่อง novice.send novice.send_child novice.friend novice.master_eye novice.stay novice.grown novice.little_one novice.home_visit novice.dye novice.fair novice.mourning pali.* leave.scholar",
+    "status": "invented",
+    "rationale": "PLAN 20b ขั้น 3 — ไม่ใช่ข้อเท็จจริงทางประวัติศาสตร์",
+    "citations": [],
+    "verified": false
   }
 ]

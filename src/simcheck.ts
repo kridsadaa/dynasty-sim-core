@@ -36,6 +36,7 @@ import { focusCost, unlockPerk, hasPerk, legacyLevel, mortalityShield, setSkillF
 import { CAUSES } from './systems/raisedWife';
 import { jealousyEvent, livingWives, minorWifeProblem, takeMinorWife } from './systems/wives';
 import { advanceDay, lifeMilestones } from './systems/world';
+import { noviceSendEvent } from './systems/study';
 import { allowedAt, whereabouts } from './systems/whereabouts';
 import { achievementsView, endingView, eraConditions, eraPins, eventView, familyTalk, playerView } from './engine/views';
 import { settlePlayerDeath } from './engine/death';
@@ -99,7 +100,8 @@ function invariants(ctx: Ctx, ended: boolean): void {
   check('ขั้นตอนแต่งงานค้างอยู่กับคนที่ไม่ใช่ผู้เล่น', Object.values(S.characters)
     .filter((c) => (c.betrothal || c.eloped || c.service) && c.id !== S.meta.playerCharacterId && isAlive(c)).map((c) => c.name));
   const locals = Object.values(S.characters).filter((c) => c.local && isAlive(c));
-  check('คนนอกตระกูลล้น (รู้จักเกินเพดาน)', locals.length > content.balance.locals.maxKnown[1] + 4 ? [`${locals.length} คน`] : []);
+  // +5: คนที่เข้ามานอกโควตา เช่น ครูกับเพื่อนในวัด และเพื่อนเณรที่จำกันไปตลอด (study.ts studyTies) อีกหนึ่งคน
+  check('คนนอกตระกูลล้น (รู้จักเกินเพดาน)', locals.length > content.balance.locals.maxKnown[1] + 5 ? [`${locals.length} คน`] : []);
   check('คนนอกตระกูลที่มีตระกูล/เรือน', locals.filter((c) => c.dynastyId || c.householdId).map((c) => c.name));
   check('อายุติดลบ', Object.values(S.characters).filter((c) => c.birthDay > S.meta.day).map((c) => c.name));
   check('childIds ชี้ไป node ที่ไม่มี', Object.values(S.familyNodes).flatMap((n) => n.childIds.filter((id) => !S.familyNodes[id])));
@@ -2873,14 +2875,14 @@ console.log(`  · ออกจากราชการเพราะชรา: 
   for (let i = 0; i < 30; i++) {
     const n = run(1500 + i, true);
     // ที่ยังเกิดได้: ป่วย/บาดเจ็บของตัวเอง และงานศพคนในตระกูล (เณรกลับมาร่วมงานศพได้) — ที่เหลือคือรั่ว
-    for (const id of n.during) if (!/^(body\.|family\.death$|novice\.)/.test(id)) leak.add(id);
+    for (const id of n.during) if (!/^(body\.|family\.death$|novice\.|pali\.)/.test(id)) leak.add(id);
     atTempleEvents += n.during.filter((id) => id.startsWith('novice.')).length;
     if (n.wrongSpan) problems.push(`seed ${1500 + i}: isNovice ไม่ตรงช่วงปีที่เป็นเณร ${n.wrongSpan} วัน`);
     if (n.lived && n.disrobed !== 1) problems.push(`seed ${1500 + i}: บรรทัดสึกจากเณรออก ${n.disrobed} ครั้ง (ควร 1)`); // เด็กตายก่อนสึก (ไข้ ฯลฯ) ไม่นับ
     back += n.after;
     const c = run(1500 + i, false);
     control += c.during.length;
-    if ([...c.during].some((id) => id.startsWith('novice.'))) problems.push(`seed ${1500 + i}: ไม่ได้เป็นเณรแต่ได้ event เณร`);
+    if ([...c.during].some((id) => id.startsWith('novice.') && id !== 'novice.send')) problems.push(`seed ${1500 + i}: ไม่ได้เป็นเณรแต่ได้ event เณร`);
   }
   if (leak.size) problems.push(`เป็นเณรอยู่แต่ได้ event ที่บ้าน: ${[...leak].join(', ')}`);
   if (back === 0) problems.push('สึกแล้วไม่กลับมามี event ที่บ้านเลย');
@@ -2910,10 +2912,10 @@ console.log(`  · ออกจากราชการเพราะชรา: 
     ctx.state.meta.day = yearStart(ctx, 2340);
     const boy = spawnCharacter(ctx, { name: 'เณรน้อย', sex: 'm', birthYear: 2332, estate: dad.social.estate, father: dad.sex === 'm' ? dad : undefined, mother: dad.sex === 'f' ? dad : undefined });
     const was = companions(ctx, dad).child === boy.id;
-    const chance = W.noviceChance;
-    W.noviceChance = 1;
-    lifeMilestones(ctx);
-    W.noviceChance = chance;
+    ctx.state.meta.day = yearStart(ctx, 2340) + 92;
+    const ask = noviceSendEvent(ctx);
+    if (ask?.def.id !== 'novice.send_child') problems.push('ลูกชายวัยแปดขวบ ไม่ได้ถามเรื่องส่งไปวัด');
+    else chooseOption(ctx, ask, 'near');
     if (boy.noviceUntilYear !== 2340 + W.noviceYears || boy.topknotCutYear === undefined) problems.push(`เข้าเป็นเณรแล้วไม่ตั้งปีสึก/ไม่นับว่าโกนจุก (${boy.noviceUntilYear}, ${boy.topknotCutYear})`);
     if (!was) problems.push('ก่อนเป็นเณร ลูกไม่ได้ตามไปงานบุญ — ตัวตรวจไม่ได้ตรวจอะไร');
     if (companions(ctx, dad).child === boy.id) problems.push('ลูกที่เป็นเณรยังตามพ่อแม่ไปงานบุญ');

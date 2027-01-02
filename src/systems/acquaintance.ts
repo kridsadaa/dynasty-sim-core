@@ -1,4 +1,4 @@
-import { ageOf, isAlive, must, yearOf, WED_AGE, grown, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, must, yearOf, WED_AGE, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId, Distance, RelationKind, TradeDef } from '../core/types';
 import { livingSpouse, marriedShare, marriesThisYear, namesInUse, pickName, singleSpawnAge, spawnCharacter, spouseNamesOfDynasty } from './factory';
 import { institutionActive } from './eras';
@@ -168,7 +168,7 @@ export function meetPeople(ctx: Ctx, keep: Iterable<CharacterId> = []): string[]
   const known = knownLocals(ctx, player);
   // ออกเรือนไปนอกฉาก — คนที่กำลังถูกเกี้ยวอยู่ก็อาจถูกคนอื่นชิงไป (tickIntents แจ้งเอง)
   for (const ch of known) {
-    if (!isSingle(ctx, ch) || ch.social.estate === 'monk' || !marriesThisYear(ctx, ch.sex, ageOf(ctx, ch)) || awaited.has(ch.id)) continue;
+    if (!isSingle(ctx, ch) || ch.social.estate === 'monk' || !marriesThisYear(ctx, ch.sex, ageOf(ctx, ch)) || awaited.has(ch.id) || (ch.id === player.temple?.friendId && inRobe(player))) continue; // เพื่อนเณรยังอยู่วัดด้วยกัน
     ch.local!.wed = true;
     if (familiarity(ctx, player.id, ch.id) >= 0.3 && !intentTargets.has(ch.id)) out.push(`${ch.name}ออกเรือนไปแล้ว`);
   }

@@ -242,7 +242,9 @@ test('ภาพคะแนนเท่ากันสลับตาม seed �
 const AWAITING_ART = new Set<string>(['outing.lotus_m', 'outing.lotus_f', 'outing.pond_home', 'outing.pond_friends',
   'ordain.wish', 'vassa.eve', 'vassa.first_alms', 'vassa.chant', 'vassa.quarrel', 'vassa.home_trouble', 'vassa.letter', 'vassa.night', 'vassa.teacher_word', 'vassa.end', 'rains.peer', 'rains.mentor',
   'ordain.house', 'ordain.after_war', 'ordain.old_novice_monk', 'monk.rains_place', 'monk.alms_lean', 'monk.field_hut', 'monk.home_news', 'monk.kin_quarrel', 'monk.funeral', 'monk.temple_boy', 'monk.body_old', 'monk.newcomer', 'temple2326.papers', 'leave.home', 'end.last_teaching', 'kinmonk.alms', 'kinmonk.advice',
-  'temple2308.go', 'temple2309.gates', 'temple2309.road', 'temple2309.shore', 'temple2309.pot', 'temple2310.ashes']);
+  'temple2308.go', 'temple2309.gates', 'temple2309.road', 'temple2309.shore', 'temple2309.pot', 'temple2310.ashes',
+  'novice.send', 'novice.send_child', 'novice.friend', 'novice.master_eye', 'novice.stay', 'novice.grown', 'novice.little_one', 'novice.home_visit', 'novice.dye', 'novice.fair', 'novice.mourning',
+  'pali.first_book', 'pali.rival', 'pali.eyes', 'pali.call', 'pali.oral', 'pali.maha', 'pali.naklaung', 'leave.scholar']);
 
 test('ทุก event มีภาพฉาก ยกเว้นที่จดไว้ว่ารอภาพ — event ใหม่ต้องวางภาพไว้ด้วย', () => {
   const real = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as ArtManifest;

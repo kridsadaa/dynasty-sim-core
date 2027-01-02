@@ -10,7 +10,7 @@ import { inspectView, interactionTitle, knownView, playerView } from '../engine/
 import { loadContent } from '../simcompetent';
 import { interactionsFor } from './interactions';
 import { knownLocals, setRelation, spawnLocal } from './acquaintance';
-import { checkCondition, prepareEvent } from './events';
+import { checkCondition, chooseOption, prepareEvent } from './events';
 import { createHousehold, emptyState, marry, spawnCharacter, wedAges } from './factory';
 import { applyHistoricalShocks } from './handover';
 import { childWrongEvent, kinSkillsYearTick } from './homelife';
@@ -22,6 +22,7 @@ import { openingLines, originYearTick } from './origin';
 import { SKILL_TRACKS, perkById } from './perks';
 import { capitalAt, followCapital, placeOf } from './places';
 import { bootstrapScenario, START_YEAR } from './scenario';
+import { noviceSendEvent } from './study';
 import { adjustBond, bond } from './will';
 import { advanceDay, YEARLY_HOME_EVENTS } from './world';
 
@@ -398,14 +399,19 @@ test('วันที่เข้าเป็นเณร ไม่มีงา�
   try {
     W.festivals.templeFairsPerYear = 1e6;
     W.festivals.fairMonths = [1, 12];
-    const run = (chance: number) => {
-      W.world.noviceChance = chance;
-      const { ctx, me } = game(23);
-      ctx.state.meta.day = yearStart(ctx, START_YEAR + 1) - 1;
-      const out = advanceDay(ctx);
-      return { novice: me.noviceUntilYear !== undefined, fair: out.some((s) => (s.type === 'event' || s.type === 'habit') && s.prepared.def.id === 'festival.temple_fair') };
+    const run = (go: boolean) => {
+      W.world.noviceChance = 1; // ตัวผู้เล่นถูกถามก่อนเสมอ ไม่ทอยแทน (study.ts)
+      const first = game(23);
+      first.ctx.state.meta.day = yearStart(first.ctx, START_YEAR + 1) - 1;
+      const fairOf = (c: Ctx) => advanceDay(c).some((s) => (s.type === 'event' || s.type === 'habit') && s.prepared.def.id === 'festival.temple_fair');
+      const before = fairOf(first.ctx);
+      assert.equal(first.me.noviceUntilYear, undefined);
+      const { ctx, me } = game(23); // ปีละหน จึงเริ่มเกมใหม่
+      ctx.state.meta.day = yearStart(ctx, START_YEAR + 1) + 91;
+      if (go) chooseOption(ctx, noviceSendEvent(ctx)!, 'near');
+      return { before, novice: me.noviceUntilYear !== undefined, fair: fairOf(ctx) };
     };
-    assert.deepEqual([run(0), run(1)], [{ novice: false, fair: true }, { novice: true, fair: false }]);
+    assert.deepEqual([run(false), run(true)], [{ before: true, novice: false, fair: true }, { before: true, novice: true, fair: false }]);
   } finally {
     Object.assign(W.festivals, F);
     W.world.noviceChance = chance0;

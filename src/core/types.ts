@@ -313,6 +313,8 @@ export interface Character {
   homecoming?: { wifeId: CharacterId };
   /** เคยเป็นเณร */
   wasNovice?: true;
+  /** ชีวิตเณรและทางเรียนบาลี ติดตัวไปแม้บวชพระหรือสึกแล้ว (systems/study.ts) */
+  temple?: TempleLife;
   /** เมียที่แบ่งสินกันไว้แล้วก่อนบวช — บวชต่อแล้วส่วนที่เหลือไม่ตกแก่นาง */
   splitWith?: CharacterId;
   /** เป็นเณรอยู่ที่วัดจนถึงปีนี้ (1 ม.ค. ปีนี้สึกกลับเรือน) — ไม่มี = ไม่ได้เป็นเณรอยู่ (isNovice ใน core/ctx) */
@@ -962,6 +964,8 @@ export type ConditionFact =
   | { type: 'studying'; track: SkillTrackId }
   /** เรื่องบวชของ actor (systems/vassa.ts) */
   | { type: 'robe'; is: RobeFact }
+  /** เณรและธุระเรียนของ actor (systems/study.ts) */
+  | { type: 'temple'; is: TempleFact }
   /** พระที่อยู่ยาว: ข้อเท็จจริง (is) หรือค่าหนึ่งในสามอยู่ในช่วง */
   | { type: 'cloister'; is: CloisterFact }
   | { type: 'cloister'; value: CloisterValue; min?: Unit; max?: Unit }
@@ -1046,6 +1050,36 @@ export type ConditionFact =
 export type TieClass = 'spouse' | 'child' | 'parent' | 'sibling' | 'grandchild' | 'grandparent';
 
 /** ค่าของพระที่อยู่ยาว: วัตร ความรู้ คนนับถือ */
+/** เณรและธุระเรียน (systems/study.ts) */
+export interface TempleLife {
+  /** เป็นเณรที่ไหน */
+  place: 'near' | 'city';
+  since: number;
+  next: Day; recent: string[];
+  masterId?: CharacterId; friendId?: CharacterId; friendName?: string;
+  /** ครบสามปีแล้วเลือกอยู่ต่อ */
+  stayAsked?: true; stay?: true;
+  /** ผัดบวชพระมาแล้วกี่หน และปีที่ถามล่าสุด */
+  put?: number; grownYear?: number;
+  /** ความรู้ตอนเป็นเณร (บวชพระแล้วใช้ cloister.learning) และปีที่คิดล่าสุด */
+  learn: Unit; learnYear?: number;
+  book?: 'slow' | 'fast' | 'copy' | 'none'; bookYear?: number;
+  /** ชั้นที่สอบได้: old = ตรี โท เอก (1–3) ไม่งั้นเป็นจำนวนประโยค (3–9) */
+  grade: number; old?: true; passYear?: number;
+  /** คนนับถือที่ได้ตั้งแต่เป็นเณร ใช้ต่อตอนบวชพระ */
+  respect?: number;
+  calledYear?: number;
+  /** กำลังสอบอยู่ เริ่มจากชั้นนี้ */
+  examFrom?: number;
+  rivalYear?: number; helped?: true;
+  eyes?: 'hurt' | 'rest' | 'reader';
+  maha?: 'home' | 'capital' | 'teach';
+  royalAsked?: true;
+  /** ถามเรื่องหลังสึกของคนเป็นเปรียญแล้ว */
+  left?: true;
+}
+/** สิ่งที่บทถามได้ (study.ts templeHolds) */
+export type TempleFact = 'novice' | 'city' | 'student' | 'rival' | 'old_friend' | 'nine' | 'passing' | 'ready' | 'hurt' | 'may_wait' | 'strict' | 'graded' | 'writing';
 export type CloisterValue = 'discipline' | 'learning' | 'following';
 /** บทที่เลือกไว้ตอนใกล้สิ้นชีวิต — คำสรุปชีวิตอ่านจากข้อนี้ */
 export type LastWord = 'pupils' | 'kids' | 'silent';
@@ -1058,6 +1092,8 @@ export interface Cloister {
   /** วันของฉากถัดไป และฉากล่าสุด (event id) ไม่ให้ซ้ำติดกัน */
   next: Day; recent: string[];
   mentorId?: CharacterId; peerId?: CharacterId; pupilId?: CharacterId;
+  /** วันที่เริ่มอยู่กับครูคนนี้ (ไม่มี = ตั้งแต่บวช) */
+  mentorSince?: Day;
   /** บวชหลังอายุ lateAge */
   late?: true;
   /** วัดใกล้เรือน / วัดของครูต่างตำบล / วัดร้างที่เข้าไปซ่อม และปีที่เลือกที่จำพรรษาครั้งล่าสุด */
@@ -1170,7 +1206,18 @@ export type Effect =
    * lean = เอนไปทาง lean อีกนิด · leave = ลาสิกขาตอนออกพรรษา · stay = อยู่ต่อโดยไม่กำหนดวันสึก
    */
   | { op: 'robe'; role: string; action: 'wish' | 'split' | 'drop' | 'begin' | 'lean' | 'leave' | 'stay'; size?: RobeSize; payer?: string; lean?: RobeLean; /** wish: ตั้งใจว่าจะไม่สึก */ life?: true }
-  /** พระที่อยู่ยาว: ปรับค่าหนึ่งในสาม (systems/cloister.ts) */
+  /**
+   * เณรและธุระเรียน (systems/study.ts): send = ส่งไปเป็นเณร (ไม่มี place = ไม่ส่ง) · stay = เป็นเณรต่อ · put = ผัดบวช · ordain = บวชเป็นพระ
+   * book = เลือกทางเรียน · eyes = ทำอย่างไรกับสายตา · rival = ช่วยกันเรียนหรือไม่ · sit/answer/stop = เข้าสอบ แปลทีละชั้น หยุด · maha = ไปไหนหลังเป็นเปรียญ · royal = บวชเป็นนาคหลวง
+   */
+  | { op: 'temple'; role: string; action: 'send'; place?: TempleLife['place'] }
+  | { op: 'temple'; role: string; action: 'stay' | 'put' | 'ordain' | 'sit' | 'stop' | 'royal' }
+  | { op: 'temple'; role: string; action: 'book'; way: NonNullable<TempleLife['book']> }
+  | { op: 'temple'; role: string; action: 'eyes'; how: NonNullable<TempleLife['eyes']> }
+  | { op: 'temple'; role: string; action: 'rival'; help: boolean }
+  | { op: 'temple'; role: string; action: 'answer'; how: 'literal' | 'taught' }
+  | { op: 'temple'; role: string; action: 'maha'; to: NonNullable<TempleLife['maha']> }
+  /** พระที่อยู่ยาว: ปรับค่าหนึ่งในสาม (systems/cloister.ts) · ความรู้ใช้กับเณรได้ด้วย */
   | { op: 'cloister'; role: string; value: CloisterValue; delta: number }
   /**
    * keys = ให้คนใน to ถือกุญแจเรือนเดิม · place = จำพรรษาที่ไหน · list/unlist = ลงบัญชีพระหรือไม่ลง · pupil = รับคนใน to เป็นศิษย์
@@ -1918,6 +1965,7 @@ export interface Balance {
     noviceChance: Unit;
     /** อยู่วัดกี่ปีก่อนสึก — lore ไม่บอกระยะเวลา ตัวเลขของเกม */
     noviceYears: number;
+    noviceLiteracy: number;
   };
   /** งานบ้านของเด็ก — ตัวเลขเป็นของเกม */
   chores: {
@@ -2185,6 +2233,22 @@ export interface Balance {
       parentIll: Unit;
       /** สึกแล้วกี่ปีถึงกี่ปีที่คนในวัดยังแวะมา และโอกาสต่อปี */
       meetYears: [number, number]; meetChance: Unit;
+    };
+    /** เณรและธุระเรียน (systems/study.ts) — ทุกเลขเป็นของเกม นอกจากปีที่มาจาก lore */
+    study: {
+      sendAges: [number, number]; gap: [number, number];
+      /** ช่วงที่ไม่มีสอบ (social.pali_exam_old) · มีสอบทุกกี่ปี · เริ่มเก้าประโยค (social.pali_exam_nine) · เลิกเรียกว่าแปลปาก */
+      noExam: [number, number]; /** [ตั้งแต่ปี, ทุกกี่ปี] */ examEvery: [number, number][]; nineFrom: number; /** สอบเขียน: ประโยค 1–3 / ทุกประโยค */ writtenLow: number; writtenAll: number;
+      /** ความรู้ที่ชั้นนั้นต้องการ: ตรี โท เอก / 3–9 ประโยค */
+      needOld: number[]; need: number[];
+      /** ความรู้ขึ้นปีละกี่ส่วนของที่ยังขาด ตามทางที่เลือก */
+      rate: { slow: number; fast: number; copy: number }; goodTemple: number; literacy: number;
+      /** ผัดบวชพระได้กี่หน · โอกาสถูกเรียกตามกฎ 2326 และปีสุดท้ายที่เกมใช้กฎนี้ */
+      maxPut: number; caught: Unit; lawUntil: number;
+      /** นาคหลวงของเณรเก้าประโยค: ปีแรกที่เป็นไปได้ โอกาสก่อนเปิดทั่วไป และปีที่เปิดทั่วไป */
+      royalFrom: number; royalRare: Unit; royalOpen: number; royalPrestige: number; mahaPrestige: number;
+      /** เปรียญที่สึกแล้วสอนหนังสือลูกได้มากขึ้นกี่เท่า */
+      teachBonus: number;
     };
     /** ชีวิตพระที่อยู่ยาว (systems/cloister.ts) */
     cloister: {

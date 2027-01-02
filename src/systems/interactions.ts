@@ -1,4 +1,4 @@
-import { ageOf, inRobe, isAlive, grown, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, isNovice, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId } from '../core/types';
 import { familiarity, isSingle, relationStrength, setRelation, spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
@@ -19,6 +19,7 @@ import { whereabouts } from './whereabouts';
 import { placeOf } from './places';
 import { houseTakers, passHouse } from './handover';
 import { leaveMonkhood } from './monk';
+import { disrobeNovice } from './lifeEvents';
 import { askRobeEvent, askRobeProblem, daysText, leaveEarly } from './vassa';
 
 // ============================================================================
@@ -110,6 +111,7 @@ export function robeActs(ctx: Ctx, me: Character): Interaction[] {
       confirm: 'ยังไม่ออกพรรษา ลาสิกขาวันนี้เลยหรือ? บวชใหม่ได้ แต่ต้องรออีกหลายปี',
     }];
   }
+  if (inRobe(me) && isNovice(ctx, me)) return [{ id: 'disrobe', label: 'ลาสึกจากเณร', hint: 'กลับไปอยู่เรือนวันนี้ ความรู้ที่เรียนมายังติดตัว กลับไปเป็นเณรอีกไม่ได้', confirm: 'ลาสึกวันนี้เลยหรือ?' }];
   if (me.social.estate === 'monk') {
     const takers = houseTakers(ctx, me);
     const away = awayFromSiege(ctx, me) ? { problem: 'ออกจากกรุงมาแล้ว กลับเรือนได้หลังศึกจบ' } : {};
@@ -257,7 +259,7 @@ export function performInteraction(ctx: Ctx, me: Character, target: Character, i
       return { lines: passHouse(ctx, me, heir) };
     }
     case 'disrobe':
-      return { lines: me.robe ? leaveEarly(ctx, me) : leaveMonkhood(ctx, me) };
+      return { lines: me.robe ? leaveEarly(ctx, me) : isNovice(ctx, me) ? [disrobeNovice(me)] : leaveMonkhood(ctx, me) };
     case 'rest':
     case 'temple': {
       spend(ctx, me, id === 'rest' ? R.restCost : R.templeCost);

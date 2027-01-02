@@ -13,6 +13,7 @@ import { cloisterTies, leanCloister, ordainToStay } from './cloister';
 import { heirCandidates } from './handover';
 import { ordainForLife } from './monk';
 import { placeOf } from './places';
+import { studyTies } from './study';
 import { mayCourt } from './talk';
 import { templeStayProblem, troubleNow } from './worries';
 import { whereabouts } from './whereabouts';
@@ -181,9 +182,10 @@ export function rainsAway(ctx: Ctx, man: Character, day: Day): Day | undefined {
 /** คนในวัด: พระอาจารย์คนเดิมถ้ายังอยู่ · เพื่อนร่วมพรรษาเป็นคนที่รู้จักอยู่แล้วถ้ามีคนวัยใกล้กัน */
 function templePeople(ctx: Ctx, me: Character): { mentor: Character; peer: Character } {
   const age = ageOf(ctx, me);
-  const old = person(ctx, me.rains?.mentorId);
+  const old = person(ctx, me.rains?.mentorId) ?? person(ctx, me.temple?.masterId);
+  const friend = person(ctx, me.temple?.friendId); // เพื่อนเณรที่ยังไม่มีเมีย มาบวชพร้อมกัน
   const mentor = old && old.social.estate === 'monk' ? old : newMentor(ctx, me);
-  const peer = ctx.rng.pick(knownLocals(ctx, me).filter((c) => c.sex === 'm' && c.id !== mentor.id && c.id !== me.rains?.peerId && c.local!.distance === 'near' && !c.promise
+  const peer = friend && friend.id !== me.rains?.peerId && !friend.local?.wed && !friend.office && friend.social.estate !== 'monk' && ageOf(ctx, friend) >= 20 ? friend : ctx.rng.pick(knownLocals(ctx, me).filter((c) => c.sex === 'm' && c.id !== mentor.id && c.id !== me.rains?.peerId && c.local!.distance === 'near' && !c.promise
       && ageOf(ctx, c) >= 20 && Math.abs(ageOf(ctx, c) - age) <= 8 && ['phrai_som', 'phrai_luang', 'merchant'].includes(c.social.estate)))
     ?? newPeer(ctx, me);
   for (const c of [mentor, peer]) knowEach(ctx, me, c);
@@ -221,7 +223,7 @@ function begin(ctx: Ctx, me: Character): string[] {
   };
   peer.social.estate = 'monk';
   me.ordainedYear = thisYear(ctx);
-  out.push(`${me.name}ตอบคำถามก่อนบวชครบทุกข้อ แล้วเข้าไปอยู่กุฏิริมน้ำที่วัดใกล้เรือน พระอาจารย์${mentor.name}รับไว้เป็นศิษย์ ${peer.name}บวชวันเดียวกัน`);
+  out.push(`${me.name}ตอบคำถามก่อนบวชครบทุกข้อ แล้วเข้าไปอยู่กุฏิริมน้ำที่วัดใกล้เรือน พระอาจารย์${mentor.name}รับไว้เป็นศิษย์ ${peer.name}${peer.id === me.temple?.friendId ? 'เพื่อนเณรเก่า' : ''}บวชวันเดียวกัน`);
   return out;
 }
 
@@ -440,9 +442,8 @@ export function rainsVisitEvent(ctx: Ctx): PreparedEvent | null {
 
 /** คนในวัดที่ยังมีเรื่องค้างกับเรา ห้ามห่างหายไปเอง (acquaintance.ts meetPeople) */
 export function templeTies(ctx: Ctx, me: Character): CharacterId[] {
-  if (me.cloister) return cloisterTies(me);
+  if (me.cloister) return [...cloisterTies(me), ...studyTies(me)];
   const r = me.robe ?? me.rains;
-  if (!r) return [];
-  if (!me.robe && me.rains && thisYear(ctx) - me.rains.year > V(ctx).meetYears[1]) return [];
-  return [r.mentorId, r.peerId];
+  if (!r || (!me.robe && me.rains && thisYear(ctx) - me.rains.year > V(ctx).meetYears[1])) return studyTies(me);
+  return [r.mentorId, r.peerId, ...studyTies(me)];
 }

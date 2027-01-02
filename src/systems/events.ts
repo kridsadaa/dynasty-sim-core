@@ -34,6 +34,7 @@ import { disrobeNovice, markNursing, markTopknot } from './lifeEvents';
 import { eraAt } from './eras';
 import { factHolds } from './facts';
 import { cloisterAct, cloisterHolds, cloisterValue, monkKin } from './cloister';
+import { templeAct, templeHolds } from './study';
 import { robeAct, robeHolds } from './vassa';
 import { placeOf } from './places';
 import { forget, remember, talkAllowed, talkHolds } from './talk';
@@ -317,6 +318,8 @@ function conditionHolds(ctx: Ctx, ch: Character, c: Condition, bindings: Record<
       return robeHolds(ctx, ch, c.is);
     case 'cloister':
       return cloisterHolds(ctx, ch, c, bindings);
+    case 'temple':
+      return templeHolds(ctx, ch, c);
     case 'epidemic': {
       const p = ctx.state.meta.epidemic?.places[placeOf(ctx, ch)];
       return !!p && p.arrivedDay !== undefined && !p.over;
@@ -728,6 +731,13 @@ export function chooseOption(ctx: Ctx, p: PreparedEvent, optionId: string, input
       case 'robe':
         report.notes.push(...robeAct(ctx, ch, e, who));
         break;
+      case 'temple': {
+        const r = templeAct(ctx, ch, e);
+        report.notes.push(...r.notes);
+        if (r.outcome) report.outcome = r.outcome;
+        if (r.followUp) report.followUp = r.followUp;
+        break;
+      }
       case 'cloister':
         cloisterValue(ch, e.value, e.delta);
         break;

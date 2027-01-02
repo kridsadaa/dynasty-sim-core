@@ -68,5 +68,5 @@ export const isAlive = (ch: Character | undefined): ch is Living => !!ch && ch.d
 /** กำลังเป็นเณรอยู่ที่วัด (world.ts lifeMilestones) — ไม่อยู่เรือน: งดงานบ้าน เทศกาล เรื่องสุ่มในบ้าน */
 export const isNovice = (ctx: Ctx, ch: Character): boolean =>
   ch.noviceUntilYear !== undefined && yearOf(ctx, ctx.state.meta.day) < ch.noviceUntilYear;
-/** ครองผ้าเหลืองอยู่ ทั้งบวชพรรษาเดียว (robe) และตั้งใจไม่สึก (estate monk) — อยู่วัด ไม่ทำมาหากิน ไม่มีเรื่องคู่ */
-export const inRobe = (ch: Character): boolean => ch.social.estate === 'monk' || !!ch.robe;
+/** ครองผ้าเหลืองอยู่ ทั้งบวชพรรษาเดียว (robe) ตั้งใจไม่สึก (estate monk) และเณรที่อยู่ต่อจนโต (temple.stay) — อยู่วัด ไม่ทำมาหากิน ไม่มีเรื่องคู่ */
+export const inRobe = (ch: Character): boolean => ch.social.estate === 'monk' || !!ch.robe || (!!ch.temple?.stay && ch.noviceUntilYear !== undefined);

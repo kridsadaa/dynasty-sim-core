@@ -1615,5 +1615,68 @@
     "reliability": 4,
     "url": "https://www.dhammatalks.org/vinaya/bmc/Section0050.html",
     "notes": "คำอธิบายพระวินัยบาลีโดยพระชาวอเมริกันสายวัดป่าไทย ใช้บอกว่ากติกาว่าอย่างไร ไม่ได้บอกว่าวัดไทยแต่ละสมัยทำตามแค่ไหน"
+  },
+  {
+    "id": "src.ishii_1973_pali",
+    "title": "タイ国における『教法試験』について (Ecclesiastical Examinations in Thailand), Southeast Asian Studies 10(4): 542–560",
+    "author": "Ishii Yoneo",
+    "kind": "secondary",
+    "composedYear": 2516,
+    "describesPeriod": [
+      2200,
+      2489
+    ],
+    "reliability": 4,
+    "url": "https://kyoto-seas.org/pdf/10/4/100404.pdf",
+    "notes": "ภาษาญี่ปุ่น อ่านผ่านผู้ช่วยค้น · อ้าง Sangiam 1965 ต่ออีกทอด"
+  },
+  {
+    "id": "src.tamnan_pariyat_exam",
+    "title": "ตำนานการสอบพระปริยัติธรรม (คัดลงกระดานสนทนามูลนิธิศึกษาและเผยแพร่พระพุทธศาสนา)",
+    "kind": "secondary",
+    "describesPeriod": [
+      2325,
+      2453
+    ],
+    "reliability": 2,
+    "url": "https://www.dhammastudy.net/mod/forum/discuss.php?d=6&lang=en",
+    "notes": "หน้าที่อ่านไม่ลงชื่อผู้แต่งและท้ายเรื่องขาด — เนื้อหาตรงกับที่งานอื่นอ้างว่าเป็นของสมเด็จฯ กรมพระยาดำรงราชานุภาพ แต่ยังไม่ได้ยืนยัน"
+  },
+  {
+    "id": "src.gongtham_reports",
+    "title": "แถลงการณ์คณะสงฆ์ พ.ศ. 2455–2459 (สำนักงานแม่กองธรรมสนามหลวงพิมพ์ซ้ำ 2561)",
+    "kind": "primary",
+    "composedYear": 2459,
+    "describesPeriod": [
+      2455,
+      2459
+    ],
+    "reliability": 4,
+    "url": "https://www.gongtham.net/docs/2561/index.html",
+    "notes": "คำนำของผู้พิมพ์ซ้ำให้ปีเลิกสอบปากเปล่าต่างจากตัวรายงาน เกมใช้ตามตัวรายงาน"
+  },
+  {
+    "id": "src.plod_2452_record",
+    "title": "ประวัติสมเด็จพระสังฆราช (ปลด) ส่วนที่คัดบันทึกวัดเบญจมบพิตร ร.ศ. 128",
+    "kind": "secondary",
+    "describesPeriod": [
+      2451,
+      2452
+    ],
+    "reliability": 2,
+    "url": "http://www.dhammajak.net/board/viewtopic.php?t=13853",
+    "notes": "ตัวบันทึกเป็นเอกสารร่วมสมัย แต่อ่านจากกระดานสนทนาที่พิมพ์ต่อกันมา"
+  },
+  {
+    "id": "src.wikipedia_pusso_sa",
+    "title": "สมเด็จพระอริยวงศาคตญาณ (สา ปุสฺสเทโว) — วิกิพีเดีย",
+    "kind": "secondary",
+    "describesPeriod": [
+      2356,
+      2442
+    ],
+    "reliability": 2,
+    "url": "https://th.wikipedia.org/wiki/สมเด็จพระอริยวงศาคตญาณ_(สา_ปุสฺสเทโว)",
+    "notes": "แหล่งเดียวที่ให้ปี 2374 และอายุ 18"
   }
 ]

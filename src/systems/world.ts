@@ -1,6 +1,6 @@
 import { DAYS_PER_YEAR } from '../core/calendar';
 import { tallyYear } from './tally';
-import { ageOf, dayOfYear, isAlive, lunarOf, must, yearOf, yearsBetween, grown, type Ctx } from '../core/ctx';
+import { ageOf, dayOfYear, inRobe, isAlive, lunarOf, must, yearOf, yearsBetween, grown, type Ctx } from '../core/ctx';
 import type { Character, GameEventDef, TagId } from '../core/types';
 import { tickWounds, woundOrigin, woundText, type WoundOutcome } from './body';
 import { chooseOption, prepareEvent, prepareFollowUp, requirementsMet, type EventReport, type PreparedEvent } from './events';
@@ -43,6 +43,7 @@ import { originYearTick } from './origin';
 import { childWrongEvent, householdRiftEvent, husbandYearTick, kinSkillsYearTick, palaceSchoolEvent, teachChildEvent } from './homelife';
 import { isMonk, kinMonkYearTick, lateOrdinationEvent } from './monk';
 import { afterWarEvent, cloisterToday, kinMonkEvent } from './cloister';
+import { asksBeforeNovice, noviceMourning, noviceSendEvent, studyToday } from './study';
 import { askRobeProblem, rainsAway, rainsVisitEvent, vassaToday } from './vassa';
 import { goalYearEvent, livelihoodMonthTick, newsArriving, newsDelay } from './livelihood';
 import { settleNpcSinsot, tickMarriage } from './marriage';
@@ -93,6 +94,7 @@ export const YEARLY_HOME_EVENTS: ReadonlyArray<{ day: number; make: (ctx: Ctx) =
   { day: 20, make: (ctx) => inoculationEvent(ctx) },
   { day: 25, make: (ctx) => resettleEvent(ctx) },
   { day: 35, make: (ctx) => raiseYearEvent(ctx) },
+  { day: 92, make: (ctx) => noviceSendEvent(ctx) },
   { day: 95, make: (ctx) => draftCallEvent(ctx) },
   { day: 50, make: (ctx) => divorceEvent(ctx) ?? raisedWifeEvent(ctx) },
   { day: 85, make: (ctx) => jealousyEvent(ctx) },
@@ -364,7 +366,7 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     const fame = kinPrestigeYearTick(ctx);
     if (fame) out.push({ type: 'log', kind: 'career', line: fame });
     // ญาติใกล้ชิดของผู้เล่นตายปีนี้ → งานศพ (คนที่ใกล้ที่สุด)
-    const mourning = home(() => kinDeathEvent(ctx));
+    const mourning = player?.temple?.stay && inRobe(player) && !isMonk(player) ? noviceMourning(ctx, player, kinDeathEvent(ctx)) : home(() => kinDeathEvent(ctx));
     if (mourning) {
       out.push({ type: 'event', prepared: mourning });
       const kin = player && kinGather(ctx, player, 'งานศพ');
@@ -393,6 +395,11 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
   const cloister = cloisterToday(ctx);
   for (const line of cloister.lines) out.push({ type: 'log', kind: 'family', line });
   if (cloister.event) out.push({ type: 'event', prepared: cloister.event });
+
+  // เณรและธุระเรียน (study.ts)
+  const study = studyToday(ctx);
+  for (const line of study.lines) out.push({ type: 'log', kind: 'family', line });
+  if (study.event) out.push({ type: 'event', prepared: study.event });
 
   // วันแต่งที่ผู้ใหญ่สองบ้านนัดไว้ (promise.ts)
   const promised = promiseToday(ctx, atHome);
@@ -625,8 +632,8 @@ export function lifeMilestones(
       ch.wasNovice = true;
       out.push(`${ch.name}สึกจากเณรกลับมาอยู่เรือน`);
     }
-    if (ch.sex === 'm' && age === W.noviceAge && !ch.raising && ctx.rng.chance(W.noviceChance)) {
-      ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, 40);
+    if (ch.sex === 'm' && age === W.noviceAge && !ch.raising && !ch.wasNovice && !asksBeforeNovice(ctx, ch) && ctx.rng.chance(W.noviceChance)) {
+      ch.skills['literacy'] = Math.max(ch.skills['literacy'] ?? 0, W.noviceLiteracy);
       ch.noviceUntilYear = year + W.noviceYears;
       ch.wasNovice = true;
       ch.topknotCutYear ??= year;

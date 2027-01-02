@@ -173,7 +173,8 @@ export const familyManual = (ctx: Ctx, ch: Character): Item | undefined =>
 export function teach(ctx: Ctx, ch: Character, teacher: Character | undefined, skill: string): string | null {
   const H = ctx.content.balance.homelife;
   const before = ch.skills[skill] ?? 0;
-  if (teacher) gain(ch, skill, H.teachGain, teacher.skills[skill] ?? 0);
+  // ครูที่เคยสอบได้เปรียญสอนหนังสือได้มากกว่า (study.ts)
+  if (teacher) gain(ch, skill, H.teachGain * (skill === 'literacy' && teacher.marks?.['monk:maha'] !== undefined ? ctx.content.balance.ordination.study.teachBonus : 1), teacher.skills[skill] ?? 0);
   else {
     const manual = familyManual(ctx, ch);
     if (manual?.teaches?.skill !== skill) return null;

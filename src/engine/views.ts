@@ -46,6 +46,7 @@ import { FOCUS_AGE, focusCost, LEGACY_TRACKS, legacyCost, legacyLevel, SKILL_TRA
 import { isMonk } from '../systems/monk';
 import { daysText } from '../systems/vassa';
 import { cloisterWord, PLACE_TH } from '../systems/cloister';
+import { studyText } from '../systems/study';
 import { interactionsFor, robeActs, SELF, slaveConcubineProblem } from '../systems/interactions';
 import { bandEffects, bandOf, isHeavy, meritWeight, type StressBand } from '../systems/stress';
 import { troubleText } from '../systems/worries';
@@ -203,7 +204,7 @@ function skillsView(ctx: Ctx, ch: Character): SkillsView {
 
 function characterRoles(ctx: Ctx, ch: Character, node?: FamilyNode): string[] {
   const roles: string[] = [];
-  if (inRobe(ch)) roles.push('monk');
+  if (inRobe(ch) && !isNovice(ctx, ch)) roles.push('monk');
   if (isNovice(ctx, ch)) roles.push('novice'); // ภาพเณร (หัวโกน ห่มจีวร) — โกนจุกแล้วจึงนับเป็น age:youth ภาพเณรจึงติดทั้งสองวัย
   const rank = officeRank(ctx, ch);
   if (rank === 0) roles.push('page');
@@ -434,10 +435,11 @@ function officeRow(ctx: Ctx, ch: Character, child: boolean, ties: Map<Character,
       detail: `${officeName(ctx, ch) ?? 'รับราชการ'} · ${years > 0 ? `อยู่ในตำแหน่ง ${years} ปี` : 'เพิ่งได้ตำแหน่ง'}`,
     };
   }
+  if (ch.temple?.stay && isNovice(ctx, ch)) return { id: 'office', label: 'ฐานะ', word: 'เณร', tone: 'info', detail: [ch.temple.place === 'city' ? 'วัดใหญ่ในเมือง' : 'วัดใกล้เรือน', studyText(ctx, ch)].filter(Boolean).join(' · ') };
   if (ch.social.estate === 'monk') {
     const c = ch.cloister;
     if (!c) return { id: 'office', label: 'ฐานะ', word: 'บวชอยู่', detail: 'อยู่วัด ไม่ได้ทำอาชีพ', tone: 'info' };
-    return { id: 'office', label: 'ฐานะ', word: c.rains ? `พระ ${c.rains} พรรษา` : 'พระ ยังไม่ครบพรรษา', tone: 'info', detail: [PLACE_TH[c.place], ...(['discipline', 'learning', 'following'] as const).map((v) => cloisterWord(c, v))].join(' · ') };
+    return { id: 'office', label: 'ฐานะ', word: c.rains ? `พระ ${c.rains} พรรษา` : 'พระ ยังไม่ครบพรรษา', tone: 'info', detail: [PLACE_TH[c.place], ...(['discipline', 'learning', 'following'] as const).map((v) => cloisterWord(c, v)), studyText(ctx, ch)].filter(Boolean).join(' · ') };
   }
   if (child) {
     const near = [...ties].filter(([c]) => c.householdId && c.householdId === ch.householdId && ageOf(ctx, c) >= ctx.content.balance.life.adultAge);
@@ -522,6 +524,10 @@ function robeAim(ctx: Ctx, ch: Character, busy: VitalRow | undefined): VitalRow 
     const mentor = ctx.state.characters[ch.robe.mentorId];
     return { ...base, word: 'บวชอยู่หนึ่งพรรษา', detail: `ออกพรรษา${ch.robe.ended !== undefined ? 'แล้ว' : left(ch.robe.until)} · อยู่กับพระอาจารย์${mentor?.name ?? ''} · เรื่องที่เรือนเดินต่อไปโดยไม่มีเรา`, robe: 'ลาสิกขา' };
   }
+  if (ch.temple?.stay && isNovice(ctx, ch)) {
+    const [master, friend] = [ch.temple.masterId, ch.temple.friendId].map((id) => (id ? ctx.state.characters[id]?.name : undefined));
+    return { ...base, word: 'เป็นเณรอยู่วัด', detail: [master && `อยู่กับพระอาจารย์${master}`, friend && `เพื่อนเณร${friend}`, 'อายุ 20 แล้วจึงบวชพระได้'].filter(Boolean).join(' · '), robe: 'ลาสึก' };
+  }
   if (ch.cloister && isMonk(ch)) {
     const name = (id: Character['id'] | undefined) => (id ? ctx.state.characters[id]?.name : undefined);
     if (awayFromSiege(ctx, ch)) return { ...base, ...(warWhere(ctx, ch.id) === 'camp' ? { word: 'อยู่ในค่ายพม่า', detail: 'นั่งรวมกับคนที่ออกมาด้วยกัน' } : { word: 'อยู่วัด ไม่กำหนดวันสึก', detail: 'ออกจากกรุงมาอยู่วัดอื่นก่อน จนกว่าศึกจะจบ' }), robe: 'เรื่องบวช' };
@@ -580,6 +586,7 @@ function lifestyleView(ctx: Ctx, ch: Character, text: TextTable): { lifestyle: s
   const where = whereabouts(ctx, ch);
   if (isDrafted(ctx, ch)) return { ...r, lifestyle: `เป็นทหารประจำการ ครบกำหนดกลับเรือนปี ${draftReleaseYear(ctx, ch)}${r.intent ? ' · เรื่องที่ตั้งใจไว้ต้องรอกลับมาก่อน' : ''}` };
   if (where === 'army') return { ...r, lifestyle: `ไปทัพ ไม่ได้อยู่บ้านจนกว่าทัพจะกลับ${r.intent ? ' · เรื่องที่ตั้งใจไว้ต้องรอกลับมาก่อน' : ''}` };
+  if (where === 'temple' && ch.temple?.stay && ch.noviceUntilYear !== undefined) return { ...r, lifestyle: 'เป็นเณรอยู่วัด อายุครบ 20 แล้วจะบวชพระหรือลาสึกก็ได้' };
   if (where === 'temple' && ch.noviceUntilYear !== undefined) return { ...r, lifestyle: `เป็นเณรเรียนหนังสืออยู่ที่วัด จะสึกกลับเรือนปี ${ch.noviceUntilYear}` };
   if (ch.robe) return { ...r, lifestyle: `บวชอยู่ที่วัดใกล้เรือน ออกพรรษา${daysText(Math.max(0, ch.robe.until - ctx.state.meta.day))}${r.intent ? ' · เรื่องที่ตั้งใจไว้ต้องรอสึกก่อน' : ''}` };
   return r;
@@ -623,7 +630,7 @@ function personTags(ctx: Ctx, c: Character): string[] {
   return portraitArtTags({
     sex: c.sex, age: ageOf(ctx, c, day), topknotCut: c.topknotCutYear !== undefined,
     // ครองผ้าอยู่ใช้ภาพพระเสมอ ยศและชนชั้นเดิมไม่นับ (คนบวชหนึ่งพรรษายังเก็บชนชั้นเดิมไว้)
-    ...(inRobe(c) ? { estate: 'monk' as const, roles: ['monk'] } : { estate: c.social.estate, roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c) ?? titleTier(c.social.title) }), year: yearOf(ctx, day),
+    ...(inRobe(c) && !isNovice(ctx, c) ? { estate: 'monk' as const, roles: ['monk'] } : { estate: c.social.estate, roles: node ? characterRoles(ctx, c, node) : [], rank: officeTier(ctx, c) ?? titleTier(c.social.title) }), year: yearOf(ctx, day),
     ...(node ? { look: lookOf(node) } : {}),
   });
 }

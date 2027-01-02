@@ -52,6 +52,7 @@ const CHOICE: Record<string, string> = {
   'marriage.minor_wife': 'decline', 'family.adopt_child': 'take', 'family.child_wedding': 'bless', 'trade.junk_offer': 'decline',
   'marriage.divorce': 'reconcile', 'slavewife.beg': 'mend', 'slavewife.fled': 'let_go', 'visit.capital': 'stay', 'slaves2448.abolition': 'free',
   'house.repair': 'hire', 'house.resettle': 'board', 'house.resettle_heard': 'board', 'goods.sewing': 'work',
+  'novice.send': 'near', 'novice.send_child': 'near', 'novice.stay': 'leave', 'novice.grown': 'leave', 'leave.scholar': 'scholar',
   'vassa.end': 'leave', 'raise.tired': 'goOn', 'raise.promise_day': 'wed', 'raise.palace_return': 'quiet',
 };
 for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['', '_f', '_old']) CHOICE[`war${y}.levy${who}`] = 'pay';
@@ -60,6 +61,7 @@ for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['
 const DEVOUT: Record<string, string[]> = {
   'ritual.ordination': ['grand', 'quiet'], 'ordain.wish': ['quiet', 'grand', 'bare'], 'ordain.wife': ['ask', 'keep', 'keep_grand', 'bare', 'life_give', 'life_split', 'life_go'],
   'vassa.eve': ['mother', 'father', 'wife', 'foe', 'sleep'], 'vassa.end': ['leave'], 'ritual.late_ordination': ['ordain', 'wife'], 'temple.exam_dodge': ['exam'], 'end.last_teaching': ['pupils'], 'monk.leave': ['stay'], 'temple2308.go': ['east', 'stay'],
+  'novice.send': ['city', 'near'], 'novice.stay': ['stay'], 'novice.grown': ['leave'], 'novice.food': ['share', 'fine'], 'pali.first_book': ['slow'], 'pali.call': ['sit'],
   'career.present_page': ['stay'], 'career.petition': ['stay'], 'career.recall': ['stay'],
 };
 

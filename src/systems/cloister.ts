@@ -12,6 +12,7 @@ import { isMonk, leaveMonkhood, ordainForLife } from './monk';
 import { placeOf } from './places';
 import { addPrestige, dynastyOf } from './prestige';
 import { easeStress, isHeavy } from './stress';
+import { addLearning, isStudent, markStudyScene, studyScenes } from './study';
 import { adjustBond, bond } from './will';
 import { askRobeProblem, leaveEarly, newMentor, newPeer, giver, homeTrouble } from './vassa';
 import { awayFromSiege, siegeHush } from './war';
@@ -64,6 +65,16 @@ export function startCloister(ctx: Ctx, me: Character): Cloister {
   me.cloister = c;
   const mentor = person(ctx, me.rains?.mentorId);
   if (mentor && isMonk(mentor)) c.mentorId = mentor.id;
+  // เณรมาก่อน: ความรู้ ครู และเพื่อนเณรตามมา
+  const t = me.temple;
+  if (t) {
+    c.learning = Math.max(c.learning, t.learn);
+    c.following = clamp01(c.following + (t.respect ?? 0));
+    const master = person(ctx, t.masterId);
+    const friend = person(ctx, t.friendId);
+    if (!c.mentorId && master && isMonk(master)) c.mentorId = master.id;
+    if (friend && !friend.local?.wed && ageOf(ctx, friend) >= 19 && !friend.office) { friend.social.estate = 'monk'; c.peerId = friend.id; }
+  }
   return c;
 }
 /** พระที่อยู่มาก่อนมีระบบนี้: นับพรรษาย้อนจากปีที่บวชครั้งล่าสุดเท่าที่จดไว้ */
@@ -96,6 +107,7 @@ function company(ctx: Ctx, me: Character, c: Cloister): string[] {
     know(ctx, me, m);
     c.mentorId = m.id;
     if (gone) {
+      c.mentorSince = today(ctx);
       c.teacherGone = 'new';
       out.push(`พระอาจารย์รูปเดิมมรณภาพ พระอาจารย์${m.name}รับดูแลวัดต่อ`);
     }
@@ -143,7 +155,9 @@ export function cloisterHolds(ctx: Ctx, me: Character, w: Want, bindings: Record
 }
 
 export function cloisterValue(me: Character, value: CloisterValue, delta: number): void {
-  if (me.cloister) me.cloister[value] = clamp01(me.cloister[value] + delta);
+  if (value === 'learning') addLearning(me, delta);
+  else if (me.cloister) me.cloister[value] = clamp01(me.cloister[value] + delta);
+  else if (value === 'following' && me.temple) me.temple.respect = clamp01((me.temple.respect ?? 0) + delta);
 }
 /** ฉากในพรรษา (vassa.*) ที่เกิดกับพระที่อยู่ยาว: เอนไปทางไหนค่านั้นขึ้น */
 export const leanCloister = (me: Character, lean: keyof typeof LEAN): void => cloisterValue(me, LEAN[lean], 0.04);
@@ -181,6 +195,7 @@ export function cloisterAct(ctx: Ctx, me: Character, e: Extract<Effect, { op: 'c
         const m = newMentor(ctx, me);
         know(ctx, me, m);
         c.mentorId = m.id;
+        c.mentorSince = today(ctx);
         cloisterValue(me, 'learning', 0.1);
         cloisterValue(me, 'following', -0.06);
         return [`${me.name}ไปอยู่กับพระอาจารย์${m.name}ต่างตำบล`];
@@ -329,6 +344,8 @@ function pickScene(ctx: Ctx, me: Character, c: Cloister): Scene | undefined {
     const child = livingChildren(ctx, me).filter((k) => ageOf(ctx, k) >= 12 && placeOf(ctx, k) === placeOf(ctx, me)).sort((a, b) => bond(ctx, b, me, 'affection') - bond(ctx, a, me, 'affection'))[0];
     return { id: 'end.last_teaching', weight: 1, roles: child ? { child: child.id } : {} };
   }
+  const study = studyScenes(ctx, me);
+  if (study.due) return study.due;
   const split = quarrel(ctx, me);
   // ก่อนเข้าพรรษา ทุกสองสามปี
   if (!first && doy >= PLACE_DAYS[0] && doy <= PLACE_DAYS[1] && year - c.placeYear >= B.placeEvery) {
@@ -343,6 +360,7 @@ function pickScene(ctx: Ctx, me: Character, c: Cloister): Scene | undefined {
   const mother = parentOf(ctx, me, 'mother');
   const listens = mother && placeOf(ctx, mother) === placeOf(ctx, me) && whereabouts(ctx, mother) === 'home' ? { mother: mother.id } : undefined;
   const pool: Scene[] = [
+    ...study.pool,
     ...(kin ? [{ id: 'monk.home_news', weight: 2.2, roles: { kin: kin.id } }] : []),
     { id: 'monk.funeral', weight: foe ? 2.5 : 1, ...(foe ? { roles: { foe: foe.id } } : {}) },
     { id: 'monk.advice', weight: 1.2 },
@@ -376,7 +394,7 @@ function countRains(ctx: Ctx, me: Character, c: Cloister): string[] {
   me.skills['literacy'] = Math.min(100, lit + B.literacy * c.learning);
   if (c.following >= B.followFrom) addPrestige(ctx, dynastyOf(ctx, me), B.prestige * meritEffectiveness(me), 'deed', 'คนนับถือพระในตระกูล');
   // ไม่ทำอะไรเลยค่าก็ค่อยๆ กลับมากลางๆ
-  for (const k of ['discipline', 'learning', 'following'] as const) c[k] += (B.start - c[k]) * 0.04;
+  for (const k of ['discipline', 'learning', 'following'] as const) if (k !== 'learning' || !isStudent(me)) c[k] += (B.start - c[k]) * 0.04;
   const heir = heirCandidates(ctx, me).some((h) => !isMonk(h.ch) && ageOf(ctx, h.ch) >= 18);
   return [`${me.name}ออกพรรษาที่ ${c.rains}${heir && c.rains <= 2 ? ' ถ้าอยากไปเล่นเป็นคนที่เรือนแทน ดูที่ “เรื่องบวช”' : ''}`];
 }
@@ -411,6 +429,7 @@ export function cloisterToday(ctx: Ctx): { lines: string[]; event: PreparedEvent
   c.next = today(ctx) + (!scene ? 30 : early ? 14 : Math.round(ctx.rng.range(...C(ctx).gap)));
   if (!scene) return { lines, event: null };
   c.recent = [...c.recent, scene.id].slice(-4);
+  markStudyScene(ctx, me, scene.id);
   const roles: Record<string, CharacterId> = { actor: me.id, mentor: c.mentorId!, peer: c.peerId!, ...(c.pupilId ? { pupil: c.pupilId } : {}), ...scene.roles };
   if (scene.id === 'monk.temple_boy') {
     const boy = spawnLocal(ctx, me, { sex: 'm', age: 8 + Math.floor(ctx.rng.range(0, 4)), distance: 'near', single: true });
