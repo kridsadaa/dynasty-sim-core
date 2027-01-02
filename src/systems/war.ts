@@ -1,5 +1,5 @@
 import type { Ctx } from '../core/ctx';
-import { dayOfYear, newId, isAlive, yearOf } from '../core/ctx';
+import { dayOfYear, inRobe, newId, isAlive, yearOf } from '../core/ctx';
 import type { Character, CharacterId, ItemId } from '../core/types';
 import { livingChildren, livingSpouse } from './factory';
 import { purse, spend } from './marriage';
@@ -62,6 +62,21 @@ export function besieged(ctx: Ctx, ch: Character): boolean {
   return yearOf(ctx, ctx.state.meta.day) === 2309 && dayOfYear(ctx, ctx.state.meta.day) >= 40 && placeOf(ctx, ch) === 'ayutthaya' && warWhere(ctx, ch.id) === 'city';
 }
 
+/** วันของ temple2310.ashes (rules.json) — ก่อนวันนั้นวัดยังไม่กลับเป็นปกติ */
+const ASHES_DAY = 40;
+
+/** ตัดสินใจออกจากกรุงไปแล้ว และศึกยังไม่จบ — ยังกลับเรือนหรือวัดเดิมไม่ได้ */
+export function awayFromSiege(ctx: Ctx, ch: Character): boolean {
+  const year = yearOf(ctx, ctx.state.meta.day);
+  return (year === 2308 || year === 2309 || (year === 2310 && dayOfYear(ctx, ctx.state.meta.day) <= ASHES_DAY)) && warWhere(ctx, ch.id) !== 'city';
+}
+
+/** พระที่เจอศึกเสียกรุงไม่เจอเรื่องวันปกติของวัด (มีเรื่อง temple2309.* แทน) จนถึงวันที่ได้เห็นวัดหลังไฟดับ */
+export function siegeHush(ctx: Ctx, ch: Character): boolean {
+  const day = ctx.state.meta.day;
+  return besieged(ctx, ch) || awayFromSiege(ctx, ch) || (yearOf(ctx, day) === 2310 && dayOfYear(ctx, day) <= ASHES_DAY && !!ctx.state.meta.war?.stance);
+}
+
 export function buryValuables(ctx: Ctx, ch: Character, fraction: number): string[] {
   const amount = Math.floor(purse(ctx, ch) * fraction * 10) / 10;
   if (amount < 1) return [];
@@ -114,6 +129,7 @@ export function leaveCity(ctx: Ctx, ch: Character, dir: 'east' | 'forest' | 'cam
   const party = [...new Set([ch.id, ...members.map((c) => c.id)])];
   ctx.state.meta.war = { prep: ctx.state.meta.war?.prep ?? 0, stance: 'leave', dir, party };
   const where = dir === 'east' ? 'ทางตะวันออก' : dir === 'camp' ? 'ที่ค่ายพม่าเพื่อยอมแพ้' : 'เข้าป่าทางตะวันตก';
+  if (inRobe(ch)) return [`${ch.name}${dir === 'camp' ? 'ไป' : 'ออกจากกรุงไป'}${where}`]; // บทบอกแล้วว่าไปกับใคร
   return [`${ch.name}พา${party.length > 1 ? `คนในครอบครัวอีก ${party.length - 1} คน` : 'ตัวคนเดียว'}${dir === 'camp' ? 'ไป' : 'ออกจากกรุงไป'}${where}`];
 }
 
@@ -139,6 +155,7 @@ export function warBadges(ctx: Ctx): Array<{ label: string; tone: 'info' | 'warn
   const w = ctx.state.meta.war;
   const year = yearOf(ctx, ctx.state.meta.day);
   if (!w?.stance || year > 2310) return [];
+  if (w.stance === 'leave' && !w.party?.includes(ctx.state.meta.playerCharacterId)) return []; // คนที่ออกไปคือคนก่อน ไม่ใช่คนที่เล่นอยู่
   if (w.stance === 'stay') return [{ label: 'ปักหลักอยู่ในกรุง', tone: 'warn' }];
   if (w.dir === 'camp') return [{ label: 'ยอมแพ้ต่อพม่า', tone: 'warn' }];
   return [{ label: w.dir === 'east' ? 'หนีไปทางตะวันออก' : 'หนีเข้าป่าทางตะวันตก', tone: 'info' }];

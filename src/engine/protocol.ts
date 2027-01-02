@@ -203,6 +203,8 @@ export interface DeathNotice {
   year: number;
   /** ป้ายสาเหตุ เช่น "ไข้ทรพิษ" "ชราภาพ" */
   cause: string;
+  /** ถูกกวาดต้อนไป ไม่ใช่ตาย */
+  taken?: true;
   /** ผู้สืบที่จะรับช่วงต่อโดยไม่ต้องเลือก (มีผู้สืบคนเดียว) */
   heir?: string;
   /** ตระกูลสิ้นสาย */
@@ -519,6 +521,8 @@ export interface CharacterView {
   skills: SkillsView;
   /** หกแถวสภาพ เรียงตามที่แสดง — ว่างเมื่อสิ้นชีวิตแล้ว */
   vitals: VitalRow[];
+  /** ถูกกวาดต้อนไป ไม่ใช่ตาย */
+  taken?: true;
   statuses: StatusBadge[];
   /** สภาวะบ้านเมืองที่กำลังดำเนินอยู่ (ศึก ข้าวยาก โรคระบาด) — คำนวณจากปีปัจจุบัน ไม่เก็บใน state */
   conditions: StatusBadge[];

@@ -14,7 +14,7 @@ import { addPrestige, dynastyOf } from './prestige';
 import { easeStress, isHeavy } from './stress';
 import { adjustBond, bond } from './will';
 import { askRobeProblem, leaveEarly, newMentor, newPeer, giver, homeTrouble } from './vassa';
-import { besieged } from './war';
+import { awayFromSiege, siegeHush } from './war';
 import { whereabouts } from './whereabouts';
 import { troubleNow } from './worries';
 
@@ -301,7 +301,7 @@ function pickScene(ctx: Ctx, me: Character, c: Cloister): Scene | undefined {
   const B = C(ctx);
   const year = thisYear(ctx);
   const doy = dayOfYear(ctx, today(ctx));
-  if (besieged(ctx, me)) return undefined; // กรุงถูกล้อม เรื่องของวันปกติไม่เกิด
+  if (siegeHush(ctx, me)) return undefined;
   if (c.teacherGone === 'asked') delete c.teacherGone;
   const age = ageOf(ctx, me);
   const seen = (id: string) => me.seen?.[id] ?? 0;
@@ -386,7 +386,7 @@ export function cloisterToday(ctx: Ctx): { lines: string[]; event: PreparedEvent
   const me = person(ctx, ctx.state.meta.playerCharacterId);
   if (!me) return { lines: [], event: null };
   if (me.homecoming && !inRobe(me)) {
-    if (whereabouts(ctx, me) === 'army') return { lines: [], event: null }; // ไปทัพอยู่ กลับมาแล้วค่อยถาม
+    if (whereabouts(ctx, me) === 'army' || awayFromSiege(ctx, me)) return { lines: [], event: null }; // ไปทัพหรือหนีศึกอยู่ กลับมาแล้วค่อยถาม
     const wife = person(ctx, me.homecoming.wifeId);
     delete me.homecoming;
     if (!wife || livingSpouse(ctx, wife) || livingSpouse(ctx, me) || whereabouts(ctx, me) !== 'home') return { lines: [], event: null };

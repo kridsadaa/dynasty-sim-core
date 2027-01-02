@@ -308,8 +308,6 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
     if (frail) out.push({ type: 'event', prepared: frail });
     const feud = home(() => feudEvent(ctx));
     if (feud) out.push({ type: 'event', prepared: feud });
-    const adopt = player ? home(() => adoptionEvent(ctx, player)) : null;
-    if (adopt) out.push({ type: 'event', prepared: adopt });
     const dark = player ? home(() => darkYearEvent(ctx, player)) : null;
     if (dark) out.push({ type: 'event', prepared: dark });
     if (S.meta.childIllness) {
@@ -338,6 +336,9 @@ export function advanceDay(ctx: Ctx): WorldSignal[] {
       const logs = [...householdYearTick(ctx, hh.id), ...servantsYearTick(ctx, hh.id)];
       if (player && hh.memberIds.includes(player.id)) for (const line of logs) out.push({ type: 'log', kind: 'household', line });
     }
+    // หลังบ่าวไพร่ของปีนี้เข้าออกแล้ว — บทบอกว่าเรือนเหลือคนเดียวหรือไม่
+    const adopt = player ? home(() => adoptionEvent(ctx, player)) : null;
+    if (adopt) out.push({ type: 'event', prepared: adopt });
     for (const line of lifeMilestones(ctx, (child, spouse) => {
       // ลูกออกเรือน: ผู้เล่นได้เห็นหน้าลูกเขย/สะใภ้และตัดสินใจ (หนึ่งคนต่อปี คนอื่นแต่งตามปกติ)
       if (!player || !isAlive(player) || !atHome || out.some((o) => o.type === 'event' && o.prepared.def.id === 'family.child_wedding')) return false;

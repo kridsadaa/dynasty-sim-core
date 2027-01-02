@@ -596,7 +596,7 @@ function distributeEstate(
 /** ความแค้นตกทอดแรงกว่าบุญคุณ — asymmetry นี้ทำให้ศัตรูเก่าตามหลอกหลอนรุ่นลูก */
 function carryRelations(ctx: Ctx, dead: Character, heir: Character): string[] {
   const carry = ctx.content.balance.inheritance.relationCarry;
-  const out: string[] = [];
+  const got = new Map<Relation['kind'], Set<string>>();
   for (const r of Object.values(ctx.state.relations)) {
     if (r.from !== dead.id && r.to !== dead.id) continue;
     const factor = carry[r.kind];
@@ -613,9 +613,13 @@ function carryRelations(ctx: Ctx, dead: Character, heir: Character): string[] {
     // ทายาทมีความสัมพันธ์แบบเดียวกันกับคนนี้อยู่แล้วและแรงกว่า → ไม่เขียนทับ
     if ((ctx.state.relations[inherited.id]?.strength ?? -Infinity) >= inherited.strength) continue;
     ctx.state.relations[inherited.id] = inherited;
-    out.push(`${heir.name}รับ${RELATION_TH[r.kind]}กับ${ctx.state.characters[other]?.name ?? '?'} ต่อจากผู้ตาย (${Math.round(inherited.strength * 100)}%)`);
+    const name = ctx.state.characters[other]?.name;
+    if (name && inherited.strength >= 0.1) got.set(r.kind, (got.get(r.kind) ?? new Set()).add(name)); // จางกว่านี้ไม่ต้องบอก
   }
-  return out;
+  return [...got].map(([kind, names]) => {
+    const all = [...names];
+    return `${RELATION_TH[kind]}ที่${heir.name}รับต่อจาก${dead.name}: ${all.slice(0, 4).join(' ')}${all.length > 4 ? ` และอีก ${all.length - 4} คน` : ''}`;
+  });
 }
 
 function crystallizeTaboos(
@@ -704,7 +708,7 @@ function crystallizeTaboos(
 // Anti-snowball: เหตุการณ์ประวัติศาสตร์ "ล้างไพ่" — เรียกเมื่อเวลาในเกมผ่านปีนั้น
 // ============================================================================
 
-export const historyHeadline = (ctx: Ctx, ev: HistoricalEvent) => `== ${ctx.tags.label(ev.tag)} (${ev.year}) ==`;
+export const historyHeadline = (ctx: Ctx, ev: HistoricalEvent) => `${ctx.tags.label(ev.tag)} พ.ศ. ${ev.year}`;
 
 /** ตัวคูณความเสี่ยงตายจากโรคระบาดของคนในเรือนที่ผู้เล่นเตรียมรับไว้ (op plague) — 1 = ไม่ได้เตรียมหรือไม่ใช่คนในเรือนนั้น */
 export function plagueDeathMult(ctx: Ctx, c: Character, year: number): number {

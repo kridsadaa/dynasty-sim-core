@@ -13,7 +13,7 @@ import { adjustBond, bond } from './will';
 import { institutionActive } from './eras';
 import { addStress, bandOf, easeStress, isHeavy } from './stress';
 import { templeStayProblem, worstWorry } from './worries';
-import { besieged } from './war';
+import { awayFromSiege, besieged } from './war';
 import { isRaise, performRaise, raiseActions } from './raiseMenu';
 import { whereabouts } from './whereabouts';
 import { placeOf } from './places';
@@ -111,13 +111,16 @@ export function robeActs(ctx: Ctx, me: Character): Interaction[] {
     }];
   }
   if (me.social.estate === 'monk') {
+    const takers = houseTakers(ctx, me);
+    const away = awayFromSiege(ctx, me) ? { problem: 'ออกจากกรุงมาแล้ว กลับเรือนได้หลังศึกจบ' } : {};
     return [
-      ...houseTakers(ctx, me).slice(0, 4).map((h): Interaction => ({
+      ...takers.slice(0, 4).map((h): Interaction => ({
         id: 'pass_house', arg: h.id, label: h.householdId && h.householdId === me.layLife?.householdId ? `ให้${h.name}รับเรือน แล้วไปเล่นเป็น${h.name}` : `ไปเล่นเป็น${h.name}`,
         hint: `${me.name}ยังอยู่วัดต่อ แวะไปหาได้ · ที่ดินและของที่ยังเป็นของ${me.name}ตกแก่${h.name} · บารมีตระกูลลดลงเหมือนเปลี่ยนรุ่น · เปลี่ยนกลับเองไม่ได้`,
         confirm: `ต่อจากนี้เล่นเป็น${h.name} เปลี่ยนกลับเองไม่ได้ ตกลงไหม?`,
       })),
-      { id: 'disrobe', label: 'ลาสิกขา', hint: 'กลับไปใช้ชีวิตที่เรือน ตำแหน่งและอาชีพเดิมไม่กลับมาด้วย', confirm: 'ลาสิกขาวันนี้เลยหรือ?' },
+      ...(takers.length ? [] : [{ id: 'pass_house', label: 'ฝากเรือนให้คนสืบ แล้วไปเล่นเป็นคนนั้น', hint: 'ทำได้เมื่อมีลูกหลานหรือญาติที่อายุ 18 ขึ้นไป', problem: 'ยังไม่มีคนสืบที่อายุถึง 18' } satisfies Interaction]),
+      { id: 'disrobe', label: 'ลาสิกขา', hint: 'กลับไปใช้ชีวิตที่เรือน ตำแหน่งและอาชีพเดิมไม่กลับมาด้วย', confirm: 'ลาสิกขาวันนี้เลยหรือ?', ...away },
     ];
   }
   if (me.robeWish) return [{ id: 'ordain_drop', label: 'เปลี่ยนใจ ยังไม่บวช', hint: `นัดไว้ว่าจะเข้าวัด ${daysText(Math.max(0, me.robeWish.day - day))}` }];

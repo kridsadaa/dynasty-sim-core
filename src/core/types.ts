@@ -285,10 +285,14 @@ export interface Character {
   /** ปีที่บวชเรียน (อย่างน้อยหนึ่งพรรษาแล้วลาสิกขา) — ไม่มี = ยังไม่บวช */
   ordainedYear?: number;
   /** ขอบวชไว้แล้ว รอวันเข้าวัด (systems/vassa.ts) · payerId = ผู้ใหญ่ที่ออกเงินงานใหญ่ */
-  robeWish?: { asked: Day; day: Day; size: RobeSize; payerId?: CharacterId; /** ตั้งใจว่าจะไม่สึก */ life?: true };
+  robeWish?: { asked: Day; day: Day; size: RobeSize; payerId?: CharacterId; /** ตั้งใจว่าจะไม่สึก */ life?: true; /** วันที่ขึ้นเรื่องคืนก่อนบวช */ eve?: Day };
+  /** บอกผู้เล่นแล้วว่าขอบวชได้ */
+  toldRobe?: true;
   /** บวชอยู่หนึ่งพรรษา ยังไม่ได้ตั้งใจอยู่ยาว (อยู่ยาว = social.estate 'monk') — ผู้เล่นเท่านั้น */
   robe?: {
     from: Day; until: Day; size: RobeSize;
+    /** วันที่ขึ้นเรื่องออกพรรษา */
+    ended?: Day;
     mentorId: CharacterId; peerId: CharacterId;
     /** ฐานะของเพื่อนร่วมพรรษาก่อนบวช คืนให้ตอนเขาสึก */
     peerEstate: Estate;

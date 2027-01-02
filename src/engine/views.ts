@@ -10,7 +10,7 @@ import { displayName, livingChildren, livingParents, livingSpouse, singleLabel }
 import { activeIntent, intentStatus, planIntent, targetProblem, type OddsFactor } from '../systems/intent';
 import { canServe, careerHint, FRIEND_HELP_HINT, nobleFriend, nobleHouse, offenceMultiple, officeMood, officeName, officeRank, officeStatus, officeTier, postName } from '../systems/career';
 import { kinName, kinNear, kinRows } from '../systems/prestige';
-import { warBadges } from '../systems/war';
+import { awayFromSiege, CAPTIVE_TAG, warBadges, warWhere } from '../systems/war';
 import { buildSqueeze, CARE_HOUSE_TH, careCost, careDue, growProblem, homeNotes, homePlan, homeProblem, houseDesc, houseName, isHut, lookOf as houseLook, stateOf, STYLE_LABEL, tierName, waysBack } from '../systems/house';
 import { eyeLines, eyesOn, houseReason, styledHome, stylePlan, styleProblem, stylesFor, styleTraits } from '../systems/houseStyle';
 import { raiseActHints, raiseNow } from '../systems/raiseMenu';
@@ -292,11 +292,12 @@ export function eraPins(ctx: Ctx): { pins: EraPin[]; note: string | null } {
 }
 
 /** UI ไม่ควรเห็นคีย์ภายใน ("noble", "finger.index.l", "manipulation.fine") — แปลงเป็นคำไทยที่นี่ */
-function nextStage(ctx: Ctx, age: number): string | null {
+function nextStage(ctx: Ctx, age: number, sex: Character['sex']): string | null {
   const stages: Array<[number, string]> = [
     [ctx.content.intents['befriend']?.minAge ?? 0, 'ผูกมิตรกับคนนอกบ้านได้'],
     [FOCUS_AGE, 'เลือกสายฝึกวิชาได้'],
     [ctx.content.balance.livelihood.minAge, 'เลือกอาชีพและตั้งเป้าหมายชีวิตได้'],
+    ...(sex === 'm' ? [[ctx.content.balance.ordination.age[0], 'ขอบวชได้'] as [number, string]] : []),
   ];
   const next = stages.find(([at]) => age < at);
   return next ? `อายุ ${next[0]} จะ${next[1]}` : null;
@@ -315,10 +316,11 @@ export function playerView(ctx: Ctx, text: TextTable = {}): CharacterView {
     age,
     year: yearOf(ctx, ctx.state.meta.day),
     head: yearHead(ctx, yearOf(ctx, ctx.state.meta.day)),
-    next: nextStage(ctx, age),
+    next: nextStage(ctx, age, ch.sex),
     solar: formatSolar(solarOf(ctx)),
     lunar: formatLunar(lunarOf(ctx)),
     estate: estateLabel(ctx, ch.social.estate),
+    ...(ch.deathCause === CAPTIVE_TAG ? { taken: true as const } : {}),
     title: ch.social.title,
     wealth: Math.round(ch.social.wealth),
     purse: Math.round(purse(ctx, ch)),
@@ -515,18 +517,20 @@ function familyRow(ctx: Ctx, ch: Character, ties: Map<Character, string>): Vital
 function robeAim(ctx: Ctx, ch: Character, busy: VitalRow | undefined): VitalRow | undefined {
   const base = { id: 'aim', label: 'กำลังตั้งใจ', tone: 'info' } as const;
   const left = (day: number) => daysText(Math.max(0, day - ctx.state.meta.day));
+  const enter = ch.robeWish && (ch.robeWish.eve === ctx.state.meta.day ? 'พรุ่งนี้' : left(ch.robeWish.day));
   if (ch.robe) {
     const mentor = ctx.state.characters[ch.robe.mentorId];
-    return { ...base, word: 'บวชอยู่หนึ่งพรรษา', detail: `ออกพรรษา${left(ch.robe.until)} · อยู่กับพระอาจารย์${mentor?.name ?? ''} · เรื่องที่เรือนเดินต่อไปโดยไม่มีเรา`, robe: 'ลาสิกขา' };
+    return { ...base, word: 'บวชอยู่หนึ่งพรรษา', detail: `ออกพรรษา${ch.robe.ended !== undefined ? 'แล้ว' : left(ch.robe.until)} · อยู่กับพระอาจารย์${mentor?.name ?? ''} · เรื่องที่เรือนเดินต่อไปโดยไม่มีเรา`, robe: 'ลาสิกขา' };
   }
   if (ch.cloister && isMonk(ch)) {
     const name = (id: Character['id'] | undefined) => (id ? ctx.state.characters[id]?.name : undefined);
+    if (awayFromSiege(ctx, ch)) return { ...base, ...(warWhere(ctx, ch.id) === 'camp' ? { word: 'อยู่ในค่ายพม่า', detail: 'นั่งรวมกับคนที่ออกมาด้วยกัน' } : { word: 'อยู่วัด ไม่กำหนดวันสึก', detail: 'ออกจากกรุงมาอยู่วัดอื่นก่อน จนกว่าศึกจะจบ' }), robe: 'เรื่องบวช' };
     const [mentor, peer, pupil] = [name(ch.cloister.mentorId), name(ch.cloister.peerId), name(ch.cloister.pupilId)];
     return { ...base, word: 'อยู่วัด ไม่กำหนดวันสึก', detail: [mentor && `อยู่กับพระอาจารย์${mentor}`, peer && `เพื่อนพระ${peer}`, pupil && `ศิษย์${pupil}`].filter(Boolean).join(' · ') || 'เรื่องที่เรือนเดินต่อไปโดยไม่มีเรา', robe: 'เรื่องบวช' };
   }
   // มีเรื่องที่ทำค้างอยู่ด้วย (เกี้ยว ผูกมิตร) แถบความคืบหน้าเป็นของเรื่องนั้น จึงขึ้นเรื่องนั้นเป็นหลัก
-  if (ch.robeWish && busy) return { ...busy, detail: `${busy.detail} · รอวันบวช เข้าวัด${left(ch.robeWish.day)}`, robe: 'เรื่องบวช' };
-  if (ch.robeWish) return { ...base, word: 'รอวันบวช', detail: `เข้าวัด${left(ch.robeWish.day)} ก่อนเข้าพรรษา ${ch.robeWish.life ? 'ไม่กำหนดวันสึก' : 'อยู่จนออกพรรษา'}`, robe: 'เรื่องบวช' };
+  if (ch.robeWish && busy) return { ...busy, detail: `${busy.detail} · รอวันบวช เข้าวัด${enter}`, robe: 'เรื่องบวช' };
+  if (ch.robeWish) return { ...base, word: 'รอวันบวช', detail: `เข้าวัด${enter} ก่อนเข้าพรรษา ${ch.robeWish.life ? 'ไม่กำหนดวันสึก' : 'อยู่จนออกพรรษา'}`, robe: 'เรื่องบวช' };
   return undefined;
 }
 
@@ -931,7 +935,9 @@ function effectList(ctx: Ctx, p: PreparedEvent, effects: Effects, vars: Record<s
     const dark = /^(dark\.|scheme\.|cloth2486|flood2485)/.test(p.def.id) ? darkEffects(effects, vars) : [];
     const gain = effects.flatMap((e) => (e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) > 0 && !tellsGain
       ? [onSelf('money', fx('money', `${priced ? 'ได้กำไร' : 'ได้เงิน'} ${+e.delta!.toFixed(1)} ตำลึง`, 'good'))] : []));
-    return [...skills, ...gain, ...dark, ...everydayEffects(effects, vars, duty || !priced, !!p.actor.office, duty, !!p.def.nodes)]; // วิชาก่อน — เป็นผลหลักของตัวเลือกฝึก
+    // พระไม่มีคนในเรือนให้พาไป ป้าย "คนเดียว" จึงขัดกับบทที่ไปกับพระรูปอื่น
+    const seen = everydayEffects(effects, vars, duty || !priced, !!p.actor.office, duty, !!p.def.nodes).filter((x) => !(x.text === 'คนเดียว' && inRobe(p.actor)));
+    return [...skills, ...gain, ...dark, ...seen]; // วิชาก่อน — เป็นผลหลักของตัวเลือกฝึก
   }
   const out: EventEffect[] = [];
   for (const e of effects) {
@@ -1021,7 +1027,10 @@ function everydayEffects(effects: Effects, vars: Record<string, string>, showCos
   const out: EventEffect[] = [];
   const say = (icon: EventEffect['icon'], text: string, tone?: EventEffect['tone'], chance?: number) => out.push(fx(icon, text, tone, chance));
   const self = (row: VitalRow['id'], icon: EventEffect['icon'], text: string, tone?: EventEffect['tone'], chance?: number) => out.push(onSelf(row, fx(icon, text, tone, chance)));
+  // คนที่ไม่มีในเรื่องรอบนี้ (เช่น ไม่มีผู้ใหญ่เหลือ) ไม่มีผลอะไรให้บอก
+  const absent = (role: unknown) => typeof role === 'string' && role !== 'actor' && vars[role] === undefined;
   for (const e of effects) {
+    if ((e.op === 'bond' || e.op === 'relation') && (absent(e.role) || absent(e.toward))) continue;
     if (showCost && e.op === 'wealth' && e.role === 'actor' && (e.delta ?? 0) < 0) self('money', 'money', `เสียเงิน ${+Math.abs(e.delta!).toFixed(1)} ตำลึง`, 'bad');
     if (e.op === 'bond' && e.role === 'actor') {
       const to = vars[e.toward] ?? e.toward;
@@ -1767,6 +1776,7 @@ export function deathNotice(ctx: Ctx, dead: Character, heir: Character | undefin
     age: ageOf(ctx, dead, dead.deathDay ?? ctx.state.meta.day),
     year: yearOf(ctx, dead.deathDay ?? ctx.state.meta.day),
     cause: ctx.tags.label(dead.deathCause ?? 'situation:old_age'),
+    ...(dead.deathCause === CAPTIVE_TAG ? { taken: true as const } : {}),
     ...(heir ? { heir: heir.name } : {}),
     extinct,
     epithet: lifeEpithet(ctx, dead),

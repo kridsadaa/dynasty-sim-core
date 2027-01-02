@@ -1,4 +1,4 @@
-import { ageOf, isAlive, grown, type Ctx } from '../core/ctx';
+import { ageOf, inRobe, isAlive, grown, type Ctx } from '../core/ctx';
 import type { Character, CharacterId } from '../core/types';
 import { familiarity, forgetLocal, setRelation, spawnLocal } from './acquaintance';
 import { prepareEvent, type PreparedEvent } from './events';
@@ -21,6 +21,7 @@ export type MatchMode = 'court' | 'minor_wife';
 export function matchProblem(ctx: Ctx, me: Character): { mode: MatchMode } | { problem: string } {
   const B = ctx.content.balance;
   const age = ageOf(ctx, me);
+  if (inRobe(me)) return { problem: 'บวชอยู่' };
   const wait = (me.matchSearchDay ?? -Infinity) + B.matchmaking.searchDays - ctx.state.meta.day;
   if (wait > 0) return { problem: `เพิ่งถามหาไป รออีกราว ${Math.ceil(wait / 30)} เดือน` };
   if (me.betrothal || me.eloped) return { problem: 'หมั้นหมายหรือมีคนอยู่ด้วยแล้ว' };

@@ -1150,7 +1150,7 @@ function renderPlayer(v: CharacterView) {
   drawIfChanged(playerHead, [v.portraitTags, v.title, v.name, v.nodeId, v.age, v.year, v.estate, !v.vitals.length], () => {
     const who = el('div');
     who.append(button(`${v.title ? v.title + ' ' : ''}${v.name}`, () => void inspect(v.nodeId), 'who'), ` อายุ ${v.age} ปี (พ.ศ. ${v.year}) · ${v.estate}`);
-    if (!v.vitals.length) who.append(el('div', 'สิ้นชีวิตแล้ว', 'lifestyle'));
+    if (!v.vitals.length) who.append(el('div', v.taken ? 'ถูกกวาดต้อนไปพม่า' : 'สิ้นชีวิตแล้ว', 'lifestyle'));
     playerHead.replaceChildren(...artFigure('portrait', v.portraitTags), faceOf(v.portraitTags ?? []), who);
     selfArt.replaceChildren(...artFigure('portrait', v.portraitTags));
   });
@@ -1978,9 +1978,9 @@ function showDeathNotice(n: DeathNotice) {
   ok.classList.add('opt');
   openModal(
     medal('state.funeral'),
-    el('h2', `${n.name}สิ้นชีวิต`),
+    el('h2', n.taken ? `${n.name}ถูกกวาดต้อนไปพม่า` : `${n.name}สิ้นชีวิต`),
     el('p', `พ.ศ. ${n.year} อายุ ${n.age} ปี`, 'muted'),
-    el('p', `สาเหตุ: ${n.cause}`),
+    el('p', n.taken ? 'คนที่เห็นเป็นคนสุดท้ายบอกว่าเดินอยู่กลางแถว ไม่ได้หันมา ไม่มีใครรู้ว่าจะได้กลับมาหรือไม่' : `สาเหตุ: ${n.cause}`),
     el('p', n.epithet),
     el('p', next),
     ok,

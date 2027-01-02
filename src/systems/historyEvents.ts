@@ -37,6 +37,9 @@ export function historyEventsToday(ctx: Ctx): PreparedEvent[] {
     const bindings: Record<string, Character['id']> = { actor: player.id, ...campaignBindings(ctx, player, Object.keys(def.roles)) };
     const spouse = 'spouse' in def.roles && livingSpouse(ctx, player);
     if (spouse) bindings.spouse = spouse.id;
+    // ครูของพระที่ผู้เล่นคุม (temple2308.go)
+    const mentor = 'mentor' in def.roles ? S.characters[player.cloister?.mentorId ?? ''] : undefined;
+    if (isAlive(mentor)) bindings.mentor = mentor.id;
     const age = ageOf(ctx, player);
     if (def.trigger.ageRange && (age < def.trigger.ageRange[0] || age > def.trigger.ageRange[1])) continue;
     if (!requirementsMet(ctx, def, player, bindings)) continue;

@@ -59,7 +59,7 @@ for (const y of [2328, 2330, 2336, 2352, 2369, 2376, 2384]) for (const who of ['
 /** คนตั้งใจบวช: ตัวเลือกที่เลือกเสมอ เรียงตามที่อยากได้ */
 const DEVOUT: Record<string, string[]> = {
   'ritual.ordination': ['grand', 'quiet'], 'ordain.wish': ['quiet', 'grand', 'bare'], 'ordain.wife': ['ask', 'keep', 'keep_grand', 'bare', 'life_give', 'life_split', 'life_go'],
-  'vassa.eve': ['mother', 'father', 'wife', 'foe', 'sleep'], 'vassa.end': ['leave'], 'ritual.late_ordination': ['ordain', 'wife'], 'temple.exam_dodge': ['exam'], 'end.last_teaching': ['pupils'], 'monk.leave': ['stay'],
+  'vassa.eve': ['mother', 'father', 'wife', 'foe', 'sleep'], 'vassa.end': ['leave'], 'ritual.late_ordination': ['ordain', 'wife'], 'temple.exam_dodge': ['exam'], 'end.last_teaching': ['pupils'], 'monk.leave': ['stay'], 'temple2308.go': ['east', 'stay'],
   'career.present_page': ['stay'], 'career.petition': ['stay'], 'career.recall': ['stay'],
 };
 

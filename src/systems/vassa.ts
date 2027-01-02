@@ -366,6 +366,12 @@ export function vassaToday(ctx: Ctx): { lines: string[]; event: PreparedEvent | 
   const me = person(ctx, ctx.state.meta.playerCharacterId);
   const none = { lines: [], event: null };
   if (!me) return none;
+  // ครบอายุบวชแล้ว บอกครั้งเดียว · เลยช่วงที่ผู้ใหญ่เอ่ยเรื่องบวชไปแล้วไม่ต้องบอก
+  const [from, to] = ctx.content.balance.ordination.age;
+  if (!me.toldRobe && ageOf(ctx, me) >= from && ageOf(ctx, me) <= to && askRobeProblem(ctx, me) === '') {
+    me.toldRobe = true;
+    if (me.ordainedYear === undefined) return { lines: [`${me.name}อายุ ${ageOf(ctx, me)} แล้ว ขอบวชได้ที่ปุ่ม เรื่องบวช ในหน้าตัวเรา`], event: null };
+  }
   const wish = me.robeWish;
   if (wish && today(ctx) >= wish.day) {
     if (inRobe(me)) { delete me.robeWish; return none; }
@@ -378,12 +384,14 @@ export function vassaToday(ctx: Ctx): { lines: string[]; event: PreparedEvent | 
     }
     wish.day = nextRains(ctx, today(ctx) + 30);
     if (no) return { lines: [`${me.name}ยังไม่ได้บวชปีนี้ (${no}) เลื่อนไปก่อนเข้าพรรษาปีหน้า`], event: null };
+    wish.eve = today(ctx);
     return { lines: [], event: eveEvent(ctx, me, wife) };
   }
   const r = me.robe;
   if (!r) return none;
   const lines = fillCompany(ctx, me);
   if (today(ctx) >= r.until) {
+    r.ended = today(ctx);
     r.until = today(ctx) + 7; // ยังไม่ตอบก็ยังอยู่วัด ถามอีกครั้งสัปดาห์หน้า
     const wife = livingSpouse(ctx, me);
     const mother = parentOf(ctx, me, 'mother');
